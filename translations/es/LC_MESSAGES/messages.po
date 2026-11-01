@@ -7330,3 +7330,7 @@ msgstr "Puntos del carnet nuevo"
 #: app/services/admin_nav.py
 msgid "argent, missions, radars, carte en direct"
 msgstr "dinero, misiones, radares, mapa en directo"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "por pagar"

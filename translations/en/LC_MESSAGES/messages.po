@@ -7228,3 +7228,7 @@ msgstr "New license points"
 #: app/services/admin_nav.py
 msgid "argent, missions, radars, carte en direct"
 msgstr "money, missions, speed cameras, live map"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "unpaid"

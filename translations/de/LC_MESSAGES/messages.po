@@ -7293,3 +7293,7 @@ msgstr "Punkte des neuen Führerscheins"
 #: app/services/admin_nav.py
 msgid "argent, missions, radars, carte en direct"
 msgstr "Geld, Missionen, Blitzer, Live-Karte"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "offen"

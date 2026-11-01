@@ -7290,3 +7290,7 @@ msgstr "Punti della patente nuova"
 #: app/services/admin_nav.py
 msgid "argent, missions, radars, carte en direct"
 msgstr "soldi, missioni, autovelox, mappa in diretta"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "da pagare"

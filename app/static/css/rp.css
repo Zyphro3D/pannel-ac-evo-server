@@ -1,14 +1,16 @@
 /* Module RP : page du joueur et page du staff. Couleurs = jetons de charte.css (clair et foncé gérés par le thème du panneau). */
+#rp-player [hidden],#rp-staff [hidden]{display:none!important} /* .card/.flex imposent un display : sans ça, hidden ne masque rien (vu au banc du 01/11) */
 .rp-grid{display:grid;gap:12px}
 .rp-g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .rp-g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .rp-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px}
+.rp-grid>.card,.rp-grid>section.card{margin:0}
 .rp-card h2{margin:0;font:600 12px var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
 .rp-big{font:700 28px var(--display);font-variant-numeric:tabular-nums;color:var(--text)}
 .rp-big small{font:500 13px var(--mono);color:var(--dim)}
-.rp-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.rp-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
 .rp-row:first-of-type{border-top:0}
-.rp-num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rp-num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp-pos{color:var(--green)} .rp-neg{color:var(--red)}
 .rp-pill{font:500 11px var(--mono);padding:2px 8px;border-radius:99px;border:1px solid var(--border);white-space:nowrap;color:var(--dim)}
 .rp-pill.ok{color:var(--green)} .rp-pill.bad{color:var(--red)} .rp-pill.info{color:var(--blue)}
@@ -18,7 +20,7 @@
 .rp-car b{font-weight:600;color:var(--text)}
 .rp-empty{color:var(--dim);font-size:13px}
 .rp-switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;color:var(--text)}
-.rp-switch input{width:38px;height:22px;accent-color:var(--green)}
+.rp-switch input{width:18px;height:18px;accent-color:var(--green);appearance:auto}
 .rp-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px}
 .rp-tabs button{appearance:none;border:1px solid var(--border);background:none;color:var(--dim);font:500 13px var(--sans);min-height:34px;padding:0 14px;border-radius:99px;cursor:pointer}
 .rp-tabs button[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -41,5 +43,5 @@
 .rp-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
 .rp-msg{font-size:13px;min-height:1.4em}
 .rp-msg.err{color:var(--red)} .rp-msg.ok{color:var(--green)}
-.rp-rules{font-size:14px;line-height:1.6;max-width:72ch}
+.rp-rules{font-size:14px;line-height:1.6;max-width:72ch;padding-left:20px;margin:0}
 .rp-rules li{margin:4px 0}

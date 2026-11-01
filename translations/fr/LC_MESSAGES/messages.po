@@ -7173,3 +7173,7 @@ msgstr "Points du permis neuf"
 #: app/services/admin_nav.py
 msgid "argent, missions, radars, carte en direct"
 msgstr "argent, missions, radars, carte en direct"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "à payer"

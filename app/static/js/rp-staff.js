@@ -42,12 +42,18 @@
     const X = (x) => (x - x0) * k + (800 - (x1 - x0) * k) / 2, Y = (z) => 420 - ((z - z0) * k + (420 - (z1 - z0) * k) / 2);
     live.zones.forEach((z) => {
       svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
-      svg.append(el('svg:text', { x: X(z.x), y: Y(z.z) - Math.max(5, z.r * k) - 5, 'text-anchor': 'middle', 'font-size': 12, class: 't-' + z.kind }, z.name));
+      const zy = Y(z.z) - Math.max(5, z.r * k) - 5;
+      svg.append(el('svg:text', { x: Math.min(790, Math.max(10, X(z.x))), y: zy < 14 ? Y(z.z) + Math.max(5, z.r * k) + 14 : zy,
+        'text-anchor': X(z.x) < 60 ? 'start' : X(z.x) > 740 ? 'end' : 'middle', 'font-size': 12, class: 't-' + z.kind,
+        'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 3 }, z.name));
     });
     live.players.forEach((p) => {
       if (p.trail.length > 1) svg.append(el('svg:polyline', { points: p.trail.map((t) => X(t[0]) + ',' + Y(t[1])).join(' '), class: 'trail', 'stroke-width': 3 }));
       svg.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 7, class: 'car' }));
-      svg.append(el('svg:text', { x: X(p.x) + 10, y: Y(p.z) - 8, 'font-size': 12, class: 't-car' }, p.name + ' · ' + p.speed + (p.mission ? ' · ' + p.mission : '')));
+      const right = X(p.x) > 560;  // étiquette du côté libre : jamais coupée par le bord de la carte
+      svg.append(el('svg:text', { x: X(p.x) + (right ? -10 : 10), y: Math.max(14, Y(p.z) - 10), 'font-size': 12, 'font-weight': 600,
+        'text-anchor': right ? 'end' : 'start', class: 't-car', 'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 4 },
+        p.name + ' · ' + p.speed + (p.mission ? ' · ' + p.mission : '')));
     });
   }
   async function loadLive() {
@@ -88,17 +94,17 @@
   async function loadLog() {
     const d = await api('/admin/rp/api/activity');
     const f = $('rp-log-fines'); f.replaceChildren();
-    (d.fines || []).forEach((x) => f.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, x.reason + (x.detail ? ' · ' + x.detail : '')),
-      el('td', { class: 'rp-num' }, fmt(x.amount)), el('td', {}, x.state),
+    (d.fines || []).forEach((x) => f.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, (T.reasons[x.reason] || x.reason) + (x.detail ? ' · ' + x.detail : '')),
+      el('td', { class: 'rp-num' }, fmt(x.amount)), el('td', {}, T.states[x.state] || x.state),
       el('td', {}, x.state !== 'cancelled' ? el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await api('/admin/rp/api/fines/' + x.id + '/cancel', 'POST'); loadLog(); } }, T.cancel) : ''))));
     const t = $('rp-log-tx'); t.replaceChildren();
-    (d.transactions || []).forEach((x) => t.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, x.kind + (x.note ? ' · ' + x.note : '')),
+    (d.transactions || []).forEach((x) => t.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, (T.kinds[x.kind] || x.kind) + (x.note ? ' · ' + x.note : '')),
       el('td', { class: 'rp-num ' + (x.amount >= 0 ? 'rp-pos' : 'rp-neg') }, fmt(x.amount)), el('td', {}, x.actor || ''))));
   }
 
   async function loadZones() {
     const d = await api('/admin/rp/api/zones'); const tb = $('rp-zones'); tb.replaceChildren();
-    (d.zones || []).filter((z) => z.enabled).forEach((z) => tb.append(el('tr', {}, el('td', {}, z.kind), el('td', {}, z.name),
+    (d.zones || []).filter((z) => z.enabled).forEach((z) => tb.append(el('tr', {}, el('td', {}, T.zkinds[z.kind] || z.kind), el('td', {}, z.name),
       el('td', { class: 'rp-num' }, z.x.toFixed(1)), el('td', { class: 'rp-num' }, z.z.toFixed(1)), el('td', { class: 'rp-num' }, z.r),
       el('td', {}, el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await api('/admin/rp/api/zones/' + z.id, 'DELETE'); loadZones(); } }, T.delete)))));
   }

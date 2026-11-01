@@ -102,6 +102,12 @@
 
 <script type="application/json" id="rp-t">{{ {
   'cur': currency, 'none': _('Rien pour le moment.'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
+  'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
+            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement')},
+  'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
+  'zkinds': {'radar': _('Radar'), 'station': _('Station-service'), 'garage': _('Garage'), 'dealer': _('Concession'),
+             'pickup': _('Départ de mission'), 'dropoff': _('Arrivée de mission'), 'landmark': _('Lieu')},
+  'states': {'unpaid': _('à payer'), 'paid': _('payée'), 'cancelled': _('annulée')},
   'adjust': _('Valider'), 'amount': _('Montant'), 'reason': _('Motif'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'yes': _('oui'), 'no': _('non'),
   'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),
   'cfg': {'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
