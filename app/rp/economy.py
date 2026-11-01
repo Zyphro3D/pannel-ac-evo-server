@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 
-from sqlalchemy import update
+from sqlalchemy import func, update
 
 from app.services.database import db
 
@@ -90,8 +90,15 @@ def fine(steam_id: str, reason: str, amount: int, points: int = 0, detail: str =
                x=x, z=z, issuer=issuer)
     db.session.add(f)
     if points:
+        before = db.session.get(RpPlayer, steam_id)
+        had = before.points if before else 0
         db.session.execute(update(RpPlayer).where(RpPlayer.steam_id == steam_id)
-                           .values(points=RpPlayer.points - int(points)))
+                           .values(points=func.max(RpPlayer.points - int(points), 0)))
+        db.session.flush()
+        if before is not None:
+            db.session.refresh(before)
+            if had > 0 and before.points == 0:
+                message(steam_id, "licence_suspended")
     db.session.flush()
     return f
 

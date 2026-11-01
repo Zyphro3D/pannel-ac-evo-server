@@ -179,3 +179,19 @@ def test_mission_de_livraison_payee(rp):
     assert any("Mission réussie" in m["text"] for m in phone["messages"])
     me = c.get("/rp/api/me").get_json()
     assert me["missions"][0]["state"] == "done" and me["missions"][0]["paid"] > 0
+
+
+def test_points_bloques_a_zero_et_permis_suspendu(rp):
+    from app.rp import economy
+    from app.rp.models import CONSENT_VERSION, RpMessage, RpPlayer
+    from app.services.database import db
+    sid = "76561190000000009"
+    with rp.app.app_context():
+        db.session.add(RpPlayer(steam_id=sid, name="Pressé", consent_version=CONSENT_VERSION, points=4))
+        db.session.commit()
+        economy.fine(sid, "speeding", 900, 6)
+        economy.fine(sid, "speeding", 900, 6)
+        db.session.commit()
+        assert db.session.get(RpPlayer, sid).points == 0
+        texts = [m.text for m in RpMessage.query.filter_by(steam_id=sid)]
+        assert sum("Permis suspendu" in t for t in texts) == 1

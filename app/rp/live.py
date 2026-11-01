@@ -115,7 +115,7 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         if sess.mission and sess.mission.state not in ("offered", "active"):
             sess.mission = None
             sess.last_offer = now  # souffler un peu avant la mission suivante
-        if p and p.available and not p.frozen and sess.mission is None and now - sess.last_offer >= OFFER_EVERY_S:
+        if p and p.available and not p.frozen and p.points > 0 and sess.mission is None and now - sess.last_offer >= OFFER_EVERY_S:
             sess.last_offer = now
             _offer(sess, p, now)
         db.session.commit()

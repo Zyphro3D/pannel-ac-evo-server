@@ -22,6 +22,7 @@ TEXTS = {
         "mission_capped": "Plafond de gains atteint pour cette heure.",
         "payment_in": "Paiement reçu de {who} : {amount} {cur}.",
         "low_balance": "Solde insuffisant.",
+        "licence_suspended": "Permis suspendu : plus de points. Plus de missions tant qu'il n'est pas rendu.",
     },
     "en": {
         "fine_speeding": "Caught at {speed} in a {limit} zone. Fine: {amount} {cur}.",
@@ -41,6 +42,7 @@ TEXTS = {
         "mission_capped": "Earnings cap reached for this hour.",
         "payment_in": "Payment from {who}: {amount} {cur}.",
         "low_balance": "Not enough money.",
+        "licence_suspended": "Licence suspended: no points left. No missions until it is restored.",
     },
 }
 

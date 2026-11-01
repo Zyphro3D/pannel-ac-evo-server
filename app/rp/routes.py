@@ -366,6 +366,31 @@ def staff_zones():
                                         enabled=z.enabled, server_id=z.server_id) for z in RpZone.query.order_by(RpZone.id)])
 
 
+@rp_staff_bp.route("/zones/import", methods=["POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_zones_import():
+    """import d'un pack de zones (liste JSON, 500 au plus) ; une zone invalide arrête tout, rien n'est écrit."""
+    request.max_content_length = 512 * 1024
+    data = request.get_json(silent=True)
+    items = data.get("zones") if isinstance(data, dict) else data
+    if not isinstance(items, list) or not 0 < len(items) <= 500:
+        return _err("zones")
+    made = []
+    for i, item in enumerate(items):
+        z = RpZone(kind="landmark", name="", x=0.0, z=0.0, r=25.0)
+        err = _zone_from(item if isinstance(item, dict) else {}, z)
+        if err:
+            db.session.rollback()
+            return jsonify(ok=False, error=err, index=i), 400
+        made.append(z)
+    db.session.add_all(made)
+    db.session.commit()
+    live.invalidate_zones()
+    return jsonify(ok=True, count=len(made))
+
+
 @rp_staff_bp.route("/zones/<int:zid>", methods=["POST", "DELETE"])
 @_require_enabled
 @login_required
