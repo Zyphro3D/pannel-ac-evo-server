@@ -72,8 +72,8 @@
   async function loadPlayers() {
     const d = await api('/admin/rp/api/players'); const tb = $('rp-players'); tb.replaceChildren();
     (d.players || []).forEach((p) => {
-      const amt = el('input', { class: 'form-control', type: 'number', step: '1', style: 'max-width:110px', 'aria-label': 'montant' });
-      const note = el('input', { class: 'form-control', maxlength: '200', style: 'max-width:200px', 'aria-label': 'motif' });
+      const amt = el('input', { class: 'form-control', type: 'number', step: '1', style: 'max-width:110px', 'aria-label': T.amount });
+      const note = el('input', { class: 'form-control', maxlength: '200', style: 'max-width:200px', 'aria-label': T.reason });
       tb.append(el('tr', {}, el('td', {}, p.name), el('td', { class: 'rp-num' }, fmt(p.balance)), el('td', { class: 'rp-num' }, p.points), el('td', { class: 'rp-num' }, p.xp),
         el('td', {}, el('span', { class: 'flex gap-2' }, amt, note, el('button', { type: 'button', class: 'btn btn-secondary', onclick: async () => {
           const r = await api('/admin/rp/api/players/' + p.steam_id + '/adjust', 'POST', { amount: parseInt(amt.value, 10), note: note.value });

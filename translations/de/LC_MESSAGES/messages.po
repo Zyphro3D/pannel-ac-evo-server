@@ -6801,3 +6801,495 @@ msgstr "Sendet Kontakte mit Schaden an den Renn-Webhook, einmal pro Minute gebü
 
 msgid "Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
 msgstr "Kontakte mit Schaden auf Discord (Rennkanal, pro Minute gebündelt): Schalter unter Einstellungen → Benachrichtigungen, standardmäßig aus."
+
+#: app/templates/rp/player.html
+msgid "Jeu de rôle"
+msgstr "Rollenspiel"
+
+#: app/templates/rp/player.html
+msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
+msgstr "Dein Geld, deine Autos, deine Bußgelder und deine Missionen auf diesem Server."
+
+#: app/templates/rp/player.html
+msgid "Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici."
+msgstr "Fürs Rollenspiel brauchst du ein verknüpftes Steam-Konto: Öffne „Mein Konto“, verknüpfe Steam und komm dann zurück."
+
+#: app/templates/rp/player.html
+msgid "Règles du jeu de rôle"
+msgstr "Regeln des Rollenspiels"
+
+#: app/templates/rp/player.html
+msgid "Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes."
+msgstr "Während du fährst, sendet ZCoach nur Folgendes an dieses Panel: Position, Geschwindigkeit, Auto, Kraftstoff, Schäden und Beschleunigungen, alle 2 Sekunden."
+
+#: app/templates/rp/player.html
+msgid "Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l'infraction."
+msgstr "Der Betreiber dieses Servers ist für diese Daten verantwortlich. Positionen werden nicht gespeichert; nur Bußgelder behalten den Ort des Verstoßes."
+
+#: app/templates/rp/player.html
+msgid "Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende."
+msgstr "Blitzer, Kraftstoff, Reparaturen und nicht gekaufte Autos werden nach den Tarifen des Servers berechnet. Das Staff-Team kann ein Bußgeld aufheben."
+
+#: app/templates/rp/player.html
+msgid "Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page."
+msgstr "Du kannst jederzeit alle deine Daten herunterladen oder dein RP-Konto löschen, direkt auf dieser Seite."
+
+#: app/templates/rp/player.html
+msgid "J'accepte ces règles"
+msgstr "Ich akzeptiere diese Regeln"
+
+#: app/templates/rp/player.html
+msgid "Langue des messages en jeu"
+msgstr "Sprache der Spielnachrichten"
+
+#: app/templates/rp/player.html
+msgid "Commencer"
+msgstr "Starten"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Solde"
+msgstr "Kontostand"
+
+#: app/templates/rp/player.html
+msgid "Permis"
+msgstr "Führerschein"
+
+#: app/templates/rp/player.html
+msgid "points"
+msgstr "Punkte"
+
+#: app/templates/rp/player.html
+msgid "Amendes à payer"
+msgstr "Offene Bußgelder"
+
+#: app/templates/rp/player.html
+msgid "Missions"
+msgstr "Missionen"
+
+#: app/templates/rp/player.html
+msgid "Disponible"
+msgstr "Verfügbar"
+
+#: app/templates/rp/player.html
+msgid "Les missions arrivent dans ZCoach."
+msgstr "Die Missionen erscheinen in ZCoach."
+
+#: app/templates/rp/player.html
+msgid "Relevé"
+msgstr "Kontoauszug"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Amendes"
+msgstr "Bußgelder"
+
+#: app/templates/rp/player.html
+msgid "Garage et concession"
+msgstr "Garage und Autohaus"
+
+#: app/templates/rp/player.html
+msgid "Lier ZCoach"
+msgstr "ZCoach verknüpfen"
+
+#: app/templates/rp/player.html
+msgid "Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 minutes, une seule fois)."
+msgstr "Füge in ZCoach › RP die Adresse dieses Panels und den Code ein (10 Minuten gültig, nur einmal verwendbar)."
+
+#: app/templates/rp/player.html
+msgid "Afficher un code"
+msgstr "Code anzeigen"
+
+#: app/templates/rp/player.html
+msgid "Discord, virements et données"
+msgstr "Discord, Überweisungen und Daten"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Discord"
+msgstr "Discord"
+
+#: app/templates/rp/player.html
+msgid "Lier Discord"
+msgstr "Discord verknüpfen"
+
+#: app/templates/rp/player.html
+msgid "Envoyer à (nom RP)"
+msgstr "Senden an (RP-Name)"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Montant"
+msgstr "Betrag"
+
+#: app/templates/rp/player.html
+msgid "Virement"
+msgstr "Überweisung"
+
+#: app/templates/rp/player.html
+msgid "Mes données"
+msgstr "Meine Daten"
+
+#: app/templates/rp/player.html
+msgid "Supprimer mon compte RP : tape SUPPRIMER"
+msgstr "Mein RP-Konto löschen: tippe SUPPRIMER"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Rien pour le moment."
+msgstr "Im Moment nichts."
+
+#: app/templates/rp/player.html
+msgid "Payer"
+msgstr "Bezahlen"
+
+#: app/templates/rp/player.html
+msgid "payée"
+msgstr "bezahlt"
+
+#: app/templates/rp/player.html
+msgid "annulée"
+msgstr "aufgehoben"
+
+#: app/templates/rp/player.html
+msgid "Acheter"
+msgstr "Kaufen"
+
+#: app/templates/rp/player.html
+msgid "à toi"
+msgstr "gehört dir"
+
+#: app/templates/rp/player.html
+msgid "vu"
+msgstr "gesehen"
+
+#: app/templates/rp/player.html
+msgid "jamais vu"
+msgstr "nie gesehen"
+
+#: app/templates/rp/player.html
+msgid "Fait."
+msgstr "Erledigt."
+
+#: app/templates/rp/player.html
+msgid "Coche la case pour accepter les règles."
+msgstr "Setz das Häkchen, um die Regeln zu akzeptieren."
+
+#: app/templates/rp/player.html
+msgid "Solde insuffisant."
+msgstr "Kontostand nicht ausreichend."
+
+#: app/templates/rp/player.html
+msgid "Tu l'as déjà."
+msgstr "Du hast es schon."
+
+#: app/templates/rp/player.html
+msgid "Joueur inconnu."
+msgstr "Unbekannter Spieler."
+
+#: app/templates/rp/player.html
+msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
+msgstr "Mehrere Spieler haben diesen Namen: Bitte ihn, seinen RP-Namen zu ändern."
+
+#: app/templates/rp/player.html
+msgid "Montant invalide."
+msgstr "Ungültiger Betrag."
+
+#: app/templates/rp/player.html
+msgid "Pas à toi-même."
+msgstr "Nicht an dich selbst."
+
+#: app/templates/rp/player.html
+msgid "Introuvable."
+msgstr "Nicht gefunden."
+
+#: app/templates/rp/player.html
+msgid "Tape SUPPRIMER pour confirmer."
+msgstr "Tippe SUPPRIMER zur Bestätigung."
+
+#: app/templates/rp/player.html
+msgid "Compte gelé par le staff."
+msgstr "Konto vom Staff gesperrt."
+
+#: app/templates/rp/player.html
+msgid "Trop de demandes, attends un peu."
+msgstr "Zu viele Anfragen, warte kurz."
+
+#: app/templates/rp/player.html
+msgid "Panneau injoignable, réessaie."
+msgstr "Panel nicht erreichbar, versuch es nochmal."
+
+#: app/templates/rp/player.html
+msgid "Plein"
+msgstr "Tanken"
+
+#: app/templates/rp/player.html
+msgid "Réparation"
+msgstr "Reparatur"
+
+#: app/templates/rp/player.html
+msgid "Dépannage"
+msgstr "Abschleppen"
+
+#: app/templates/rp/player.html
+msgid "Amende payée"
+msgstr "Bußgeld bezahlt"
+
+#: app/templates/rp/player.html
+msgid "Mission"
+msgstr "Mission"
+
+#: app/templates/rp/player.html
+msgid "Achat"
+msgstr "Kauf"
+
+#: app/templates/rp/player.html
+msgid "Staff"
+msgstr "Staff"
+
+#: app/templates/rp/player.html
+msgid "Remboursement"
+msgstr "Erstattung"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Radar"
+msgstr "Blitzer"
+
+#: app/templates/rp/player.html
+msgid "Voiture non achetée"
+msgstr "Nicht gekauftes Auto"
+
+#: app/templates/rp/player.html
+msgid "Police"
+msgstr "Polizei"
+
+#: app/services/admin_nav.py app/templates/rp/staff.html
+msgid "Jeu de rôle (RP)"
+msgstr "Rollenspiel (RP)"
+
+#: app/templates/rp/staff.html
+msgid "Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit)."
+msgstr "Geld, Missionen, Blitzer und Live-Karte der RP-Spieler. Die Spieler senden ihre Position über ZCoach (kostenloser RP-Modus)."
+
+#: app/templates/rp/staff.html
+msgid "Module désactivé"
+msgstr "Modul deaktiviert"
+
+#: app/templates/rp/staff.html
+msgid "Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur."
+msgstr "Zum Aktivieren: Einstellungen › Variablen, RP_ENABLED auf true setzen und das Panel neu starten. Die Protokollauswertung (Bot im Spiel, ACE_BOT_STEAM_ID) prüft, ob die Spieler wirklich auf dem Server sind."
+
+#: app/templates/rp/staff.html
+msgid "Sections RP"
+msgstr "RP-Bereiche"
+
+#: app/templates/rp/staff.html
+msgid "Carte"
+msgstr "Karte"
+
+#: app/templates/rp/staff.html
+msgid "Journal"
+msgstr "Protokoll"
+
+#: app/templates/rp/staff.html
+msgid "Zones"
+msgstr "Zonen"
+
+#: app/templates/rp/staff.html
+msgid "Concession"
+msgstr "Autohaus"
+
+#: app/templates/rp/staff.html
+msgid "Barèmes"
+msgstr "Tarife"
+
+#: app/templates/rp/staff.html
+msgid "Carte en direct"
+msgstr "Live-Karte"
+
+#: app/templates/rp/staff.html
+msgid "Présence vérifiée par les journaux"
+msgstr "Anwesenheit anhand der Protokolle geprüft"
+
+#: app/templates/rp/staff.html
+msgid "Ajuster (montant + motif)"
+msgstr "Anpassen (Betrag + Grund)"
+
+#: app/templates/rp/staff.html
+msgid "Quand"
+msgstr "Wann"
+
+#: app/templates/rp/staff.html
+msgid "Motif"
+msgstr "Grund"
+
+#: app/templates/rp/staff.html
+msgid "Transactions"
+msgstr "Transaktionen"
+
+#: app/templates/rp/staff.html
+msgid "Par"
+msgstr "Von"
+
+#: app/templates/rp/staff.html
+msgid "Nouvelle zone"
+msgstr "Neue Zone"
+
+#: app/templates/rp/staff.html
+msgid "Station-service"
+msgstr "Tankstelle"
+
+#: app/templates/rp/staff.html
+msgid "Garage"
+msgstr "Garage"
+
+#: app/templates/rp/staff.html
+msgid "Départ de mission"
+msgstr "Missionsstart"
+
+#: app/templates/rp/staff.html
+msgid "Arrivée de mission"
+msgstr "Missionsziel"
+
+#: app/templates/rp/staff.html
+msgid "Lieu"
+msgstr "Ort"
+
+#: app/templates/rp/staff.html
+msgid "Rayon (m)"
+msgstr "Radius (m)"
+
+#: app/templates/rp/staff.html
+msgid "Limite (radar, km/h)"
+msgstr "Limit (Blitzer, km/h)"
+
+#: app/templates/rp/staff.html
+msgid "Prix au litre (station)"
+msgstr "Preis pro Liter (Tankstelle)"
+
+#: app/templates/rp/staff.html
+msgid "Position d'un joueur en ligne"
+msgstr "Position eines Online-Spielers"
+
+#: app/templates/rp/staff.html
+msgid "Créer la zone"
+msgstr "Zone erstellen"
+
+#: app/templates/rp/staff.html
+msgid "Rayon"
+msgstr "Radius"
+
+#: app/templates/rp/staff.html
+msgid "Importer un pack de zones (JSON)"
+msgstr "Zonenpaket importieren (JSON)"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter ou modifier une voiture"
+msgstr "Auto hinzufügen oder ändern"
+
+#: app/templates/rp/staff.html
+msgid "La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le contrôle « voiture non achetée » est coupé."
+msgstr "Der Schlüssel ist der von ZCoach gesendete Autoname (siehe Karte: Spalte „Auto“ der Online-Spieler). Solange kein Auto zum Verkauf steht, ist die Prüfung „nicht gekauftes Auto“ aus."
+
+#: app/templates/rp/staff.html
+msgid "Clé"
+msgstr "Schlüssel"
+
+#: app/templates/rp/staff.html
+msgid "Prix"
+msgstr "Preis"
+
+#: app/templates/rp/staff.html
+msgid "Classe"
+msgstr "Klasse"
+
+#: app/templates/rp/staff.html
+msgid "En vente"
+msgstr "Zu verkaufen"
+
+#: app/templates/rp/staff.html
+msgid "Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar)."
+msgstr "Blitzer: eine Zeile pro Stufe, „max. Überschreitung; Bußgeld; Punkte“ (Überschreitung über der Toleranz des Blitzers)."
+
+#: app/templates/rp/staff.html
+msgid "Bot Discord"
+msgstr "Discord-Bot"
+
+#: app/templates/rp/staff.html
+msgid "présente"
+msgstr "vorhanden"
+
+#: app/templates/rp/staff.html
+msgid "absente"
+msgstr "fehlt"
+
+#: app/templates/rp/staff.html
+msgid "Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :"
+msgstr "Im Discord-Entwicklerportal in „Interactions Endpoint URL“ einfügen:"
+
+#: app/templates/rp/staff.html
+msgid "Déclarer les commandes /rp"
+msgstr "/rp-Befehle registrieren"
+
+#: app/templates/rp/staff.html
+msgid "Enregistré."
+msgstr "Gespeichert."
+
+#: app/templates/rp/staff.html
+msgid "Geler"
+msgstr "Sperren"
+
+#: app/templates/rp/staff.html
+msgid "Dégeler"
+msgstr "Entsperren"
+
+#: app/templates/rp/staff.html
+msgid "non : bot en jeu absent"
+msgstr "nein: Bot im Spiel fehlt"
+
+#: app/templates/rp/staff.html
+msgid "Refusé :"
+msgstr "Abgelehnt:"
+
+#: app/templates/rp/staff.html
+msgid "Panneau injoignable."
+msgstr "Panel nicht erreichbar."
+
+#: app/templates/rp/staff.html
+msgid "Prix du litre"
+msgstr "Literpreis"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : forfait"
+msgstr "Reparatur: Pauschale"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : par dégât"
+msgstr "Reparatur: pro Schaden"
+
+#: app/templates/rp/staff.html
+msgid "Dépannage hors garage"
+msgstr "Abschleppen außerhalb der Garage"
+
+#: app/templates/rp/staff.html
+msgid "Voiture non achetée : avertissement après (s)"
+msgstr "Nicht gekauftes Auto: Warnung nach (s)"
+
+#: app/templates/rp/staff.html
+msgid "… amende après (s)"
+msgstr "… Bußgeld nach (s)"
+
+#: app/templates/rp/staff.html
+msgid "… montant"
+msgstr "… Betrag"
+
+#: app/templates/rp/staff.html
+msgid "… puis toutes les (s)"
+msgstr "… danach alle (s)"
+
+#: app/templates/rp/staff.html
+msgid "Gains max par heure"
+msgstr "Max. Einnahmen pro Stunde"
+
+#: app/templates/rp/staff.html
+msgid "Points du permis neuf"
+msgstr "Punkte des neuen Führerscheins"
+
+#: app/services/admin_nav.py
+msgid "argent, missions, radars, carte en direct"
+msgstr "Geld, Missionen, Blitzer, Live-Karte"
