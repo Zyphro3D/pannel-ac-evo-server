@@ -1,0 +1,239 @@
+"""État RP en direct (mémoire vive, un seul processus comme le reste du panneau) : une session par joueur qui envoie sa télémétrie.
+
+ingest() fait tourner moteur, règles et métiers sur un lot d'échantillons, applique les effets en base et renvoie l'état du
+« téléphone » (solde, mission, amendes, messages à dire). Les positions ne sont gardées qu'ici, 60 s au plus, pour la carte du staff.
+"""
+
+from __future__ import annotations
+
+import random
+import threading
+import time
+from collections import deque
+
+from app.services.database import db
+
+from . import adapters, economy, missions
+from .engine import PlayerTrack, Zone
+from .models import RpMessage, RpMission, RpPlayer, RpZone, _utcnow
+from .rules import PlayerRules
+
+TRAIL_S = 60.0
+IDLE_S = 90.0
+OFFER_EVERY_S = 20.0
+
+_lock = threading.Lock()
+_sessions: dict[str, "Session"] = {}
+_zones_cache: dict = {"at": 0.0, "zones": []}
+
+
+def zones(refresh: bool = False) -> list[Zone]:
+    if refresh or time.monotonic() - _zones_cache["at"] > 10:
+        rows = RpZone.query.filter_by(enabled=True).all()
+        _zones_cache.update(at=time.monotonic(),
+                            zones=[Zone(r.id, r.kind, r.name, r.x, r.z, r.r, r.params) for r in rows])
+    return _zones_cache["zones"]
+
+
+def invalidate_zones() -> None:
+    _zones_cache["at"] = 0.0
+
+
+class Session:
+    def __init__(self, steam_id: str):
+        self.steam_id = steam_id
+        self.lock = threading.Lock()
+        self.track = PlayerTrack(zones())
+        self.rules = PlayerRules(economy.load_config())
+        self.mission: missions.Mission | None = None
+        self.last_offer = -1e9
+        self.trail: deque = deque()
+        self.seen = time.monotonic()
+        self.owned: set[str] = set()
+        self.owned_at = 0.0
+
+
+def session(steam_id: str) -> Session:
+    with _lock:
+        s = _sessions.get(steam_id)
+        if s is None:
+            s = _sessions[steam_id] = Session(steam_id)
+        return s
+
+
+def drop(steam_id: str) -> None:
+    with _lock:
+        _sessions.pop(steam_id, None)
+
+
+def _mission_from_db(row: RpMission, now: float) -> missions.Mission | None:
+    zs = {z.id: z for z in zones()}
+    a, b = zs.get(row.pickup_id), zs.get(row.dropoff_id)
+    if a is None or b is None:
+        return None
+    m = missions.Mission(row.id, row.kind, a, b, row.reward, row.deadline_s, offered_at=now, state=row.state,
+                         shocks=row.shocks or 0, harsh=row.harsh or 0)
+    if row.state == "active":
+        m.started_at = now  # après un redémarrage du panneau, le délai repart : jamais d'échec injuste
+    return m
+
+
+def ingest(steam_id: str, samples: list[dict]) -> dict:
+    sess = session(steam_id)
+    with sess.lock:
+        sess.seen = time.monotonic()
+        sess.track.set_zones(zones())
+        events: list[dict] = []
+        for s in samples:
+            s = dict(s, car=adapters.car_key(s.get("car")))
+            events += sess.track.feed(s)
+        last = sess.track.last
+        if last is None:
+            return phone(steam_id)
+        now = last["t"]
+        sess.trail.append((time.monotonic(), last["x"], last["z"]))
+        while sess.trail and time.monotonic() - sess.trail[0][0] > TRAIL_S:
+            sess.trail.popleft()
+
+        if time.monotonic() - sess.owned_at > 30:
+            sess.owned, sess.owned_at = economy.owned_keys(steam_id), time.monotonic()
+        enforce = economy.enforce_ownership()
+        zs = {z.id: z for z in sess.track.zones}
+        effects = sess.rules.on_events(events, zs, sess.track.car, sess.owned, enforce, now)
+
+        if sess.mission is None:
+            row = RpMission.query.filter(RpMission.steam_id == steam_id,
+                                         RpMission.state.in_(("offered", "active"))).first()
+            if row:
+                sess.mission = _mission_from_db(row, now)
+        if sess.mission:
+            effects += sess.mission.on_events(events, now)
+
+        p = economy.player(steam_id)
+        for eff in effects:
+            _apply(sess, p, eff, now, enforce)
+        if sess.mission and sess.mission.state not in ("offered", "active"):
+            sess.mission = None
+            sess.last_offer = now  # souffler un peu avant la mission suivante
+        if p and p.available and not p.frozen and sess.mission is None and now - sess.last_offer >= OFFER_EVERY_S:
+            sess.last_offer = now
+            _offer(sess, p, now)
+        db.session.commit()
+    return phone(steam_id)
+
+
+def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bool) -> None:
+    sid, kind = sess.steam_id, eff["kind"]
+    if kind == "fine":
+        f = economy.fine(sid, eff["reason"], eff["amount"], eff.get("points", 0),
+                         detail=str(eff.get("params", {}).get("place") or eff.get("params", {}).get("car") or ""),
+                         x=eff.get("x"), z=eff.get("z"))
+        economy.message(sid, "fine_" + eff["reason"], amount=f.amount, **eff.get("params", {}))
+    elif kind == "debit":
+        economy.post(sid, -eff["amount"], eff["reason"], note=str(eff.get("params", {}).get("place") or ""))
+        economy.message(sid, "debit_" + eff["reason"], amount=eff["amount"], **eff.get("params", {}))
+    elif kind == "message":
+        economy.message(sid, eff["key"], spoken=eff.get("spoken", True), **eff.get("params", {}))
+    elif kind == "cancel_missions" and sess.mission:
+        for e in sess.mission.cancel():
+            _end_row(e["mission"], "cancelled")
+            economy.message(sid, "mission_cancel_" + eff["reason"])
+    elif kind == "mission_started":
+        row = db.session.get(RpMission, eff["mission"])
+        if row:
+            row.state = "active"
+            m = sess.mission
+            key = "mission_start_" + row.kind
+            economy.message(sid, key, to=m.dropoff.name, minutes=max(1, round(m.deadline_s / 60)))
+    elif kind == "mission_done":
+        row = db.session.get(RpMission, eff["mission"])
+        if not sess.rules.owned_ok(sess.track.car, sess.owned, enforce):
+            got = 0
+            economy.message(sid, "unowned_warn", car=sess.track.car)
+        else:
+            got = sess.rules.may_earn(eff["amount"], now)
+        if row:
+            row.paid, row.shocks, row.harsh = got, sess.mission.shocks, sess.mission.harsh
+            _end_row(row.id, "done")
+        if got:
+            economy.post(sid, got, "mission", ref=f"mission #{eff['mission']}")
+            if p:
+                p.xp = (p.xp or 0) + max(1, got // 10)
+            economy.message(sid, "mission_done", amount=got)
+        elif eff["amount"]:
+            economy.message(sid, "mission_capped")
+    elif kind == "mission_failed":
+        _end_row(eff["mission"], "failed")
+        economy.message(sid, "mission_late")
+    elif kind == "mission_expired":
+        _end_row(eff["mission"], "expired")
+
+
+def _end_row(mission_id: int, state: str) -> None:
+    row = db.session.get(RpMission, mission_id)
+    if row:
+        row.state, row.ended_at = state, _utcnow()
+
+
+def _offer(sess: Session, p: RpPlayer, now: float) -> None:
+    planned = None
+    for kind in random.sample(missions.KINDS, len(missions.KINDS)):  # un métier sans zones possibles laisse sa place à l'autre
+        planned = missions.plan(kind, sess.track.zones)
+        if planned:
+            break
+    if planned is None:
+        return
+    a, b, reward, deadline = planned
+    row = RpMission(steam_id=sess.steam_id, kind=kind, pickup_id=a.id, dropoff_id=b.id, reward=reward, deadline_s=deadline)
+    db.session.add(row)
+    db.session.flush()
+    sess.mission = missions.Mission(row.id, kind, a, b, reward, deadline, offered_at=now)
+    economy.message(sess.steam_id, "mission_offer_" + kind, **{"from": a.name, "to": b.name, "reward": reward})
+
+
+def phone(steam_id: str) -> dict:
+    """état du téléphone RP renvoyé à l'agent ; les messages rendus sont marqués comme distribués."""
+    from .models import RpFine
+    p = economy.player(steam_id)
+    msgs = (RpMessage.query.filter_by(steam_id=steam_id, delivered_at=None)
+            .order_by(RpMessage.id).limit(10).all())
+    for m in msgs:
+        m.delivered_at = _utcnow()
+    unpaid = RpFine.query.filter_by(steam_id=steam_id, state="unpaid").all()
+    sess = _sessions.get(steam_id)
+    mission = None
+    if sess and sess.mission:
+        m = sess.mission
+        mission = dict(kind=m.kind, state=m.state, pickup=m.pickup.name, dropoff=m.dropoff.name, reward=m.reward,
+                       pickup_xz=[m.pickup.x, m.pickup.z], dropoff_xz=[m.dropoff.x, m.dropoff.z])
+        if m.state == "active" and sess.track.last:
+            mission["remaining_s"] = max(0, round(m.deadline_s - (sess.track.last["t"] - m.started_at)))
+    db.session.commit()
+    return dict(
+        ok=True,
+        currency=economy.currency(),
+        balance=p.balance if p else 0,
+        points=p.points if p else 0,
+        available=bool(p and p.available),
+        fines=dict(count=len(unpaid), total=sum(f.amount for f in unpaid)),
+        mission=mission,
+        messages=[dict(id=m.id, text=m.text, spoken=m.spoken) for m in msgs],
+    )
+
+
+def live_players() -> list[dict]:
+    """joueurs RP vus récemment (carte du staff) ; les sessions inactives sont oubliées ici."""
+    out, now = [], time.monotonic()
+    with _lock:
+        for sid, s in list(_sessions.items()):
+            if now - s.seen > IDLE_S:
+                del _sessions[sid]
+                continue
+            if s.track.last:
+                out.append(dict(steam_id=sid, x=s.track.last["x"], z=s.track.last["z"], speed=round(s.track.last["speed"]),
+                                car=s.track.car, trail=[[round(x, 1), round(z, 1)] for _, x, z in s.trail],
+                                mission=s.mission.kind if s.mission else None))
+    names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_([o["steam_id"] for o in out])).all()} if out else {}
+    for o in out:
+        o["name"] = names.get(o["steam_id"], "?")
+    return out

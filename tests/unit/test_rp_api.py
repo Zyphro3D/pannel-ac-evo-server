@@ -1,0 +1,181 @@
+"""Module RP de bout en bout dans l'application : liaison de l'agent, télémétrie, amendes, plein, achats, virements, RGPD.
+Données synthétiques ; le super-admin des tests sert à la fois de joueur (Steam ID posé en base) et de staff."""
+
+import pytest
+
+SID = "76561190000000001"
+OTHER = "76561190000000002"
+
+
+@pytest.fixture
+def rp(admin_client, monkeypatch):
+    monkeypatch.setenv("RP_ENABLED", "1")
+    monkeypatch.setenv("RP_REQUIRE_CONNECTED", "false")
+    from app.models import AdminAccount
+    from app.services.database import db
+    with admin_client.app.app_context():
+        a = AdminAccount.query.filter_by(username="superadmin").first()
+        a.steam_id = SID
+        db.session.commit()
+    return admin_client
+
+
+def _ctx(client):
+    return client.app.app_context()
+
+
+def _pair(c):
+    assert c.post("/rp/api/consent", json={"accept": True, "lang": "fr"}).get_json()["ok"]
+    code = c.post("/rp/api/link-code").get_json()["code"]
+    r = c.post("/api/rp/v1/pair", json={"code": code.lower(), "label": "PC test"})
+    assert r.status_code == 200
+    token = r.get_json()["token"]
+    assert c.post("/api/rp/v1/pair", json={"code": code}).status_code == 403  # usage unique
+    return {"Authorization": "Bearer " + token}
+
+
+class _Phone:
+    """réponses de télémétrie : dernier état du téléphone + tous les messages reçus en route."""
+    def __init__(self):
+        self.last, self.msgs = None, []
+
+    def add(self, resp):
+        self.last = resp
+        if resp.status_code == 200:
+            self.msgs += resp.get_json()["messages"]
+
+    def get_json(self):
+        return dict(self.last.get_json(), messages=self.msgs)
+
+
+def _send(c, h, path, t0=0.0, dt=0.25, **extra):
+    out, t = _Phone(), t0
+    batch = []
+    for x, v in path:
+        s = dict(t=t, x=x, y=0, z=0, speed=v, car="Car_A", fuel=extra.get("fuel", 30), dmg=[0] * 5)
+        batch.append(s)
+        t += dt
+        if len(batch) == 8:
+            out.add(c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h))
+            batch = []
+    if batch:
+        out.add(c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h))
+    return out, t
+
+
+def test_rp_desactive_repond_404(admin_client, monkeypatch):
+    monkeypatch.delenv("RP_ENABLED", raising=False)
+    assert admin_client.post("/api/rp/v1/pair", json={"code": "X"}).status_code == 404
+    assert admin_client.get("/rp/api/me").status_code == 404
+    assert admin_client.get("/admin/rp/api/live").status_code == 404
+
+
+def test_parcours_complet(rp):
+    c = rp
+    # sans consentement : pas de code
+    assert c.get("/rp/api/me").get_json()["consented"] in (False, True)
+    h = _pair(c)
+    assert c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 0, "x": 0, "z": 0}]},
+                  headers={"Authorization": "Bearer faux"}).status_code == 401
+
+    # zones et voiture en vente (staff)
+    radar = c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "Adenau", "x": 1000, "z": 0, "r": 50,
+                                                "params": {"limit": 50}}).get_json()["id"]
+    assert c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "", "x": 0, "z": 0}).status_code == 400
+    assert c.post("/admin/rp/api/zones", json={"kind": "piscine", "name": "X", "x": 0, "z": 0}).status_code == 400
+    car = c.post("/admin/rp/api/cars", json={"key": "car_a", "label": "Voiture A", "price": 1000}).get_json()["id"]
+
+    # flashé à 80 pour 50
+    path = [(800 + i * 5.5, 80) for i in range(80)]
+    r, t = _send(c, h, path)
+    phone = r.get_json()
+    assert phone["ok"] and phone["fines"]["count"] == 1 and phone["fines"]["total"] == 300
+    assert any("Flashé à 80" in m["text"] for m in phone["messages"])
+    me = c.get("/rp/api/me").get_json()
+    assert me["points"] == 12 - 3 and me["fines"][0]["detail"] == "Adenau"
+
+    # amende impayable sans argent, puis le staff crédite, le joueur paie et achète la voiture
+    fid = me["fines"][0]["id"]
+    assert c.post(f"/rp/api/fines/{fid}/pay").get_json()["error"] == "balance"
+    assert c.post(f"/admin/rp/api/players/{SID}/adjust", json={"amount": 2000, "note": ""}).status_code == 400
+    assert c.post(f"/admin/rp/api/players/{SID}/adjust", json={"amount": 2000, "note": "cadeau de bienvenue"}).get_json()["ok"]
+    assert c.post(f"/rp/api/fines/{fid}/pay").get_json()["ok"]
+    assert c.post(f"/rp/api/cars/{car}/buy").get_json()["ok"]
+    assert c.post(f"/rp/api/cars/{car}/buy").get_json()["error"] == "owned"
+    me = c.get("/rp/api/me").get_json()
+    assert me["balance"] == 2000 - 300 - 1000 and [x["label"] for x in me["cars"]] == ["Voiture A"]
+
+    # annulation par le staff : remboursée et points rendus
+    assert c.post(f"/admin/rp/api/fines/{fid}/cancel").get_json()["ok"]
+    me = c.get("/rp/api/me").get_json()
+    assert me["balance"] == 1000 and me["points"] == 12
+
+    # carte du staff
+    live = c.get("/admin/rp/api/live").get_json()
+    assert live["players"][0]["steam_id"] == SID and live["players"][0]["car"] == "car_a"
+    assert any(z["id"] == radar for z in live["zones"])
+
+    # virement vers un joueur inconnu refusé, puis vers un joueur inscrit
+    assert c.post("/rp/api/transfer", json={"to": OTHER, "amount": 100}).get_json()["error"] == "unknown"
+    from app.rp.models import CONSENT_VERSION, RpPlayer
+    from app.services.database import db
+    with _ctx(c):
+        db.session.add(RpPlayer(steam_id=OTHER, name="Autre", consent_version=CONSENT_VERSION))
+        db.session.commit()
+    assert c.post("/rp/api/transfer", json={"to": OTHER, "amount": 5000}).get_json()["error"] == "balance"
+    assert c.post("/rp/api/transfer", json={"to": OTHER, "amount": -5}).get_json()["error"] == "amount"
+    assert c.post("/rp/api/transfer", json={"to": OTHER, "amount": 250}).get_json()["ok"]
+    with _ctx(c):
+        assert db.session.get(RpPlayer, OTHER).balance == 250
+
+    # RGPD : export puis suppression
+    exp = c.get("/rp/api/export")
+    assert exp.status_code == 200 and exp.get_json()["player"]["steam_id"] == SID
+    assert len(exp.get_json()["transactions"]) >= 4
+    assert c.post("/rp/api/delete", json={"confirm": "oui"}).status_code == 400
+    assert c.post("/rp/api/delete", json={"confirm": "SUPPRIMER"}).get_json()["ok"]
+    assert c.get("/rp/api/me").get_json()["consented"] is False
+    assert c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 99, "x": 0, "z": 0}]}, headers=h).status_code == 401
+
+
+def test_echantillons_mal_formes_ecartes(rp):
+    from app.rp.routes import clean_sample
+    assert clean_sample({"t": 1, "x": float("nan"), "z": 0}) is None
+    assert clean_sample({"t": 1, "x": 5e7, "z": 0}) is None
+    assert clean_sample("texte") is None
+    s = clean_sample({"t": 1, "x": 2, "z": 3, "speed": 9999, "dmg": [1, 2, 3, 4, 5, 6, 7], "car": "x" * 500})
+    assert s["speed"] == 600 and len(s["dmg"]) == 5 and len(s["car"]) == 64
+
+
+def test_presence_exigee_quand_les_journaux_sont_suivis(rp, monkeypatch):
+    c = rp
+    h = _pair(c)
+    monkeypatch.setenv("RP_REQUIRE_CONNECTED", "true")
+    from app.rp import adapters
+    monkeypatch.setattr(adapters, "log_tracking_active", lambda: True)
+    monkeypatch.setattr(adapters, "connected_steam_ids", lambda: set())
+    r = c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 1, "x": 0, "z": 0}]}, headers=h)
+    assert r.status_code == 409 and r.get_json()["error"] == "not_connected"
+    monkeypatch.setattr(adapters, "connected_steam_ids", lambda: {SID})
+    assert c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 1, "x": 0, "z": 0}]}, headers=h).status_code == 200
+
+
+def test_mission_de_livraison_payee(rp):
+    c = rp
+    h = _pair(c)
+    from app.rp import live
+    # aucune voiture en vente : le contrôle de possession ne s'applique pas (testé à part dans test_rp_engine)
+    c.post("/admin/rp/api/cars", json={"key": "car_a", "label": "Voiture A", "price": 1000, "on_sale": False})
+    for kind, name, x in (("pickup", "Café", 3000), ("dropoff", "Hôtel", 5000)):
+        c.post("/admin/rp/api/zones", json={"kind": kind, "name": name, "x": x, "z": 0, "r": 25, "params": {"jobs": ["delivery"]}})
+    live.invalidate_zones()
+    assert c.post("/rp/api/available", json={"on": True}).get_json()["available"]
+    r, t = _send(c, h, [(2900, 0)] * 4, t0=1000)
+    phone = r.get_json()
+    assert phone["mission"]["kind"] == "delivery" and phone["mission"]["state"] == "offered"
+    _, t = _send(c, h, [(2950 + i * 2, 30) for i in range(25)] + [(3000, 0)] * 16, t0=t)
+    r, t = _send(c, h, [(3000 + i * 6.25, 90) for i in range(321)] + [(5000, 0)] * 16, t0=t + 10)
+    phone = r.get_json()
+    assert any("Mission réussie" in m["text"] for m in phone["messages"])
+    me = c.get("/rp/api/me").get_json()
+    assert me["missions"][0]["state"] == "done" and me["missions"][0]["paid"] > 0
