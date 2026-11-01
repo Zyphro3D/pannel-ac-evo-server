@@ -37,6 +37,12 @@ COMMANDS = [{
         {"type": 1, "name": "payer", "description": "Envoyer de l'argent à un joueur", "options": [
             {"type": 6, "name": "joueur", "description": "Le joueur à payer", "required": True},
             {"type": 4, "name": "montant", "description": "Montant", "required": True, "min_value": 1}]},
+        {"type": 1, "name": "amende", "description": "Police : amende à un joueur à côté de toi", "options": [
+            {"type": 6, "name": "joueur", "description": "Le joueur", "required": True},
+            {"type": 4, "name": "montant", "description": "Montant", "required": True, "min_value": 1},
+            {"type": 3, "name": "motif", "description": "Motif", "required": True, "max_length": 80}]},
+        {"type": 1, "name": "poursuite", "description": "Police : lancer une poursuite", "options": [
+            {"type": 6, "name": "joueur", "description": "Le joueur", "required": True}]},
         {"type": 1, "name": "lier", "description": "Lier Discord à ton compte RP (code de la page RP du panneau)", "options": [
             {"type": 3, "name": "code", "description": "Code à 8 caractères", "required": True, "max_length": 16}]},
     ],
@@ -50,7 +56,9 @@ T = {
                no_cars="Aucune voiture.", no_missions="Aucune mission.", mission="{kind} · {state} · {paid} {cur}",
                paid="Paiement envoyé : {amount} {cur} à {name}.", pay_err="Paiement refusé : {why}.",
                why=dict(self="pas à toi-même", amount="montant invalide", unknown="ce joueur n'a pas de compte RP",
-                        balance="solde insuffisant", frozen="compte gelé"), unknown="Commande inconnue.",
+                        balance="solde insuffisant", frozen="compte gelé", not_police="réservé à la police",
+                        far="vous n'êtes pas côte à côte en jeu", busy="déjà poursuivi"), unknown="Commande inconnue.",
+               police_ok="Fait.", police_err="Refusé : {why}.",
                busy="Trop de commandes, attends une minute."),
     "en": dict(unlinked="Your Discord isn't linked. Open the RP page of the panel, « Link Discord », then `/rp lier <code>`.",
                linked="Discord linked to {name}'s RP account.", bad_code="Unknown or expired code.",
@@ -59,7 +67,9 @@ T = {
                no_cars="No cars.", no_missions="No missions.", mission="{kind} · {state} · {paid} {cur}",
                paid="Payment sent: {amount} {cur} to {name}.", pay_err="Payment refused: {why}.",
                why=dict(self="not to yourself", amount="invalid amount", unknown="this player has no RP account",
-                        balance="not enough money", frozen="account frozen"), unknown="Unknown command.",
+                        balance="not enough money", frozen="account frozen", not_police="police only",
+                        far="you are not next to each other in game", busy="already being chased"), unknown="Unknown command.",
+               police_ok="Done.", police_err="Refused: {why}.",
                busy="Too many commands, wait a minute."),
 }
 
@@ -185,6 +195,21 @@ def handle(payload: dict) -> dict:
         if res == "ok":
             return _reply(t["paid"].format(amount=amount, cur=cur, name=target.name))
         return _reply(t["pay_err"].format(why=t["why"].get(res, res)))
+    if name in ("amende", "poursuite"):
+        from . import police
+        target = RpPlayer.query.filter_by(discord_id=str(opts.get("joueur") or "")).first()
+        if target is None:
+            res = "unknown"
+        elif name == "amende":
+            try:
+                amount = int(opts.get("montant"))
+            except (TypeError, ValueError, OverflowError):
+                amount = 0
+            res = police.give_fine(p.steam_id, target.steam_id, amount, str(opts.get("motif") or ""))
+        else:
+            res = police.start_chase(p.steam_id, target.steam_id)
+        db.session.commit()
+        return _reply(t["police_ok"] if res == "ok" else t["police_err"].format(why=t["why"].get(res, res)))
     return _reply(t["unknown"])
 
 

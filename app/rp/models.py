@@ -31,6 +31,7 @@ class RpPlayer(db.Model):
     points          = db.Column(db.Integer,    default=12, nullable=False)   # points de permis
     frozen          = db.Column(db.Boolean,    default=False, nullable=False)
     available       = db.Column(db.Boolean,    default=False, nullable=False)  # disponible pour une mission
+    role            = db.Column(db.String(12), nullable=True)                   # None ou « police » (donné par le staff)
     discord_id      = db.Column(db.String(32), unique=True, nullable=True)
     created_at      = db.Column(db.DateTime,   default=_utcnow)
 
@@ -119,7 +120,7 @@ class RpZone(db.Model):
     params_json = db.Column(db.Text, default="{}")
     enabled    = db.Column(db.Boolean, default=True, nullable=False)
 
-    KINDS = ("station", "radar", "garage", "dealer", "pickup", "dropoff", "landmark")
+    KINDS = ("station", "radar", "garage", "dealer", "pickup", "dropoff", "landmark", "toll")
 
     @property
     def params(self) -> dict:
@@ -184,3 +185,15 @@ class RpTombstone(db.Model):
     balance    = db.Column(db.Integer, nullable=False, default=0)
     frozen     = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, default=_utcnow)
+
+
+class RpStamp(db.Model):
+    """passeport Eifel : un tampon par lieu (zone « landmark ») où le joueur s'est arrêté."""
+    __tablename__ = "rp_stamp"
+
+    id       = db.Column(db.Integer, primary_key=True)
+    steam_id = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
+    zone_id  = db.Column(db.Integer, db.ForeignKey("rp_zone.id"), nullable=False)
+    at       = db.Column(db.DateTime, default=_utcnow)
+
+    __table_args__ = (db.UniqueConstraint("steam_id", "zone_id"),)

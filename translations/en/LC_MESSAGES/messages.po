@@ -7232,3 +7232,11 @@ msgstr "money, missions, speed cameras, live map"
 #: app/templates/rp/staff.html
 msgid "à payer"
 msgstr "unpaid"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Toll"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Price (station: per litre, toll: per pass)"

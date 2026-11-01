@@ -45,14 +45,14 @@
     <div class="card rp-card"><h2>{{ _('Nouvelle zone') }}</h2>
       <form class="rp-form" id="rp-zone-form">
         <label for="rz-kind">{{ _('Type') }}<select id="rz-kind" class="form-control">
-          {% for k, l in [('radar', _('Radar')), ('station', _('Station-service')), ('garage', _('Garage')), ('dealer', _('Concession')), ('pickup', _('Départ de mission')), ('dropoff', _('Arrivée de mission')), ('landmark', _('Lieu'))] %}<option value="{{ k }}">{{ l }}</option>{% endfor %}
+          {% for k, l in [('radar', _('Radar')), ('station', _('Station-service')), ('garage', _('Garage')), ('dealer', _('Concession')), ('pickup', _('Départ de mission')), ('dropoff', _('Arrivée de mission')), ('landmark', _('Lieu')), ('toll', _('Péage'))] %}<option value="{{ k }}">{{ l }}</option>{% endfor %}
         </select></label>
         <label for="rz-name">{{ _('Nom') }}<input id="rz-name" class="form-control" required maxlength="60"></label>
         <label for="rz-x">X<input id="rz-x" class="form-control" type="number" step="0.1" required></label>
         <label for="rz-z">Z<input id="rz-z" class="form-control" type="number" step="0.1" required></label>
         <label for="rz-r">{{ _('Rayon (m)') }}<input id="rz-r" class="form-control" type="number" min="2" max="2000" value="30" required></label>
         <label for="rz-limit">{{ _('Limite (radar, km/h)') }}<input id="rz-limit" class="form-control" type="number" min="0" max="400"></label>
-        <label for="rz-price">{{ _('Prix au litre (station)') }}<input id="rz-price" class="form-control" type="number" min="0" step="0.1"></label>
+        <label for="rz-price">{{ _('Prix (station : au litre, péage : par passage)') }}<input id="rz-price" class="form-control" type="number" min="0" step="0.1"></label>
         <label for="rz-from">{{ _('Position d\'un joueur en ligne') }}<select id="rz-from" class="form-control"><option value="">—</option></select></label>
         <button type="submit" class="btn btn-primary">{{ _('Créer la zone') }}</button>
       </form>
@@ -106,7 +106,7 @@
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement')},
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
   'zkinds': {'radar': _('Radar'), 'station': _('Station-service'), 'garage': _('Garage'), 'dealer': _('Concession'),
-             'pickup': _('Départ de mission'), 'dropoff': _('Arrivée de mission'), 'landmark': _('Lieu')},
+             'pickup': _('Départ de mission'), 'dropoff': _('Arrivée de mission'), 'landmark': _('Lieu'), 'toll': _('Péage')},
   'states': {'unpaid': _('à payer'), 'paid': _('payée'), 'cancelled': _('annulée')},
   'adjust': _('Valider'), 'amount': _('Montant'), 'reason': _('Motif'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'yes': _('oui'), 'no': _('non'),
   'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),

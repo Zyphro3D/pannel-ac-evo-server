@@ -7294,3 +7294,11 @@ msgstr "soldi, missioni, autovelox, mappa in diretta"
 #: app/templates/rp/staff.html
 msgid "à payer"
 msgstr "da pagare"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Pedaggio"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"

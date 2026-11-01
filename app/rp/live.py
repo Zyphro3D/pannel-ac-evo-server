@@ -136,6 +136,12 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
             effects += sess.mission.on_events(events, now)
 
         p = economy.player(steam_id)
+        if p is not None and not p.frozen:
+            for e in events:  # passeport Eifel : s'arrêter à un lieu donne un tampon
+                if e["type"] == "stop" and zs.get(e["zone"]) is not None and zs[e["zone"]].kind == "landmark":
+                    economy.stamp(steam_id, zs[e["zone"]])
+        from . import police
+        police.tick(steam_id)
         if p is not None and p.frozen and sess.mission is not None:
             for e in sess.mission.cancel():  # compte gelé par le staff : aucune mission ne va au bout
                 _end_row(e["mission"], "cancelled")

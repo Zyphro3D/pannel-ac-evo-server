@@ -7177,3 +7177,11 @@ msgstr "argent, missions, radars, carte en direct"
 #: app/templates/rp/staff.html
 msgid "à payer"
 msgstr "à payer"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Péage"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Prix (station : au litre, péage : par passage)"

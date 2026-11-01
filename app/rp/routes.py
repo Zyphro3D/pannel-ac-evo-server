@@ -22,7 +22,7 @@ from app.services.database import db
 from app.utils import admin_required_json
 
 from . import adapters, economy, enabled, live
-from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPlayer, RpZone, _utcnow, token_hash)
+from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPlayer, RpStamp, RpZone, _utcnow, token_hash)
 
 rp_api_bp = Blueprint("rp_api", __name__, url_prefix="/api/rp/v1")
 rp_player_bp = Blueprint("rp_player", __name__, url_prefix="/rp/api")
@@ -332,6 +332,47 @@ def transfer(sid, p):
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
+def _target(data: dict) -> str | None:
+    """joueur visé par son nom RP (jamais par Steam ID côté joueurs)."""
+    found = RpPlayer.query.filter(RpPlayer.name == str(data.get("to_name") or "").strip()[:50]).all()
+    return found[0].steam_id if len(found) == 1 else None
+
+
+@rp_player_bp.route("/police/fine", methods=["POST"])
+@limiter.limit("30 per hour")
+@_require_enabled
+@_player_required
+@_consented
+def police_fine(sid, p):
+    from . import police
+    data = _json()
+    to = _target(data)
+    if not to:
+        return _err("unknown")
+    try:
+        amount = int(data.get("amount"))
+    except (TypeError, ValueError, OverflowError):
+        return _err("amount")
+    res = police.give_fine(sid, to, amount, str(data.get("why") or ""))
+    db.session.commit()
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
+@rp_player_bp.route("/police/chase", methods=["POST"])
+@limiter.limit("30 per hour")
+@_require_enabled
+@_player_required
+@_consented
+def police_chase(sid, p):
+    from . import police
+    to = _target(_json())
+    if not to:
+        return _err("unknown")
+    res = police.start_chase(sid, to)
+    db.session.commit()
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
 @rp_player_bp.route("/me", methods=["GET"])
 @_require_enabled
 @_player_required
@@ -346,7 +387,9 @@ def me(sid):
             .filter(RpOwnership.steam_id == sid).all())
     return jsonify(
         ok=True, consented=True, name=p.name, balance=p.balance, currency=economy.currency(), points=p.points, xp=p.xp,
-        available=p.available, frozen=p.frozen,
+        available=p.available, frozen=p.frozen, role=p.role,
+        stamps=dict(count=RpStamp.query.filter_by(steam_id=sid).count(),
+                    total=RpZone.query.filter_by(kind="landmark", enabled=True).count()),
         cars=[dict(id=c.id, label=c.label, klass=c.klass) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],
@@ -433,7 +476,7 @@ def _clean_params(kind: str, params) -> dict | None:
     if not isinstance(params, dict):
         return None
     out = {}
-    for k in ("limit", "tolerance", "price"):
+    for k in ("limit", "tolerance", "price"):  # price : station (au litre) ou péage (par passage)
         if k in params and params[k] not in (None, ""):
             v = params[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000:
@@ -559,7 +602,7 @@ def staff_config():
 def staff_players():
     rows = RpPlayer.query.order_by(RpPlayer.name).all()
     return jsonify(ok=True, players=[dict(steam_id=p.steam_id, name=p.name, balance=p.balance, points=p.points, xp=p.xp,
-                                          frozen=p.frozen, consented=p.consented()) for p in rows])
+                                          frozen=p.frozen, role=p.role, consented=p.consented()) for p in rows])
 
 
 @rp_staff_bp.route("/players/<steam_id>/adjust", methods=["POST"])
@@ -582,6 +625,22 @@ def staff_adjust(steam_id):
     economy.post(steam_id, amount, "staff", note=note, actor=_actor())
     db.session.commit()
     return jsonify(ok=True)
+
+
+@rp_staff_bp.route("/players/<steam_id>/role", methods=["POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_role(steam_id):
+    p = economy.player(steam_id)
+    if p is None:
+        return _err("not_found", 404)
+    role = _json().get("role")
+    if role not in (None, "", "police"):
+        return _err("role")
+    p.role = role or None
+    db.session.commit()
+    return jsonify(ok=True, role=p.role)
 
 
 @rp_staff_bp.route("/players/<steam_id>/freeze", methods=["POST"])

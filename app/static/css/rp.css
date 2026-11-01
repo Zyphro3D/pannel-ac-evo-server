@@ -31,6 +31,7 @@
 .rp-map .z-station{fill:color-mix(in srgb,#c98a1b 15%,transparent);stroke:#c98a1b} .rp-map .t-station{fill:#c98a1b}
 .rp-map .z-garage,.rp-map .z-dealer{fill:color-mix(in srgb,var(--blue) 15%,transparent);stroke:var(--blue)} .rp-map .t-garage,.rp-map .t-dealer{fill:var(--blue)}
 .rp-map .z-pickup,.rp-map .z-dropoff{fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:var(--green)} .rp-map .t-pickup,.rp-map .t-dropoff{fill:var(--green)}
+.rp-map .z-toll{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent);stroke-dasharray:6 3} .rp-map .t-toll{fill:var(--accent)}
 .rp-map .z-landmark{fill:none;stroke:var(--dim);stroke-dasharray:4 4} .rp-map .t-landmark{fill:var(--dim)}
 .rp-map .trail{fill:none;stroke:var(--text);stroke-opacity:.35}
 .rp-map .car{fill:var(--text)} .rp-map .t-car{fill:var(--text)}

@@ -18,6 +18,11 @@ DEFAULTS = {
     "unowned_repeat_s": 3600,        # … et de nouveau toutes les heures
     "earn_cap_hour": 5000,           # gains plafonnés par heure glissante (anti-abus)
     "licence_points": 12,
+    "toll_price": 25,                # péage (zone « toll ») si la zone ne fixe pas son prix
+    "stamp_reward": 50,              # passeport Eifel : prime par nouveau tampon…
+    "passport_bonus": 1000,          # … et bonus quand tous les lieux sont tamponnés
+    "police_fine_max": 1000,         # amende maximale qu'un policier peut donner
+    "police_range_m": 50,            # le policier doit être à moins de… du joueur
 }
 
 
@@ -80,6 +85,12 @@ class PlayerRules:
                     out.append(dict(kind="cancel_missions", reason="reset"))
             elif kind == "jump":
                 out.append(dict(kind="cancel_missions", reason="jump"))
+            elif kind == "zone_enter":
+                zn = zones.get(e["zone"])
+                if zn and zn.kind == "toll":
+                    price = int((zn.params.get("price") if zn.params.get("price") is not None else None) or cfg["toll_price"])
+                    if price > 0:
+                        out.append(dict(kind="debit", amount=price, reason="toll", params=dict(place=zn.name)))
         out += self._ownership(car, owned, enforce_ownership, now)
         return out
 

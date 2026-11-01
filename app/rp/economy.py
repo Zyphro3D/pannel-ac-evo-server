@@ -226,7 +226,8 @@ def delete_player(steam_id: str) -> None:
             t = db.session.get(RpTombstone, key) or RpTombstone(key=key)
             t.points, t.balance, t.frozen = p.points, min(0, p.balance - unpaid), p.frozen
             db.session.add(t)
-    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode):
+    from .models import RpStamp
+    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp):
         model.query.filter_by(steam_id=steam_id).delete()
     if p:
         db.session.delete(p)
@@ -252,3 +253,22 @@ def export_player(steam_id: str) -> dict:
         "cars": rows(RpOwnership, "car_id", "bought_at", "paid"),
         "messages": rows(RpMessage, "id", "text", "created_at", "delivered_at"),
     }
+
+
+def stamp(steam_id: str, zone) -> bool:
+    """passeport Eifel : premier arrêt à ce lieu = tampon + prime ; tous les lieux = bonus. Vrai si nouveau tampon."""
+    from .models import RpStamp, RpZone
+    if RpStamp.query.filter_by(steam_id=steam_id, zone_id=zone.id).first():
+        return False
+    db.session.add(RpStamp(steam_id=steam_id, zone_id=zone.id))
+    db.session.flush()
+    cfg = load_config()
+    total = RpZone.query.filter_by(kind="landmark", enabled=True).count()
+    count = RpStamp.query.filter_by(steam_id=steam_id).count()
+    if cfg["stamp_reward"]:
+        post(steam_id, int(cfg["stamp_reward"]), "stamp", ref=zone.name[:40])
+    message(steam_id, "stamp", place=zone.name, count=count, total=total)
+    if total and count >= total and cfg["passport_bonus"]:
+        post(steam_id, int(cfg["passport_bonus"]), "stamp", ref="passeport complet")
+        message(steam_id, "passport_done", amount=int(cfg["passport_bonus"]))
+    return True

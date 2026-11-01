@@ -7334,3 +7334,11 @@ msgstr "dinero, misiones, radares, mapa en directo"
 #: app/templates/rp/staff.html
 msgid "à payer"
 msgstr "por pagar"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Peaje"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Precio (gasolinera: por litro, peaje: por paso)"

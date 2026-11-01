@@ -7297,3 +7297,11 @@ msgstr "Geld, Missionen, Blitzer, Live-Karte"
 #: app/templates/rp/staff.html
 msgid "à payer"
 msgstr "offen"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Maut"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Preis (Tankstelle: pro Liter, Maut: pro Durchfahrt)"
