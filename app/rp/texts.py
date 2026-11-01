@@ -1,0 +1,54 @@
+"""Textes RP envoyés au joueur (tablette, voix, Discord) : français et anglais, choisis par la langue du compte RP.
+
+Phrases courtes, dites à voix haute par ZCoach pendant que le joueur conduit : une information par phrase.
+"""
+
+TEXTS = {
+    "fr": {
+        "fine_speeding": "Flashé à {speed} au lieu de {limit}. Amende de {amount} {cur}.",
+        "fine_unowned": "Cette voiture n'est pas à toi. Amende de {amount} {cur}.",
+        "unowned_warn": "Cette voiture n'est pas à toi. Pas de gains tant que tu la conduis.",
+        "debit_fuel": "Plein de {litres} litres : {amount} {cur}.",
+        "debit_repair": "Réparation : {amount} {cur}.",
+        "debit_tow": "Dépannage facturé : {amount} {cur}.",
+        "mission_cancel_jump": "Mission annulée : saut de position.",
+        "mission_cancel_reset": "Mission annulée : voiture remise à neuf hors du garage.",
+        "mission_offer_delivery": "Livraison disponible : de {from} à {to}, {reward} {cur}.",
+        "mission_offer_taxi": "Course de taxi : client à {from}, direction {to}.",
+        "mission_start_delivery": "Colis chargé. Direction {to}, tu as {minutes} minutes.",
+        "mission_start_taxi": "Client à bord. Direction {to}.",
+        "mission_done": "Mission réussie : {amount} {cur}.",
+        "mission_late": "Trop tard. Mission ratée.",
+        "mission_capped": "Plafond de gains atteint pour cette heure.",
+        "payment_in": "Paiement reçu de {who} : {amount} {cur}.",
+        "low_balance": "Solde insuffisant.",
+    },
+    "en": {
+        "fine_speeding": "Caught at {speed} in a {limit} zone. Fine: {amount} {cur}.",
+        "fine_unowned": "This car isn't yours. Fine: {amount} {cur}.",
+        "unowned_warn": "This car isn't yours. No earnings while you drive it.",
+        "debit_fuel": "{litres} litres of fuel: {amount} {cur}.",
+        "debit_repair": "Repair: {amount} {cur}.",
+        "debit_tow": "Tow truck charged: {amount} {cur}.",
+        "mission_cancel_jump": "Mission cancelled: position jump.",
+        "mission_cancel_reset": "Mission cancelled: car reset outside a garage.",
+        "mission_offer_delivery": "Delivery available: {from} to {to}, {reward} {cur}.",
+        "mission_offer_taxi": "Taxi ride: customer at {from}, going to {to}.",
+        "mission_start_delivery": "Parcel loaded. Head to {to}, you have {minutes} minutes.",
+        "mission_start_taxi": "Customer on board. Head to {to}.",
+        "mission_done": "Mission complete: {amount} {cur}.",
+        "mission_late": "Too late. Mission failed.",
+        "mission_capped": "Earnings cap reached for this hour.",
+        "payment_in": "Payment from {who}: {amount} {cur}.",
+        "low_balance": "Not enough money.",
+    },
+}
+
+
+def render(key: str, lang: str = "fr", **params) -> str:
+    table = TEXTS.get(lang) or TEXTS["fr"]
+    text = table.get(key) or TEXTS["fr"].get(key) or key
+    try:
+        return text.format(**params)
+    except (KeyError, IndexError):
+        return text

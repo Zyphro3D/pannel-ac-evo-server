@@ -1,0 +1,113 @@
+"""Règles RP : événements du moteur → effets à appliquer (amende, débit, message, annulation de mission).
+
+Pur : l'application en base (grand livre, amendes, boîte de réception) se fait dans economy.py.
+Les montants sont des entiers dans la monnaie du serveur ; les barèmes viennent de la configuration du propriétaire (DEFAULTS sinon).
+"""
+
+from __future__ import annotations
+
+DEFAULTS = {
+    "fuel_price": 2,                 # par litre
+    "repair_base": 100,              # remise à neuf au garage : forfait…
+    "repair_per_damage": 2000,       # … + somme des dégâts (0 à 5) × ce prix
+    "tow_fee": 300,                  # remise à neuf hors garage (réapparition, menu) : dépannage facturé
+    "speeding": [[20, 90, 1], [50, 300, 3], [9999, 900, 6]],  # [dépassement max km/h, amende, points]
+    "unowned_grace_s": 120,          # voiture qui n'est pas au joueur : avertissement après…
+    "unowned_fine_s": 600,           # … puis amende après…
+    "unowned_fine": 500,
+    "unowned_repeat_s": 3600,        # … et de nouveau toutes les heures
+    "earn_cap_hour": 5000,           # gains plafonnés par heure glissante (anti-abus)
+    "licence_points": 12,
+}
+
+
+def config(overrides: dict | None = None) -> dict:
+    c = dict(DEFAULTS)
+    for k, v in (overrides or {}).items():
+        if k in DEFAULTS:
+            c[k] = v
+    return c
+
+
+def speeding_fine(over: float, cfg: dict) -> tuple[int, int]:
+    """amende et points pour un dépassement de « over » km/h (tolérance déjà retirée par le radar)."""
+    for limit, amount, points in cfg["speeding"]:
+        if over <= limit:
+            return int(amount), int(points)
+    amount, points = cfg["speeding"][-1][1:]
+    return int(amount), int(points)
+
+
+class PlayerRules:
+    """état des règles pour un joueur (voiture non possédée, cumul des gains)."""
+
+    def __init__(self, cfg: dict | None = None):
+        self.cfg = cfg or config()
+        self.unowned_since: float | None = None
+        self.unowned_warned = False
+        self.unowned_fined_at: float | None = None
+        self.earned: list[tuple[float, int]] = []
+
+    def owned_ok(self, car: str | None, owned: set[str], enforce: bool) -> bool:
+        return not enforce or not car or car in owned
+
+    def on_events(self, events: list[dict], zones: dict, car: str | None, owned: set[str],
+                  enforce_ownership: bool, now: float) -> list[dict]:
+        """effets déclenchés par un lot d'événements ; zones = {id: Zone}."""
+        cfg, out = self.cfg, []
+        for e in events:
+            kind = e["type"]
+            if kind == "speeding":
+                zn = zones.get(e["zone"])
+                tol = float(zn.params.get("tolerance", 5)) if zn else 5.0
+                over = e["speed"] - e["limit"] - tol
+                amount, points = speeding_fine(over, cfg)
+                out.append(dict(kind="fine", amount=amount, points=points, reason="speeding",
+                                params=dict(speed=e["speed"], limit=e["limit"], place=zn.name if zn else ""),
+                                x=e.get("x"), z=e.get("z")))
+            elif kind == "refuel":
+                zn = zones.get(e["zone"])
+                price = float((zn.params.get("price") if zn else None) or cfg["fuel_price"])
+                amount = max(1, round(e["litres"] * price))
+                out.append(dict(kind="debit", amount=amount, reason="fuel",
+                                params=dict(litres=e["litres"], place=zn.name if zn else "")))
+            elif kind == "repair":
+                if e.get("zone") is not None:
+                    amount = round(cfg["repair_base"] + e["before"] * cfg["repair_per_damage"])
+                    out.append(dict(kind="debit", amount=amount, reason="repair", params={}))
+                else:
+                    out.append(dict(kind="debit", amount=int(cfg["tow_fee"]), reason="tow", params={}))
+                    out.append(dict(kind="cancel_missions", reason="reset"))
+            elif kind == "jump":
+                out.append(dict(kind="cancel_missions", reason="jump"))
+        out += self._ownership(car, owned, enforce_ownership, now)
+        return out
+
+    def _ownership(self, car, owned, enforce, now) -> list[dict]:
+        cfg = self.cfg
+        if self.owned_ok(car, owned, enforce):
+            self.unowned_since, self.unowned_warned = None, False
+            return []
+        if self.unowned_since is None:
+            self.unowned_since = now
+        held = now - self.unowned_since
+        out = []
+        if not self.unowned_warned and held >= cfg["unowned_grace_s"]:
+            self.unowned_warned = True
+            out.append(dict(kind="message", key="unowned_warn", params=dict(car=car), spoken=True))
+        due = (self.unowned_fined_at is None and held >= cfg["unowned_fine_s"]) or \
+              (self.unowned_fined_at is not None and now - self.unowned_fined_at >= cfg["unowned_repeat_s"])
+        if due:
+            self.unowned_fined_at = now
+            out.append(dict(kind="fine", amount=int(cfg["unowned_fine"]), points=0, reason="unowned",
+                            params=dict(car=car)))
+        return out
+
+    def may_earn(self, amount: int, now: float) -> int:
+        """part d'un gain autorisée par le plafond horaire (le reste est perdu)."""
+        self.earned = [(t, a) for t, a in self.earned if now - t < 3600]
+        room = max(0, int(self.cfg["earn_cap_hour"]) - sum(a for _, a in self.earned))
+        got = min(room, amount)
+        if got:
+            self.earned.append((now, got))
+        return got
