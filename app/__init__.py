@@ -385,8 +385,9 @@ def _register_blueprints(app):
     # Webhook protégé par HMAC/réseau privé, pas par CSRF (pas de session navigateur).
     csrf.exempt(results_ingest)
     # Module RP : routes en 404 tant que RP_ENABLED est faux. L'API de l'agent (ZCoach) s'authentifie par jeton d'appareil.
-    from app.rp.routes import rp_api_bp, rp_player_bp, rp_staff_bp
+    from app.rp.routes import rp_api_bp, rp_pages_bp, rp_player_bp, rp_staff_bp
     app.register_blueprint(rp_api_bp)
+    app.register_blueprint(rp_pages_bp)
     app.register_blueprint(rp_player_bp)
     app.register_blueprint(rp_staff_bp)
     csrf.exempt(rp_api_bp)

@@ -195,3 +195,27 @@ def test_points_bloques_a_zero_et_permis_suspendu(rp):
         assert db.session.get(RpPlayer, sid).points == 0
         texts = [m.text for m in RpMessage.query.filter_by(steam_id=sid)]
         assert sum("Permis suspendu" in t for t in texts) == 1
+
+
+def test_pages_rp(rp, monkeypatch):
+    c = rp
+    r = c.get("/rp")
+    assert r.status_code == 200 and b"rp-player" in r.data and b"rp.js" in r.data
+    r = c.get("/admin/rp")
+    assert r.status_code == 200 and b"rp-map" in r.data
+    assert c.get("/admin/rp/api/activity").get_json()["ok"]
+    monkeypatch.delenv("RP_ENABLED")
+    r = c.get("/admin/rp")
+    assert r.status_code == 200 and b"RP_ENABLED" in r.data  # le lien du menu reste valide, la page explique l'activation
+    assert c.get("/rp").status_code == 404
+
+
+def test_baremes_fusionnes_et_valides(rp):
+    c = rp
+    c.post("/admin/rp/api/config", json={"fuel_price": 4, "tow_fee": 450})
+    cfg = c.post("/admin/rp/api/config", json={"fuel_price": 5, "repair_base": -3, "speeding": [[50, 1, 1], [10, 2, "x"]]}).get_json()["config"]
+    assert cfg["fuel_price"] == 5 and cfg["tow_fee"] == 450  # le réglage précédent n'est pas écrasé
+    assert cfg["repair_base"] == 100                         # valeur négative ignorée
+    assert cfg["speeding"] == [[20, 90, 1], [50, 300, 3], [9999, 900, 6]]  # tranche mal formée : tout le barème refusé
+    cfg = c.post("/admin/rp/api/config", json={"speeding": [[50, 300, 3], [20, 90, 1]]}).get_json()["config"]
+    assert cfg["speeding"] == [[20, 90, 1], [50, 300, 3]]    # remis dans l'ordre

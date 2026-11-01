@@ -1,0 +1,45 @@
+/* Module RP : page du joueur et page du staff. Couleurs = jetons de charte.css (clair et foncé gérés par le thème du panneau). */
+.rp-grid{display:grid;gap:12px}
+.rp-g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.rp-g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rp-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px}
+.rp-card h2{margin:0;font:600 12px var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.rp-big{font:700 28px var(--display);font-variant-numeric:tabular-nums;color:var(--text)}
+.rp-big small{font:500 13px var(--mono);color:var(--dim)}
+.rp-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.rp-row:first-of-type{border-top:0}
+.rp-num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rp-pos{color:var(--green)} .rp-neg{color:var(--red)}
+.rp-pill{font:500 11px var(--mono);padding:2px 8px;border-radius:99px;border:1px solid var(--border);white-space:nowrap;color:var(--dim)}
+.rp-pill.ok{color:var(--green)} .rp-pill.bad{color:var(--red)} .rp-pill.info{color:var(--blue)}
+.rp-code{font:500 22px var(--mono);letter-spacing:.12em;padding:10px 14px;border-radius:10px;background:var(--bg-input);border:1px dashed var(--border-light);text-align:center;user-select:all}
+.rp-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rp-car{background:var(--bg-input);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.rp-car b{font-weight:600;color:var(--text)}
+.rp-empty{color:var(--dim);font-size:13px}
+.rp-switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;color:var(--text)}
+.rp-switch input{width:38px;height:22px;accent-color:var(--green)}
+.rp-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px}
+.rp-tabs button{appearance:none;border:1px solid var(--border);background:none;color:var(--dim);font:500 13px var(--sans);min-height:34px;padding:0 14px;border-radius:99px;cursor:pointer}
+.rp-tabs button[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.rp-tabs button:focus-visible,.rp-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rp-map{background:var(--bg-input);border:1px solid var(--border);border-radius:10px;min-height:320px;overflow:hidden}
+.rp-map svg{width:100%;height:100%;min-height:320px;display:block}
+.rp-map .z-radar{fill:color-mix(in srgb,var(--red) 15%,transparent);stroke:var(--red)} .rp-map .t-radar{fill:var(--red)}
+.rp-map .z-station{fill:color-mix(in srgb,#c98a1b 15%,transparent);stroke:#c98a1b} .rp-map .t-station{fill:#c98a1b}
+.rp-map .z-garage,.rp-map .z-dealer{fill:color-mix(in srgb,var(--blue) 15%,transparent);stroke:var(--blue)} .rp-map .t-garage,.rp-map .t-dealer{fill:var(--blue)}
+.rp-map .z-pickup,.rp-map .z-dropoff{fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:var(--green)} .rp-map .t-pickup,.rp-map .t-dropoff{fill:var(--green)}
+.rp-map .z-landmark{fill:none;stroke:var(--dim);stroke-dasharray:4 4} .rp-map .t-landmark{fill:var(--dim)}
+.rp-map .trail{fill:none;stroke:var(--text);stroke-opacity:.35}
+.rp-map .car{fill:var(--text)} .rp-map .t-car{fill:var(--text)}
+.rp-map text{font-family:var(--sans)}
+.rp-table{overflow-x:auto}
+.rp-table table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.rp-table th{text-align:left;font:500 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--border)}
+.rp-table td{padding:8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.rp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.rp-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+.rp-msg{font-size:13px;min-height:1.4em}
+.rp-msg.err{color:var(--red)} .rp-msg.ok{color:var(--green)}
+.rp-rules{font-size:14px;line-height:1.6;max-width:72ch}
+.rp-rules li{margin:4px 0}

@@ -9,6 +9,7 @@ Les pages HTML viendront après validation des maquettes ; ces routes JSON porte
 from __future__ import annotations
 
 import math
+import os
 import secrets
 from datetime import timedelta
 from functools import wraps
@@ -26,6 +27,31 @@ from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPla
 rp_api_bp = Blueprint("rp_api", __name__, url_prefix="/api/rp/v1")
 rp_player_bp = Blueprint("rp_player", __name__, url_prefix="/rp/api")
 rp_staff_bp = Blueprint("rp_staff", __name__, url_prefix="/admin/rp/api")
+rp_pages_bp = Blueprint("rp_pages", __name__)
+
+
+@rp_pages_bp.route("/rp")
+@login_required
+def player_page():
+    from flask import render_template
+    if not enabled():
+        abort(404)
+    from . import texts
+    return render_template("rp/player.html", has_steam=bool(_me()), consent_version=CONSENT_VERSION,
+                           currency=economy.currency(), discord=bool(os.environ.get("RP_DISCORD_PUBLIC_KEY")))
+
+
+@rp_pages_bp.route("/admin/rp")
+@login_required
+def staff_page():
+    """page du staff ; RP coupé : la page explique comment l'activer (le lien du menu Admin reste valide)."""
+    from flask import redirect, render_template, url_for
+    if not getattr(current_user, "is_admin", False):
+        return redirect(url_for("auth.login"))
+    return render_template("rp/staff.html", rp_on=enabled(), currency=economy.currency(),
+                           discord=dict(key=bool(os.environ.get("RP_DISCORD_PUBLIC_KEY")),
+                                        app=bool(os.environ.get("RP_DISCORD_APP_ID")),
+                                        token=bool(os.environ.get("RP_DISCORD_BOT_TOKEN"))))
 
 MAX_SAMPLES = 64
 CODE_TTL = timedelta(minutes=10)
@@ -288,7 +314,13 @@ def transfer(sid, p):
         amount = int(data.get("amount"))
     except (TypeError, ValueError):
         return _err("amount")
-    res = economy.transfer(sid, str(data.get("to") or ""), amount, str(data.get("note") or "")[:120])
+    to = str(data.get("to") or "")
+    if not to and data.get("to_name"):
+        found = RpPlayer.query.filter(RpPlayer.name == str(data["to_name"]).strip()[:50]).all()
+        if len(found) != 1:
+            return _err("unknown" if not found else "ambiguous")
+        to = found[0].steam_id
+    res = economy.transfer(sid, to, amount, str(data.get("note") or "")[:120])
     db.session.commit()
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
@@ -548,3 +580,20 @@ def staff_discord_register():
     except Exception as e:  # message lisible pour le staff, sans le jeton
         return jsonify(ok=False, error=type(e).__name__, detail=str(e)[:200]), 502
     return jsonify(ok=True, commands=n)
+
+
+@rp_staff_bp.route("/activity", methods=["GET"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_activity():
+    """dernières amendes et transactions (journal du staff)."""
+    from .models import RpTransaction
+    names = {p.steam_id: p.name for p in RpPlayer.query.all()}
+    fines = RpFine.query.order_by(RpFine.id.desc()).limit(50).all()
+    txs = RpTransaction.query.order_by(RpTransaction.id.desc()).limit(50).all()
+    return jsonify(ok=True,
+                   fines=[dict(id=f.id, who=names.get(f.steam_id, "?"), reason=f.reason, amount=f.amount, points=f.points,
+                               detail=f.detail, state=f.state, at=f.created_at.isoformat()) for f in fines],
+                   transactions=[dict(who=names.get(t.steam_id, "?"), amount=t.amount, kind=t.kind, ref=t.ref, note=t.note,
+                                      actor=t.actor, at=t.created_at.isoformat()) for t in txs])

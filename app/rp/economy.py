@@ -34,9 +34,18 @@ def load_config() -> dict:
     return rules.config(raw)
 
 
+def _valid_value(k, v) -> bool:
+    if k == "speeding":
+        return (isinstance(v, list) and 0 < len(v) <= 10 and
+                all(isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1e6 for x in r) for r in v))
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1e7
+
+
 def save_config(values: dict) -> dict:
+    """fusionne avec les barèmes en place : un réglage envoyé seul ne remet pas les autres à zéro ; valeur invalide ignorée."""
     from app.services import panel_state
-    cfg = rules.config(values)
+    cfg = rules.config({**load_config(), **{k: v for k, v in values.items() if k in rules.DEFAULTS and _valid_value(k, v)}})
+    cfg["speeding"] = sorted(cfg["speeding"], key=lambda r: r[0])
     panel_state.set(CONFIG_KEY, json.dumps({k: cfg[k] for k in rules.DEFAULTS}))
     return cfg
 

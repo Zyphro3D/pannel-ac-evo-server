@@ -1,0 +1,160 @@
+/* Page RP du staff : onglets, carte en direct (rafraîchie toutes les 2 s), joueurs, journal, zones, concession, barèmes, Discord. */
+(function () {
+  const root = document.getElementById('rp-staff');
+  if (!root || !document.getElementById('rp-map')) return;
+  const T = JSON.parse(document.getElementById('rp-t').textContent);
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n).toLocaleString();
+  const NS = 'http://www.w3.org/2000/svg';
+  let live = { players: [], zones: [] };
+
+  function el(tag, attrs, ...kids) {
+    const e = tag.startsWith('svg:') ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'class') e.setAttribute('class', v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); });
+    kids.flat().forEach((k) => e.append(k instanceof Node ? k : document.createTextNode(String(k ?? ''))));
+    return e;
+  }
+  const say = (id, text, ok) => { const m = $(id); m.textContent = text || ''; m.className = 'rp-msg ' + (ok ? 'ok' : 'err'); };
+  async function api(url, method, body) {
+    try {
+      const r = await fetch(url, { method: method || 'GET', headers: _csrfHeaders(), body: body ? JSON.stringify(body) : undefined });
+      return await r.json();
+    } catch (e) { return { ok: false, error: 'net' }; }
+  }
+  const when = (iso) => new Date(iso + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+
+  // onglets
+  const tabs = [...root.querySelectorAll('[role=tab]')];
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => { x.setAttribute('aria-selected', x === b); $('rp-pane-' + x.dataset.tab).hidden = x !== b; });
+    ({ players: loadPlayers, log: loadLog, zones: loadZones, cars: loadCars, config: loadConfig }[b.dataset.tab] || (() => {}))();
+  }));
+
+  // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le haut)
+  function drawMap() {
+    const svg = $('rp-map'); svg.replaceChildren();
+    const pts = live.zones.map((z) => [z.x, z.z, z.r]).concat(live.players.map((p) => [p.x, p.z, 30]));
+    if (!pts.length) { svg.append(el('svg:text', { x: 400, y: 210, 'text-anchor': 'middle', class: 't-landmark' }, T.none)); return; }
+    let x0 = Math.min(...pts.map((p) => p[0] - p[2])), x1 = Math.max(...pts.map((p) => p[0] + p[2]));
+    let z0 = Math.min(...pts.map((p) => p[1] - p[2])), z1 = Math.max(...pts.map((p) => p[1] + p[2]));
+    const pad = Math.max(x1 - x0, z1 - z0, 200) * 0.08; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+    const k = Math.min(800 / (x1 - x0), 420 / (z1 - z0));
+    const X = (x) => (x - x0) * k + (800 - (x1 - x0) * k) / 2, Y = (z) => 420 - ((z - z0) * k + (420 - (z1 - z0) * k) / 2);
+    live.zones.forEach((z) => {
+      svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
+      svg.append(el('svg:text', { x: X(z.x), y: Y(z.z) - Math.max(5, z.r * k) - 5, 'text-anchor': 'middle', 'font-size': 12, class: 't-' + z.kind }, z.name));
+    });
+    live.players.forEach((p) => {
+      if (p.trail.length > 1) svg.append(el('svg:polyline', { points: p.trail.map((t) => X(t[0]) + ',' + Y(t[1])).join(' '), class: 'trail', 'stroke-width': 3 }));
+      svg.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 7, class: 'car' }));
+      svg.append(el('svg:text', { x: X(p.x) + 10, y: Y(p.z) - 8, 'font-size': 12, class: 't-car' }, p.name + ' · ' + p.speed + (p.mission ? ' · ' + p.mission : '')));
+    });
+  }
+  async function loadLive() {
+    const d = await api('/admin/rp/api/live');
+    if (!d.ok) return;
+    live = d;
+    $('rp-online').textContent = d.players.length;
+    $('rp-presence').textContent = d.presence_checked ? T.presence_on : T.presence_off;
+    $('rp-presence').className = 'rp-pill ' + (d.presence_checked ? 'ok' : 'bad');
+    const list = $('rp-live-list'); list.replaceChildren();
+    d.players.forEach((p) => list.append(el('div', { class: 'rp-row' }, el('span', {}, p.name + ' · ' + (p.car || '?')), el('span', { class: 'rp-num' }, p.speed + ' km/h'))));
+    const sel = $('rz-from'), keep = sel.value;
+    sel.replaceChildren(el('option', { value: '' }, '—'), ...d.players.map((p) => el('option', { value: p.steam_id }, p.name)));
+    sel.value = keep;
+    drawMap();
+  }
+  $('rz-from').addEventListener('change', (e) => {
+    const p = live.players.find((x) => x.steam_id === e.target.value);
+    if (p) { $('rz-x').value = p.x.toFixed(1); $('rz-z').value = p.z.toFixed(1); }
+  });
+
+  async function loadPlayers() {
+    const d = await api('/admin/rp/api/players'); const tb = $('rp-players'); tb.replaceChildren();
+    (d.players || []).forEach((p) => {
+      const amt = el('input', { class: 'form-control', type: 'number', step: '1', style: 'max-width:110px', 'aria-label': 'montant' });
+      const note = el('input', { class: 'form-control', maxlength: '200', style: 'max-width:200px', 'aria-label': 'motif' });
+      tb.append(el('tr', {}, el('td', {}, p.name), el('td', { class: 'rp-num' }, fmt(p.balance)), el('td', { class: 'rp-num' }, p.points), el('td', { class: 'rp-num' }, p.xp),
+        el('td', {}, el('span', { class: 'flex gap-2' }, amt, note, el('button', { type: 'button', class: 'btn btn-secondary', onclick: async () => {
+          const r = await api('/admin/rp/api/players/' + p.steam_id + '/adjust', 'POST', { amount: parseInt(amt.value, 10), note: note.value });
+          say('rp-players-msg', r.ok ? T.done : T.err + ' ' + (r.error || ''), r.ok); if (r.ok) loadPlayers();
+        } }, T.adjust))),
+        el('td', {}, el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => {
+          await api('/admin/rp/api/players/' + p.steam_id + '/freeze', 'POST', { on: !p.frozen }); loadPlayers();
+        } }, p.frozen ? T.unfreeze : T.freeze))));
+    });
+  }
+
+  async function loadLog() {
+    const d = await api('/admin/rp/api/activity');
+    const f = $('rp-log-fines'); f.replaceChildren();
+    (d.fines || []).forEach((x) => f.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, x.reason + (x.detail ? ' · ' + x.detail : '')),
+      el('td', { class: 'rp-num' }, fmt(x.amount)), el('td', {}, x.state),
+      el('td', {}, x.state !== 'cancelled' ? el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await api('/admin/rp/api/fines/' + x.id + '/cancel', 'POST'); loadLog(); } }, T.cancel) : ''))));
+    const t = $('rp-log-tx'); t.replaceChildren();
+    (d.transactions || []).forEach((x) => t.append(el('tr', {}, el('td', {}, when(x.at)), el('td', {}, x.who), el('td', {}, x.kind + (x.note ? ' · ' + x.note : '')),
+      el('td', { class: 'rp-num ' + (x.amount >= 0 ? 'rp-pos' : 'rp-neg') }, fmt(x.amount)), el('td', {}, x.actor || ''))));
+  }
+
+  async function loadZones() {
+    const d = await api('/admin/rp/api/zones'); const tb = $('rp-zones'); tb.replaceChildren();
+    (d.zones || []).filter((z) => z.enabled).forEach((z) => tb.append(el('tr', {}, el('td', {}, z.kind), el('td', {}, z.name),
+      el('td', { class: 'rp-num' }, z.x.toFixed(1)), el('td', { class: 'rp-num' }, z.z.toFixed(1)), el('td', { class: 'rp-num' }, z.r),
+      el('td', {}, el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await api('/admin/rp/api/zones/' + z.id, 'DELETE'); loadZones(); } }, T.delete)))));
+  }
+  $('rp-zone-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const params = {};
+    if ($('rz-limit').value) params.limit = parseFloat($('rz-limit').value);
+    if ($('rz-price').value) params.price = parseFloat($('rz-price').value);
+    const r = await api('/admin/rp/api/zones', 'POST', { kind: $('rz-kind').value, name: $('rz-name').value, x: parseFloat($('rz-x').value),
+      z: parseFloat($('rz-z').value), r: parseFloat($('rz-r').value), params });
+    say('rp-zone-msg', r.ok ? T.done : T.err + ' ' + r.error, r.ok);
+    if (r.ok) { $('rz-name').value = ''; loadZones(); }
+  });
+  $('rp-import-btn').addEventListener('click', async () => {
+    let data;
+    try { data = JSON.parse($('rp-import').value); } catch (e) { return say('rp-import-msg', T.err + ' JSON', false); }
+    const r = await api('/admin/rp/api/zones/import', 'POST', data);
+    say('rp-import-msg', r.ok ? T.done + ' (' + r.count + ')' : T.err + ' ' + r.error + (r.index !== undefined ? ' #' + r.index : ''), r.ok);
+    if (r.ok) loadZones();
+  });
+
+  async function loadCars() {
+    const d = await api('/admin/rp/api/cars'); const tb = $('rp-cars'); tb.replaceChildren();
+    (d.cars || []).forEach((c) => tb.append(el('tr', { style: 'cursor:pointer', onclick: () => {
+      $('rc-key').value = c.key; $('rc-label').value = c.label; $('rc-price').value = c.price; $('rc-class').value = c.klass || ''; $('rc-sale').checked = c.on_sale;
+    } }, el('td', { class: 'rp-num' }, c.key), el('td', {}, c.label), el('td', { class: 'rp-num' }, fmt(c.price)), el('td', {}, c.klass || ''), el('td', {}, c.on_sale ? T.yes : T.no))));
+  }
+  $('rp-car-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await api('/admin/rp/api/cars', 'POST', { key: $('rc-key').value, label: $('rc-label').value, price: parseInt($('rc-price').value, 10),
+      klass: $('rc-class').value, on_sale: $('rc-sale').checked });
+    say('rp-car-msg', r.ok ? T.done : T.err + ' ' + r.error, r.ok);
+    if (r.ok) { e.target.reset(); $('rc-sale').checked = true; loadCars(); }
+  });
+
+  async function loadConfig() {
+    const d = await api('/admin/rp/api/config'); const f = $('rp-config-form'); f.replaceChildren();
+    Object.keys(T.cfg).forEach((k) => f.append(el('label', { for: 'rcfg-' + k }, T.cfg[k],
+      el('input', { id: 'rcfg-' + k, class: 'form-control', type: 'number', min: '0', step: 'any', value: d.config[k] }))));
+    $('rp-speeding').value = d.config.speeding.map((r) => r.join(' ; ')).join('\n');
+  }
+  $('rp-config-save').addEventListener('click', async () => {
+    const body = {};
+    Object.keys(T.cfg).forEach((k) => { const v = parseFloat($('rcfg-' + k).value); if (Number.isFinite(v) && v >= 0) body[k] = v; });
+    const rows = $('rp-speeding').value.split('\n').map((l) => l.split(';').map((x) => parseFloat(x))).filter((r) => r.length === 3 && r.every(Number.isFinite));
+    if (rows.length) body.speeding = rows.sort((a, b) => a[0] - b[0]);
+    const r = await api('/admin/rp/api/config', 'POST', body);
+    say('rp-config-msg', r.ok ? T.done : T.err, r.ok);
+  });
+
+  $('rp-endpoint').textContent = location.origin + '/api/rp/v1/discord';
+  $('rp-discord-register').addEventListener('click', async () => {
+    const r = await api('/admin/rp/api/discord/register', 'POST');
+    say('rp-discord-msg', r.ok ? T.done + ' (' + r.commands + ')' : T.err + ' ' + (r.detail || r.error), r.ok);
+  });
+
+  loadLive();
+  setInterval(() => { if (!document.hidden && !$('rp-pane-map').hidden) loadLive(); }, 2000);
+})();

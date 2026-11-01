@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Jeu de rôle') }} — {{ panel_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/rp.css', v=static_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-shell max-w-[1180px]" id="rp-player" data-consent-version="{{ consent_version }}">
+  <div class="mb-4">
+    <h1 class="text-2xl font-bold text-txt">{{ _('Jeu de rôle') }}</h1>
+    <p class="text-sm text-dim mt-1">{{ _('Ton argent, tes voitures, tes amendes et tes missions sur ce serveur.') }}</p>
+  </div>
+
+  {% if not has_steam %}
+  <div class="card p-6 text-dim">{{ _('Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici.') }}</div>
+  {% else %}
+
+  <section id="rp-consent" class="card rp-card" hidden>
+    <h2>{{ _('Règles du jeu de rôle') }}</h2>
+    <ul class="rp-rules">
+      <li>{{ _('Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes.') }}</li>
+      <li>{{ _('Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l\'infraction.') }}</li>
+      <li>{{ _('Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende.') }}</li>
+      <li>{{ _('Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page.') }}</li>
+    </ul>
+    <label class="rp-switch"><input type="checkbox" id="rp-accept"> {{ _('J\'accepte ces règles') }}</label>
+    <label class="text-sm text-dim" for="rp-lang">{{ _('Langue des messages en jeu') }}</label>
+    <select id="rp-lang" class="form-control" style="max-width:220px"><option value="fr">Français</option><option value="en">English</option></select>
+    <div><button type="button" class="btn btn-primary" id="rp-consent-btn">{{ _('Commencer') }}</button></div>
+    <p class="rp-msg" id="rp-consent-msg" role="status"></p>
+  </section>
+
+  <div id="rp-main" class="flex flex-col gap-3" hidden>
+    <div class="rp-grid rp-g4">
+      <div class="card rp-card"><h2>{{ _('Solde') }}</h2><div class="rp-big"><span id="rp-balance">0</span> <small>{{ currency }}</small></div></div>
+      <div class="card rp-card"><h2>{{ _('Permis') }}</h2><div class="rp-big"><span id="rp-points">0</span> <small>{{ _('points') }}</small></div></div>
+      <div class="card rp-card"><h2>{{ _('Amendes à payer') }}</h2><div class="rp-big rp-neg"><span id="rp-fines-n">0</span> <small id="rp-fines-total"></small></div></div>
+      <div class="card rp-card"><h2>{{ _('Missions') }}</h2>
+        <label class="rp-switch"><input type="checkbox" id="rp-available"> {{ _('Disponible') }}</label>
+        <span class="rp-empty">{{ _('Les missions arrivent dans ZCoach.') }}</span></div>
+    </div>
+
+    <div class="rp-grid rp-g2">
+      <section class="card rp-card"><h2>{{ _('Relevé') }}</h2><div id="rp-tx"></div></section>
+      <section class="card rp-card"><h2>{{ _('Amendes') }}</h2><div id="rp-fines"></div><p class="rp-msg" id="rp-fines-msg" role="status"></p></section>
+    </div>
+
+    <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2><div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
+
+    <div class="rp-grid rp-g2">
+      <section class="card rp-card"><h2>{{ _('Lier ZCoach') }}</h2>
+        <p class="rp-empty">{{ _('Dans ZCoach › RP, colle l\'adresse de ce panneau et le code (valable 10 minutes, une seule fois).') }}</p>
+        <div><button type="button" class="btn btn-secondary" id="rp-code-btn">{{ _('Afficher un code') }}</button></div>
+        <div class="rp-code" id="rp-code" hidden></div>
+        <div id="rp-devices"></div>
+      </section>
+      <section class="card rp-card"><h2>{{ _('Discord, virements et données') }}</h2>
+        {% if discord %}<div class="rp-row"><span>{{ _('Discord') }}</span><button type="button" class="btn btn-ghost" id="rp-discord-btn">{{ _('Lier Discord') }}</button></div>
+        <div class="rp-code" id="rp-discord-code" hidden></div>{% endif %}
+        <form class="rp-form" id="rp-transfer">
+          <label for="rp-to">{{ _('Envoyer à (nom RP)') }}<input id="rp-to" class="form-control" required maxlength="50"></label>
+          <label for="rp-amount">{{ _('Montant') }}<input id="rp-amount" class="form-control" type="number" min="1" step="1" required></label>
+          <button type="submit" class="btn btn-secondary">{{ _('Virement') }}</button>
+        </form>
+        <p class="rp-msg" id="rp-transfer-msg" role="status"></p>
+        <div class="rp-row"><span>{{ _('Mes données') }}</span><a class="btn btn-ghost" href="{{ url_for('rp_player.export') }}">{{ _('Télécharger') }}</a></div>
+        <div class="rp-row"><label for="rp-del">{{ _('Supprimer mon compte RP : tape SUPPRIMER') }}</label>
+          <span class="flex gap-2"><input id="rp-del" class="form-control" style="max-width:140px" autocomplete="off"><button type="button" class="btn btn-danger" id="rp-del-btn">{{ _('Supprimer') }}</button></span></div>
+      </section>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script type="application/json" id="rp-t">{{ {
+  'cur': currency, 'none': _('Rien pour le moment.'), 'pay': _('Payer'), 'paid': _('payée'), 'cancelled': _('annulée'),
+  'buy': _('Acheter'), 'yours': _('à toi'), 'remove': _('Retirer'), 'seen': _('vu'), 'never': _('jamais vu'),
+  'points': _('pts'), 'done': _('Fait.'), 'accept_first': _('Coche la case pour accepter les règles.'),
+  'err': {'balance': _('Solde insuffisant.'), 'owned': _('Tu l\'as déjà.'), 'unknown': _('Joueur inconnu.'),
+          'ambiguous': _('Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP.'),
+          'amount': _('Montant invalide.'), 'self': _('Pas à toi-même.'), 'not_found': _('Introuvable.'),
+          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'net': _('Panneau injoignable, réessaie.')},
+  'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
+            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement')},
+  'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')}
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/rp.js', v=static_version) }}"></script>{% endblock %}

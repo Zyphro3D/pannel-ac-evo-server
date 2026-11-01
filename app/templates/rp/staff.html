@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Jeu de rôle (RP)') }} — {{ panel_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/rp.css', v=static_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-shell max-w-[1280px]" id="rp-staff">
+  <div class="mb-4">
+    <h1 class="text-2xl font-bold text-txt">{{ _('Jeu de rôle (RP)') }}</h1>
+    <p class="text-sm text-dim mt-1">{{ _('Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit).') }}</p>
+  </div>
+
+  {% if not rp_on %}
+  <div class="card rp-card">
+    <h2>{{ _('Module désactivé') }}</h2>
+    <p class="rp-rules">{{ _('Pour l\'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur.') }}</p>
+  </div>
+  {% else %}
+  <div class="rp-tabs" role="tablist" aria-label="{{ _('Sections RP') }}">
+    {% for k, label in [('map', _('Carte')), ('players', _('Joueurs')), ('log', _('Journal')), ('zones', _('Zones')), ('cars', _('Concession')), ('config', _('Barèmes')), ('discord', _('Discord'))] %}
+    <button type="button" role="tab" id="rp-tab-{{ k }}" data-tab="{{ k }}" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="rp-pane-{{ k }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <section id="rp-pane-map" role="tabpanel" class="flex flex-col gap-3 mt-3">
+    <div class="rp-grid" style="grid-template-columns:minmax(0,2fr) minmax(240px,1fr)">
+      <div class="rp-map"><svg id="rp-map" viewBox="0 0 800 420" role="img" aria-label="{{ _('Carte en direct') }}"></svg></div>
+      <div class="card rp-card"><h2>{{ _('En ligne') }} · <span id="rp-online">0</span></h2>
+        <div id="rp-live-list"></div>
+        <div class="rp-row"><span class="rp-empty">{{ _('Présence vérifiée par les journaux') }}</span><span class="rp-pill" id="rp-presence"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rp-pane-players" role="tabpanel" class="mt-3" hidden>
+    <div class="card rp-card rp-table"><table><thead><tr><th>{{ _('Joueur') }}</th><th>{{ _('Solde') }}</th><th>{{ _('Points') }}</th><th>XP</th><th>{{ _('Ajuster (montant + motif)') }}</th><th></th></tr></thead><tbody id="rp-players"></tbody></table>
+      <p class="rp-msg" id="rp-players-msg" role="status"></p></div>
+  </section>
+
+  <section id="rp-pane-log" role="tabpanel" class="mt-3 flex flex-col gap-3" hidden>
+    <div class="card rp-card rp-table"><h2>{{ _('Amendes') }}</h2><table><thead><tr><th>{{ _('Quand') }}</th><th>{{ _('Joueur') }}</th><th>{{ _('Motif') }}</th><th>{{ _('Montant') }}</th><th>{{ _('État') }}</th><th></th></tr></thead><tbody id="rp-log-fines"></tbody></table></div>
+    <div class="card rp-card rp-table"><h2>{{ _('Transactions') }}</h2><table><thead><tr><th>{{ _('Quand') }}</th><th>{{ _('Joueur') }}</th><th>{{ _('Type') }}</th><th>{{ _('Montant') }}</th><th>{{ _('Par') }}</th></tr></thead><tbody id="rp-log-tx"></tbody></table></div>
+  </section>
+
+  <section id="rp-pane-zones" role="tabpanel" class="mt-3 flex flex-col gap-3" hidden>
+    <div class="card rp-card"><h2>{{ _('Nouvelle zone') }}</h2>
+      <form class="rp-form" id="rp-zone-form">
+        <label for="rz-kind">{{ _('Type') }}<select id="rz-kind" class="form-control">
+          {% for k, l in [('radar', _('Radar')), ('station', _('Station-service')), ('garage', _('Garage')), ('dealer', _('Concession')), ('pickup', _('Départ de mission')), ('dropoff', _('Arrivée de mission')), ('landmark', _('Lieu'))] %}<option value="{{ k }}">{{ l }}</option>{% endfor %}
+        </select></label>
+        <label for="rz-name">{{ _('Nom') }}<input id="rz-name" class="form-control" required maxlength="60"></label>
+        <label for="rz-x">X<input id="rz-x" class="form-control" type="number" step="0.1" required></label>
+        <label for="rz-z">Z<input id="rz-z" class="form-control" type="number" step="0.1" required></label>
+        <label for="rz-r">{{ _('Rayon (m)') }}<input id="rz-r" class="form-control" type="number" min="2" max="2000" value="30" required></label>
+        <label for="rz-limit">{{ _('Limite (radar, km/h)') }}<input id="rz-limit" class="form-control" type="number" min="0" max="400"></label>
+        <label for="rz-price">{{ _('Prix au litre (station)') }}<input id="rz-price" class="form-control" type="number" min="0" step="0.1"></label>
+        <label for="rz-from">{{ _('Position d\'un joueur en ligne') }}<select id="rz-from" class="form-control"><option value="">—</option></select></label>
+        <button type="submit" class="btn btn-primary">{{ _('Créer la zone') }}</button>
+      </form>
+      <p class="rp-msg" id="rp-zone-msg" role="status"></p>
+    </div>
+    <div class="card rp-card rp-table"><h2>{{ _('Zones') }}</h2><table><thead><tr><th>{{ _('Type') }}</th><th>{{ _('Nom') }}</th><th>X</th><th>Z</th><th>{{ _('Rayon') }}</th><th></th></tr></thead><tbody id="rp-zones"></tbody></table></div>
+    <div class="card rp-card"><h2>{{ _('Importer un pack de zones (JSON)') }}</h2>
+      <textarea id="rp-import" class="form-control" rows="4" placeholder='[{"kind":"radar","name":"…","x":0,"z":0,"r":50,"params":{"limit":50}}]'></textarea>
+      <div><button type="button" class="btn btn-secondary" id="rp-import-btn">{{ _('Importer') }}</button></div>
+      <p class="rp-msg" id="rp-import-msg" role="status"></p></div>
+  </section>
+
+  <section id="rp-pane-cars" role="tabpanel" class="mt-3 flex flex-col gap-3" hidden>
+    <div class="card rp-card"><h2>{{ _('Ajouter ou modifier une voiture') }}</h2>
+      <p class="rp-empty">{{ _('La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu\'aucune voiture n\'est en vente, le contrôle « voiture non achetée » est coupé.') }}</p>
+      <form class="rp-form" id="rp-car-form">
+        <label for="rc-key">{{ _('Clé') }}<input id="rc-key" class="form-control" required maxlength="64"></label>
+        <label for="rc-label">{{ _('Nom affiché') }}<input id="rc-label" class="form-control" required maxlength="80"></label>
+        <label for="rc-price">{{ _('Prix') }}<input id="rc-price" class="form-control" type="number" min="0" step="1" required></label>
+        <label for="rc-class">{{ _('Classe') }}<input id="rc-class" class="form-control" maxlength="20"></label>
+        <label class="rp-switch" for="rc-sale"><input type="checkbox" id="rc-sale" checked> {{ _('En vente') }}</label>
+        <button type="submit" class="btn btn-primary">{{ _('Enregistrer') }}</button>
+      </form><p class="rp-msg" id="rp-car-msg" role="status"></p></div>
+    <div class="card rp-card rp-table"><table><thead><tr><th>{{ _('Clé') }}</th><th>{{ _('Nom') }}</th><th>{{ _('Prix') }}</th><th>{{ _('Classe') }}</th><th>{{ _('En vente') }}</th></tr></thead><tbody id="rp-cars"></tbody></table></div>
+  </section>
+
+  <section id="rp-pane-config" role="tabpanel" class="mt-3" hidden>
+    <div class="card rp-card"><h2>{{ _('Barèmes') }} ({{ currency }})</h2>
+      <form class="rp-form" id="rp-config-form"></form>
+      <p class="rp-empty">{{ _('Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar).') }}</p>
+      <textarea id="rp-speeding" class="form-control" rows="3"></textarea>
+      <div><button type="button" class="btn btn-primary" id="rp-config-save">{{ _('Enregistrer') }}</button></div>
+      <p class="rp-msg" id="rp-config-msg" role="status"></p></div>
+  </section>
+
+  <section id="rp-pane-discord" role="tabpanel" class="mt-3" hidden>
+    <div class="card rp-card"><h2>{{ _('Bot Discord') }}</h2>
+      <div class="rp-row"><span>RP_DISCORD_PUBLIC_KEY</span><span class="rp-pill {{ 'ok' if discord.key else 'bad' }}">{{ _('présente') if discord.key else _('absente') }}</span></div>
+      <div class="rp-row"><span>RP_DISCORD_APP_ID</span><span class="rp-pill {{ 'ok' if discord.app else 'bad' }}">{{ _('présente') if discord.app else _('absente') }}</span></div>
+      <div class="rp-row"><span>RP_DISCORD_BOT_TOKEN</span><span class="rp-pill {{ 'ok' if discord.token else 'bad' }}">{{ _('présente') if discord.token else _('absente') }}</span></div>
+      <p class="rp-rules">{{ _('Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :') }} <code id="rp-endpoint"></code></p>
+      <div><button type="button" class="btn btn-secondary" id="rp-discord-register">{{ _('Déclarer les commandes /rp') }}</button></div>
+      <p class="rp-msg" id="rp-discord-msg" role="status"></p></div>
+  </section>
+  {% endif %}
+</div>
+
+<script type="application/json" id="rp-t">{{ {
+  'cur': currency, 'none': _('Rien pour le moment.'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
+  'adjust': _('Valider'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'yes': _('oui'), 'no': _('non'),
+  'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),
+  'cfg': {'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
+          'tow_fee': _('Dépannage hors garage'), 'unowned_grace_s': _('Voiture non achetée : avertissement après (s)'),
+          'unowned_fine_s': _('… amende après (s)'), 'unowned_fine': _('… montant'), 'unowned_repeat_s': _('… puis toutes les (s)'),
+          'earn_cap_hour': _('Gains max par heure'), 'licence_points': _('Points du permis neuf')}
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/rp-staff.js', v=static_version) }}"></script>{% endblock %}

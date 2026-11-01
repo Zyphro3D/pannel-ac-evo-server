@@ -29,6 +29,8 @@ _GROUPS = (
          "events_admin.drivers_list", {}, (), False),
         ("🚫", _l("Accès et sanctions"), _l("bannis, liste blanche, lest"),
          "events_admin.access_page", {}, (), False),
+        ("🎭", _l("Jeu de rôle (RP)"), _l("argent, missions, radars, carte en direct"),
+         "rp_pages.staff_page", {}, (), False),
     )),
     ("content", _l("Contenu du jeu"), (
         ("🚗", _l("Voitures"), _l("catalogue, images"),

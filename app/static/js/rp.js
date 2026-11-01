@@ -1,0 +1,109 @@
+/* Page RP du joueur : lit /rp/api/me et envoie les actions (CSRF par _csrfHeaders d'app.js). Textes traduits dans #rp-t. */
+(function () {
+  const root = document.getElementById('rp-player');
+  if (!root) return;
+  const T = JSON.parse(document.getElementById('rp-t').textContent);
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n).toLocaleString();
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); });
+    kids.flat().forEach((k) => e.append(k instanceof Node ? k : document.createTextNode(String(k ?? ''))));
+    return e;
+  }
+  function say(id, text, ok) { const m = $(id); if (!m) return; m.textContent = text || ''; m.className = 'rp-msg ' + (ok ? 'ok' : 'err'); }
+  async function post(url, body) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: _csrfHeaders(), body: JSON.stringify(body || {}) });
+      return await r.json();
+    } catch (e) { return { ok: false, error: 'net' }; }
+  }
+  const errText = (d) => T.err[d.error] || T.err.net;
+
+  function row(left, right) { return el('div', { class: 'rp-row' }, left, right); }
+
+  function render(d) {
+    $('rp-consent').hidden = d.consented;
+    $('rp-main').hidden = !d.consented;
+    if (!d.consented) return;
+    $('rp-balance').textContent = fmt(d.balance);
+    $('rp-points').textContent = d.points;
+    const unpaid = d.fines.filter((f) => f.state === 'unpaid');
+    $('rp-fines-n').textContent = unpaid.length;
+    $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
+    $('rp-available').checked = d.available;
+
+    const tx = $('rp-tx'); tx.replaceChildren();
+    d.transactions.slice(0, 12).forEach((t) => tx.append(row(
+      el('span', {}, (T.kinds[t.kind] || t.kind) + (t.note ? ' · ' + t.note : '')),
+      el('span', { class: 'rp-num ' + (t.amount >= 0 ? 'rp-pos' : 'rp-neg') }, (t.amount >= 0 ? '+' : '−') + fmt(Math.abs(t.amount))))));
+    if (!d.transactions.length) tx.append(el('p', { class: 'rp-empty' }, T.none));
+
+    const fl = $('rp-fines'); fl.replaceChildren();
+    d.fines.slice(0, 12).forEach((f) => {
+      const label = el('span', {}, (T.reasons[f.reason] || f.reason) + (f.detail ? ' · ' + f.detail : ''),
+        f.points ? el('span', { class: 'rp-pill bad', style: 'margin-left:6px' }, '−' + f.points + ' ' + T.points) : '');
+      let right;
+      if (f.state === 'unpaid') {
+        right = el('span', { class: 'flex gap-2 items-center' }, el('span', { class: 'rp-num' }, fmt(f.amount) + ' ' + T.cur),
+          el('button', { type: 'button', class: 'btn btn-danger', onclick: async () => {
+            const r = await post('/rp/api/fines/' + f.id + '/pay');
+            say('rp-fines-msg', r.ok ? T.done : errText(r), r.ok); load();
+          } }, T.pay));
+      } else {
+        right = el('span', { class: 'rp-pill ' + (f.state === 'paid' ? 'ok' : '') }, f.state === 'paid' ? T.paid : T.cancelled);
+      }
+      fl.append(row(label, right));
+    });
+    if (!d.fines.length) fl.append(el('p', { class: 'rp-empty' }, T.none));
+
+    const shop = $('rp-shop'); shop.replaceChildren();
+    const mine = new Set(d.cars.map((c) => c.id));
+    d.cars.forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label), el('span', { class: 'rp-pill ok', style: 'align-self:flex-start' }, T.yours))));
+    d.shop.filter((c) => !mine.has(c.id)).forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label),
+      el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),
+      el('button', { type: 'button', class: 'btn btn-secondary', onclick: async () => {
+        const r = await post('/rp/api/cars/' + c.id + '/buy');
+        say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+      } }, T.buy))));
+    if (!shop.children.length) shop.append(el('p', { class: 'rp-empty' }, T.none));
+
+    const dv = $('rp-devices'); dv.replaceChildren();
+    d.devices.forEach((v) => dv.append(row(el('span', {}, v.label + ' · ' + (v.last_seen ? T.seen + ' ' + new Date(v.last_seen + 'Z').toLocaleString() : T.never)),
+      el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await post('/rp/api/devices/' + v.id + '/revoke'); load(); } }, T.remove))));
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('/rp/api/me', { headers: { Accept: 'application/json' } });
+      render(await r.json());
+    } catch (e) { /* page laissée telle quelle : le prochain clic réessaie */ }
+  }
+
+  $('rp-consent-btn')?.addEventListener('click', async () => {
+    if (!$('rp-accept').checked) return say('rp-consent-msg', T.accept_first, false);
+    const r = await post('/rp/api/consent', { accept: true, lang: $('rp-lang').value });
+    if (r.ok) load(); else say('rp-consent-msg', errText(r), false);
+  });
+  $('rp-available')?.addEventListener('change', (e) => post('/rp/api/available', { on: e.target.checked }));
+  $('rp-code-btn')?.addEventListener('click', async () => {
+    const r = await post('/rp/api/link-code');
+    if (r.ok) { $('rp-code').textContent = r.code; $('rp-code').hidden = false; }
+  });
+  $('rp-discord-btn')?.addEventListener('click', async () => {
+    const r = await post('/rp/api/discord-code');
+    if (r.ok) { $('rp-discord-code').textContent = '/rp lier ' + r.code; $('rp-discord-code').hidden = false; }
+  });
+  $('rp-transfer')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await post('/rp/api/transfer', { to_name: $('rp-to').value, amount: parseInt($('rp-amount').value, 10) });
+    say('rp-transfer-msg', r.ok ? T.done : errText(r), r.ok);
+    if (r.ok) { e.target.reset(); load(); }
+  });
+  $('rp-del-btn')?.addEventListener('click', async () => {
+    const r = await post('/rp/api/delete', { confirm: $('rp-del').value.trim() });
+    if (r.ok) location.reload(); else say('rp-transfer-msg', errText(r), false);
+  });
+  load();
+})();
