@@ -245,9 +245,21 @@ def phone(steam_id: str) -> dict:
                        pickup_xz=[m.pickup.x, m.pickup.z], dropoff_xz=[m.dropoff.x, m.dropoff.z])
         if m.state == "active" and sess.track.last:
             mission["remaining_s"] = max(0, round(m.deadline_s - (sess.track.last["t"] - m.started_at)))
+    from . import police
+    from .models import RpStamp
+    chase = police.chase_of(steam_id)
+    if chase:
+        other = chase["target"] if chase["role"] == "officer" else chase["officer"]
+        op = economy.player(other)
+        d = police.distance(steam_id, other)
+        chase = dict(role=chase["role"], other=op.name if op else "?", dist=round(d) if d is not None else None)
+    stamps = dict(count=RpStamp.query.filter_by(steam_id=steam_id).count(),
+                  total=RpZone.query.filter_by(kind="landmark", enabled=True).count())
     db.session.commit()
     return dict(
         ok=True,
+        chase=chase,
+        stamps=stamps,
         currency=economy.currency(),
         balance=p.balance if p else 0,
         points=p.points if p else 0,
