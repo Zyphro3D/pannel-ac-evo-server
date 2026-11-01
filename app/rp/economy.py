@@ -15,7 +15,7 @@ from sqlalchemy import func, update
 from app.services.database import db
 
 from . import rules, texts
-from .models import (RpCar, RpFine, RpMessage, RpOwnership, RpPlayer, RpTransaction, _utcnow)
+from .models import (RpCar, RpFine, RpMessage, RpOwnership, RpPlayer, RpTransaction, _utcnow, token_hash)
 
 CONFIG_KEY = "rp_config"
 
@@ -53,10 +53,25 @@ def save_config(values: dict) -> dict:
 def player(steam_id: str, name: str | None = None, create: bool = False) -> RpPlayer | None:
     p = db.session.get(RpPlayer, steam_id)
     if p is None and create:
-        p = RpPlayer(steam_id=steam_id, name=(name or steam_id)[:50], points=int(load_config()["licence_points"]))
+        from .models import RpTombstone
+        points = int(load_config()["licence_points"])
+        tomb = db.session.get(RpTombstone, token_hash("rp:" + steam_id))
+        p = RpPlayer(steam_id=steam_id, name=(name or "Pilote")[:50], points=min(points, tomb.points) if tomb else points,
+                     balance=min(0, tomb.balance) if tomb else 0, frozen=bool(tomb and tomb.frozen))
         db.session.add(p)
         db.session.flush()
     return p
+
+
+def room_to_earn(steam_id: str, amount: int, cap: int) -> int:
+    """part d'un gain de mission permise par le plafond horaire, comptée EN BASE sur la dernière heure réelle
+    (ni un redémarrage du panneau ni une session oubliée ne remettent le compteur à zéro)."""
+    from datetime import timedelta
+    from sqlalchemy import func as f
+    since = _utcnow() - timedelta(hours=1)
+    got = db.session.query(f.coalesce(f.sum(RpTransaction.amount), 0)).filter(
+        RpTransaction.steam_id == steam_id, RpTransaction.kind == "mission", RpTransaction.created_at >= since).scalar()
+    return max(0, min(int(amount), int(cap) - int(got or 0)))
 
 
 def post(steam_id: str, amount: int, kind: str, ref: str | None = None, note: str | None = None,
@@ -75,9 +90,10 @@ def spend(steam_id: str, amount: int, kind: str, ref: str | None = None, note: s
     amount = int(amount)
     if amount <= 0:
         return False
-    res = db.session.execute(update(RpPlayer)
-                             .where(RpPlayer.steam_id == steam_id, RpPlayer.balance >= amount)
-                             .values(balance=RpPlayer.balance - amount))
+    cond = [RpPlayer.steam_id == steam_id, RpPlayer.balance >= amount]
+    if kind != "fine":
+        cond.append(RpPlayer.frozen.is_(False))  # compte gelé : il peut seulement payer ses amendes
+    res = db.session.execute(update(RpPlayer).where(*cond).values(balance=RpPlayer.balance - amount))
     if res.rowcount != 1:
         return False
     db.session.add(RpTransaction(steam_id=steam_id, amount=-amount, kind=kind, ref=ref, note=note, actor=actor))
@@ -94,7 +110,7 @@ def message(steam_id: str, key: str, spoken: bool = True, **params) -> RpMessage
     db.session.add(m)
     if p is not None and p.discord_id and key.startswith(DM_KEYS):
         from . import discord_bot
-        discord_bot.dm_async(p.discord_id, m.text)
+        discord_bot.dm_async(p.discord_id, discord_bot.md_escape(m.text))
     return m
 
 
@@ -112,6 +128,7 @@ def fine(steam_id: str, reason: str, amount: int, points: int = 0, detail: str =
         db.session.flush()
         if before is not None:
             db.session.refresh(before)
+            f.points = had - before.points  # points VRAIMENT retirés : une annulation ne rend jamais plus
             if had > 0 and before.points == 0:
                 message(steam_id, "licence_suspended")
     db.session.flush()
@@ -121,11 +138,16 @@ def fine(steam_id: str, reason: str, amount: int, points: int = 0, detail: str =
 def pay_fine(steam_id: str, fine_id: int) -> str:
     """'ok', 'not_found' ou 'balance'."""
     f = db.session.get(RpFine, fine_id)
-    if f is None or f.steam_id != steam_id or f.state != "unpaid":
+    if f is None or f.steam_id != steam_id:
+        return "not_found"
+    # réserve l'amende d'abord (une seule requête gagne), débite ensuite : deux clics simultanés ne paient pas deux fois
+    res = db.session.execute(update(RpFine).where(RpFine.id == fine_id, RpFine.state == "unpaid").values(state="paid"))
+    if res.rowcount != 1:
         return "not_found"
     if not spend(steam_id, f.amount, "fine", ref=f"amende #{f.id}"):
+        db.session.execute(update(RpFine).where(RpFine.id == fine_id).values(state="unpaid"))
         return "balance"
-    f.state = "paid"
+    db.session.refresh(f)
     return "ok"
 
 
@@ -137,8 +159,9 @@ def cancel_fine(fine_id: int, actor: str) -> bool:
     if f.state == "paid":
         post(f.steam_id, f.amount, "refund", ref=f"amende #{f.id}", actor=actor)
     if f.points:
+        cap = int(load_config()["licence_points"])
         db.session.execute(update(RpPlayer).where(RpPlayer.steam_id == f.steam_id)
-                           .values(points=RpPlayer.points + f.points))
+                           .values(points=func.min(RpPlayer.points + f.points, cap)))
     f.state = "cancelled"
     return True
 
@@ -147,15 +170,18 @@ def transfer(src: str, dst: str, amount: int, note: str = "") -> str:
     """virement entre joueurs : 'ok', 'self', 'amount', 'unknown', 'balance'."""
     if src == dst:
         return "self"
-    if int(amount) <= 0:
+    if not 0 < int(amount) <= 10**9:
         return "amount"
     target = db.session.get(RpPlayer, dst)
     if target is None or not target.consented():
         return "unknown"
-    if not spend(src, amount, "transfer", ref=dst, note=note, actor=src):
+    sender0 = db.session.get(RpPlayer, src)
+    if target.frozen or (sender0 is not None and sender0.frozen):
+        return "frozen"  # rien n'entre sur un compte gelé (sinon on vide un compte gelé vers un second compte, et inversement)
+    if not spend(src, amount, "transfer", ref=target.name, note=note, actor="joueur"):  # jamais le Steam ID de l'autre
         return "balance"
-    post(dst, amount, "transfer", ref=src, note=note, actor=src)
     sender = db.session.get(RpPlayer, src)
+    post(dst, amount, "transfer", ref=sender.name if sender else "?", note=note, actor="joueur")
     message(dst, "payment_in", who=sender.name if sender else src, amount=int(amount))
     return "ok"
 
@@ -167,6 +193,9 @@ def buy_car(steam_id: str, car_id: int) -> str:
         return "unknown"
     if RpOwnership.query.filter_by(steam_id=steam_id, car_id=car_id).first():
         return "owned"
+    me = db.session.get(RpPlayer, steam_id)
+    if me is not None and me.frozen:
+        return "frozen"
     if car.price and not spend(steam_id, car.price, "purchase", ref=car.key, note=car.label):
         return "balance"
     db.session.add(RpOwnership(steam_id=steam_id, car_id=car_id, paid=car.price))
@@ -185,11 +214,20 @@ def enforce_ownership() -> bool:
 
 
 def delete_player(steam_id: str) -> None:
-    """droit à l'effacement : toutes les lignes du joueur disparaissent (le grand livre compris)."""
-    from .models import RpDevice, RpMission
-    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice):
-        model.query.filter_by(steam_id=steam_id).delete()
+    """droit à l'effacement : toutes les lignes du joueur disparaissent (le grand livre compris). Seule reste une trace minimale
+    sous empreinte non réversible (points de permis, dette, gel) pour qu'effacer puis recréer le compte n'efface pas une sanction
+    (intérêt légitime du serveur ; aucun nom, aucun Steam ID en clair)."""
+    from .models import RpDevice, RpLinkCode, RpMission, RpTombstone
     p = db.session.get(RpPlayer, steam_id)
+    if p:
+        unpaid = sum(f.amount for f in RpFine.query.filter_by(steam_id=steam_id, state="unpaid"))
+        key = token_hash("rp:" + steam_id)
+        if p.points < int(load_config()["licence_points"]) or p.balance - unpaid < 0 or p.frozen:
+            t = db.session.get(RpTombstone, key) or RpTombstone(key=key)
+            t.points, t.balance, t.frozen = p.points, min(0, p.balance - unpaid), p.frozen
+            db.session.add(t)
+    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode):
+        model.query.filter_by(steam_id=steam_id).delete()
     if p:
         db.session.delete(p)
 

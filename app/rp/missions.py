@@ -37,7 +37,8 @@ def plan(kind: str, zones: list[Zone], rng: random.Random | None = None, cfg: di
     rng = rng or random.Random()
     starts = [z for z in zones if z.kind == "pickup" and kind in z.params.get("jobs", KINDS)]
     ends = [z for z in zones if z.kind == "dropoff" and kind in z.params.get("jobs", KINDS)]
-    pairs = [(a, b) for a in starts for b in ends if a.id != b.id and km(a, b) >= cfg["min_km"]]
+    # distance entre les BORDS des zones : deux zones qui se touchent ne font pas un trajet (un seul arrêt validerait tout)
+    pairs = [(a, b) for a in starts for b in ends if a.id != b.id and km(a, b) - (a.r + b.r) / 1000.0 >= cfg["min_km"]]
     if not pairs:
         return None
     a, b = rng.choice(pairs)
@@ -61,6 +62,11 @@ class Mission:
     shocks: int = 0
     harsh: int = 0
     cfg: dict = field(default_factory=lambda: DEFAULTS)
+
+    def min_s(self) -> float:
+        """durée minimale réaliste du trajet (à VMAX) : arriver avant est impossible sans tricher."""
+        from .engine import VMAX_KMH
+        return max(0.0, km(self.pickup, self.dropoff) * 1000 - self.pickup.r - self.dropoff.r) / (VMAX_KMH / 3.6)
 
     def payout(self) -> int:
         cfg = self.cfg
@@ -86,7 +92,7 @@ class Mission:
                     self.shocks += 1
                 elif t == "harsh":
                     self.harsh += 1
-                elif t == "stop" and e["zone"] == self.dropoff.id:
+                elif t == "stop" and e["zone"] == self.dropoff.id and now - self.started_at >= self.min_s():
                     self.state = "done"
                     out.append(dict(kind="mission_done", mission=self.id, amount=self.payout()))
         return out

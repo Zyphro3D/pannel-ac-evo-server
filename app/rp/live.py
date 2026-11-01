@@ -31,7 +31,7 @@ def zones(refresh: bool = False) -> list[Zone]:
     if refresh or time.monotonic() - _zones_cache["at"] > 10:
         rows = RpZone.query.filter_by(enabled=True).all()
         _zones_cache.update(at=time.monotonic(),
-                            zones=[Zone(r.id, r.kind, r.name, r.x, r.z, r.r, r.params) for r in rows])
+                            zones=[Zone(r.id, r.kind, r.name, r.x, r.z, r.r, dict(r.params, _server=r.server_id)) for r in rows])
     return _zones_cache["zones"]
 
 
@@ -51,6 +51,7 @@ class Session:
         self.seen = time.monotonic()
         self.owned: set[str] = set()
         self.owned_at = 0.0
+        self.srv_t = 0.0          # dernier temps (horloge du serveur) donné à un échantillon
 
 
 def session(steam_id: str) -> Session:
@@ -78,15 +79,40 @@ def _mission_from_db(row: RpMission, now: float) -> missions.Mission | None:
     return m
 
 
+def rebase(samples: list[dict], now: float, floor: float) -> list[dict]:
+    """temps des échantillons recalés sur l'horloge du serveur : le dernier = réception, les autres gardent leurs écarts
+    (tels que mesurés par l'agent) sans jamais remonter avant le lot précédent. Un agent ne peut donc pas faire passer le temps
+    plus vite que le vrai (délais, offres, plafond horaire), ni bloquer le moteur avec une horloge qui recule (PC redémarré)."""
+    ordered = sorted(samples, key=lambda s: s["t"])
+    last = ordered[-1]["t"]
+    out, prev = [], floor
+    for s in ordered:
+        t = max(now - (last - s["t"]), prev + 0.01)
+        out.append(dict(s, t=min(t, now)))
+        prev = out[-1]["t"]
+    return [s for s in out if s["t"] > floor]
+
+
+def _sweep() -> None:
+    """oublie les sessions muettes (positions en mémoire au plus IDLE_S, même si personne n'ouvre la carte du staff)."""
+    now = time.monotonic()
+    with _lock:
+        for sid in [k for k, v in _sessions.items() if now - v.seen > IDLE_S]:
+            del _sessions[sid]
+
+
 def ingest(steam_id: str, samples: list[dict]) -> dict:
+    _sweep()
     sess = session(steam_id)
     with sess.lock:
         sess.seen = time.monotonic()
-        sess.track.set_zones(zones())
+        srv = adapters.server_of(steam_id)
+        sess.track.set_zones([z for z in zones() if z.params.get("_server") in (None, srv)])
         events: list[dict] = []
-        for s in samples:
+        for s in rebase(samples, time.monotonic(), sess.srv_t):
             s = dict(s, car=adapters.car_key(s.get("car")))
             events += sess.track.feed(s)
+            sess.srv_t = s["t"]
         last = sess.track.last
         if last is None:
             return phone(steam_id)
@@ -110,6 +136,9 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
             effects += sess.mission.on_events(events, now)
 
         p = economy.player(steam_id)
+        if p is not None and p.frozen and sess.mission is not None:
+            for e in sess.mission.cancel():  # compte gelé par le staff : aucune mission ne va au bout
+                _end_row(e["mission"], "cancelled")
         for eff in effects:
             _apply(sess, p, eff, now, enforce)
         if sess.mission and sess.mission.state not in ("offered", "active"):
@@ -150,8 +179,10 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
         if not sess.rules.owned_ok(sess.track.car, sess.owned, enforce):
             got = 0
             economy.message(sid, "unowned_warn", car=sess.track.car)
+        elif p is not None and p.frozen:
+            got = 0
         else:
-            got = sess.rules.may_earn(eff["amount"], now)
+            got = economy.room_to_earn(sid, eff["amount"], sess.rules.cfg["earn_cap_hour"])
         if row:
             row.paid, row.shocks, row.harsh = got, sess.mission.shocks, sess.mission.harsh
             _end_row(row.id, "done")

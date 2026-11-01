@@ -26,6 +26,7 @@ STOP_S = 3.0             # durée d'arrêt pour compter « arrêté dans la zone
 GAP_S = 5.0              # trou dans les échantillons au-delà duquel on repart de zéro (perte réseau, pause)
 JUMP_MIN_M = 60.0        # un saut de moins de 60 m n'est jamais une téléportation (bruit, extrapolation réseau)
 JUMP_FACTOR = 2.5        # marge sur la distance permise par la vitesse mesurée
+VMAX_KMH = 350.0         # vitesse maximale plausible : au-delà, entre deux points, c'est un saut (même après un trou)
 REFUEL_MIN_L = 0.3       # en dessous : bruit de mesure, pas un plein
 REPAIR_MIN = 0.15        # baisse minimale de la somme des dégâts pour parler de remise à neuf
 SHOCK_G = 2.5            # choc (accident) : accélération horizontale totale
@@ -87,12 +88,17 @@ class PlayerTrack:
                 out.append(dict(type="car_change", old=self.car, new=car, t=t))
             self.car = car
 
-        if prev is not None and t - prev["t"] <= GAP_S:
+        if prev is not None:
+            # trou ou pas, un déplacement plus rapide que VMAX_KMH est un saut : se téléporter pendant un silence ne paie pas
             dt = t - prev["t"]
             dist = math.hypot(x - prev["x"], z - prev["z"])
-            allowed = max(JUMP_MIN_M, max(speed, prev.get("speed") or 0.0) / 3.6 * dt * JUMP_FACTOR)
-            if dist > allowed:
+            limit = max(JUMP_MIN_M, VMAX_KMH / 3.6 * dt) if dt > GAP_S else \
+                max(JUMP_MIN_M, min(VMAX_KMH / 3.6 * dt, max(speed, prev.get("speed") or 0.0) / 3.6 * dt * JUMP_FACTOR))
+            if dist > limit:
                 out.append(dict(type="jump", dist=round(dist, 1), dt=round(dt, 2), t=t, x=x, z=z))
+            elif 0.2 <= dt <= GAP_S:
+                speed = max(speed, dist / dt * 3.6)  # vitesse déclarée sous-estimée : on garde celle des positions
+        if prev is not None and t - prev["t"] <= GAP_S:
             dmg0, dmg1 = sum(prev.get("dmg") or [0]), sum(s.get("dmg") or [0])
             if dmg0 - dmg1 >= REPAIR_MIN:
                 where = next((zn for zn in self.zones if zn.kind == "garage" and zn.contains(x, z)), None)

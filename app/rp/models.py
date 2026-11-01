@@ -173,3 +173,14 @@ class RpMessage(db.Model):
     spoken       = db.Column(db.Boolean, default=True, nullable=False)
     created_at   = db.Column(db.DateTime, default=_utcnow)
     delivered_at = db.Column(db.DateTime, nullable=True)
+
+
+class RpTombstone(db.Model):
+    """trace laissée par un compte supprimé : empreinte du Steam ID + sanction en cours, rien d'autre (voir economy.delete_player)."""
+    __tablename__ = "rp_tombstone"
+
+    key        = db.Column(db.String(64), primary_key=True)
+    points     = db.Column(db.Integer, nullable=False, default=0)
+    balance    = db.Column(db.Integer, nullable=False, default=0)
+    frozen     = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, default=_utcnow)

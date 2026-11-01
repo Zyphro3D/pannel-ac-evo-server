@@ -66,6 +66,12 @@ def _require_enabled(f):
     return w
 
 
+def _token_key() -> str:
+    """débit compté par appareil (empreinte du jeton) : des joueurs derrière la même box ne se gênent pas."""
+    auth = request.headers.get("Authorization", "")[:200]
+    return "rp-dev:" + token_hash(auth) if auth else "rp-ip:" + (request.remote_addr or "")
+
+
 def _err(code: str, status: int = 400):
     return jsonify(ok=False, error=code), status
 
@@ -138,7 +144,7 @@ def clean_sample(s) -> dict | None:
 
 
 @rp_api_bp.route("/telemetry", methods=["POST"])
-@limiter.limit("90 per minute")
+@limiter.limit("90 per minute", key_func=_token_key)
 @_require_enabled
 def telemetry():
     request.max_content_length = 64 * 1024
@@ -164,6 +170,7 @@ def telemetry():
 
 
 @rp_api_bp.route("/discord", methods=["POST"])
+@limiter.limit("300 per minute", key_func=lambda: "rp-discord-global")  # avant la vérification Ed25519 (coûteuse en Python pur)
 @limiter.limit("120 per minute")
 @_require_enabled
 def discord_interactions():
@@ -171,7 +178,7 @@ def discord_interactions():
     from . import discord_bot
     if not discord_bot.configured():
         abort(404)
-    request.max_content_length = 64 * 1024
+    request.max_content_length = 8 * 1024
     raw = request.get_data(cache=True) or b""
     if not discord_bot.verify_request(request.headers.get("X-Signature-Ed25519", ""),
                                       request.headers.get("X-Signature-Timestamp", ""), raw):
@@ -312,7 +319,7 @@ def transfer(sid, p):
     data = _json()
     try:
         amount = int(data.get("amount"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return _err("amount")
     to = str(data.get("to") or "")
     if not to and data.get("to_name"):
@@ -332,6 +339,8 @@ def me(sid):
     p = economy.player(sid)
     if p is None or not p.consented():
         return jsonify(ok=True, consented=False, consent_version=CONSENT_VERSION)
+    import re as _re
+    steam_like = _re.compile(r"^7656119\d{10}$")
     from .models import RpMission, RpOwnership, RpTransaction
     cars = (db.session.query(RpCar).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == sid).all())
@@ -341,7 +350,8 @@ def me(sid):
         cars=[dict(id=c.id, label=c.label, klass=c.klass) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],
-        transactions=[dict(amount=t.amount, kind=t.kind, ref=t.ref, note=t.note, at=t.created_at.isoformat())
+        transactions=[dict(amount=t.amount, kind=t.kind, ref=None if steam_like.match(t.ref or "") else t.ref, note=t.note,
+                           at=t.created_at.isoformat())
                       for t in RpTransaction.query.filter_by(steam_id=sid).order_by(RpTransaction.id.desc()).limit(50)],
         missions=[dict(kind=m.kind, state=m.state, reward=m.reward, paid=m.paid, at=m.created_at.isoformat())
                   for m in RpMission.query.filter_by(steam_id=sid).order_by(RpMission.id.desc()).limit(20)],
@@ -403,14 +413,40 @@ def _zone_from(data: dict, z: RpZone) -> str | None:
     if not name:
         return "name"
     params = data.get("params", z.params if z.params_json else {})
-    if not isinstance(params, dict):
+    params = _clean_params(kind, params)
+    if params is None:
         return "params"
     z.kind, z.name, z.x, z.z, z.r = kind, name, x, zz, r
     z.params_json = json.dumps(params)[:2000]
     z.enabled = bool(data.get("enabled", True if z.enabled is None else z.enabled))
     sid = data.get("server_id", z.server_id)
-    z.server_id = int(sid) if sid not in (None, "") else None
+    try:
+        z.server_id = int(sid) if sid not in (None, "") else None
+    except (TypeError, ValueError):
+        return "server_id"
     return None
+
+
+def _clean_params(kind: str, params) -> dict | None:
+    """paramètres d'une zone, validés par type : une valeur mal typée (pack importé) ne doit jamais faire planter le moteur."""
+    from .missions import KINDS
+    if not isinstance(params, dict):
+        return None
+    out = {}
+    for k in ("limit", "tolerance", "price"):
+        if k in params and params[k] not in (None, ""):
+            v = params[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000:
+                return None
+            out[k] = v
+    if "jobs" in params:
+        jobs = params["jobs"]
+        if not isinstance(jobs, list) or not all(j in KINDS for j in jobs):
+            return None
+        out["jobs"] = list(jobs)
+    if kind == "radar" and not out.get("limit"):
+        return None  # un radar sans limite ne flashe jamais : refusé plutôt que muet
+    return out
 
 
 @rp_staff_bp.route("/zones", methods=["GET", "POST"])
@@ -534,7 +570,9 @@ def staff_adjust(steam_id):
     data = _json()
     try:
         amount = int(data.get("amount"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        return _err("amount")
+    if abs(amount) > 10**9:
         return _err("amount")
     note = str(data.get("note") or "").strip()[:200]
     if not amount or not note:

@@ -76,11 +76,21 @@ def test_saut_de_position_detecte_mais_pas_le_bruit():
     assert "jump" in types(evs)
 
 
-def test_trou_dans_les_echantillons_ne_fait_pas_un_saut():
+def test_trou_dans_les_echantillons_saut_seulement_si_impossible():
     tr = PlayerTrack(ZONES)
     drive(tr, straight(0, 100, 50))
-    evs = tr.feed(dict(t=tr.last["t"] + 30, x=4000, y=0, z=0, speed=50, car="car_a"))
-    assert "jump" not in types(evs)
+    evs = tr.feed(dict(t=tr.last["t"] + 30, x=1100, y=0, z=0, speed=120, car="car_a"))
+    assert "jump" not in types(evs)  # 1 km en 30 s sans nouvelles (perte réseau) : 120 km/h, possible
+    evs = tr.feed(dict(t=tr.last["t"] + 30, x=5000, y=0, z=0, speed=50, car="car_a"))
+    assert "jump" in types(evs)      # 3,9 km en 30 s : téléportation pendant un silence
+
+
+def test_vitesse_sous_declaree_recalculee_par_les_positions():
+    tr = PlayerTrack(ZONES)
+    evs = []
+    for i in range(80):  # roule à 80 km/h (22 m/s) mais déclare 30
+        evs += tr.feed(dict(t=i * 0.25, x=800 + i * 5.55, y=0, z=0, speed=30, car="car_a"))
+    assert [e["type"] for e in evs].count("speeding") == 1
 
 
 def test_remise_a_neuf_au_garage_ou_ailleurs():
@@ -145,7 +155,8 @@ def test_taxi_paye_au_minimum_meme_secoue():
     m = missions.Mission(4, "taxi", PICK, DROP, 1000, 1000, offered_at=0)
     m.on_events([dict(type="stop", zone=4, t=1)], 1)
     m.on_events([dict(type="shock", t=2)] * 5 + [dict(type="harsh", t=3)] * 10, 3)
-    assert m.on_events([dict(type="stop", zone=5, t=9)], 9) == [dict(kind="mission_done", mission=4, amount=300)]
+    assert m.on_events([dict(type="stop", zone=5, t=9)], 9) == []  # 2 km en 8 s : impossible, pas payé
+    assert m.on_events([dict(type="stop", zone=5, t=60)], 60) == [dict(kind="mission_done", mission=4, amount=300)]
 
 
 def test_pas_de_trajet_possible():

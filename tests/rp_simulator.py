@@ -160,13 +160,19 @@ def run_inprocess(minutes: float) -> dict:
             tokens[d.name] = tok
         db.session.commit()
 
+    import types
+    from app.rp import live as rp_live
+    clock = [1e6]
+    rp_live.time = types.SimpleNamespace(monotonic=lambda: clock[0])  # le serveur date à la réception : on fait passer le temps
     steps = int(minutes * 60 / DT)
     for d in drivers:
+        clock[0] += 3600  # chaque profil roule dans sa propre heure (le plafond horaire est compté en base)
         batch = []
         h = {"Authorization": "Bearer " + tokens[d.name]}
         for _ in range(steps):
             batch.append(d.step())
             if len(batch) == BATCH:
+                clock[0] += BATCH * DT
                 r = c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h)
                 batch = []
                 if r.status_code == 200:

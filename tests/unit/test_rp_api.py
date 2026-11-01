@@ -7,8 +7,22 @@ SID = "76561190000000001"
 OTHER = "76561190000000002"
 
 
+class _Clock:
+    """horloge du serveur simulée : le serveur date les échantillons à leur réception, les tests font donc passer le temps."""
+    t = 1e6
+
+    def monotonic(self):
+        return self.t
+
+
+CLOCK = _Clock()
+
+
 @pytest.fixture
 def rp(admin_client, monkeypatch):
+    import types
+    from app.rp import live
+    monkeypatch.setattr(live, "time", types.SimpleNamespace(monotonic=CLOCK.monotonic))
     monkeypatch.setenv("RP_ENABLED", "1")
     monkeypatch.setenv("RP_REQUIRE_CONNECTED", "false")
     from app.models import AdminAccount
@@ -56,9 +70,11 @@ def _send(c, h, path, t0=0.0, dt=0.25, **extra):
         batch.append(s)
         t += dt
         if len(batch) == 8:
+            CLOCK.t += 8 * dt
             out.add(c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h))
             batch = []
     if batch:
+        CLOCK.t += len(batch) * dt
         out.add(c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h))
     return out, t
 
@@ -174,6 +190,7 @@ def test_mission_de_livraison_payee(rp):
     phone = r.get_json()
     assert phone["mission"]["kind"] == "delivery" and phone["mission"]["state"] == "offered"
     _, t = _send(c, h, [(2950 + i * 2, 30) for i in range(25)] + [(3000, 0)] * 16, t0=t)
+    CLOCK.t += 10
     r, t = _send(c, h, [(3000 + i * 6.25, 90) for i in range(321)] + [(5000, 0)] * 16, t0=t + 10)
     phone = r.get_json()
     assert any("Mission réussie" in m["text"] for m in phone["messages"])
@@ -219,3 +236,65 @@ def test_baremes_fusionnes_et_valides(rp):
     assert cfg["speeding"] == [[20, 90, 1], [50, 300, 3], [9999, 900, 6]]  # tranche mal formée : tout le barème refusé
     cfg = c.post("/admin/rp/api/config", json={"speeding": [[50, 300, 3], [20, 90, 1]]}).get_json()["config"]
     assert cfg["speeding"] == [[20, 90, 1], [50, 300, 3]]    # remis dans l'ordre
+
+
+def test_triche_a_l_horloge_ne_paie_pas(rp):
+    """revue du 01/11 : un agent qui avance son horloge (t + 3700) ne remet pas le plafond à zéro et ne gagne pas sans rouler."""
+    c = rp
+    h = _pair(c)
+    from app.rp import live
+    for kind, name, x in (("pickup", "Quai", 20000), ("dropoff", "Dépôt", 25000)):
+        c.post("/admin/rp/api/zones", json={"kind": kind, "name": name, "x": x, "z": 0, "r": 25})
+    live.invalidate_zones()
+    c.post("/rp/api/available", json={"on": True})
+    done_before = sum(m["state"] == "done" for m in c.get("/rp/api/me").get_json()["missions"])
+    t = 50000.0
+    for _ in range(5):
+        for x in (20000, 20000, 25000):  # arrêt au départ puis « arrivée » 5 km plus loin, horloge de l'agent qui saute
+            batch = [dict(t=t + i * 0.25, x=x, z=0, speed=0, car="car_a") for i in range(8)]
+            CLOCK.t += 2
+            c.post("/api/rp/v1/telemetry", json={"samples": batch}, headers=h)
+            t += 3700
+    me = c.get("/rp/api/me").get_json()
+    assert sum(m["state"] == "done" for m in me["missions"]) == done_before  # 5 « livraisons » de 5 km en 2 s réelles : aucune payée
+
+
+def test_horloge_qui_recule_apres_redemarrage_du_pc(rp):
+    c = rp
+    h = _pair(c)
+    c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "Radar reboot", "x": 70000, "z": 0, "r": 50, "params": {"limit": 50}})
+    from app.rp import live
+    live.invalidate_zones()
+    _send(c, h, [(60000 + i * 5, 70) for i in range(40)], t0=900000)  # agent démarré depuis longtemps
+    r, _ = _send(c, h, [(69800 + i * 13.9, 200) for i in range(40)], t0=5)  # PC redémarré : son horloge repart de 0
+    assert any("Flashé à 200" in m["text"] for m in r.get_json()["messages"])
+
+
+def test_compte_gele_et_suppression_qui_garde_la_sanction(rp):
+    c = rp
+    c.post("/rp/api/consent", json={"accept": True})
+    from app.rp import economy
+    from app.rp.models import CONSENT_VERSION, RpPlayer
+    from app.services.database import db
+    peer = "76561190000000077"
+    with c.app.app_context():
+        db.session.add(RpPlayer(steam_id=peer, name="Complice", consent_version=CONSENT_VERSION))
+        db.session.commit()
+    c.post(f"/admin/rp/api/players/{SID}/adjust", json={"amount": 1000, "note": "test gel"})
+    c.post(f"/admin/rp/api/players/{SID}/freeze", json={"on": True})
+    assert c.post("/rp/api/transfer", json={"to_name": "Complice", "amount": 10}).get_json()["error"] == "frozen"
+    c.post(f"/admin/rp/api/players/{SID}/freeze", json={"on": False})
+    with c.app.app_context():
+        economy.fine(SID, "speeding", 50, 99)  # permis à zéro
+        db.session.commit()
+    assert c.post("/rp/api/delete", json={"confirm": "SUPPRIMER"}).get_json()["ok"]
+    c.post("/rp/api/consent", json={"accept": True})
+    assert c.get("/rp/api/me").get_json()["points"] == 0  # recréer le compte ne rend pas le permis
+
+
+def test_zone_mal_typee_refusee(rp):
+    c = rp
+    assert c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "X", "x": 0, "z": 0, "params": {"limit": "abc"}}).status_code == 400
+    assert c.post("/admin/rp/api/zones", json={"kind": "pickup", "name": "X", "x": 0, "z": 0, "params": {"jobs": 5}}).status_code == 400
+    assert c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "X", "x": 0, "z": 0, "params": {}}).status_code == 400
+    assert c.post("/rp/api/transfer", json={"to": "x", "amount": 1e400}).status_code in (400, 403)

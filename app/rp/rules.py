@@ -49,7 +49,7 @@ class PlayerRules:
         self.earned: list[tuple[float, int]] = []
 
     def owned_ok(self, car: str | None, owned: set[str], enforce: bool) -> bool:
-        return not enforce or not car or car in owned
+        return not enforce or (bool(car) and car in owned)  # voiture inconnue (champ vide) = pas à lui
 
     def on_events(self, events: list[dict], zones: dict, car: str | None, owned: set[str],
                   enforce_ownership: bool, now: float) -> list[dict]:

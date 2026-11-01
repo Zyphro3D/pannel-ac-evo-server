@@ -42,3 +42,14 @@ def car_number(steam_id: str) -> tuple[int, int] | None:
             if str(s) == steam_id:
                 return sid, int(num)
     return None
+
+
+def server_of(steam_id: str) -> int | None:
+    """serveur où le joueur est vu dans les journaux (zones propres à un serveur) ; None si inconnu."""
+    from app.services import ace_tcp_client as tcp
+    with tcp._clients_lock:
+        items = list(tcp._clients.items())
+    for sid, c in items:
+        if steam_id in {str(s) for s in (c.get("join_times") or {})}:
+            return sid
+    return None

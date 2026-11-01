@@ -50,7 +50,8 @@ T = {
                no_cars="Aucune voiture.", no_missions="Aucune mission.", mission="{kind} · {state} · {paid} {cur}",
                paid="Paiement envoyé : {amount} {cur} à {name}.", pay_err="Paiement refusé : {why}.",
                why=dict(self="pas à toi-même", amount="montant invalide", unknown="ce joueur n'a pas de compte RP",
-                        balance="solde insuffisant"), unknown="Commande inconnue."),
+                        balance="solde insuffisant", frozen="compte gelé"), unknown="Commande inconnue.",
+               busy="Trop de commandes, attends une minute."),
     "en": dict(unlinked="Your Discord isn't linked. Open the RP page of the panel, « Link Discord », then `/rp lier <code>`.",
                linked="Discord linked to {name}'s RP account.", bad_code="Unknown or expired code.",
                balance="Balance: **{balance} {cur}** · licence: {points} points · unpaid fines: {fines} ({total} {cur})",
@@ -58,8 +59,36 @@ T = {
                no_cars="No cars.", no_missions="No missions.", mission="{kind} · {state} · {paid} {cur}",
                paid="Payment sent: {amount} {cur} to {name}.", pay_err="Payment refused: {why}.",
                why=dict(self="not to yourself", amount="invalid amount", unknown="this player has no RP account",
-                        balance="not enough money"), unknown="Unknown command."),
+                        balance="not enough money", frozen="account frozen"), unknown="Unknown command.",
+               busy="Too many commands, wait a minute."),
 }
+
+
+_seen: dict[str, float] = {}          # identifiants d'interaction déjà traités (rejeu refusé)
+_calls: dict[str, list[float]] = {}   # commandes récentes par utilisateur Discord
+_dm_sent: dict[str, list[float]] = {}
+_dm_queue: "queue.Queue" = None
+PER_USER_MIN = 20
+DM_PER_HOUR = 10
+
+
+def md_escape(text: str) -> str:
+    """neutralise le Markdown de Discord (liens masqués, mentions, gras…) : un nom de joueur ne devient jamais un lien piégé."""
+    import re
+    return re.sub(r"([\\`*_~|\[\]()<>#@>-])", r"\\\1", text or "")
+
+
+def _recent(store: dict, key: str, window: float, limit: int) -> bool:
+    """vrai si la clé a déjà atteint sa limite dans la fenêtre ; sinon note l'appel."""
+    now = time.monotonic()
+    hits = [t for t in store.get(key, []) if now - t < window]
+    if len(hits) >= limit:
+        store[key] = hits
+        return True
+    store[key] = hits + [now]
+    if len(store) > 5000:
+        store.clear()
+    return False
 
 
 def configured() -> bool:
@@ -96,6 +125,16 @@ def handle(payload: dict) -> dict:
     user = (payload.get("member") or {}).get("user") or payload.get("user") or {}
     uid = str(user.get("id") or "")
     t = T[_lang(payload.get("locale"))]
+    iid = str(payload.get("id") or "")
+    if iid:
+        now = time.monotonic()
+        if iid in _seen:
+            return _reply(t["unknown"])  # interaction rejouée
+        for k in [k for k, v in _seen.items() if now - v > 600]:
+            del _seen[k]
+        _seen[iid] = now
+    if uid and _recent(_calls, uid, 60, PER_USER_MIN):
+        return _reply(t["busy"])
     data = payload.get("data") or {}
     sub = (data.get("options") or [{}])[0]
     name = sub.get("name")
@@ -107,6 +146,8 @@ def handle(payload: dict) -> dict:
         if row is None or row.purpose != "discord" or row.expires_at < _utcnow():
             return _reply(t["bad_code"])
         p = economy.player(row.steam_id)
+        if p is None:
+            return _reply(t["bad_code"])
         RpPlayer.query.filter_by(discord_id=uid).update({"discord_id": None})  # un Discord = un seul compte RP
         p.discord_id = uid
         db.session.delete(row)
@@ -167,14 +208,27 @@ def register_commands() -> int:
 
 
 def dm_async(discord_id: str | None, text: str) -> None:
-    """message privé au joueur (amende, paiement reçu), en tâche de fond ; un échec n'empêche jamais le jeu."""
+    """message privé au joueur (amende, paiement reçu) : une seule file et un seul fil d'envoi, DM_PER_HOUR par joueur au plus
+    (un virement de 1 en boucle ne spamme pas) ; un échec n'empêche jamais le jeu."""
+    global _dm_queue
     if not discord_id or not os.environ.get("RP_DISCORD_BOT_TOKEN"):
         return
+    if _recent(_dm_sent, discord_id, 3600, DM_PER_HOUR):
+        return
+    if _dm_queue is None:
+        import queue
+        _dm_queue = queue.Queue(maxsize=200)
 
-    def run():
-        try:
-            ch = _api("POST", "/users/@me/channels", {"recipient_id": discord_id})
-            _api("POST", f"/channels/{ch['id']}/messages", {"content": text[:1900], "allowed_mentions": {"parse": []}})
-        except Exception as e:  # MP fermés, jeton révoqué… : journalisé, sans plus
-            log.info("RP : MP Discord non envoyé (%s)", type(e).__name__)
-    threading.Thread(target=run, name="rp-discord-dm", daemon=True).start()
+        def run():
+            while True:
+                rid, body = _dm_queue.get()
+                try:
+                    ch = _api("POST", "/users/@me/channels", {"recipient_id": rid})
+                    _api("POST", f"/channels/{ch['id']}/messages", {"content": body[:1900], "allowed_mentions": {"parse": []}})
+                except Exception as e:  # MP fermés, jeton révoqué… : journalisé, sans plus
+                    log.info("RP : MP Discord non envoyé (%s)", type(e).__name__)
+        threading.Thread(target=run, name="rp-discord-dm", daemon=True).start()
+    try:
+        _dm_queue.put_nowait((discord_id, text))
+    except Exception:
+        pass  # file pleine : on perd ce message plutôt que de bloquer le jeu
