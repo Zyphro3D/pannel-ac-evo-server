@@ -75,11 +75,17 @@ def spend(steam_id: str, amount: int, kind: str, ref: str | None = None, note: s
     return True
 
 
+DM_KEYS = ("fine_", "payment_in", "licence_suspended")  # ce qui mérite aussi un message privé Discord
+
+
 def message(steam_id: str, key: str, spoken: bool = True, **params) -> RpMessage:
     p = db.session.get(RpPlayer, steam_id)
     lang = (p.lang if p else None) or "fr"
     m = RpMessage(steam_id=steam_id, text=texts.render(key, lang, cur=currency(), **params)[:300], spoken=spoken)
     db.session.add(m)
+    if p is not None and p.discord_id and key.startswith(DM_KEYS):
+        from . import discord_bot
+        discord_bot.dm_async(p.discord_id, m.text)
     return m
 
 

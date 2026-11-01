@@ -137,6 +137,25 @@ def telemetry():
     return jsonify(live.ingest(dev.steam_id, samples))
 
 
+@rp_api_bp.route("/discord", methods=["POST"])
+@limiter.limit("120 per minute")
+@_require_enabled
+def discord_interactions():
+    """commandes slash du bot (URL à coller dans « Interactions Endpoint URL » du portail développeur Discord)."""
+    from . import discord_bot
+    if not discord_bot.configured():
+        abort(404)
+    request.max_content_length = 64 * 1024
+    raw = request.get_data(cache=True) or b""
+    if not discord_bot.verify_request(request.headers.get("X-Signature-Ed25519", ""),
+                                      request.headers.get("X-Signature-Timestamp", ""), raw):
+        return _err("signature", 401)
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return _err("payload")
+    return jsonify(discord_bot.handle(payload))
+
+
 # ── Joueur connecté au panneau ────────────────────────────────────────────────
 
 def _me() -> str | None:
@@ -197,6 +216,20 @@ def link_code(sid, p):
     RpLinkCode.query.filter_by(steam_id=sid, purpose="device").delete()
     code = RpLinkCode.new_code()
     db.session.add(RpLinkCode(code_hash=token_hash(code), purpose="device", steam_id=sid, expires_at=_utcnow() + CODE_TTL))
+    db.session.commit()
+    return jsonify(ok=True, code=f"{code[:4]}-{code[4:]}", minutes=int(CODE_TTL.total_seconds() // 60))
+
+
+@rp_player_bp.route("/discord-code", methods=["POST"])
+@limiter.limit("10 per hour")
+@_require_enabled
+@_player_required
+@_consented
+def discord_code(sid, p):
+    """code à taper dans Discord (/rp lier) pour relier le compte Discord au compte RP."""
+    RpLinkCode.query.filter_by(steam_id=sid, purpose="discord").delete()
+    code = RpLinkCode.new_code()
+    db.session.add(RpLinkCode(code_hash=token_hash(code), purpose="discord", steam_id=sid, expires_at=_utcnow() + CODE_TTL))
     db.session.commit()
     return jsonify(ok=True, code=f"{code[:4]}-{code[4:]}", minutes=int(CODE_TTL.total_seconds() // 60))
 
@@ -502,3 +535,16 @@ def staff_cancel_fine(fine_id):
     ok = economy.cancel_fine(fine_id, _actor())
     db.session.commit()
     return jsonify(ok=ok)
+
+
+@rp_staff_bp.route("/discord/register", methods=["POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_discord_register():
+    from . import discord_bot
+    try:
+        n = discord_bot.register_commands()
+    except Exception as e:  # message lisible pour le staff, sans le jeton
+        return jsonify(ok=False, error=type(e).__name__, detail=str(e)[:200]), 502
+    return jsonify(ok=True, commands=n)
