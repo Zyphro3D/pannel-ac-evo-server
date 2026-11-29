@@ -1,5 +1,11 @@
 # Changelog
 
+### À paraître
+
+**Sécurité**
+
+- Installation : quand Docker manque, `install.sh` l'installe depuis le dépôt officiel de Docker (apt sur Debian, Ubuntu et dérivées ; dnf sur Fedora, RHEL, Rocky, Alma), après avoir contrôlé l'empreinte de sa clé de signature. Il ne télécharge plus de script pour l'exécuter en root (`curl get.docker.com | sh`). Autres systèmes : lien vers la doc d'installation de Docker.
+
 ### v2.8.3 — 28/11/2026
 
 **Sécurité**
