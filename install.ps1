@@ -254,6 +254,9 @@ if ($firstInstall) {
         if ($_ -notmatch '^\s*#' -and $values.ContainsKey($k)) { "$k=$($values[$k])" } else { $_ }
     }
     Write-Utf8NoBom (Join-Path $Dir '.env') (($lines -join "`n") + "`n")
+    # Témoin retiré une fois les identifiants affichés : si cette installation s'arrête avant la fin
+    # (construction, Docker Desktop), la suivante trouve le .env mais affiche quand même les identifiants
+    Write-Utf8NoBom (Join-Path $Dir '.credentials-pending') ''
     Ok 'Réglages créés (.env) : clés et mots de passe générés'
 } else {
     Ok 'Réglages existants conservés (.env)'
@@ -392,8 +395,11 @@ Invoke-Native { docker rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:s
 Set-Status 'done' "Panel $tag en ligne"
 Write-Host ''
 Ok "Panel AC EVO $tag en ligne / online : http://${ip}:$port"
-if ($firstInstall) {
+$pending = Join-Path $Dir '.credentials-pending'
+if (-not $FromPanel -and (Test-Path $pending)) {
     $envNow = [IO.File]::ReadAllText((Join-Path $Dir '.env'))
+    $superPw = if ($envNow -match '(?m)^SUPERADMIN_PASSWORD=(.*)$') { $Matches[1].Trim() } else { '' }
+    $adminPw = if ($envNow -match '(?m)^ADMIN_PASSWORD=(.*)$') { $Matches[1].Trim() } else { '' }
     $superUser = if ($envNow -match '(?m)^SUPERADMIN_USERNAME=(.*)$') { $Matches[1].Trim() } else { 'superadmin' }
     $adminUser = if ($envNow -match '(?m)^ADMIN_USERNAME=(.*)$') { $Matches[1].Trim() } else { 'admin' }
     Write-Host @"
@@ -411,4 +417,5 @@ if ($firstInstall) {
    (your Steam account is all you need). Ports to forward on your router to this machine
    for players: 9700 TCP+UDP and 8081 TCP. Docker Desktop must keep running.
 "@
+    Remove-Item -Force $pending -ErrorAction SilentlyContinue
 }

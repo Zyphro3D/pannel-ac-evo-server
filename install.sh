@@ -327,6 +327,9 @@ if [ "$FIRST_INSTALL" -eq 1 ]; then
         -e "s|^SESSION_COOKIE_SECURE=.*|SESSION_COOKIE_SECURE=false|" \
         .env.example > .env
     chmod 600 .env
+    # Témoin retiré une fois les identifiants affichés : si cette installation s'arrête avant la fin,
+    # la suivante trouve le .env mais affiche quand même les identifiants
+    : > .credentials-pending
     ok "Réglages créés (.env) : clés et mots de passe générés"
 else
     ok "Réglages existants conservés (.env)"
@@ -434,7 +437,9 @@ docker rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server >/dev/null
 status "done" "Panel $TAG en ligne"
 echo
 ok "Panel AC EVO $TAG en ligne / online : http://$IP:$PANEL_PORT"
-if [ "$FIRST_INSTALL" -eq 1 ]; then
+if [ "$FROM_PANEL" -eq 0 ] && [ -f "$DIR/.credentials-pending" ]; then
+    SUPERADMIN_PW="$(grep -m1 '^SUPERADMIN_PASSWORD=' .env | cut -d= -f2-)"
+    ADMIN_PW="$(grep -m1 '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
     cat <<EOF
 
    Identifiants (à changer dans le panel, également dans $DIR/.env) :
@@ -450,4 +455,5 @@ if [ "$FIRST_INSTALL" -eq 1 ]; then
    (your Steam account is all you need). Ports to open to this machine for players:
    9700 TCP+UDP and 8081 TCP.
 EOF
+    rm -f "$DIR/.credentials-pending"
 fi
