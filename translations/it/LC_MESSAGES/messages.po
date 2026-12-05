@@ -7809,3 +7809,38 @@ msgstr "Polizia: multa massima"
 
 msgid "Police : distance maximale pour verbaliser (m)"
 msgstr "Polizia: distanza massima per multare (m)"
+
+msgid "Passeport"
+msgstr "Passaporto"
+
+msgid "Lieux tamponnés"
+msgstr "Luoghi timbrati"
+
+msgid "passages sur 7 jours"
+msgstr "passaggi in 7 giorni"
+
+msgid "Débité automatiquement au passage du péage. Détail dans le relevé."
+msgstr "Addebitato automaticamente al passaggio del pedaggio. Dettagli nell'estratto conto."
+
+#, python-format
+msgid "%(n)s lieux restent à découvrir."
+msgstr "Restano %(n)s luoghi da scoprire."
+
+msgid "Tous les lieux sont tamponnés."
+msgstr "Tutti i luoghi sono timbrati."
+
+msgid "Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon."
+msgstr "Fermati in un luogo notevole della mappa per ottenere il tuo primo timbro."
+
+#, python-format
+msgid "Voir les %(n)s lieux"
+msgstr "Vedi i %(n)s luoghi"
+
+msgid "Réduire"
+msgstr "Mostra meno"
+
+msgid "Payé sur 7 jours"
+msgstr "Pagato in 7 giorni"
+
+msgid "Prix par passage"
+msgstr "Prezzo per passaggio"

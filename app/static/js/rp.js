@@ -23,6 +23,28 @@
 
   function row(left, right) { return el('div', { class: 'rp-row' }, left, right); }
 
+  let placesOpen = false;
+  function renderPassport(s) {
+    $('rp-stamps').textContent = s.count;
+    $('rp-stamps-total').textContent = '/ ' + s.total;
+    $('rp-stamps-bar').style.width = (s.total ? Math.min(100, 100 * s.count / s.total) : 0) + '%';
+    const box = $('rp-places'); box.replaceChildren();
+    const shown = placesOpen ? s.places : s.places.slice(0, 10);
+    shown.forEach((p) => box.append(row(el('span', {}, p.name), el('span', { class: 'rp-num' }, new Date(p.at + 'Z').toLocaleDateString()))));
+    const left = s.total - s.count;
+    box.append(el('p', { class: 'rp-empty' }, !s.count ? T.no_stamp : left > 0 ? T.left.replace('{n}', left) : T.all_done));
+    const more = $('rp-places-more');
+    more.hidden = s.places.length <= 10;
+    more.textContent = placesOpen ? T.less : T.more.replace('{n}', s.places.length);
+    more.onclick = () => { placesOpen = !placesOpen; renderPassport(s); };
+  }
+  function renderToll(t) {
+    $('rp-toll').hidden = !t.zones;
+    $('rp-toll-laps').textContent = t.laps;
+    $('rp-toll-rows').replaceChildren(row(el('span', {}, T.paid7), el('span', { class: 'rp-num' }, fmt(t.paid) + ' ' + T.cur)));
+    if (t.price !== null) $('rp-toll-rows').append(row(el('span', {}, T.price), el('span', { class: 'rp-num' }, fmt(t.price) + ' ' + T.cur)));
+  }
+
   function render(d) {
     $('rp-consent').hidden = d.consented;
     $('rp-main').hidden = !d.consented;
@@ -33,6 +55,7 @@
     $('rp-fines-n').textContent = unpaid.length;
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
+    renderPassport(d.stamps); renderToll(d.toll);
 
     const tx = $('rp-tx'); tx.replaceChildren();
     d.transactions.slice(0, 12).forEach((t) => tx.append(row(

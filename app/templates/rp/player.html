@@ -33,6 +33,8 @@
       <div class="card rp-card"><h2>{{ _('Solde') }}</h2><div class="rp-big"><span id="rp-balance">0</span> <small>{{ currency }}</small></div></div>
       <div class="card rp-card"><h2>{{ _('Permis') }}</h2><div class="rp-big"><span id="rp-points">0</span> <small>{{ _('points') }}</small></div></div>
       <div class="card rp-card"><h2>{{ _('Amendes à payer') }}</h2><div class="rp-big rp-neg"><span id="rp-fines-n">0</span> <small id="rp-fines-total"></small></div></div>
+      <div class="card rp-card"><h2>{{ _('Passeport') }}</h2><div class="rp-big"><span id="rp-stamps">0</span> <small id="rp-stamps-total"></small></div>
+        <div class="rp-bar" aria-hidden="true"><span id="rp-stamps-bar"></span></div></div>
       <div class="card rp-card"><h2>{{ _('Missions') }}</h2>
         <label class="rp-switch"><input type="checkbox" id="rp-available"> {{ _('Disponible') }}</label>
         <span class="rp-empty">{{ _('Les missions arrivent dans ZCoach.') }}</span></div>
@@ -41,6 +43,14 @@
     <div class="rp-grid rp-g2">
       <section class="card rp-card"><h2>{{ _('Relevé') }}</h2><div id="rp-tx"></div></section>
       <section class="card rp-card"><h2>{{ _('Amendes') }}</h2><div id="rp-fines"></div><p class="rp-msg" id="rp-fines-msg" role="status"></p></section>
+    </div>
+
+    <div class="rp-grid rp-g2">
+      <section class="card rp-card"><h2>{{ _('Lieux tamponnés') }}</h2><div id="rp-places"></div>
+        <button type="button" class="btn btn-secondary" id="rp-places-more" hidden></button></section>
+      <section class="card rp-card" id="rp-toll" hidden><h2>{{ _('Péage') }}</h2>
+        <div class="rp-big"><span id="rp-toll-laps">0</span> <small>{{ _('passages sur 7 jours') }}</small></div>
+        <div id="rp-toll-rows"></div><p class="rp-empty">{{ _('Débité automatiquement au passage du péage. Détail dans le relevé.') }}</p></section>
     </div>
 
     <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2><div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
@@ -79,7 +89,11 @@
           'amount': _('Montant invalide.'), 'self': _('Pas à toi-même.'), 'not_found': _('Introuvable.'),
           'confirm': _('Tape SUPPRIMER pour confirmer.'), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
-            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement')},
+            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'),
+            'toll': _('Péage'), 'stamp': _('Passeport')},
+  'left': _('%(n)s lieux restent à découvrir.', n='{n}'), 'all_done': _('Tous les lieux sont tamponnés.'),
+  'no_stamp': _('Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon.'),
+  'more': _('Voir les %(n)s lieux', n='{n}'), 'less': _('Réduire'), 'paid7': _('Payé sur 7 jours'), 'price': _('Prix par passage'),
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')}
 }|tojson }}</script>
 {% endblock %}

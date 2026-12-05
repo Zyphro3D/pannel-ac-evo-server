@@ -7352,3 +7352,38 @@ msgstr "Police : amende maximale"
 
 msgid "Police : distance maximale pour verbaliser (m)"
 msgstr "Police : distance maximale pour verbaliser (m)"
+
+msgid "Passeport"
+msgstr "Passeport"
+
+msgid "Lieux tamponnés"
+msgstr "Lieux tamponnés"
+
+msgid "passages sur 7 jours"
+msgstr "passages sur 7 jours"
+
+msgid "Débité automatiquement au passage du péage. Détail dans le relevé."
+msgstr "Débité automatiquement au passage du péage. Détail dans le relevé."
+
+#, python-format
+msgid "%(n)s lieux restent à découvrir."
+msgstr "%(n)s lieux restent à découvrir."
+
+msgid "Tous les lieux sont tamponnés."
+msgstr "Tous les lieux sont tamponnés."
+
+msgid "Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon."
+msgstr "Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon."
+
+#, python-format
+msgid "Voir les %(n)s lieux"
+msgstr "Voir les %(n)s lieux"
+
+msgid "Réduire"
+msgstr "Réduire"
+
+msgid "Payé sur 7 jours"
+msgstr "Payé sur 7 jours"
+
+msgid "Prix par passage"
+msgstr "Prix par passage"

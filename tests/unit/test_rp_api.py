@@ -340,3 +340,33 @@ def test_chaque_bareme_a_sa_case_dans_l_onglet():
     page = (Path(__file__).resolve().parents[2] / "app/templates/rp/staff.html").read_text(encoding="utf-8")
     cfg = page.split("'cfg': {", 1)[1].split("}", 1)[0]
     assert [k for k in rules.DEFAULTS if k != "speeding" and f"'{k}'" not in cfg] == []
+
+
+def test_passeport_lieux_secrets_et_peage_de_la_semaine(rp):
+    """page joueur (maquette C du 05/12) : seuls les lieux tamponnés sont nommés ; carte péage des 7 derniers jours."""
+    from app.rp import economy
+    from app.rp.models import RpStamp, RpTransaction, RpZone
+    from app.services.database import db
+    c = rp
+    assert c.post("/rp/api/consent", json={"accept": True, "lang": "fr"}).get_json()["ok"]
+    with _ctx(c):
+        zs = [RpZone(kind="landmark", name=n, x=90000.0 + i * 100, z=90000.0, r=10.0) for i, n in enumerate(("Lieu vu", "Lieu secret"))]
+        toll = RpZone(kind="toll", name="Barrière test", x=95000.0, z=95000.0, r=10.0, params_json='{"price": 30}')
+        db.session.add_all(zs + [toll]); db.session.commit()
+        ids = [z.id for z in zs] + [toll.id]
+        economy.stamp(SID, zs[0])
+        economy.post(SID, -30, "toll", note="Barrière test")
+        db.session.commit()
+    try:
+        me = c.get("/rp/api/me").get_json()
+        st = me["stamps"]
+        assert [p["name"] for p in st["places"]] == ["Lieu vu"] and st["count"] == 1 and st["total"] >= 2
+        assert "Lieu secret" not in c.get("/rp/api/me").get_data(as_text=True)   # jamais envoyé au navigateur
+        assert me["toll"]["zones"] >= 1 and me["toll"]["laps"] >= 1 and me["toll"]["paid"] >= 30
+    finally:
+        with _ctx(c):
+            RpStamp.query.filter(RpStamp.zone_id.in_(ids)).delete(synchronize_session=False)
+            RpTransaction.query.filter_by(steam_id=SID, kind="toll", note="Barrière test").delete()
+            RpTransaction.query.filter_by(steam_id=SID, kind="stamp", ref="Lieu vu").delete()
+            RpZone.query.filter(RpZone.id.in_(ids)).delete(synchronize_session=False)
+            db.session.commit()

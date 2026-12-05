@@ -7729,3 +7729,38 @@ msgstr "Police: maximum fine"
 
 msgid "Police : distance maximale pour verbaliser (m)"
 msgstr "Police: maximum distance to fine (m)"
+
+msgid "Passeport"
+msgstr "Passport"
+
+msgid "Lieux tamponnés"
+msgstr "Stamped places"
+
+msgid "passages sur 7 jours"
+msgstr "passes in 7 days"
+
+msgid "Débité automatiquement au passage du péage. Détail dans le relevé."
+msgstr "Charged automatically when you pass the toll. Details in the statement."
+
+#, python-format
+msgid "%(n)s lieux restent à découvrir."
+msgstr "%(n)s places left to discover."
+
+msgid "Tous les lieux sont tamponnés."
+msgstr "Every place is stamped."
+
+msgid "Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon."
+msgstr "Stop at a landmark on the map to get your first stamp."
+
+#, python-format
+msgid "Voir les %(n)s lieux"
+msgstr "Show all %(n)s places"
+
+msgid "Réduire"
+msgstr "Show less"
+
+msgid "Payé sur 7 jours"
+msgstr "Paid in 7 days"
+
+msgid "Prix par passage"
+msgstr "Price per pass"

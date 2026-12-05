@@ -7819,3 +7819,38 @@ msgstr "Polizei: Höchstbußgeld"
 
 msgid "Police : distance maximale pour verbaliser (m)"
 msgstr "Polizei: maximale Entfernung für ein Bußgeld (m)"
+
+msgid "Passeport"
+msgstr "Pass"
+
+msgid "Lieux tamponnés"
+msgstr "Gestempelte Orte"
+
+msgid "passages sur 7 jours"
+msgstr "Durchfahrten in 7 Tagen"
+
+msgid "Débité automatiquement au passage du péage. Détail dans le relevé."
+msgstr "Wird beim Passieren der Maut automatisch abgebucht. Details im Kontoauszug."
+
+#, python-format
+msgid "%(n)s lieux restent à découvrir."
+msgstr "Noch %(n)s Orte zu entdecken."
+
+msgid "Tous les lieux sont tamponnés."
+msgstr "Alle Orte sind gestempelt."
+
+msgid "Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon."
+msgstr "Halte an einem Wahrzeichen der Karte, um deinen ersten Stempel zu bekommen."
+
+#, python-format
+msgid "Voir les %(n)s lieux"
+msgstr "Alle %(n)s Orte anzeigen"
+
+msgid "Réduire"
+msgstr "Weniger anzeigen"
+
+msgid "Payé sur 7 jours"
+msgstr "In 7 Tagen bezahlt"
+
+msgid "Prix par passage"
+msgstr "Preis pro Durchfahrt"

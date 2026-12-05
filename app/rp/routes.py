@@ -57,6 +57,29 @@ MAX_SAMPLES = 64
 CODE_TTL = timedelta(minutes=10)
 
 
+def _passport(sid: str) -> dict:
+    """lieux tamponnés seulement : les lieux pas encore visités restent secrets (décision du 05/12), on n'en donne que le nombre."""
+    rows = (db.session.query(RpZone.name, RpStamp.at).join(RpZone, RpZone.id == RpStamp.zone_id)
+            .filter(RpStamp.steam_id == sid, RpZone.kind == "landmark", RpZone.enabled.is_(True))
+            .order_by(RpStamp.at.desc()).all())
+    total = RpZone.query.filter_by(kind="landmark", enabled=True).count()
+    return dict(count=len(rows), total=total, places=[dict(name=n, at=a.isoformat()) for n, a in rows])
+
+
+def _toll_week(sid: str) -> dict:
+    """passages au péage des 7 derniers jours ; zones = 0 quand le serveur n'a pas de péage (carte masquée)."""
+    from sqlalchemy import func
+    from .models import RpTransaction
+    n, paid = (db.session.query(func.count(RpTransaction.id), func.coalesce(func.sum(RpTransaction.amount), 0))
+               .filter(RpTransaction.steam_id == sid, RpTransaction.kind == "toll",
+                       RpTransaction.created_at >= _utcnow() - timedelta(days=7)).one())
+    default = int(economy.load_config()["toll_price"])
+    tolls = RpZone.query.filter_by(kind="toll", enabled=True).all()
+    # prix affiché seulement s'il est le même partout (même règle que rules.py : prix de la zone, sinon celui des barèmes)
+    prices = {int(z.params.get("price") or default) for z in tolls}
+    return dict(zones=len(tolls), laps=int(n), paid=-int(paid), price=prices.pop() if len(prices) == 1 else None)
+
+
 def _require_enabled(f):
     @wraps(f)
     def w(*a, **k):
@@ -391,8 +414,8 @@ def me(sid):
     return jsonify(
         ok=True, consented=True, name=p.name, balance=p.balance, currency=economy.currency(), points=p.points, xp=p.xp,
         available=p.available, frozen=p.frozen, role=p.role,
-        stamps=dict(count=RpStamp.query.filter_by(steam_id=sid).count(),
-                    total=RpZone.query.filter_by(kind="landmark", enabled=True).count()),
+        stamps=_passport(sid),
+        toll=_toll_week(sid),
         cars=[dict(id=c.id, label=c.label, klass=c.klass) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],

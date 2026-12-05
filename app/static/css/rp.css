@@ -18,6 +18,7 @@
 .rp-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rp-car{background:var(--bg-input);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .rp-car b{font-weight:600;color:var(--text)}
+.rp-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden}.rp-bar span{display:block;height:100%;width:0;background:var(--accent)}
 .rp-empty{color:var(--dim);font-size:13px}
 .rp-switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;color:var(--text)}
 .rp-switch input{width:18px;height:18px;accent-color:var(--green);appearance:auto}
