@@ -7564,3 +7564,15 @@ msgstr "Saison %(n)s : %(p)s"
 
 msgid "Prime de saison"
 msgstr "Prime de saison"
+
+msgid "Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)"
+msgstr "Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)"
+
+msgid "Colis lourd : part des livraisons proposées en colis lourd, en pourcentage"
+msgstr "Colis lourd : part des livraisons proposées en colis lourd, en pourcentage"
+
+msgid "Colis lourd : prime en plus, en pourcentage"
+msgstr "Colis lourd : prime en plus, en pourcentage"
+
+msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
+msgstr "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"

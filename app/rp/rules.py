@@ -42,6 +42,10 @@ DEFAULTS = {
     "season_prize_2": 1500,
     "season_prize_3": 750,
     "season_reset_points": 1,        # … et 1 = permis rendu à tous au début de la saison suivante, 0 = non
+    "cargo_ballast_kg": 0,           # colis lourd : lest posé par la console pendant la livraison (0 = coupé ; à régler après essai réel)…
+    "cargo_share_pct": 30,           # … part des livraisons proposées en colis lourd…
+    "cargo_bonus_pct": 50,           # … prime en plus…
+    "cargo_ballast_add": 0,          # … et 0 = la commande fixe le lest (retrait par 0), 1 = elle l'ajoute (retrait par −kg)
 }
 
 

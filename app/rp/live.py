@@ -189,8 +189,15 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
         if row:
             row.state = "active"
             m = sess.mission
+            if row.kind == missions.HEAVY and not _ballast(sid, True):
+                # lest refusé (voiture introuvable, console coupée) : livraison normale, prime normale
+                cfg = economy.load_config()
+                row.kind = m.kind = "delivery"
+                row.reward = m.reward = round(row.reward * 100 / (100 + int(cfg["cargo_bonus_pct"])))
+                economy.message(sid, "mission_heavy_off")
             key = "mission_start_" + row.kind
-            economy.message(sid, key, to=m.dropoff.name, minutes=max(1, round(m.deadline_s / 60)))
+            economy.message(sid, key, to=m.dropoff.name, minutes=max(1, round(m.deadline_s / 60)),
+                            kg=min(100, int(economy.load_config()["cargo_ballast_kg"])))
     elif kind == "mission_done":
         row = db.session.get(RpMission, eff["mission"])
         if not sess.rules.owned_ok(sess.track.car, sess.owned, enforce):
@@ -223,7 +230,18 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
 def _end_row(mission_id: int, state: str) -> None:
     row = db.session.get(RpMission, mission_id)
     if row:
+        if row.kind == missions.HEAVY and row.state == "active":
+            _ballast(row.steam_id, False)  # colis livré, perdu ou annulé : lest retiré
         row.state, row.ended_at = state, _utcnow()
+
+
+def _ballast(steam_id: str, on: bool) -> bool:
+    """pose ou retire le lest du colis lourd. Retrait : 0 si la commande fixe le lest, −kg si elle l'ajoute (réglage cargo_ballast_add)."""
+    cfg = economy.load_config()
+    kg = min(100, int(cfg["cargo_ballast_kg"]))
+    if on:
+        return adapters.set_ballast(steam_id, kg)
+    return adapters.set_ballast(steam_id, -kg if int(cfg["cargo_ballast_add"]) else 0)
 
 
 def _offer(sess: Session, p: RpPlayer, now: float) -> None:
@@ -235,11 +253,16 @@ def _offer(sess: Session, p: RpPlayer, now: float) -> None:
     if planned is None:
         return
     a, b, reward, deadline = planned
+    cfg = economy.load_config()
+    kg = min(100, int(cfg["cargo_ballast_kg"]))
+    if kind == "delivery" and kg > 0 and random.random() * 100 < int(cfg["cargo_share_pct"]) \
+            and adapters.car_number(sess.steam_id) is not None:
+        kind, reward = missions.HEAVY, reward * (100 + int(cfg["cargo_bonus_pct"])) // 100
     row = RpMission(steam_id=sess.steam_id, kind=kind, pickup_id=a.id, dropoff_id=b.id, reward=reward, deadline_s=deadline)
     db.session.add(row)
     db.session.flush()
     sess.mission = missions.Mission(row.id, kind, a, b, reward, deadline, offered_at=now)
-    economy.message(sess.steam_id, "mission_offer_" + kind, **{"from": a.name, "to": b.name, "reward": reward})
+    economy.message(sess.steam_id, "mission_offer_" + kind, **{"from": a.name, "to": b.name, "reward": reward, "kg": kg})
 
 
 def phone(steam_id: str) -> dict:
@@ -255,7 +278,7 @@ def phone(steam_id: str) -> dict:
     mission = None
     if sess and sess.mission:
         m = sess.mission
-        mission = dict(kind=m.kind, state=m.state, pickup=m.pickup.name, dropoff=m.dropoff.name, reward=m.reward,
+        mission = dict(kind=m.job, heavy=m.kind == missions.HEAVY, state=m.state, pickup=m.pickup.name, dropoff=m.dropoff.name, reward=m.reward,
                        pickup_xz=[m.pickup.x, m.pickup.z], dropoff_xz=[m.dropoff.x, m.dropoff.z])
         if m.state == "active" and sess.track.last:
             mission["remaining_s"] = max(0, round(m.deadline_s - (sess.track.last["t"] - m.started_at)))

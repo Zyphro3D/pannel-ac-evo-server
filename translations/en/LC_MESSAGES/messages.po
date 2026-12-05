@@ -7941,3 +7941,15 @@ msgstr "Season %(n)s: %(p)s"
 
 msgid "Prime de saison"
 msgstr "Season prize"
+
+msgid "Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)"
+msgstr "Heavy parcel: added ballast (kg, max 100, 0 = no heavy parcels)"
+
+msgid "Colis lourd : part des livraisons proposées en colis lourd, en pourcentage"
+msgstr "Heavy parcel: share of deliveries offered as heavy parcels, in percent"
+
+msgid "Colis lourd : prime en plus, en pourcentage"
+msgstr "Heavy parcel: extra reward, in percent"
+
+msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
+msgstr "Heavy parcel: the game adds the ballast instead of setting it (1 = yes, 0 = no)"

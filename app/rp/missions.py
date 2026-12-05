@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from .engine import Zone
 
 KINDS = ("delivery", "taxi")
+HEAVY = "heavy"  # livraison avec lest (colis lourd) : mêmes zones et mêmes barèmes que « delivery »
 DEFAULTS = {
     "base": {"delivery": 150, "taxi": 100},
     "per_km": {"delivery": 120, "taxi": 160},
@@ -63,6 +64,11 @@ class Mission:
     harsh: int = 0
     cfg: dict = field(default_factory=lambda: DEFAULTS)
 
+    @property
+    def job(self) -> str:
+        """métier pour les barèmes : un colis lourd est une livraison."""
+        return "delivery" if self.kind == HEAVY else self.kind
+
     def min_s(self) -> float:
         """durée minimale réaliste du trajet (à VMAX) : arriver avant est impossible sans tricher."""
         from .engine import VMAX_KMH
@@ -70,8 +76,8 @@ class Mission:
 
     def payout(self) -> int:
         cfg = self.cfg
-        f = 1.0 - cfg["shock_cut"] * self.shocks - cfg["harsh_cut"][self.kind] * self.harsh
-        return round(self.reward * max(cfg["floor"][self.kind], min(1.0, f)))
+        f = 1.0 - cfg["shock_cut"] * self.shocks - cfg["harsh_cut"][self.job] * self.harsh
+        return round(self.reward * max(cfg["floor"][self.job], min(1.0, f)))
 
     def on_events(self, events: list[dict], now: float) -> list[dict]:
         """effets (start, done, failed, expired) déclenchés par les événements du moteur."""

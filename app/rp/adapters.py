@@ -44,6 +44,17 @@ def car_number(steam_id: str) -> tuple[int, int] | None:
     return None
 
 
+def set_ballast(steam_id: str, kg: int) -> bool:
+    """lest du joueur par la console admin (« \\ballast n° kg », -100 à 100) ; False si sa voiture est introuvable ou l'envoi échoue.
+    Non validé avec le vrai jeu au 05/12 (essais du 13/10 : « unable to find car number » avec des clients de test)."""
+    cn = car_number(steam_id)
+    if cn is None:
+        return False
+    from app.services import ace_tcp_client as tcp
+    sent, _err = tcp.send_admin_command(f"\\ballast {cn[1]} {max(-100, min(100, int(kg)))}", cn[0])
+    return bool(sent)
+
+
 def server_of(steam_id: str) -> int | None:
     """serveur où le joueur est vu dans les journaux (zones propres à un serveur) ; None si inconnu."""
     from app.services import ace_tcp_client as tcp

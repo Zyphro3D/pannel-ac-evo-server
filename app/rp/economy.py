@@ -53,7 +53,8 @@ def _valid_value(k, v) -> bool:
     if k == "speeding":
         return (isinstance(v, list) and 0 < len(v) <= 10 and
                 all(isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1e6 for x in r) for r in v))
-    top = 100 if k in ("insurance_cover_pct", "rental_pct", "credit_down_pct", "credit_share_pct") else 1e7
+    top = 100 if k in ("insurance_cover_pct", "rental_pct", "credit_down_pct", "credit_share_pct", "cargo_ballast_kg",
+                                 "cargo_share_pct") else 1e7
     return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
 
 

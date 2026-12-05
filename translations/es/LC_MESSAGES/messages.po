@@ -8062,3 +8062,15 @@ msgstr "Temporada %(n)s: %(p)s"
 
 msgid "Prime de saison"
 msgstr "Premio de temporada"
+
+msgid "Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)"
+msgstr "Paquete pesado: lastre añadido (kg, máx. 100, 0 = sin paquetes pesados)"
+
+msgid "Colis lourd : part des livraisons proposées en colis lourd, en pourcentage"
+msgstr "Paquete pesado: parte de las entregas ofrecidas como paquete pesado, en porcentaje"
+
+msgid "Colis lourd : prime en plus, en pourcentage"
+msgstr "Paquete pesado: prima adicional, en porcentaje"
+
+msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
+msgstr "Paquete pesado: el juego añade el lastre en lugar de fijarlo (1 = sí, 0 = no)"

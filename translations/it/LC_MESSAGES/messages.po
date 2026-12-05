@@ -8021,3 +8021,15 @@ msgstr "Stagione %(n)s: %(p)s"
 
 msgid "Prime de saison"
 msgstr "Premio di stagione"
+
+msgid "Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)"
+msgstr "Pacco pesante: zavorra aggiunta (kg, max 100, 0 = nessun pacco pesante)"
+
+msgid "Colis lourd : part des livraisons proposées en colis lourd, en pourcentage"
+msgstr "Pacco pesante: quota di consegne proposte come pacco pesante, in percentuale"
+
+msgid "Colis lourd : prime en plus, en pourcentage"
+msgstr "Pacco pesante: premio extra, in percentuale"
+
+msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
+msgstr "Pacco pesante: il gioco aggiunge la zavorra invece di impostarla (1 = sì, 0 = no)"

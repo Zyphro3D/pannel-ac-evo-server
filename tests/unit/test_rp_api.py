@@ -528,3 +528,55 @@ def test_saison_podium_permis_et_cloture_a_l_echeance(rp):
     c.post("/admin/rp/api/config", json={"season_days": 0})
     assert c.get("/rp/api/me").get_json()["season"] is None
     c.post("/admin/rp/api/config", json={"season_days": 30})
+
+
+def test_colis_lourd_lest_pose_puis_retire_et_repli_si_refuse(rp, monkeypatch):
+    c = rp
+    h = _pair(c)
+    from app.rp import adapters, live
+    from app.services import ace_tcp_client as tcp
+    sent, ok = [], [True]
+    monkeypatch.setattr(adapters, "car_number", lambda sid: (1, 7))
+    monkeypatch.setattr(tcp, "send_admin_command", lambda cmd, server: (sent.append((cmd, server)) or ok[0], None))
+    monkeypatch.setattr(live.random, "random", lambda: 0.0)               # toujours tiré en colis lourd
+    c.post("/admin/rp/api/cars", json={"key": "car_a", "label": "Voiture A", "price": 1000, "on_sale": False})
+    for kind, name, x in (("pickup", "Entrepôt", 3000), ("dropoff", "Chantier", 5000)):
+        c.post("/admin/rp/api/zones", json={"kind": kind, "name": name, "x": x, "z": 0, "r": 25, "params": {"jobs": ["delivery"]}})
+    live.invalidate_zones()
+    cfg = c.post("/admin/rp/api/config", json={"cargo_ballast_kg": 150, "cargo_share_pct": 100, "cargo_bonus_pct": 50}).get_json()
+    assert cfg.get("error") or cfg["config"]["cargo_ballast_kg"] <= 100       # plafonné à 100 kg
+    c.post("/admin/rp/api/config", json={"cargo_ballast_kg": 60, "cargo_share_pct": 100, "cargo_bonus_pct": 50, "cargo_ballast_add": 0})
+    assert c.post("/rp/api/available", json={"on": True}).get_json()["available"]
+
+    def offer(t0):
+        r, t = _send(c, h, [(2900, 0)] * 4, t0=t0)
+        return r.get_json(), t
+
+    phone, t = offer(1000)
+    m = phone["mission"]
+    assert m["kind"] == "delivery" and m["heavy"] and m["state"] == "offered"
+    assert any("Colis lourd disponible : 60 kg" in x["text"] for x in phone["messages"])
+    heavy_reward = m["reward"]
+    _, t = _send(c, h, [(2950 + i * 2, 30) for i in range(25)] + [(3000, 0)] * 16, t0=t)
+    assert sent == [("\\ballast 7 60", 1)]                                   # lest posé au chargement
+    CLOCK.t += 10
+    r, t = _send(c, h, [(3000 + i * 6.25, 90) for i in range(321)] + [(5000, 0)] * 16, t0=t + 10)
+    assert any("Mission réussie" in x["text"] for x in r.get_json()["messages"])
+    assert sent[-1] == ("\\ballast 7 0", 1)                                  # lest retiré à la livraison
+    me = c.get("/rp/api/me").get_json()
+    assert me["missions"][0]["kind"] == "heavy" and me["missions"][0]["paid"] > 0
+
+    # le jeu refuse le lest : livraison normale, prime ramenée à la base
+    ok[0] = False
+    sent.clear()
+    CLOCK.t += 600
+    phone, t = offer(t + 600)
+    assert phone["mission"]["heavy"]
+    offered = phone["mission"]["reward"]
+    r, t = _send(c, h, [(2950 + i * 2, 30) for i in range(25)] + [(3000, 0)] * 16, t0=t)
+    phone = r.get_json()
+    assert not phone["mission"]["heavy"] and phone["mission"]["reward"] == round(offered * 100 / 150)
+    assert any("Lest indisponible" in x["text"] for x in phone["messages"])
+    assert len(sent) == 1
+    c.post("/admin/rp/api/config", json={"cargo_ballast_kg": 0})
+    assert heavy_reward > 0
