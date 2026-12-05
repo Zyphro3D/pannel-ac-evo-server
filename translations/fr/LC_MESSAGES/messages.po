@@ -7337,3 +7337,18 @@ msgstr "Prix (station : au litre, péage : par passage)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Monnaie (8 caractères max, vide = « cr »)"
+
+msgid "Péage : prix par défaut (si la zone n'a pas le sien)"
+msgstr "Péage : prix par défaut (si la zone n'a pas le sien)"
+
+msgid "Passeport : prime par nouveau tampon"
+msgstr "Passeport : prime par nouveau tampon"
+
+msgid "Passeport : bonus quand tous les lieux sont tamponnés"
+msgstr "Passeport : bonus quand tous les lieux sont tamponnés"
+
+msgid "Police : amende maximale"
+msgstr "Police : amende maximale"
+
+msgid "Police : distance maximale pour verbaliser (m)"
+msgstr "Police : distance maximale pour verbaliser (m)"

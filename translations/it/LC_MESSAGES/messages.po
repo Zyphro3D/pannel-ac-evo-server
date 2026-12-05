@@ -7794,3 +7794,18 @@ msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Valuta (max 8 caratteri, vuoto = «cr»)"
+
+msgid "Péage : prix par défaut (si la zone n'a pas le sien)"
+msgstr "Pedaggio: prezzo predefinito (se la zona non ne ha uno)"
+
+msgid "Passeport : prime par nouveau tampon"
+msgstr "Passaporto: premio per nuovo timbro"
+
+msgid "Passeport : bonus quand tous les lieux sont tamponnés"
+msgstr "Passaporto: bonus quando tutti i luoghi sono timbrati"
+
+msgid "Police : amende maximale"
+msgstr "Polizia: multa massima"
+
+msgid "Police : distance maximale pour verbaliser (m)"
+msgstr "Polizia: distanza massima per multare (m)"

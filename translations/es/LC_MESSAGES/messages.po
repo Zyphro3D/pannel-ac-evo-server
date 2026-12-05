@@ -7835,3 +7835,18 @@ msgstr "Precio (gasolinera: por litro, peaje: por paso)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Moneda (8 caracteres máx., vacío = «cr»)"
+
+msgid "Péage : prix par défaut (si la zone n'a pas le sien)"
+msgstr "Peaje: precio por defecto (si la zona no tiene uno)"
+
+msgid "Passeport : prime par nouveau tampon"
+msgstr "Pasaporte: premio por sello nuevo"
+
+msgid "Passeport : bonus quand tous les lieux sont tamponnés"
+msgstr "Pasaporte: bonificación al sellar todos los lugares"
+
+msgid "Police : amende maximale"
+msgstr "Policía: multa máxima"
+
+msgid "Police : distance maximale pour verbaliser (m)"
+msgstr "Policía: distancia máxima para multar (m)"

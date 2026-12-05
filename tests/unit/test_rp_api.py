@@ -331,3 +331,12 @@ def test_zone_mal_typee_refusee(rp):
     assert c.post("/admin/rp/api/zones", json={"kind": "pickup", "name": "X", "x": 0, "z": 0, "params": {"jobs": 5}}).status_code == 400
     assert c.post("/admin/rp/api/zones", json={"kind": "radar", "name": "X", "x": 0, "z": 0, "params": {}}).status_code == 400
     assert c.post("/rp/api/transfer", json={"to": "x", "amount": 1e400}).status_code in (400, 403)
+
+
+def test_chaque_bareme_a_sa_case_dans_l_onglet():
+    """demande du 05/12 : l'organisateur règle tous ses montants depuis son panel, aucun ne reste figé dans le code."""
+    from pathlib import Path
+    from app.rp import rules
+    page = (Path(__file__).resolve().parents[2] / "app/templates/rp/staff.html").read_text(encoding="utf-8")
+    cfg = page.split("'cfg': {", 1)[1].split("}", 1)[0]
+    assert [k for k in rules.DEFAULTS if k != "speeding" and f"'{k}'" not in cfg] == []

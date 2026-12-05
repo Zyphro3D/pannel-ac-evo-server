@@ -7714,3 +7714,18 @@ msgstr "Price (station: per litre, toll: per pass)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Currency (8 characters max, empty = “cr”)"
+
+msgid "Péage : prix par défaut (si la zone n'a pas le sien)"
+msgstr "Toll: default price (if the zone has none)"
+
+msgid "Passeport : prime par nouveau tampon"
+msgstr "Passport: reward per new stamp"
+
+msgid "Passeport : bonus quand tous les lieux sont tamponnés"
+msgstr "Passport: bonus when every place is stamped"
+
+msgid "Police : amende maximale"
+msgstr "Police: maximum fine"
+
+msgid "Police : distance maximale pour verbaliser (m)"
+msgstr "Police: maximum distance to fine (m)"
