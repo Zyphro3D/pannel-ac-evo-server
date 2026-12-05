@@ -74,6 +74,16 @@
         <button type="button" class="btn btn-secondary" id="rp-ins-buy"></button><p class="rp-msg" id="rp-ins-msg" role="status"></p></section>
     </div>
 
+    <section class="card rp-card" id="rp-police" hidden><h2>{{ _('Police') }}</h2>
+      <p class="rp-empty" id="rp-police-note"></p>
+      <div class="rp-row" style="flex-wrap:wrap;gap:.5rem">
+        <input type="text" maxlength="50" id="rp-police-name" class="form-control" style="max-width:14rem" placeholder="{{ _('Nom RP du joueur') }}" aria-label="{{ _('Nom RP du joueur') }}">
+        <input type="number" min="1" step="1" id="rp-police-amount" class="form-control" style="max-width:9rem" aria-label="{{ _('Montant') }}" placeholder="{{ _('Montant') }}">
+        <input type="text" maxlength="80" id="rp-police-why" class="form-control" style="max-width:16rem" aria-label="{{ _('Motif') }}" placeholder="{{ _('Motif') }}">
+        <span><button type="button" class="btn btn-secondary" id="rp-police-fine">{{ _('Verbaliser') }}</button>
+        <button type="button" class="btn btn-ghost" id="rp-police-chase">{{ _('Lancer une poursuite') }}</button></span></div>
+      <p class="rp-msg" id="rp-police-msg" role="status"></p></section>
+
     <div class="rp-grid rp-g2">
       <section class="card rp-card"><h2>{{ _('Lier ZCoach') }}</h2>
         <p class="rp-empty">{{ _('Dans ZCoach › RP, colle l\'adresse de ce panneau et le code (valable 10 minutes, une seule fois).') }}</p>
@@ -102,11 +112,12 @@
 <script type="application/json" id="rp-t">{{ {
   'cur': currency, 'none': _('Rien pour le moment.'), 'pay': _('Payer'), 'paid': _('payée'), 'cancelled': _('annulée'),
   'buy': _('Acheter'), 'yours': _('à toi'), 'remove': _('Retirer'), 'seen': _('vu'), 'never': _('jamais vu'),
+  'police_note': _('Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m.', max='{max}', r='{r}', c='{c}'),
   'points': _('pts'), 'done': _('Fait.'), 'accept_first': _('Coche la case pour accepter les règles.'),
   'err': {'balance': _('Solde insuffisant.'), 'owned': _('Tu l\'as déjà.'), 'unknown': _('Joueur inconnu.'),
           'ambiguous': _('Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP.'),
           'amount': _('Montant invalide.'), 'self': _('Pas à toi-même.'), 'not_found': _('Introuvable.'),
-          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'loan_open': _('Un crédit est déjà en cours : rembourse-le d\'abord.'), 'none': _('Aucun crédit en cours.'), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
+          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'loan_open': _('Un crédit est déjà en cours : rembourse-le d\'abord.'), 'none': _('Aucun crédit en cours.'), 'frozen': _('Compte gelé par le staff.'), 'not_police': _("Tu n'as pas le rôle police."), 'far': _('Trop loin du joueur.'), 'chased': _('Ce joueur est déjà poursuivi.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'),
             'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location'), 'loan': _('Crédit'), 'season': _('Prime de saison')},

@@ -87,7 +87,11 @@
         } }, T.adjust))),
         el('td', {}, el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => {
           await api('/admin/rp/api/players/' + p.steam_id + '/freeze', 'POST', { on: !p.frozen }); loadPlayers();
-        } }, p.frozen ? T.unfreeze : T.freeze))));
+        } }, p.frozen ? T.unfreeze : T.freeze),
+          el('button', { type: 'button', class: 'btn btn-ghost', 'aria-pressed': p.role === 'police' ? 'true' : 'false', onclick: async () => {
+            const r = await api('/admin/rp/api/players/' + p.steam_id + '/role', 'POST', { role: p.role === 'police' ? null : 'police' });
+            say('rp-players-msg', r.ok ? T.done : T.err + ' ' + (r.error || ''), r.ok); loadPlayers();
+          } }, p.role === 'police' ? T.police_off : T.police_on))));
     });
   }
 

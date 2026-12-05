@@ -75,6 +75,21 @@
     $('rp-loan-all').onclick = () => pay(null);
   }
 
+  function renderPolice(po) {
+    $('rp-police').hidden = !po;
+    if (!po) return;
+    $('rp-police-amount').max = po.fine_max;
+    $('rp-police-note').textContent = T.police_note.replace('{max}', fmt(po.fine_max) + ' ' + T.cur).replace('{r}', po.range_m).replace('{c}', po.chase_m);
+  }
+  async function policeAct(path, body, chase) {
+    const r = await post('/rp/api/police/' + path, Object.assign({ to_name: $('rp-police-name').value.trim() }, body));
+    if (!r.ok && chase && r.error === 'busy') r.error = 'chased';
+    say('rp-police-msg', r.ok ? T.done : errText(r), r.ok);
+    if (r.ok) load();
+  }
+  $('rp-police-fine').addEventListener('click', () => policeAct('fine', { amount: parseInt($('rp-police-amount').value, 10), why: $('rp-police-why').value }));
+  $('rp-police-chase').addEventListener('click', () => policeAct('chase', {}, true));
+
   function renderInsurance(i) {
     $('rp-ins').hidden = !i.premium;
     $('rp-ins-state').textContent = i.until ? T.ins_until.replace('{d}', new Date(i.until + 'Z').toLocaleString()) : T.ins_none;
@@ -101,7 +116,7 @@
     $('rp-fines-n').textContent = unpaid.length;
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
-    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderLoan(d.loan, d.credit_share); renderSeason(d.season);
+    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderPolice(d.police); renderLoan(d.loan, d.credit_share); renderSeason(d.season);
 
     const tx = $('rp-tx'); tx.replaceChildren();
     d.transactions.slice(0, 12).forEach((t) => tx.append(row(

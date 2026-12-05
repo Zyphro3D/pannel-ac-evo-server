@@ -423,6 +423,11 @@ def transfer(sid, p):
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
+def _police(cfg: dict) -> dict:
+    from .police import START_RANGE_M
+    return dict(fine_max=int(cfg["police_fine_max"]), range_m=int(cfg["police_range_m"]), chase_m=int(START_RANGE_M))
+
+
 def _target(data: dict) -> str | None:
     """joueur visé par son nom RP (jamais par Steam ID côté joueurs)."""
     found = RpPlayer.query.filter(RpPlayer.name == str(data.get("to_name") or "").strip()[:50]).all()
@@ -481,6 +486,7 @@ def me(sid):
     return jsonify(
         ok=True, consented=True, name=p.name, balance=p.balance, currency=economy.currency(), points=p.points, xp=p.xp,
         available=p.available, frozen=p.frozen, role=p.role,
+        police=_police(cfg) if p.role == "police" else None,
         stamps=_passport(sid),
         toll=_toll_week(sid),
         insurance=_insurance(sid),

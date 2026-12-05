@@ -7953,3 +7953,31 @@ msgstr "Heavy parcel: extra reward, in percent"
 
 msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
 msgstr "Heavy parcel: the game adds the ballast instead of setting it (1 = yes, 0 = no)"
+
+msgid "Nom RP du joueur"
+msgstr "Player's RP name"
+
+msgid "Verbaliser"
+msgstr "Issue a fine"
+
+msgid "Lancer une poursuite"
+msgstr "Start a chase"
+
+msgid "Tu n'as pas le rôle police."
+msgstr "You don't have the police role."
+
+msgid "Trop loin du joueur."
+msgstr "Too far from the player."
+
+msgid "Ce joueur est déjà poursuivi."
+msgstr "This player is already being chased."
+
+#, python-format
+msgid "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+msgstr "Fine of %(max)s at most, within %(r)s m of the player. Start a chase within %(c)s m."
+
+msgid "Nommer policier"
+msgstr "Make police officer"
+
+msgid "Retirer le rôle police"
+msgstr "Remove police role"

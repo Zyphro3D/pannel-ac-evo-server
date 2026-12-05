@@ -8033,3 +8033,31 @@ msgstr "Pacco pesante: premio extra, in percentuale"
 
 msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
 msgstr "Pacco pesante: il gioco aggiunge la zavorra invece di impostarla (1 = sì, 0 = no)"
+
+msgid "Nom RP du joueur"
+msgstr "Nome RP del giocatore"
+
+msgid "Verbaliser"
+msgstr "Multare"
+
+msgid "Lancer une poursuite"
+msgstr "Avvia un inseguimento"
+
+msgid "Tu n'as pas le rôle police."
+msgstr "Non hai il ruolo di polizia."
+
+msgid "Trop loin du joueur."
+msgstr "Troppo lontano dal giocatore."
+
+msgid "Ce joueur est déjà poursuivi."
+msgstr "Questo giocatore è già inseguito."
+
+#, python-format
+msgid "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+msgstr "Multa di massimo %(max)s, entro %(r)s m dal giocatore. Inseguimento da avviare entro %(c)s m."
+
+msgid "Nommer policier"
+msgstr "Nomina poliziotto"
+
+msgid "Retirer le rôle police"
+msgstr "Togli il ruolo di polizia"

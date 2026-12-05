@@ -8074,3 +8074,31 @@ msgstr "Paquete pesado: prima adicional, en porcentaje"
 
 msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
 msgstr "Paquete pesado: el juego añade el lastre en lugar de fijarlo (1 = sí, 0 = no)"
+
+msgid "Nom RP du joueur"
+msgstr "Nombre RP del jugador"
+
+msgid "Verbaliser"
+msgstr "Multar"
+
+msgid "Lancer une poursuite"
+msgstr "Iniciar una persecución"
+
+msgid "Tu n'as pas le rôle police."
+msgstr "No tienes el rol de policía."
+
+msgid "Trop loin du joueur."
+msgstr "Demasiado lejos del jugador."
+
+msgid "Ce joueur est déjà poursuivi."
+msgstr "Este jugador ya está siendo perseguido."
+
+#, python-format
+msgid "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+msgstr "Multa de %(max)s como máximo, a menos de %(r)s m del jugador. Persecución a menos de %(c)s m."
+
+msgid "Nommer policier"
+msgstr "Nombrar policía"
+
+msgid "Retirer le rôle police"
+msgstr "Quitar el rol de policía"

@@ -580,3 +580,19 @@ def test_colis_lourd_lest_pose_puis_retire_et_repli_si_refuse(rp, monkeypatch):
     assert len(sent) == 1
     c.post("/admin/rp/api/config", json={"cargo_ballast_kg": 0})
     assert heavy_reward > 0
+
+
+def test_role_police_donne_par_le_staff_et_carte_joueur(rp):
+    c = rp
+    _pair(c)
+    c.post("/admin/rp/api/config", json={"police_fine_max": 800, "police_range_m": 40})
+    assert c.get("/rp/api/me").get_json()["police"] is None
+    assert c.post(f"/admin/rp/api/players/{SID}/role", json={"role": "pirate"}).get_json()["error"] == "role"
+    assert c.post(f"/admin/rp/api/players/{SID}/role", json={"role": "police"}).get_json()["role"] == "police"
+    me = c.get("/rp/api/me").get_json()
+    assert me["police"] == {"fine_max": 800, "range_m": 40, "chase_m": 300}
+    assert c.post("/rp/api/police/fine", json={"to_name": "personne", "amount": 100}).get_json()["error"] == "unknown"
+    page = c.get("/rp").get_data(as_text=True)
+    assert 'id="rp-police"' in page and "Verbaliser" in page
+    assert c.post(f"/admin/rp/api/players/{SID}/role", json={"role": None}).get_json()["role"] is None
+    assert c.get("/rp/api/me").get_json()["police"] is None

@@ -7576,3 +7576,31 @@ msgstr "Colis lourd : prime en plus, en pourcentage"
 
 msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
 msgstr "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
+
+msgid "Nom RP du joueur"
+msgstr "Nom RP du joueur"
+
+msgid "Verbaliser"
+msgstr "Verbaliser"
+
+msgid "Lancer une poursuite"
+msgstr "Lancer une poursuite"
+
+msgid "Tu n'as pas le rôle police."
+msgstr "Tu n'as pas le rôle police."
+
+msgid "Trop loin du joueur."
+msgstr "Trop loin du joueur."
+
+msgid "Ce joueur est déjà poursuivi."
+msgstr "Ce joueur est déjà poursuivi."
+
+#, python-format
+msgid "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+msgstr "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+
+msgid "Nommer policier"
+msgstr "Nommer policier"
+
+msgid "Retirer le rôle police"
+msgstr "Retirer le rôle police"

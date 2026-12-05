@@ -8043,3 +8043,31 @@ msgstr "Schweres Paket: Zusatzprämie, in Prozent"
 
 msgid "Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)"
 msgstr "Schweres Paket: das Spiel addiert den Ballast statt ihn zu setzen (1 = ja, 0 = nein)"
+
+msgid "Nom RP du joueur"
+msgstr "RP-Name des Spielers"
+
+msgid "Verbaliser"
+msgstr "Strafzettel ausstellen"
+
+msgid "Lancer une poursuite"
+msgstr "Verfolgung starten"
+
+msgid "Tu n'as pas le rôle police."
+msgstr "Du hast die Polizeirolle nicht."
+
+msgid "Trop loin du joueur."
+msgstr "Zu weit vom Spieler entfernt."
+
+msgid "Ce joueur est déjà poursuivi."
+msgstr "Dieser Spieler wird bereits verfolgt."
+
+#, python-format
+msgid "Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m."
+msgstr "Strafe höchstens %(max)s, im Umkreis von %(r)s m um den Spieler. Verfolgung im Umkreis von %(c)s m starten."
+
+msgid "Nommer policier"
+msgstr "Zum Polizisten ernennen"
+
+msgid "Retirer le rôle police"
+msgstr "Polizeirolle entziehen"
