@@ -129,6 +129,8 @@ def _migrate_server_discord(db):
         ("discord_webhook_main",   "TEXT DEFAULT ''"),
         ("discord_webhook_pilots", "TEXT DEFAULT ''"),
         ("discord_webhook_race",   "TEXT DEFAULT ''"),
+        ("registration_required",  "BOOLEAN DEFAULT 0"),
+        ("registration_grace_s",   "INTEGER DEFAULT 180"),
     ]
     with db.engine.connect() as conn:
         existing = [r[1] for r in conn.execute(sa.text("PRAGMA table_info(server)"))]
@@ -459,7 +461,7 @@ def server():
             "error",
         )
         config = default_config()
-    cars            = load_cars()
+    cars            = load_cars(sid)
     events_practice = load_events("practice")
     events_race     = load_events("race")
     status          = get_status(sid)
@@ -536,7 +538,7 @@ def server():
     current_event = config.get("Event", {})
 
     try:
-        max_players = int(os.environ.get("SERVER_MAX_PLAYERS") or config.get("Server", {}).get("MaxPlayers") or 0)
+        max_players = int(config.get("Server", {}).get("MaxPlayers") or 0)
     except (TypeError, ValueError):
         max_players = 0
 
@@ -588,6 +590,7 @@ _ENV_SECTIONS = [
     ]),
     ("notifications", _l("Notifications"), [
         "ACE_BOT_STEAM_ID", "ACE_BOT_CAR_MODEL", "ACE_BOT_IS_ADMIN",
+        "ACE_BOT_NAME", "ACE_BOT_WELCOME_DELAY",
         "ACE_BOT_MSG_WELCOME", "ACE_BOT_MSG_DISCORD", "ACE_BOT_MSG_SITE",
         "DISCORD_WEBHOOK_URL", "DISCORD_PILOTS_WEBHOOK_URL", "DISCORD_RACE_WEBHOOK_URL",
         "DISCORD_NOTIFY_SESSION_SUMMARY", "LIVE_COLLISIONS", "DISCORD_NOTIFY_CONTACTS", "DISCORD_INVITE_URL",
@@ -616,7 +619,7 @@ _ENV_DESCS = {
     "ACESERVER_DIR":    _l("Dossier d'installation ACE EVO"),
     "CONFIGS_DIR":      _l("Dossier des fichiers de configuration JSON"),
     "SERVER_NAME":            _l("Nom du serveur affiché dans la liste des serveurs ACE EVO (commun à toutes les configs)"),
-    "SERVER_MAX_PLAYERS":     _l("Nombre maximum de joueurs simultanés (1–128, défaut 8)"),
+    "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
     "SERVER_TCP_PORT":        _l("Port TCP du serveur de jeu (défaut 9700) — doit correspondre aux règles firewall"),
     "SERVER_UDP_PORT":        _l("Port UDP du serveur de jeu (défaut 9700) — généralement identique au port TCP"),
     "SERVER_DRIVER_PASSWORD": _l("Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre"),
@@ -626,6 +629,8 @@ _ENV_DESCS = {
     "ACE_BOT_STEAM_ID":       _l("Steam ID 64-bit du compte bot — le bot se connecte au serveur avec ce compte. Laisser vide pour désactiver le bot."),
     "ACE_BOT_CAR_MODEL":      _l("Voiture utilisée par le bot pour rejoindre la session."),
     "ACE_BOT_IS_ADMIN":       _l("Activer les droits admin pour le bot (true/false). Le mot de passe est lu automatiquement depuis la config serveur active."),
+    "ACE_BOT_NAME":           _l("Nom affiché comme expéditeur des messages du bot dans le tchat du jeu. Le bot occupe alors une place de stand (aucune voiture visible en piste). Laisser vide : le jeu affiche « LoadingPlayer »."),
+    "ACE_BOT_WELCOME_DELAY":  _l("Délai en secondes entre l'arrivée d'un joueur et les messages d'accueil, le temps qu'il sorte des menus (défaut 20)."),
     "ACE_BOT_MSG_WELCOME":    _l("Message de bienvenue envoyé à chaque connexion. Variable : {name}. Laisser vide pour désactiver."),
     "ACE_BOT_MSG_DISCORD":    _l("Message Discord envoyé si DISCORD_INVITE_URL est défini. Variables : {name}, {discord_url}. Laisser vide pour désactiver."),
     "ACE_BOT_MSG_SITE":       _l("Message site envoyé si PANEL_URL est défini. Variables : {name}, {site_url}. Laisser vide pour désactiver."),
@@ -708,6 +713,10 @@ def _write_env_file(new_values: dict):
 # optionnelle — c'est ce qui alimente le bandeau affiché aux admins tant qu'ils
 # ne l'ont pas explicitement fermé (cf. dismiss_env_notice ci-dessous).
 NEW_ENV_VARS_BY_VERSION: dict[str, list[tuple[str, str]]] = {
+    "2.7.0": [
+        ("ACE_BOT_NAME", _l("Nom affiché comme expéditeur des messages du bot dans le tchat du jeu (sinon « LoadingPlayer ») : Paramètres → Notifications.")),
+        ("ACE_BOT_WELCOME_DELAY", _l("Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres → Notifications.")),
+    ],
     "2.6.0": [
         ("DISCORD_NOTIFY_CONTACTS", _l("Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut.")),
     ],
@@ -949,6 +958,9 @@ def settings():
                 if _k not in _APPCONFIG_RESERVED_KEYS:
                     current_app.config[_k] = (_v.lower() == "true") if _k in _SETTINGS_BOOL_KEYS else _v
         _audit.record("settings.save", target=tab, detail={"changed": _changed})
+        if any(_k.startswith("ACE_BOT_") or _k in ("DISCORD_INVITE_URL", "PANEL_URL") for _k in _changed):
+            from app.services import ace_tcp_client
+            ace_tcp_client.apply_bot_settings(current_app.config)   # sans redémarrer le panel
         if is_htmx():
             return _toast("success", _("Paramètres sauvegardés"))
         flash(_("Paramètres sauvegardés"), "success")
@@ -1065,7 +1077,7 @@ def account_create():
         return redirect(url_for("admin.settings", tab="accounts"))
     if role not in ("admin", "superadmin"):
         role = "admin"
-    if AdminAccount.query.filter_by(username=username).first():
+    if AdminAccount.nom_pris(username):
         flash(_("Cet identifiant est déjà utilisé."), "error")
         return redirect(url_for("admin.settings", tab="accounts"))
     acc = AdminAccount(username=username, display_name=display_name, role=role)
@@ -1096,7 +1108,7 @@ def account_edit(account_id):
             flash(_("Impossible : il doit rester au moins un superadmin actif."), "error")
             return redirect(url_for("admin.settings", tab="accounts"))
     if new_username and new_username != acc.username:
-        if AdminAccount.query.filter_by(username=new_username).first():
+        if AdminAccount.nom_pris(new_username, sauf_id=acc.id):
             flash(_("Cet identifiant est déjà utilisé."), "error")
             return redirect(url_for("admin.settings", tab="accounts"))
         acc.username = new_username
@@ -1196,7 +1208,7 @@ def account_role_change():
         if new_role == "pilote":
             return jsonify({"ok": True})
         username = driver.ingame_name
-        if AdminAccount.query.filter_by(username=username).first():
+        if AdminAccount.nom_pris(username):
             return jsonify({"ok": False, "error": _("Cet identifiant est déjà utilisé par un compte admin — renomme le pilote ou l'admin existant.")}), 400
         acc = AdminAccount(username=username, display_name=driver.ingame_name, role=new_role)
         # Même format de hash (werkzeug) pour Driver et AdminAccount : on réutilise
@@ -1481,6 +1493,32 @@ def server_toggle(server_id):
     return redirect(url_for("admin.servers_list"))
 
 
+@admin_bp.route("/servers/<int:server_id>/registration", methods=["POST"])
+@_admin_required
+@_superadmin_required
+def server_registration(server_id):
+    """Serveur réservé aux pilotes inscrits (registration_guard)."""
+    srv = db.session.get(Server, server_id)
+    if not srv:
+        return flash_or_toast("error", _("Serveur introuvable."), "admin.servers_list")
+    srv.registration_required = request.form.get("required") == "1"
+    try:
+        srv.registration_grace_s = max(30, min(3600, int(request.form.get("grace_s") or 180)))
+    except ValueError:
+        srv.registration_grace_s = 180
+    db.session.commit()
+    msg = (_("Serveur réservé aux inscrits : expulsion après %(s)d s.", s=srv.registration_grace_s)
+           if srv.registration_required else _("Serveur ouvert à tous."))
+    if is_htmx():
+        try:
+            st = get_status(srv.id)
+        except Exception:
+            st = {"running": False}
+        return render_template("_partials/server_row.html", srv=srv, st=st, toast_msg=msg, toast_type="success")
+    flash(msg, "success")
+    return redirect(url_for("admin.servers_list"))
+
+
 @admin_bp.route("/servers/<int:server_id>/rename", methods=["POST"])
 @_admin_required
 @_superadmin_required
@@ -1662,7 +1700,76 @@ def track_upload_image(track_id):
 @login_required
 def mods():
     from app.services.mod_scanner import list_mods
-    return render_template("mods.html", mods=list_mods())
+    from app.services import mod_assign
+    servers = Server.query.filter_by(is_enabled=True).order_by(Server.sort_order, Server.id).all()
+    ids = [s.id for s in servers]
+    assignments = mod_assign.load_assignments()
+    mod_servers = {m["filename"]: mod_assign.servers_of(m["filename"], ids, assignments) for m in list_mods()}
+    packs = {}
+    for s in servers:
+        p = mod_assign.get_pack(s.id)
+        if p is not None:
+            packs[s.id] = {"filename": p.name, "sizeBytes": p.stat().st_size}
+    links = {s.id: mod_assign.get_pack_url(s.id) for s in servers}
+    return render_template("mods.html", mods=list_mods(), servers=servers, mod_servers=mod_servers, packs=packs, links=links)
+
+
+@admin_bp.route("/mods/packs/<int:server_id>/upload", methods=["POST"])
+@_admin_required
+def mods_pack_upload(server_id):
+    """Pack client d'un serveur (archive de l'auteur, ex. installeur d'un circuit), proposé
+    au public sur /downloads."""
+    from app.services import mod_assign
+    if server_id not in mod_assign.enabled_server_ids():
+        return jsonify({"ok": False, "error": _("Serveur invalide")}), 404
+    if request.content_length and request.content_length > 3 * 1024 * 1024 * 1024:
+        return jsonify({"ok": False, "error": _("Fichier trop volumineux (max 3 Go)")}), 413
+    f = request.files.get("file")
+    if not f or not f.filename:
+        return jsonify({"ok": False, "error": _("Aucun fichier fourni")}), 400
+    result = mod_assign.save_pack(server_id, f)
+    if not result["ok"]:
+        return jsonify({"ok": False, "error": _("Archive attendue : .zip, .7z ou .rar")}), 400
+    return jsonify(result)
+
+
+@admin_bp.route("/mods/packs/<int:server_id>/link", methods=["POST"])
+@_admin_required
+def mods_pack_link(server_id):
+    """Lien externe vers le pack de l'auteur (vide = retiré)."""
+    from app.services import mod_assign
+    if server_id not in mod_assign.enabled_server_ids():
+        return jsonify({"ok": False, "error": _("Serveur invalide")}), 404
+    if not mod_assign.set_pack_url(server_id, request.form.get("url", "")):
+        return jsonify({"ok": False, "error": _("Lien invalide : adresse https:// attendue")}), 400
+    return jsonify({"ok": True})
+
+
+@admin_bp.route("/mods/packs/<int:server_id>/delete", methods=["POST"])
+@_admin_required
+def mods_pack_delete(server_id):
+    from app.services import mod_assign
+    if not mod_assign.delete_pack(server_id):
+        return jsonify({"ok": False, "error": _("Mod introuvable")}), 404
+    return jsonify({"ok": True})
+
+
+@admin_bp.route("/mods/<path:filename>/servers", methods=["POST"])
+@_admin_required
+def mods_set_servers(filename):
+    """Serveurs qui chargent ce mod (et l'exigent donc de leurs joueurs)."""
+    from app.services.mod_scanner import list_mods
+    from app.services import mod_assign
+    if not any(m["filename"] == filename for m in list_mods()):
+        return jsonify({"ok": False, "error": _("Mod introuvable")}), 404
+    valid = set(mod_assign.enabled_server_ids())
+    try:
+        ids = sorted({int(i) for i in request.form.getlist("servers")} & valid)
+    except ValueError:
+        return jsonify({"ok": False, "error": _("Serveur invalide")}), 400
+    mod_assign.set_servers(filename, ids)
+    mod_assign.sync_all()
+    return jsonify({"ok": True, "servers": ids})
 
 
 @admin_bp.route("/mods/upload", methods=["POST"])
@@ -1685,6 +1792,10 @@ def mods_upload():
     result = save_uploaded_mod(f, cover_file_storage=cover_f, cover_ext=cover_ext)
     if not result["ok"]:
         return jsonify({"ok": False, "error": result["error"]}), 400
+    # Un nouveau mod n'est chargé par aucun serveur tant qu'on ne l'a pas affecté (mod_assign) :
+    # chargé partout, il serait exigé des joueurs de tous les serveurs.
+    from app.services import mod_assign
+    mod_assign.set_servers(result["filename"], [])
     return jsonify(result)
 
 
@@ -1698,6 +1809,9 @@ def mods_delete(filename):
     if tags:
         db.session.delete(tags)
         db.session.commit()
+    from app.services import mod_assign
+    mod_assign.forget(filename)
+    mod_assign.sync_all()
     return jsonify({"ok": True})
 
 

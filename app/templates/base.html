@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/charte.css', v=static_version) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-nav.css', v=static_version) }}">
   <script src="{{ url_for('static', filename='js/htmx.min.js', v=static_version) }}"></script>
-  <script defer src="{{ url_for('static', filename='js/alpine.min.js', v=static_version) }}"></script>
+  <script defer src="{{ url_for('static', filename='js/alpine-csp.min.js', v=static_version) }}"></script>
   {% include "_partials/local_head.html" ignore missing %}
   {% block head %}{% endblock %}
 </head>
@@ -100,9 +100,7 @@
       {{ navlink('public.index',   _('Accueil')) }}
       {{ navlink('public.results', _('Résultats'), ['public.result_detail', 'leaderboard.leaderboard']) }}
       {{ navlink('live.timing_page', _('Live')) }}
-      {% if current_user.is_authenticated %}
-        {{ navlink('admin.mods', _('Mods')) }}
-      {% endif %}
+      {{ navlink('public.downloads', _('Mods'), ['public.downloads_file']) }}
       {% if current_user.is_authenticated and current_user.steam_id %}
         {{ navlink('public.pilot_history', _('Mes temps')) }}
       {% endif %}
@@ -226,14 +224,14 @@
           {{ _('Connexion') }}
         </a>
         <a href="{{ url_for('public.register') }}"
-           class="hidden sm:flex px-3 py-1.5 rounded-lg text-sm bg-accent text-white
-                  hover:bg-accent-dark transition-colors duration-150">
+           class="hidden sm:flex px-3 py-1.5 rounded-lg text-sm btn-primary
+                  transition-colors duration-150">
           {{ _('Inscription') }}
         </a>
       {% endif %}
 
       {# ── Hamburger (mobile) ── #}
-      <button x-data @click="$dispatch('toggle-mobile-nav')"
+      <button x-data="navToggle" @click="toggle()"
               class="lg:hidden p-2 rounded-lg text-txt/80 hover:text-txt hover:bg-fg/5
                      transition-colors duration-150" aria-label="{{ _('Menu') }}">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -258,8 +256,8 @@
     <a href="{{ url_for('public.results') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Résultats') }}</a>
     <a href="{{ url_for('leaderboard.leaderboard') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Classement') }}</a>
     <a href="{{ url_for('live.timing_page') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Live') }}</a>
+    <a href="{{ url_for('public.downloads') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Mods') }}</a>
     {% if current_user.is_authenticated %}
-      <a href="{{ url_for('admin.mods') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Mods') }}</a>
       {% if current_user.steam_id %}
         <a href="{{ url_for('public.pilot_history') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Mes temps') }}</a>
       {% endif %}
@@ -420,7 +418,7 @@
         <div class="flex items-center gap-1.5 px-3 py-1 bg-surface rounded-full border border-muted/20 text-xs text-dim">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald inline-block"></span>
           v{{ app_version }}
-          {% if git_hash %}<span class="text-dim/40">· {{ git_hash }}</span>{% endif %}
+          {% if git_hash %}<span>· {{ git_hash }}</span>{% endif %}
         </div>
 
         {# Links #}
@@ -443,7 +441,7 @@
         {% endif %}
 
       </div>
-      <div class="mt-6 pt-5 border-t border-fg/5 text-xs text-dim/60 flex flex-wrap gap-2">
+      <div class="mt-6 pt-5 border-t border-fg/5 text-xs text-dim flex flex-wrap gap-2">
         <span>© {{ now.year }} <strong class="text-dim">Florian</strong> (Zyphro)</span>
         <span>·</span>
         <span>{{ _('Sous licence Elastic 2.0') }}</span>
@@ -477,6 +475,7 @@
 
 <script nonce="{{ csp_nonce }}">
 htmx.config.useTemplateFragments = true;
+htmx.config.allowEval = false;   // CSP sans 'unsafe-eval' : aucun filtre ni hx-on évalué
 const I18N = {
   online:            "{{ _('En ligne') }}",
   offline:           "{{ _('Hors ligne') }}",

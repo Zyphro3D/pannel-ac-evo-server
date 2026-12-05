@@ -1,6 +1,117 @@
 # Changelog
 
-### À venir (non publié)
+### v2.8.4 — 01/12/2026
+
+**Sécurité**
+
+- Installation : quand Docker manque, `install.sh` l'installe depuis le dépôt officiel de Docker (apt sur Debian, Ubuntu et dérivées ; dnf sur Fedora, RHEL, Rocky, Alma), après avoir contrôlé l'empreinte de sa clé de signature. Il ne télécharge plus de script pour l'exécuter en root (`curl get.docker.com | sh`). Autres systèmes : lien vers la doc d'installation de Docker.
+
+**Corrections**
+
+- Installation (Windows et Linux) : les identifiants superadmin et admin s'affichent aussi quand la première installation s'est arrêtée en route (construction, Docker Desktop pas prêt) et qu'on relance la commande. Avant, la deuxième exécution trouvait le `.env` déjà créé et n'affichait rien, alors que les comptes existaient bien. Ils restent lisibles dans le fichier `.env` du dossier d'installation.
+
+### v2.8.3 — 28/11/2026
+
+**Sécurité**
+
+- Politique de sécurité du navigateur (CSP) bien plus stricte : plus aucun script dans les attributs HTML (`script-src-attr 'none'`), plus d'`eval` (`'unsafe-eval'` retiré, Alpine.js passe dans sa version CSP 3.17.5) et plus aucun script en ligne sans nonce (`'unsafe-inline'` retiré). Une injection de HTML ne peut plus faire exécuter de code dans le panel.
+
+**Documentation**
+
+- README en anglais, version française dans `README.fr.md`. Tutos vidéo en anglais et en français.
+
+**Page publique**
+
+- Bouton principal au rouge de la charte, lisible (contraste 4,8:1 au lieu de 4,2).
+- Cartes de serveur lisibles sur téléphone : les voitures ne s'écrasent plus lettre par lettre, l'état « En direct » et les boutons ne recouvrent plus le nom du serveur.
+- Textes plus grands (chips de voitures, podium, pied de page), boutons de la barre du haut et liens du pied de page à 44 px sur téléphone.
+
+**Corrections**
+
+- Le formulaire d'événement ne plante plus au chargement quand aucun circuit ni aucune voiture n'est encore connu.
+- Le pseudo ne tient plus compte des majuscules : « Zyphro » et « zyphro » sont le même nom. On se connecte (et on demande un nouveau mot de passe) avec n'importe quelle écriture, et l'inscription refuse un nom qui ne diffère d'un autre que par la casse. Pareil pour les identifiants des comptes admin. Deux comptes déjà créés avec la même lettre près restent distincts : chacun se connecte avec son écriture exacte.
+- Le nom in-game n'accepte plus de retour à la ligne ni de tabulation (inscription et page « Rejoindre ») : seules les espaces simples restent permises.
+- Le redémarrage automatique n'est plus désactivé à chaque lancement : il reste tel qu'il était sur un serveur qui tourne, et il est activé par défaut sur un serveur arrêté (lancement depuis la page, changement de configuration, roulement).
+- Le nombre de joueurs se règle dans chaque configuration, à côté du circuit. Quand le circuit a moins de stands que de places, un bouton « Mettre à N » ramène les places au nombre de stands. SERVER_MAX_PLAYERS (Paramètres) n'est plus que la valeur d'une nouvelle configuration et n'écrase plus celle des configurations existantes.
+- Cases à cocher aux couleurs du panel sur les pages Serveurs et Mods (choix des serveurs d'un mod), et page Serveurs en pleine largeur.
+
+### v2.8.2 — 25/11/2026
+
+**Corrections**
+
+- Page Serveurs plus lisible : tableau élargi (la colonne Actions n'est plus coupée), réglage « Réservé aux inscrits » dans sa propre colonne Accès, délai d'expulsion affiché seulement quand l'option est active.
+
+### v2.8.1 — 25/11/2026
+
+**Corrections**
+
+- Rejoindre un championnat envoie maintenant les mails attendus : « compte validé » à la création du compte, puis « inscription confirmée » pour chaque manche, avec la voiture choisie (aussi à chaque changement de voiture).
+- Avec un port SMTP enregistré depuis la page Paramètres (465, SSL), aucun email ne partait : le panel parlait SMTP en clair sur le port SSL et attendait jusqu'au délai dépassé.
+
+### v2.8.0 — 25/11/2026
+
+**Mods par serveur**
+
+- Un mod n'est plus chargé par tous les serveurs : sur la page Mods, des cases indiquent quels serveurs l'utilisent. Le jeu exige d'un joueur tous les mods chargés par le serveur, même une voiture absente de sa liste ; avant, un mod envoyé pour un seul serveur empêchait de rejoindre tous les autres sans l'installer (« Content unavailable or version mismatch »).
+- Un mod envoyé n'est affecté à aucun serveur tant qu'on ne coche pas ses serveurs. Les mods déjà installés restent sur tous les serveurs, comme avant.
+- La liste des voitures d'un serveur ne propose que les mods qui lui sont affectés.
+- Le nom d'un mod garde ses points (« …_v1.4.kspkg » restait « …_v1_4 »), pour rester celui du pack que les joueurs installent.
+- **Page publique « Mods »** (`/downloads`, lien dans le menu pour tous, sans compte) : pour chaque serveur à mods, son pack et ses fichiers .kspkg à télécharger, avec la marche à suivre. L'accueil signale les serveurs qui demandent des mods.
+- **Pack client par serveur** (onglet Circuits de la page Mods) : l'archive que les joueurs doivent installer, par exemple l'installeur d'un circuit moddé et ses voitures. Un seul pack par serveur, en .zip, .7z ou .rar.
+- **Lien vers la page de l'auteur** à la place d'un pack hébergé, quand sa licence ne permet pas de redistribuer ses fichiers : la page publique renvoie vers lui et le panel ne sert plus aucun fichier de ce serveur.
+- Pris en compte au prochain démarrage de chaque serveur.
+
+**Serveur réservé aux inscrits**
+
+- Nouveau réglage par serveur (page Serveurs) : « Réservé aux inscrits ». Un pilote sans inscription confirmée à un événement publié de ce serveur (à venir ou commencé depuis moins de 24 h) est prévenu dans le tchat par le bot, en anglais, puis expulsé à la fin du délai choisi (3 minutes par défaut). Un événement public laisse entrer tout le monde, et un admin du panel (compte Steam lié à son compte admin) n'est jamais expulsé. Le pilote est reconnu par le compte Steam lié à son compte du panel.
+- Le formulaire d'un événement permet de choisir son serveur (avant, tout événement restait sur le serveur 1, y compris pour le lancement automatique).
+- **Rejoindre le championnat en une minute** (`/join/<serveur>`, lien donné par le bot et bouton sur l'accueil) : connexion Steam, pseudo et email la première fois, puis inscription confirmée d'office à toutes les manches à venir du serveur. Un compte admin peut avoir son compte pilote avec le même Steam.
+- **Voiture choisie à l'inscription** parmi celles du serveur (visible dans les inscriptions de l'événement). À son arrivée en piste, un inscrit reçoit un message du bot : « you can start driving » avec la bonne voiture, ou, s'il en a pris une autre, un rappel de la voiture choisie et un renvoi au stand.
+- Le bot passe admin tout seul juste avant l'expulsion : il faut le mot de passe admin du serveur (Paramètres). Après la mise à jour, recréer les serveurs de jeu une fois (`docker compose up -d`) : un serveur créé avant cette version garde la bibliothèque commune et l'indique dans son journal.
+
+### v2.7.2 — 24/11/2026
+
+**Corrections**
+
+- Avec un nom de bot réglé (ACE_BOT_NAME), le bot renvoyait son nom en boucle au serveur de jeu, une centaine de fois par seconde. Le nom part désormais une seule fois par connexion.
+- Les réglages du bot (nom, délai d'accueil, messages, liens Discord et site) s'appliquent dès l'enregistrement, sans redémarrer le panel. Un nouveau nom est pris en compte tout de suite ; un nom vidé, à la reconnexion suivante du bot.
+
+### v2.7.1 — 24/11/2026
+
+**Corrections**
+
+- Sur la page Live, l'envoi d'un message ou d'une commande admin pouvait échouer avec « erreur réseau » : la page interrogeait le panel trop souvent et dépassait la limite de requêtes d'un reverse proxy (30 par minute). Le tchat se rafraîchit de nouveau toutes les 5 secondes et le statut du bot toutes les 10 ; un refus pour trop de requêtes s'affiche désormais comme tel.
+- L'heure des messages du tchat suit le fuseau horaire du panel (elle était en UTC).
+
+### v2.7.0 — 24/11/2026
+
+**Le tchat du jeu revient sur la page Live**
+
+- Depuis la mise à jour 0.9.0 du jeu, les messages des joueurs n'apparaissaient plus dans le tchat de la page Live : le serveur ne les écrit plus dans son journal et ne les envoie qu'aux clients qui ouvrent aussi un canal UDP, comme le jeu. Le bot du panel le fait désormais : il reçoit le tchat des joueurs en direct, ainsi que l'état de la session.
+- Le bot reste connecté en permanence, sans les reconnexions qu'il faisait toutes les 20 secondes, et garde ses droits admin.
+- Les réponses du serveur aux commandes admin (« You are now an admin », « 0 has been forcefully sent to pits »…) s'affichent dans le tchat de la page Live, pour les admins seulement.
+- L'historique du tchat est conservé 30 jours et retrouvé après un redémarrage du panel ; la page ne télécharge plus que les nouveaux messages.
+- Un message envoyé pendant une reconnexion du bot part dès son retour, au lieu d'être perdu.
+
+**Réglages du bot**
+
+- Nouveau réglage **ACE_BOT_NAME** : le nom affiché comme expéditeur des messages du bot dans le jeu (au lieu de « LoadingPlayer »).
+- Nouveau réglage **ACE_BOT_WELCOME_DELAY** : délai avant les messages d'accueil (20 s par défaut), le temps que le joueur sorte des menus.
+- Le jeu n'affiche pas les emojis : les réactions des spectateurs partent avec un symbole qui s'affiche (★ ✓ ♥…), et les emojis des autres messages sont remplacés ou retirés.
+
+### v2.6.2 — 23/11/2026
+
+**Performances**
+
+- Pages plus légères : les photos des circuits sont recompressées (5,7 Mo → 2,7 Mo, même taille d'affichage) et les images du panel (voitures, circuits) restent désormais 7 jours dans le cache du navigateur au lieu d'être rechargées à chaque visite.
+
+### v2.6.1 — 20/11/2026
+
+**Corrections**
+
+- Multi-serveur : après un redémarrage de la machine, un serveur relancé automatiquement pouvait encore envoyer ses résultats au nom du serveur 1, tant qu'il n'avait pas été relancé depuis le panel. L'adresse de résultats est maintenant refaite aussi lors de cette reprise.
+
+### v2.6.0 — 12/11/2026
 
 **Sécurité : le panel ne tourne plus en root**
 
@@ -21,7 +132,12 @@
 - Mon compte et Déconnexion passent dans un menu 👤.
 - Roulement : le nom du serveur concerné s'affiche dans le titre, et une file vide est expliquée (chaque serveur a la sienne).
 - Réglages du serveur : chaque carte indique si elle vaut pour **ce serveur seulement** ou pour **tous les serveurs**.
+- Configurations : la config en ligne se repère d'un coup d'œil (badge vert avec un point qui clignote, liseré vert sur la carte) ; « Prêt » passe en contour discret.
 - Direct, commandes admin : le « #0 » n'est plus affiché devant le pseudo, et un pilote qui partage son numéro avec un autre n'est plus proposé (la commande pourrait viser le mauvais pilote). Une phrase explique pourquoi, et renvoie vers Accès et sanctions pour bannir.
+
+**Corrections**
+
+- Multi-serveur : un serveur autre que le n°1 pouvait envoyer ses résultats au nom du serveur 1 (config créée avant le multi-serveur). Ses résultats étaient rangés sous le mauvais serveur et pouvaient faire tourner le roulement du serveur 1. L'adresse de résultats est maintenant refaite pour le serveur lancé, à chaque démarrage.
 
 ### v2.5.1 — 29/10/2026
 

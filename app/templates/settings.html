@@ -210,7 +210,7 @@
                ondragleave="this.classList.remove('dragging')"
                ondrop="handleDrop(event)">
             <input type="file" id="file-input" hidden accept=".jpg,.jpeg,.png,.gif,.webp"
-                   onchange="uploadFile(this.files[0])">
+                   data-on="change:uploadFile:files">
             <strong>{{ _('Déposer une image') }}</strong>
             <span>{{ _('JPG, PNG, GIF, WEBP · 5 Mo max') }}</span>
             <div id="upload-status"></div>
@@ -1129,6 +1129,14 @@
                 </script>
               </div>
             </label>
+            <label class="settings-field">
+              <span><strong>ACE_BOT_NAME</strong><em>{{ env_descs.get('ACE_BOT_NAME', '') }}</em></span>
+              <input class="form-control" type="text" name="ACE_BOT_NAME" maxlength="40" value="{{ env_values.get('ACE_BOT_NAME', '') }}" placeholder="{{ _('Laisser vide : LoadingPlayer') }}">
+            </label>
+            <label class="settings-field">
+              <span><strong>ACE_BOT_WELCOME_DELAY</strong><em>{{ env_descs.get('ACE_BOT_WELCOME_DELAY', '') }}</em></span>
+              <input class="form-control" type="number" min="0" max="300" name="ACE_BOT_WELCOME_DELAY" value="{{ env_values.get('ACE_BOT_WELCOME_DELAY', '20') }}">
+            </label>
             <label class="settings-field settings-field--stack">
               <span><strong>ACE_BOT_MSG_WELCOME</strong><em>{{ env_descs.get('ACE_BOT_MSG_WELCOME', '') }}</em></span>
               <input class="form-control" type="text" name="ACE_BOT_MSG_WELCOME" value="{{ env_values.get('ACE_BOT_MSG_WELCOME', _('Bienvenue {name} !')) }}" placeholder="{{ _('Bienvenue {name} !') }}">
@@ -1150,21 +1158,7 @@
       {# ── COMPTES ── Gestion des administrateurs ──────────────────────────── #}
       {# ═══════════════════════════════════════════════════════════════════════ #}
       {% elif tab in ['accounts', 'users', 'events', 'live'] %}
-      <div x-data="{
-        showCreate: false,
-        showEdit: false,
-        editId: null,
-        editUsername: '',
-        editDisplayName: '',
-        openEdit(id, u, dn) {
-          this.editId = id; this.editUsername = u;
-          this.editDisplayName = dn;
-          this.showEdit = true;
-        },
-        openCreate() {
-          this.showCreate = true;
-        }
-      }">
+      <div x-data="comptesAdmin">
 
       <section>
         <div class="settings-card">

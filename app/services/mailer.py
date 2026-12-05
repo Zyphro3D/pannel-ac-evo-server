@@ -16,14 +16,23 @@ log = logging.getLogger(__name__)
 _cfg: dict = {}
 
 
+def _int(value, default: int) -> int:
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+
+
 def init(config):
     global _cfg
     panel_url = config.get("PANEL_URL", "http://localhost:4300")
     logo_img  = config.get("PANEL_LOGO_IMG", "")
     _cfg = {
         "server":      config.get("MAIL_SERVER",   ""),
-        "port":        config.get("MAIL_PORT",     587),
-        "use_tls":     config.get("MAIL_USE_TLS",  True),
+        # settings.json garde les valeurs en texte (« 465 ») : sans conversion, « port == 465 »
+        # échouait et le panel parlait SMTP en clair sur le port SSL → délai dépassé (25/11).
+        "port":        _int(config.get("MAIL_PORT"), 587),
+        "use_tls":     str(config.get("MAIL_USE_TLS", True)).lower() == "true",
         "username":    config.get("MAIL_USERNAME", ""),
         "password":    config.get("MAIL_PASSWORD", ""),
         "from":        config.get("MAIL_FROM",     ""),
@@ -318,13 +327,14 @@ def send_registration_rejected(driver):
     _send(driver.email, "[ACE EVO] Inscription refusée", _html_registration_rejected(driver))
 
 
-def _html_event_registration_confirmed(driver, event) -> str:
+def _html_event_registration_confirmed(driver, event, car_display: str = "") -> str:
     date_str = event.date.strftime("%d/%m/%Y à %H:%M") + " UTC"
     url = _cfg["panel_url"]
+    car = f"<br>Voiture&nbsp;: <strong>{_e(car_display)}</strong>" if car_display else ""
     body = f"""
 <p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
 <p style="margin:0 0 10px">Votre inscription à <strong>{_e(event.title)}</strong> a été confirmée&nbsp;!</p>
-<p style="margin:0">{date_str}<br>{_e(event.circuit_display or event.circuit or "—")} &middot; {_e(event.mode_display)}</p>
+<p style="margin:0">{date_str}<br>{_e(event.circuit_display or event.circuit or "—")} &middot; {_e(event.mode_display)}{car}</p>
 """
     return _layout(
         eyebrow="Événement",
@@ -336,8 +346,8 @@ def _html_event_registration_confirmed(driver, event) -> str:
     )
 
 
-def send_event_registration_confirmed(driver, event):
-    html = _html_event_registration_confirmed(driver, event)
+def send_event_registration_confirmed(driver, event, car_display: str = ""):
+    html = _html_event_registration_confirmed(driver, event, car_display)
     _send(driver.email, f"[ACE EVO] Inscription confirmée — {event.title}", html)
 
 

@@ -96,6 +96,71 @@ pkg_install() {
     else die "Installez d'abord : $*"; fi
 }
 
+# Docker depuis son dépôt officiel (apt ou dnf), clé de signature contrôlée par son empreinte :
+# aucun script n'est téléchargé puis exécuté en root (au contraire de « curl get.docker.com | sh »).
+# Empreintes publiées par Docker (docs.docker.com/engine/install/debian et /fedora).
+DOCKER_FPR_APT="9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+DOCKER_FPR_RPM="060A61C51B558A7F742B77AAC52FEB6B621E9F35"
+DOCKER_DOC="https://docs.docker.com/engine/install/"
+
+# $1 = URL de la clé, $2 = empreinte attendue, $3 = destination. Le fichier doit contenir
+# exactement une clé principale, celle de Docker : sinon rien n'est installé.
+docker_key() {
+    if ! command -v gpg >/dev/null; then
+        if command -v apt-get >/dev/null; then pkg_install gnupg; else pkg_install gnupg2; fi
+    fi
+    local k fpr
+    k="$(mktemp)"
+    curl -fsSL "$1" -o "$k" || { rm -f "$k"; die "Clé de Docker introuvable : $1"; }
+    fpr="$(gpg --show-keys --with-colons "$k" 2>/dev/null | awk -F: '/^pub/{p=1; next} p && /^fpr/{print $10; p=0}' || true)"
+    [ "$fpr" = "$2" ] || { rm -f "$k"; die "Clé de Docker inattendue (empreinte ${fpr:-illisible}) : installation arrêtée."; }
+    install -m 0644 "$k" "$3"
+    rm -f "$k"
+}
+
+install_docker() {
+    [ -r /etc/os-release ] || die "Système non reconnu : installez Docker ($DOCKER_DOC) puis relancez ce script."
+    # Lu dans un sous-shell : os-release définit aussi VERSION, qui est la version du panel ici
+    local os codename ID ID_LIKE VERSION_CODENAME UBUNTU_CODENAME
+    ID="$(. /etc/os-release && printf '%s' "${ID:-}")"
+    ID_LIKE="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
+    VERSION_CODENAME="$(. /etc/os-release && printf '%s' "${VERSION_CODENAME:-}")"
+    UBUNTU_CODENAME="$(. /etc/os-release && printf '%s' "${UBUNTU_CODENAME:-}")"
+    say "Installation de Docker depuis download.docker.com"
+    if command -v apt-get >/dev/null; then
+        case "$ID $ID_LIKE" in
+            *ubuntu*) os=ubuntu; codename="${UBUNTU_CODENAME:-$VERSION_CODENAME}" ;;
+            *debian*|*raspbian*) os=debian; codename="$VERSION_CODENAME" ;;
+            *) die "Distribution $ID non prise en charge ici : installez Docker ($DOCKER_DOC) puis relancez ce script." ;;
+        esac
+        [ -n "$codename" ] || die "Version de $ID inconnue : installez Docker ($DOCKER_DOC) puis relancez ce script."
+        install -m 0755 -d /etc/apt/keyrings
+        docker_key "https://download.docker.com/linux/$os/gpg" "$DOCKER_FPR_APT" /etc/apt/keyrings/docker.asc
+        printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/%s %s stable\n' \
+            "$(dpkg --print-architecture)" "$os" "$codename" > /etc/apt/sources.list.d/docker.list
+    elif command -v dnf >/dev/null; then
+        case "$ID $ID_LIKE" in
+            fedora*) os=fedora ;;
+            rhel*) os=rhel ;;
+            *rhel*|*centos*|*fedora*) os=centos ;;
+            *) die "Distribution $ID non prise en charge ici : installez Docker ($DOCKER_DOC) puis relancez ce script." ;;
+        esac
+        install -m 0755 -d /etc/pki/rpm-gpg
+        docker_key "https://download.docker.com/linux/$os/gpg" "$DOCKER_FPR_RPM" /etc/pki/rpm-gpg/docker-ce.gpg
+        cat > /etc/yum.repos.d/docker-ce.repo <<EOF
+[docker-ce-stable]
+name=Docker CE Stable - \$basearch
+baseurl=https://download.docker.com/linux/$os/\$releasever/\$basearch/stable
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/docker-ce.gpg
+EOF
+    else
+        die "Ni apt ni dnf : installez Docker ($DOCKER_DOC) puis relancez ce script."
+    fi
+    pkg_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+}
+
 # ── 1. Prérequis ─────────────────────────────────────────────────────────────
 for tool in curl unzip; do
     command -v "$tool" >/dev/null || { say "Installation de $tool"; pkg_install "$tool"; }
@@ -103,8 +168,8 @@ done
 
 if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
     warn "Docker (avec docker compose) n'est pas installé."
-    if ask_yes "Installer Docker maintenant (script officiel get.docker.com) ?"; then
-        curl -fsSL https://get.docker.com | sh
+    if ask_yes "Installer Docker maintenant (dépôt officiel de Docker) ?"; then
+        install_docker
     else
         die "Docker est nécessaire : https://docs.docker.com/engine/install/ puis relancez ce script."
     fi
@@ -262,6 +327,9 @@ if [ "$FIRST_INSTALL" -eq 1 ]; then
         -e "s|^SESSION_COOKIE_SECURE=.*|SESSION_COOKIE_SECURE=false|" \
         .env.example > .env
     chmod 600 .env
+    # Témoin retiré une fois les identifiants affichés : si cette installation s'arrête avant la fin,
+    # la suivante trouve le .env mais affiche quand même les identifiants
+    : > .credentials-pending
     ok "Réglages créés (.env) : clés et mots de passe générés"
 else
     ok "Réglages existants conservés (.env)"
@@ -369,7 +437,9 @@ docker rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server >/dev/null
 status "done" "Panel $TAG en ligne"
 echo
 ok "Panel AC EVO $TAG en ligne / online : http://$IP:$PANEL_PORT"
-if [ "$FIRST_INSTALL" -eq 1 ]; then
+if [ "$FROM_PANEL" -eq 0 ] && [ -f "$DIR/.credentials-pending" ]; then
+    SUPERADMIN_PW="$(grep -m1 '^SUPERADMIN_PASSWORD=' .env | cut -d= -f2-)"
+    ADMIN_PW="$(grep -m1 '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
     cat <<EOF
 
    Identifiants (à changer dans le panel, également dans $DIR/.env) :
@@ -385,4 +455,5 @@ if [ "$FIRST_INSTALL" -eq 1 ]; then
    (your Steam account is all you need). Ports to open to this machine for players:
    9700 TCP+UDP and 8081 TCP.
 EOF
+    rm -f "$DIR/.credentials-pending"
 fi

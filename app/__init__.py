@@ -339,6 +339,7 @@ def _sync_track_meta(db):
 # contrôle CSRF (before_request suivant), les autres gardent MAX_CONTENT_LENGTH (config.py).
 _BIG_BODY_ENDPOINTS = {
     "admin.mods_upload":           3 * 1024 ** 3 + 64 * 1024 ** 2,   # mod (3 Go) + couverture
+    "admin.mods_pack_upload":      3 * 1024 ** 3 + 64 * 1024 ** 2,   # pack client d'un serveur (3 Go)
     "tools.backup_restore_upload": 1024 ** 3 + 64 * 1024 ** 2,       # backup.MAX_TOTAL_BYTES + marge
 }
 
@@ -415,7 +416,10 @@ def _register_jinja(app):
 
     @app.route("/media/<path:filename>")
     def serve_media(filename):
-        return send_from_directory(str(_media_dir), filename)
+        # Médias du panneau (voitures, circuits) : fixes entre deux versions, gardés 7 jours par le navigateur et Cloudflare
+        # (Lighthouse 23/11/2026 : ~1 Mo rechargé à chaque visite avec les 4 h par défaut). Une image changée garde son ancien
+        # aspect au plus 7 jours : seulement cosmétique.
+        return send_from_directory(str(_media_dir), filename, max_age=7 * 24 * 3600)
 
     @app.route("/favicon.ico")
     def favicon():
@@ -537,10 +541,12 @@ def _register_request_hooks(app):
         response.headers["Referrer-Policy"]        = "strict-origin-when-cross-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            f"script-src 'self' 'nonce-{nonce}' 'unsafe-inline' https://cdn.jsdelivr.net 'unsafe-eval'{extra_script}; "
-            "script-src-attr 'unsafe-inline'; "
+            # Ni 'unsafe-eval' (Alpine en version CSP, htmx sans eval) ni 'unsafe-inline' : chaque script en ligne porte le nonce.
+            f"script-src 'self' 'nonce-{nonce}'{extra_script}; "
+            # Aucun gestionnaire en ligne (onclick=…) : ils passent par data-on (static/js/app.js), d'où script-src-attr 'none'.
+            "script-src-attr 'none'; "
             "style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data: https://cdn.jsdelivr.net; "
+            "img-src 'self' data:; "
             "font-src 'self'; "
             "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; "
             f"connect-src 'self'{extra_connect}"

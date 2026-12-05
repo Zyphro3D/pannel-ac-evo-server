@@ -1,3 +1,22 @@
+// ── Composants Alpine (version CSP : pas de fonction dans les attributs, la logique vit ici) ──
+document.addEventListener('alpine:init', () => {
+  // Toast qui se ferme seul : x-data="toast" data-ms="4500"
+  Alpine.data('toast', () => ({
+    show: true,
+    init() { setTimeout(() => { this.show = false; }, parseInt(this.$el.dataset.ms || '4500', 10)); },
+  }));
+  // Bouton du menu mobile : prévient le menu (écouteur @toggle-mobile-nav.window)
+  Alpine.data('navToggle', () => ({
+    toggle() { window.dispatchEvent(new CustomEvent('toggle-mobile-nav')); },
+  }));
+  // Paramètres → Comptes : fenêtres de création et de modification d'un compte admin
+  Alpine.data('comptesAdmin', () => ({
+    showCreate: false, showEdit: false, editId: null, editUsername: '', editDisplayName: '',
+    openEdit(id, u, dn) { this.editId = id; this.editUsername = u; this.editDisplayName = dn; this.showEdit = true; },
+    openCreate() { this.showCreate = true; },
+  }));
+});
+
 /* ── CSRF helper ── */
 function _csrfHeaders(extra) {
   const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -203,8 +222,8 @@ function showToast(msg, type = 'success') {
   const zone = document.getElementById('toast-zone');
   if (!zone) return;
   const div = document.createElement('div');
-  div.innerHTML = `<div x-data="{ show: true }"
-    x-show="show" x-init="setTimeout(() => show = false, 4500)" x-transition
+  div.innerHTML = `<div x-data="toast" data-ms="4500"
+    x-show="show"  x-transition
     class="toast toast-${type}" role="alert" aria-live="polite">
     <span></span>
     <button @click="show = false" class="toast-close" aria-label="Fermer">✕</button>
@@ -512,6 +531,9 @@ function updatePiSlider(autoSelect = true) {
 }
 
 /* ── Duration widget ── */
+// Appelé par data-on="input:calcDurEl:el" (champs de durée de server.html, data-dur-key = la session)
+function calcDurEl(el) { calcDur(el.dataset.durKey, el.closest('.dur-widget')); }
+
 function calcDur(key, widget) {
   const parts = widget.querySelectorAll('.dur-part');
   let h = parseInt(parts[0].value) || 0;
@@ -558,13 +580,28 @@ function updatePitWarning() {
   const warn = document.getElementById('pit-warning');
   if (!sel || !warn) return;
   const pits = parseInt((sel.selectedOptions[0] || {}).dataset?.pits || '0', 10);
-  const max = parseInt(sel.dataset.maxPlayers || '0', 10);
-  if (pits > 0 && max > pits) {
+  const input = document.getElementById('max-players-input');
+  const fix = document.getElementById('pit-fix');
+  const max = parseInt((input && input.value) || '0', 10);
+  const over = pits > 0 && max > pits;
+  if (over) {
     warn.textContent = (warn.dataset.msg || '').replace('{pits}', pits).replace('{max}', max);
-    warn.style.display = '';
-  } else {
-    warn.style.display = 'none';
   }
+  warn.style.display = over ? '' : 'none';
+  if (fix) {
+    fix.textContent = (fix.dataset.label || '').replace('{pits}', pits);
+    fix.style.display = over ? '' : 'none';
+  }
+}
+
+function fixMaxPlayers() {
+  const sel = document.getElementById('track-select');
+  const input = document.getElementById('max-players-input');
+  const pits = parseInt((sel.selectedOptions[0] || {}).dataset?.pits || '0', 10);
+  if (!input || pits <= 0) return;
+  input.value = pits;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  updatePitWarning();
 }
 
 // Init au chargement
@@ -805,13 +842,16 @@ function renderRotList() {
       `<span class="rot-item-pos">${idx + 1}</span>` +
       `<span class="rot-item-name"></span>` +
       `<div class="rot-item-actions">` +
-        `<button class="rot-btn" onclick="rotMove(${idx},-1)" ${idx === 0 ? 'disabled' : ''}>↑</button>` +
-        `<button class="rot-btn" onclick="rotMove(${idx},1)" ${idx === _rotConfigs.length - 1 ? 'disabled' : ''}>↓</button>` +
-        `<button class="rot-btn rot-btn-del" onclick="rotRemove(${idx})"><span class="icon-trash"></span></button>` +
+        `<button class="rot-btn" data-rot="up" ${idx === 0 ? 'disabled' : ''}>↑</button>` +
+        `<button class="rot-btn" data-rot="down" ${idx === _rotConfigs.length - 1 ? 'disabled' : ''}>↓</button>` +
+        `<button class="rot-btn rot-btn-del" data-rot="del"><span class="icon-trash"></span></button>` +
       `</div>`;
     // textContent : .rotation.json vit dans le dossier partagé avec le conteneur du jeu, son contenu
     // n'est pas une source de confiance pour du HTML
     item.querySelector('.rot-item-name').textContent = cfg;
+    item.querySelector('[data-rot=up]').addEventListener('click', () => rotMove(idx, -1));
+    item.querySelector('[data-rot=down]').addEventListener('click', () => rotMove(idx, 1));
+    item.querySelector('[data-rot=del]').addEventListener('click', () => rotRemove(idx));
     list.appendChild(item);
   });
   updateRotationStatus();
@@ -903,6 +943,47 @@ async function stopRotationCycle() {
 }
 
 if (document.getElementById('rot-enabled')) loadRotation();
+
+// Gestionnaires déclarés dans le HTML sans attribut on* : la CSP n'autorise plus script-src-attr 'unsafe-inline'.
+//   data-on="change:maFonction"                 → maFonction()
+//   data-on="change:maFonction:value"           → maFonction(el.value)   (aussi : checked, el, files, true, false)
+//   data-on="input:f1|change:f2:el"             → plusieurs événements ; « enter » = touche Entrée (keydown)
+//   data-uncheck="id"                           → case cochée : décoche la case #id avant les autres gestionnaires
+//   data-autosubmit                             → envoie le formulaire au changement
+// Délégué au document : marche aussi pour le HTML ajouté plus tard (htmx, innerHTML). Seules les fonctions
+// globales (déclarées par « function ») sont appelables, jamais une expression.
+const _ON_ARGS = {
+  value: (el) => [el.value], checked: (el) => [el.checked], el: (el) => [el],
+  files: (el) => [el.files && el.files[0]], true: () => [true], false: () => [false],
+};
+function _onDispatch(type, e) {
+  const el = type === 'click' ? e.target.closest('[data-on]') : e.target;
+  if (!el || !el.dataset || !el.dataset.on) return;
+  for (const part of el.dataset.on.split('|')) {
+    const [ev, fn, arg] = part.split(':');
+    if (ev !== type && !(ev === 'enter' && type === 'keydown' && e.key === 'Enter')) continue;
+    const f = window[fn];
+    if (typeof f !== 'function') { console.error('data-on : fonction introuvable', fn); continue; }
+    f(...(arg ? (_ON_ARGS[arg] || (() => [arg]))(el) : []));
+  }
+}
+for (const type of ['click', 'change', 'input', 'keydown']) {
+  document.addEventListener(type, (e) => {
+    if (type === 'change' && e.target.dataset) {
+      const other = e.target.dataset.uncheck;
+      if (other && e.target.checked) { const o = document.getElementById(other); if (o) o.checked = false; }
+      if ('autosubmit' in e.target.dataset && e.target.form) e.target.form.requestSubmit();
+    }
+    _onDispatch(type, e);
+  });
+}
+// Formulaires à confirmer (remplace onsubmit="return confirm(...)")
+document.addEventListener('submit', async (e) => {
+  const form = e.target;
+  if (!form.dataset || !form.dataset.confirmSubmit || form.dataset.confirmed) return;
+  e.preventDefault();
+  if (await showConfirm(form.dataset.confirmSubmit)) { form.dataset.confirmed = '1'; form.requestSubmit(); delete form.dataset.confirmed; }
+});
 
 // Boutons de confirmation générique (remplace les anciens onclick="return confirm(...)")
 document.addEventListener('click', async (e) => {

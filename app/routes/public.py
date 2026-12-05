@@ -9,13 +9,13 @@ from pathlib import Path
 
 _MEDIA_ROOT = Path(__file__).parent.parent.parent / "media"
 
-from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, send_from_directory, abort
+from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, send_from_directory, abort, session
 from flask_babel import _, get_locale
 from sqlalchemy.orm import selectinload as _pub_selectinload
 from flask_login import current_user, login_required
 from app import limiter
 
-from app.models import Driver, Event, EventRegistration, Server, SessionResult, EventStatus, RegStatus, LapRecord, LapArchive, TrackMeta
+from app.models import Driver, Event, EventRegistration, Server, SessionResult, EventStatus, RegStatus, DriverStatus, LapRecord, LapArchive, TrackMeta
 from app.routes.auth import _validate_password
 from app.services.database import db
 from app.services.process_manager import get_status, get_player_history
@@ -24,7 +24,7 @@ from app.services.server_config import get_running_server_info, CAR_CATEGORY_ORD
 
 public_bp = Blueprint("public", __name__)
 
-_INGAME_RE = re.compile(r'^[A-Za-z0-9_\-.\s]{2,30}$')
+_INGAME_RE = re.compile(r'^[A-Za-z0-9_\-. ]{2,30}\Z')  # espace simple seulement : ni tabulation ni retour à la ligne (sujet des mails, chat du jeu)
 
 
 def _now_utc():
@@ -172,7 +172,10 @@ def index():
 
     recent_sessions, _ = _group_sessions(recent_sessions)
 
+    from app.services import mod_assign
+    mod_server_ids = {e["server"].id for e in mod_assign.public_downloads(servers)}
     return render_template("public.html",
+                           mod_server_ids=mod_server_ids,
                            servers=servers,
                            statuses=statuses,
                            server_infos=server_infos,
@@ -208,7 +211,7 @@ def register():
             errors.append(_("Les mots de passe ne correspondent pas."))
 
         if not errors:
-            if Driver.query.filter_by(ingame_name=ingame).first():
+            if Driver.nom_pris(ingame):
                 errors.append(_("Ce nom in-game est déjà utilisé."))
             if Driver.query.filter_by(email=email).first():
                 errors.append(_("Cet email est déjà utilisé."))
@@ -514,6 +517,28 @@ def result_detail(result_id):
     return render_template("result_detail.html", result=r, parsed=parsed, cm_slug=cm_slug)
 
 
+@public_bp.route("/downloads")
+@limiter.limit("60 per minute")
+def downloads():
+    """Page publique : ce qu'il faut installer pour rejoindre chaque serveur à mods."""
+    from app.services import mod_assign
+    servers = Server.query.filter_by(is_enabled=True).order_by(Server.sort_order, Server.id).all()
+    return render_template("downloads.html", entries=mod_assign.public_downloads(servers))
+
+
+@public_bp.route("/downloads/<int:server_id>/<path:filename>")
+@limiter.limit("30 per minute")
+def downloads_file(server_id, filename):
+    from app.services import mod_assign
+    srv = db.session.get(Server, server_id)
+    if srv is None or not srv.is_enabled:
+        abort(404)
+    path = mod_assign.public_file(server_id, filename)
+    if path is None:
+        abort(404)
+    return send_from_directory(path.parent, path.name, as_attachment=True)
+
+
 @public_bp.route("/mods/<path:filename>/download")
 @login_required
 def mods_download(filename):
@@ -537,3 +562,181 @@ def pilot_unregister(event_id):
     else:
         flash(_("Impossible de se désinscrire (inscription confirmée)."), "error")
     return redirect(url_for("public.pilot_dashboard"))
+
+
+# ── Rejoindre un championnat (serveur réservé aux inscrits) ───────────────────
+# Parcours court pour un joueur expulsé par registration_guard : connexion Steam, mail et pseudo,
+# compte pilote validé et inscription confirmée aux manches à venir du serveur, sans attente.
+
+_JOIN_TTL = 900   # la connexion Steam vaut 15 minutes pour finir le formulaire
+
+
+def _join_server(server_id):
+    srv = db.session.get(Server, server_id)
+    if srv is None or not srv.is_enabled or not srv.registration_required:
+        abort(404)
+    return srv
+
+
+def _join_events(server_id):
+    from datetime import timedelta as _td
+    since = _now_utc() - _td(hours=24)
+    return (Event.query
+            .filter(Event.server_id == server_id, Event.status == EventStatus.PUBLISHED, Event.date >= since)
+            .order_by(Event.date.asc()).all())
+
+
+def _join_cars(server_id) -> list[dict]:
+    """Voitures proposées à l'inscription : celles de la configuration active du serveur."""
+    from app.services import ace_tcp_client
+    cfg = ace_tcp_client._read_active_config(server_id) or {}
+    return [{"name": c["name"], "label": c.get("display_name") or c["name"]}
+            for c in cfg.get("Event", {}).get("Cars", [])
+            if (c.get("is_selected") or c.get("IsSelected")) and c.get("name")]
+
+
+def _join_register(driver, server_id, car: str = "") -> int:
+    """Inscrit le pilote, confirmé d'office, à chaque manche à venir du serveur, avec la voiture
+    choisie (vérifiée par le bot à son arrivée). Retourne le nombre de manches concernées."""
+    cars = {c["name"]: c["label"] for c in _join_cars(server_id)}
+    n, done = 0, []
+    for ev in _join_events(server_id):
+        reg = EventRegistration.query.filter_by(event_id=ev.id, driver_id=driver.id).first()
+        if reg is None:
+            if ev.is_full:
+                continue
+            reg = EventRegistration(event_id=ev.id, driver_id=driver.id)
+            db.session.add(reg)
+        reg.status = RegStatus.CONFIRMED
+        if car in cars:
+            reg.assigned_car, reg.car_display = car, cars[car]
+        n += 1
+        done.append(reg)
+    db.session.commit()
+    # Un mail par manche : inscription confirmée, avec la voiture (inscription ou changement)
+    from app.services import mailer
+    for reg in done:
+        mailer.send_event_registration_confirmed(driver, reg.event, reg.car_display or "")
+    return n
+
+
+@public_bp.route("/join/<int:server_id>")
+@limiter.limit("60 per minute")
+def join(server_id):
+    srv = _join_server(server_id)
+    events = _join_events(server_id)
+    registered, my_car = set(), ""
+    if current_user.is_authenticated and current_user.is_pilot:
+        regs = EventRegistration.query.filter_by(driver_id=current_user.id, status=RegStatus.CONFIRMED).all()
+        registered = {r.event_id for r in regs}
+        my_car = next((r.assigned_car for r in regs if r.event_id in {e.id for e in events} and r.assigned_car), "")
+    pending = session.get("join_pending")
+    finishing = bool(pending and pending.get("server_id") == server_id
+                     and time.time() - pending.get("ts", 0) < _JOIN_TTL)
+    return render_template("join.html", srv=srv, events=events, registered=registered, finishing=finishing,
+                           cars=_join_cars(server_id), my_car=my_car)
+
+
+@public_bp.route("/join/<int:server_id>", methods=["POST"])
+@login_required
+@limiter.limit("10 per minute")
+def join_confirm(server_id):
+    _join_server(server_id)
+    if not current_user.is_pilot:
+        return redirect(url_for("public.join", server_id=server_id))
+    car = request.form.get("car", "")
+    if _join_cars(server_id) and car not in {c["name"] for c in _join_cars(server_id)}:
+        flash(_("Choisis ta voiture."), "error")
+        return redirect(url_for("public.join", server_id=server_id))
+    n = _join_register(current_user, server_id, car)
+    flash(_("Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur.", n=n) if n
+          else _("Aucune manche ouverte pour le moment."), "success" if n else "warning")
+    return redirect(url_for("public.join", server_id=server_id))
+
+
+@public_bp.route("/join/<int:server_id>/steam")
+@limiter.limit("10 per minute")
+def join_steam(server_id):
+    from app.services.steam_openid import build_auth_url
+    _join_server(server_id)
+    state = secrets.token_urlsafe(24)
+    session["join_state"] = {"state": state, "server_id": server_id}
+    return_to = url_for("public.join_steam_callback", state=state, _external=True)
+    return redirect(build_auth_url(return_to, request.url_root))
+
+
+@public_bp.route("/join/steam/callback")
+@limiter.limit("10 per minute")
+def join_steam_callback():
+    from app.services.steam_openid import verify_callback
+    from app.routes.auth import _login
+    st = session.pop("join_state", None) or {}
+    state, server_id = st.get("state"), st.get("server_id")
+    steam_id = None
+    if state and server_id and secrets.compare_digest(state, request.args.get("state", "")):
+        steam_id = verify_callback(request.args, url_for("public.join_steam_callback", state=state, _external=True))
+    if not steam_id:
+        flash(_("Impossible de vérifier votre compte Steam. Réessayez."), "error")
+        return redirect(url_for("public.join", server_id=server_id) if server_id else url_for("public.index"))
+    _join_server(server_id)
+    driver = Driver.query.filter_by(steam_id=steam_id).first()
+    if driver is not None:
+        if driver.status == DriverStatus.REJECTED:
+            flash(_("Votre compte a été refusé."), "error")
+            return redirect(url_for("public.join", server_id=server_id))
+        if driver.status != DriverStatus.APPROVED:
+            driver.status = DriverStatus.APPROVED   # demande de championnat : acceptée d'office
+        db.session.commit()
+        _login(driver)    # la page propose ensuite le choix de la voiture et « Rejoindre »
+        return redirect(url_for("public.join", server_id=server_id))
+    session["join_pending"] = {"steam_id": steam_id, "server_id": server_id, "ts": time.time()}
+    return redirect(url_for("public.join", server_id=server_id))
+
+
+@public_bp.route("/join/<int:server_id>/finish", methods=["POST"])
+@limiter.limit("5 per hour")
+def join_finish(server_id):
+    """Création du compte pilote après la connexion Steam : pseudo et mail (obligatoire)."""
+    from app.routes.auth import _login
+    _join_server(server_id)
+    pending = session.get("join_pending") or {}
+    if pending.get("server_id") != server_id or time.time() - pending.get("ts", 0) >= _JOIN_TTL:
+        flash(_("Connexion Steam expirée : recommence."), "error")
+        return redirect(url_for("public.join", server_id=server_id))
+    ingame = request.form.get("ingame_name", "").strip()
+    email  = request.form.get("email", "").strip().lower()
+    car    = request.form.get("car", "")
+    errors = []
+    if _join_cars(server_id) and car not in {c["name"] for c in _join_cars(server_id)}:
+        errors.append(_("Choisis ta voiture."))
+    if not _INGAME_RE.match(ingame):
+        errors.append(_("Nom in-game invalide (2–30 caractères)."))
+    if not email or "@" not in email or len(email) > 120:
+        errors.append(_("Adresse email invalide."))
+    if not errors and Driver.nom_pris(ingame):
+        errors.append(_("Ce nom in-game est déjà utilisé."))
+    if not errors and Driver.query.filter_by(email=email).first():
+        errors.append(_("Cet email est déjà utilisé : connecte-toi avec ce compte puis lie ton Steam."))
+    if not errors and Driver.query.filter_by(steam_id=pending["steam_id"]).first():
+        errors.append(_("Ce compte Steam est déjà lié à un autre pilote."))
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("public.join", server_id=server_id))
+    session.pop("join_pending", None)
+    driver = Driver(ingame_name=ingame, email=email, status=DriverStatus.APPROVED,
+                    steam_id=pending["steam_id"], steam_id_confirmed_at=_now_utc())
+    # Pas de mot de passe choisi : un mot de passe aléatoire, « mot de passe oublié » pour en définir un
+    driver.set_password(secrets.token_urlsafe(32))
+    db.session.add(driver)
+    db.session.commit()
+    from app.services import discord_notifier, mailer
+    discord_notifier.safe_notify(discord_notifier.notify_new_registration, driver)
+    mailer.send_registration_approved(driver)     # compte créé et validé d'office
+    if _require_email_confirmation():
+        _send_confirmation_email(driver)
+    _login(driver)
+    n = _join_register(driver, server_id, car)
+    flash(_("Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur.",
+            name=ingame, n=n), "success")
+    return redirect(url_for("public.join", server_id=server_id))

@@ -198,7 +198,7 @@ textarea { resize: vertical; }
   white-space: nowrap;
 }
 .btn:hover { opacity: 0.85; }
-.btn-primary  { background: var(--accent);  color: #fff; }
+.btn-primary  { background: var(--btn-primary-bg, var(--accent));  color: #fff; }
 .btn-success  { background: var(--green);   color: #fff; }
 .btn-danger   { background: var(--red);     color: #fff; }
 .btn-secondary {
@@ -1681,7 +1681,7 @@ body::before {
   -webkit-backdrop-filter: blur(2px);
 }
 .h-result-card.is-first .h-place {
-  background: var(--accent);
+  background: var(--btn-primary-bg, var(--accent));
   box-shadow: 0 4px 14px rgb(var(--red-rgb) / 0.4);
 }
 
@@ -1760,8 +1760,8 @@ body::before {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 0.74rem;
-  color: rgba(255,255,255,0.65);
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.72);
   text-shadow: 0 1px 6px rgba(0,0,0,0.7);
 }
 .h-result-podium-row + .h-result-podium-row {
@@ -2058,6 +2058,8 @@ body::before {
 }
 .timing-chat-row:last-child { border-bottom: none; }
 .timing-chat-panel .timing-chat-author { color: var(--accent); }
+.timing-chat-server .timing-chat-author { color: var(--st-amber); }
+.timing-chat-server .timing-chat-text { font-style: italic; }
 .timing-chat-ts     { font-family: var(--mono); font-size: 0.78rem; color: var(--dim); flex-shrink: 0; }
 .timing-chat-author { font-weight: 700; flex-shrink: 0; }
 .timing-chat-text   { color: var(--text); word-break: break-word; }
@@ -2625,7 +2627,27 @@ body::before {
   font-size: 1rem;
   font-weight: 800;
   text-transform: uppercase;
+  white-space: nowrap;
 }
+/* Config en ligne : vert plein + point qui pulse + liseré vert sur la carte, pour la
+   repérer d'un coup d'œil ; « Prêt » passe en contour discret. #047857 garde un
+   contraste ≥ 4.5:1 avec le texte blanc dans les deux thèmes. */
+.srv-config-card.running { border-color: rgb(4 120 87 / 0.75); box-shadow: inset 3px 0 0 #047857; }
+.srv-config-title span.badge-running {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #047857;
+}
+.srv-config-title span.badge-running::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: #fff; animation: srv-live-pulse 1.6s ease-in-out infinite;
+}
+.srv-config-title span.badge-deployed {
+  color: var(--dim);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.28);
+}
+@keyframes srv-live-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .srv-config-title span.badge-running::before { animation: none; } }
 .srv-config-body p {
   margin: 4px 0 14px;
   color: var(--dim);
@@ -3848,13 +3870,15 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;   /* boutons et état passent sous le nom au lieu de le recouvrir (téléphone) */
+  gap: 8px 12px;
 }
+.pub-srv-header .h-panel-title { flex: 1 1 12rem; min-width: 0; }
 .pub-srv-status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -3996,8 +4020,8 @@ body::before {
   background: rgb(var(--fg-rgb) / 0.04);
   border: 1px solid var(--border-light);
   border-radius: 7px;
-  font-size: 0.78rem;
-  color: rgb(var(--fg-rgb) / 0.72);
+  font-size: 0.82rem;
+  color: rgb(var(--fg-rgb) / 0.78);
 }
 .car-chip-more {
   color: #ff8a8a;
@@ -4012,6 +4036,9 @@ body::before {
 @media (max-width: 600px) {
   .pub-servers-grid-2,
   .pub-servers-grid-3 { grid-template-columns: 1fr; }
+  /* Téléphone : infos et chiffres l'un sous l'autre, sinon les noms de voitures s'écrasent lettre par lettre */
+  .pub-srv-info-bar { flex-direction: column; }
+  .pub-srv-info-side { flex-basis: auto; border-left: 0; border-top: 1px solid var(--border); }
 }
 
 /* ─── Page Véhicules ──────────────────────────────────────────── */

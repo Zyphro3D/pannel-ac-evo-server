@@ -1,6 +1,7 @@
 # Environnement
 .env
 .env.*
+.credentials-pending
 !.env.example
 !.env.example.*
 
