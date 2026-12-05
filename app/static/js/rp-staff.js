@@ -142,6 +142,8 @@
 
   async function loadConfig() {
     const d = await api('/admin/rp/api/config'); const f = $('rp-config-form'); f.replaceChildren();
+    f.append(el('label', { for: 'rcfg-currency' }, T.curLabel,
+      el('input', { id: 'rcfg-currency', class: 'form-control', type: 'text', maxlength: '8', value: d.currency })));
     Object.keys(T.cfg).forEach((k) => f.append(el('label', { for: 'rcfg-' + k }, T.cfg[k],
       el('input', { id: 'rcfg-' + k, class: 'form-control', type: 'number', min: '0', step: 'any', value: d.config[k] }))));
     $('rp-speeding').value = d.config.speeding.map((r) => r.join(' ; ')).join('\n');
@@ -151,7 +153,9 @@
     Object.keys(T.cfg).forEach((k) => { const v = parseFloat($('rcfg-' + k).value); if (Number.isFinite(v) && v >= 0) body[k] = v; });
     const rows = $('rp-speeding').value.split('\n').map((l) => l.split(';').map((x) => parseFloat(x))).filter((r) => r.length === 3 && r.every(Number.isFinite));
     if (rows.length) body.speeding = rows.sort((a, b) => a[0] - b[0]);
+    body.currency = $('rcfg-currency').value;
     const r = await api('/admin/rp/api/config', 'POST', body);
+    if (r.ok) { $('rp-config-cur').textContent = r.currency; $('rcfg-currency').value = r.currency; }
     say('rp-config-msg', r.ok ? T.done : T.err, r.ok);
   });
 

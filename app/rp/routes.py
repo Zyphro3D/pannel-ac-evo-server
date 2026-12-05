@@ -593,8 +593,10 @@ def staff_cars():
 @admin_required_json
 def staff_config():
     if request.method == "POST":
-        cfg = economy.save_config({k: v for k, v in _json().items() if isinstance(v, (int, float, list))})
-        return jsonify(ok=True, config=cfg)
+        body = _json()
+        cfg = economy.save_config({k: v for k, v in body.items() if isinstance(v, (int, float, list))})
+        cur = economy.save_currency(body["currency"]) if "currency" in body else economy.currency()
+        return jsonify(ok=True, config=cfg, currency=cur)
     return jsonify(ok=True, config=economy.load_config(), currency=economy.currency())
 
 

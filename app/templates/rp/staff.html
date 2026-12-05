@@ -80,7 +80,7 @@
   </section>
 
   <section id="rp-pane-config" role="tabpanel" class="mt-3" hidden>
-    <div class="card rp-card"><h2>{{ _('Barèmes') }} ({{ currency }})</h2>
+    <div class="card rp-card"><h2>{{ _('Barèmes') }} (<span id="rp-config-cur">{{ currency }}</span>)</h2>
       <form class="rp-form" id="rp-config-form"></form>
       <p class="rp-empty">{{ _('Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar).') }}</p>
       <textarea id="rp-speeding" class="form-control" rows="3"></textarea>
@@ -110,6 +110,7 @@
   'states': {'unpaid': _('à payer'), 'paid': _('payée'), 'cancelled': _('annulée')},
   'adjust': _('Valider'), 'amount': _('Montant'), 'reason': _('Motif'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'yes': _('oui'), 'no': _('non'),
   'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),
+  'curLabel': _('Monnaie (8 caractères max, vide = « cr »)'),
   'cfg': {'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
           'speeding_per_kmh': _('Radar : prix par km/h de dépassement'), 'tow_fee': _('Dépannage : forfait'), 'tow_jump': _('Saut sans dégâts facturé (1 = oui, 0 = non)'), 'unowned_grace_s': _('Voiture non achetée : avertissement après (s)'),
           'unowned_fine_s': _('… amende après (s)'), 'unowned_fine': _('… montant'), 'unowned_repeat_s': _('… puis toutes les (s)'),

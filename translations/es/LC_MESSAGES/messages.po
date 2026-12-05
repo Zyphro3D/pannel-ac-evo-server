@@ -7832,3 +7832,6 @@ msgstr "Precio (gasolinera: por litro, peaje: por paso)"
 #~ msgid "Fin de session"
 #~ msgstr "Fin de sesión"
 
+
+msgid "Monnaie (8 caractères max, vide = « cr »)"
+msgstr "Moneda (8 caracteres máx., vacío = «cr»)"

@@ -7711,3 +7711,6 @@ msgstr "Price (station: per litre, toll: per pass)"
 #~ msgid "Fin de session"
 #~ msgstr "Session ending"
 
+
+msgid "Monnaie (8 caractères max, vide = « cr »)"
+msgstr "Currency (8 characters max, empty = “cr”)"

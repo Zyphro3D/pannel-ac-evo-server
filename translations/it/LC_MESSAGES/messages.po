@@ -7791,3 +7791,6 @@ msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"
 #~ msgid "Fin de session"
 #~ msgstr "Fine sessione"
 
+
+msgid "Monnaie (8 caractères max, vide = « cr »)"
+msgstr "Valuta (max 8 caratteri, vuoto = «cr»)"

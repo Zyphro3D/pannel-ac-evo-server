@@ -7334,3 +7334,6 @@ msgstr "Prix (station : au litre, péage : par passage)"
 #~ msgid "Fin de session"
 #~ msgstr "Fin de session"
 
+
+msgid "Monnaie (8 caractères max, vide = « cr »)"
+msgstr "Monnaie (8 caractères max, vide = « cr »)"

@@ -7801,3 +7801,6 @@ msgstr "Preis (Tankstelle: pro Liter, Maut: pro Durchfahrt)"
 #~ msgid "Fin de session"
 #~ msgstr "Sitzungsende"
 
+
+msgid "Monnaie (8 caractères max, vide = « cr »)"
+msgstr "Währung (max. 8 Zeichen, leer = „cr“)"

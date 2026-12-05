@@ -20,8 +20,23 @@ from .models import (RpCar, RpFine, RpMessage, RpOwnership, RpPlayer, RpTransact
 CONFIG_KEY = "rp_config"
 
 
+CURRENCY_KEY = "rp_currency"
+
+
 def currency() -> str:
-    return (os.environ.get("RP_CURRENCY") or "cr").strip()[:8]
+    """nom de la monnaie : réglé dans l'onglet Barèmes, sinon RP_CURRENCY, sinon « cr »."""
+    from app.services import panel_state
+    return panel_state.get(CURRENCY_KEY) or (os.environ.get("RP_CURRENCY") or "cr").strip()[:8]
+
+
+def save_currency(value) -> str:
+    """vide = retour à RP_CURRENCY ou « cr » ; valeur refusée (pas du texte, trop longue, caractères de balisage) = inchangée."""
+    from app.services import panel_state
+    if isinstance(value, str):
+        v = " ".join(value.split())
+        if len(v) <= 8 and v.isprintable() and not any(c in v for c in "<>&\"'`{}"):
+            panel_state.set(CURRENCY_KEY, v)
+    return currency()
 
 
 def load_config() -> dict:

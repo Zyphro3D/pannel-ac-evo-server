@@ -258,6 +258,18 @@ def test_baremes_fusionnes_et_valides(rp):
     assert cfg["speeding"] == [[20, 90, 1], [50, 300, 3]]    # remis dans l'ordre
 
 
+def test_monnaie_reglee_dans_les_baremes(rp):
+    c = rp
+    try:
+        assert c.post("/admin/rp/api/config", json={"currency": "  Euros  "}).get_json()["currency"] == "Euros"
+        assert c.get("/admin/rp/api/config").get_json()["currency"] == "Euros"
+        for bad in ("<b>x</b>", "beaucoup trop long", 12, "a\tb\x00"):
+            assert c.post("/admin/rp/api/config", json={"currency": bad}).get_json()["currency"] == "Euros"  # refusé : inchangé
+        assert c.post("/admin/rp/api/config", json={"fuel_price": 3}).get_json()["currency"] == "Euros"  # absente : inchangée
+    finally:
+        assert c.post("/admin/rp/api/config", json={"currency": ""}).get_json()["currency"] == "cr"  # vide : valeur par défaut
+
+
 def test_triche_a_l_horloge_ne_paie_pas(rp):
     """revue du 01/11 : un agent qui avance son horloge (t + 3700) ne remet pas le plafond à zéro et ne gagne pas sans rouler."""
     c = rp
