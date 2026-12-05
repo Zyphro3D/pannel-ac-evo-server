@@ -10,7 +10,8 @@ DEFAULTS = {
     "fuel_price": 2,                 # par litre
     "repair_base": 100,              # remise à neuf au garage : forfait…
     "repair_per_damage": 2000,       # … + somme des dégâts (0 à 5) × ce prix
-    "tow_fee": 200,                  # remise à neuf hors garage (réapparition, menu) : dépannage facturé
+    "tow_jump": 1,                   # 1 = saut sans dégâts facturé aussi, 0 = non (à couper si un changement de session du serveur facture tout le monde)
+    "tow_fee": 200,                  # dépannage (saut voulu ou remise à neuf hors garage) : forfait + prix du garage
     "speeding": [[20, 90, 1], [50, 300, 3], [9999, 900, 6]],  # [dépassement max km/h, amende, points]
     "unowned_grace_s": 120,          # voiture qui n'est pas au joueur : avertissement après…
     "unowned_fine_s": 600,           # … puis amende après…
@@ -32,6 +33,11 @@ def config(overrides: dict | None = None) -> dict:
         if k in DEFAULTS:
             c[k] = v
     return c
+
+
+def repair_price(before: float, cfg: dict) -> int:
+    """remise à neuf au garage : forfait + dégâts effacés (en zones, suspension comprise) × prix."""
+    return round(cfg["repair_base"] + before * cfg["repair_per_damage"])
 
 
 def speeding_fine(over: float, cfg: dict) -> tuple[int, int]:
@@ -77,12 +83,13 @@ class PlayerRules:
                 out.append(dict(kind="debit", amount=amount, reason="fuel",
                                 params=dict(litres=e["litres"], place=zn.name if zn else "")))
             elif kind == "repair":
-                if e.get("zone") is not None:
-                    amount = round(cfg["repair_base"] + e["before"] * cfg["repair_per_damage"])
-                    out.append(dict(kind="debit", amount=amount, reason="repair", params={}))
-                else:
-                    out.append(dict(kind="debit", amount=int(cfg["tow_fee"]), reason="tow", params={}))
-                    out.append(dict(kind="cancel_missions", reason="reset"))
+                out.append(dict(kind="debit", amount=repair_price(e["before"], cfg), reason="repair", params={}))
+            elif kind == "tow":
+                # dépannage = forfait + ce qu'aurait coûté le garage : jamais moins cher que d'y aller (décision du 05/12)
+                if e["before"] > 0 or cfg["tow_jump"]:
+                    amount = int(cfg["tow_fee"]) + (repair_price(e["before"], cfg) if e["before"] > 0 else 0)
+                    out.append(dict(kind="debit", amount=amount, reason="tow", params={}))
+                out.append(dict(kind="cancel_missions", reason="reset"))
             elif kind == "jump":
                 out.append(dict(kind="cancel_missions", reason="jump"))
             elif kind == "zone_enter":

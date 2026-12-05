@@ -6719,6 +6719,12 @@ msgstr "Repair: per damage"
 msgid "Dépannage hors garage"
 msgstr "Towing outside a garage"
 
+msgid "Towing: flat fee"
+msgstr "Towing: flat fee"
+
+msgid "Charge a jump without damage (1 = yes, 0 = no)"
+msgstr "Charge a jump without damage (1 = yes, 0 = no)"
+
 #: app/templates/rp/staff.html
 msgid "Voiture non achetée : avertissement après (s)"
 msgstr "Unbought car: warning after (s)"

@@ -31,7 +31,13 @@ def rp(admin_client, monkeypatch):
         a = AdminAccount.query.filter_by(username="superadmin").first()
         a.steam_id = SID
         db.session.commit()
-    return admin_client
+    yield admin_client
+    from app.rp.models import RpPlayer
+    with admin_client.app.app_context():  # base partagée entre les tests : pas de dette laissée au suivant
+        p = db.session.get(RpPlayer, SID)
+        if p is not None:
+            p.balance = 0
+            db.session.commit()
 
 
 def _ctx(client):
@@ -39,6 +45,7 @@ def _ctx(client):
 
 
 def _pair(c):
+    CLOCK.t += 60  # nouveau joueur = nouvelle séance : sans ce silence, la position du test précédent ferait un « saut » facturé
     assert c.post("/rp/api/consent", json={"accept": True, "lang": "fr"}).get_json()["ok"]
     code = c.post("/rp/api/link-code").get_json()["code"]
     r = c.post("/api/rp/v1/pair", json={"code": code.lower(), "label": "PC test"})
@@ -174,9 +181,6 @@ def test_remise_a_neuf_au_garage_facturee_sur_les_degats_reels_du_jeu(rp):
     assert me["balance"] == -(100 + 214 * 20)                    # forfait + 2,14 zones × 2000
     from app.rp.routes import clean_sample
     assert clean_sample({"t": 1, "x": 0, "z": 0, "dmg": [-5, 900, 0, 0, 0]})["dmg"][:2] == [0, 2]
-    # base partagée entre les tests : solde remis à zéro (une dette survit à la suppression), puis suppression
-    assert c.post(f"/admin/rp/api/players/{SID}/adjust", json={"amount": 4380, "note": "fin du test"}).get_json()["ok"]
-    assert c.post("/rp/api/delete", json={"confirm": "SUPPRIMER"}).get_json()["ok"]
 
 
 def test_presence_exigee_quand_les_journaux_sont_suivis(rp, monkeypatch):
@@ -273,6 +277,7 @@ def test_triche_a_l_horloge_ne_paie_pas(rp):
             t += 3700
     me = c.get("/rp/api/me").get_json()
     assert sum(m["state"] == "done" for m in me["missions"]) == done_before  # 5 « livraisons » de 5 km en 2 s réelles : aucune payée
+    assert any(x["kind"] == "tow" for x in c.get("/rp/api/export").get_json()["transactions"])  # et les téléportations sont facturées
 
 
 def test_horloge_qui_recule_apres_redemarrage_du_pc(rp):

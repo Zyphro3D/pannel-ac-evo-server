@@ -6814,6 +6814,12 @@ msgstr "Reparación: por daño"
 msgid "Dépannage hors garage"
 msgstr "Remolque fuera del garaje"
 
+msgid "Remolque: tarifa fija"
+msgstr "Remolque: tarifa fija"
+
+msgid "Cobrar un salto sin daños (1 = sí, 0 = no)"
+msgstr "Cobrar un salto sin daños (1 = sí, 0 = no)"
+
 #: app/templates/rp/staff.html
 msgid "Voiture non achetée : avertissement après (s)"
 msgstr "Coche no comprado: aviso tras (s)"

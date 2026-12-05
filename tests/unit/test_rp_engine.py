@@ -104,9 +104,10 @@ def test_remise_a_neuf_au_garage_ou_ailleurs():
     tr2 = PlayerTrack(ZONES)
     drive(tr2, [(9000, 0)] * 4, dmg=[0.5] * 5)
     rep2 = [e for e in tr2.feed(dict(t=tr2.last["t"] + 0.25, x=9000, y=0, z=0, speed=0, car="car_a", dmg=[0] * 5))
-            if e["type"] == "repair"]
+            if e["type"] in ("repair", "tow")]
     eff2 = rules.PlayerRules().on_events(rep2, {}, "car_a", set(), False, 0)
     assert [e["kind"] for e in eff2] == ["debit", "cancel_missions"] and eff2[0]["reason"] == "tow"
+    assert eff2[0]["amount"] == 200 + 100 + round(2.5 * 2000)  # dépannage = forfait + prix du garage
 
 
 def test_voiture_non_possedee_avertissement_puis_amende():
@@ -161,3 +162,77 @@ def test_taxi_paye_au_minimum_meme_secoue():
 
 def test_pas_de_trajet_possible():
     assert missions.plan("taxi", [STATION, RADAR], random.Random(1)) is None
+
+
+# --- dépannage (décisions du 05/12/2026) : jamais moins cher que le garage, saut sans dégâts facturé au forfait
+
+def _feed(tr, t, x, dmg=(0,) * 5, susp=(0,) * 4, car="car_a"):
+    return tr.feed(dict(t=t, x=x, y=0, z=0, speed=0, car=car, dmg=list(dmg), susp=list(susp)))
+
+
+def _tows(evs):
+    return [e for e in evs if e["type"] == "tow"]
+
+
+def test_saut_sans_degats_facture_au_forfait_apres_la_fenetre():
+    tr = PlayerTrack(ZONES)
+    evs = drive(tr, [(9000, 0)] * 4)
+    evs += _feed(tr, 1.25, 2000)                      # retour au stand par le menu : 7 km en 0,25 s
+    assert not _tows(evs)                              # on attend une éventuelle remise à zéro
+    evs += sum((_feed(tr, 1.25 + i * 0.25, 2000) for i in range(1, 16)), [])
+    tows = _tows(evs)
+    assert len(tows) == 1 and tows[0]["before"] == 0
+
+
+def test_saut_et_remise_a_zero_un_seul_depannage_meme_atterri_au_garage():
+    tr = PlayerTrack(ZONES)
+    drive(tr, [(9000, 0)] * 4, dmg=[0.3, 0, 0, 0, 0.2])
+    evs = _feed(tr, 1.25, 2000)                        # saut ET dégâts effacés, atterrissage dans la zone garage
+    evs += sum((_feed(tr, 1.25 + i * 0.25, 2000) for i in range(1, 16)), [])
+    assert not [e for e in evs if e["type"] == "repair"]
+    tows = _tows(evs)
+    assert len(tows) == 1 and tows[0]["before"] == 0.5
+
+
+def test_remise_a_zero_puis_saut_un_seul_depannage():
+    tr = PlayerTrack(ZONES)
+    drive(tr, [(9000, 0)] * 4, dmg=[0.5, 0, 0, 0, 0])
+    evs = _feed(tr, 1.0, 9000)                         # dégâts effacés sur place…
+    evs += _feed(tr, 1.25, 2000)                       # … puis la voiture apparaît au stand
+    evs += sum((_feed(tr, 1.25 + i * 0.25, 2000) for i in range(1, 16)), [])
+    assert [e["before"] for e in _tows(evs)] == [0.5]
+
+
+def test_changement_de_voiture_ni_depannage_ni_reparation():
+    tr = PlayerTrack(ZONES)
+    drive(tr, [(9000, 0)] * 4, dmg=[0.5, 0, 0, 0, 0])
+    evs = _feed(tr, 1.25, 2000, car="car_b")           # nouvelle voiture, neuve, au stand
+    evs += sum((_feed(tr, 1.25 + i * 0.25, 2000, car="car_b") for i in range(1, 16)), [])
+    assert not _tows(evs) and not [e for e in evs if e["type"] == "repair"]
+
+
+def test_saut_apres_un_silence_non_facture():
+    tr = PlayerTrack(ZONES)
+    drive(tr, [(9000, 0)] * 4)
+    evs = sum((_feed(tr, 60 + i * 0.25, 2000) for i in range(16)), [])  # reconnexion une minute plus tard
+    assert any(e["type"] == "jump" for e in evs) and not _tows(evs)
+
+
+def test_suspension_comptee_dans_la_reparation():
+    tr = PlayerTrack(ZONES)
+    drive(tr, [(2000, 0)] * 4, susp=[0, 0.5, 0, 0])   # cas du 05/12 : avant droite à 0,5, carrosserie intacte
+    evs = _feed(tr, 1.25, 2000)
+    rep = [e for e in evs if e["type"] == "repair"]
+    assert rep and rep[0]["before"] == 0.5
+    eff = rules.PlayerRules().on_events(rep, {3: GARAGE}, "car_a", set(), False, 0)
+    assert eff[0]["amount"] == 100 + 1000
+
+
+def test_prix_du_depannage_et_interrupteur_du_saut():
+    r = rules.PlayerRules()
+    eff = r.on_events([dict(type="tow", before=0.5, t=1)], {}, "car_a", set(), False, 0)
+    assert eff[0]["amount"] == 200 + 100 + 1000 and eff[1]["kind"] == "cancel_missions"
+    assert r.on_events([dict(type="tow", before=0.0, t=1)], {}, "car_a", set(), False, 0)[0]["amount"] == 200
+    r.cfg = rules.config({"tow_jump": 0})
+    eff = r.on_events([dict(type="tow", before=0.0, t=1)], {}, "car_a", set(), False, 0)
+    assert [e["kind"] for e in eff] == ["cancel_missions"]           # saut seul : missions perdues, rien facturé

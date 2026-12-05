@@ -6796,6 +6796,12 @@ msgstr "Reparatur: pro Schaden"
 msgid "Dépannage hors garage"
 msgstr "Abschleppen außerhalb der Garage"
 
+msgid "Abschleppen: Pauschale"
+msgstr "Abschleppen: Pauschale"
+
+msgid "Sprung ohne Schaden berechnen (1 = ja, 0 = nein)"
+msgstr "Sprung ohne Schaden berechnen (1 = ja, 0 = nein)"
+
 #: app/templates/rp/staff.html
 msgid "Voiture non achetée : avertissement après (s)"
 msgstr "Nicht gekauftes Auto: Warnung nach (s)"

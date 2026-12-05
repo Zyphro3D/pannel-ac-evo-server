@@ -6787,6 +6787,12 @@ msgstr "Riparazione: per danno"
 msgid "Dépannage hors garage"
 msgstr "Soccorso fuori dal garage"
 
+msgid "Soccorso: forfait"
+msgstr "Soccorso: forfait"
+
+msgid "Addebitare un salto senza danni (1 = sì, 0 = no)"
+msgstr "Addebitare un salto senza danni (1 = sì, 0 = no)"
+
 #: app/templates/rp/staff.html
 msgid "Voiture non achetée : avertissement après (s)"
 msgstr "Auto non acquistata: avviso dopo (s)"

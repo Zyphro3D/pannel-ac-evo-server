@@ -6321,6 +6321,12 @@ msgstr "Réparation : par dégât"
 msgid "Dépannage hors garage"
 msgstr "Dépannage hors garage"
 
+msgid "Dépannage : forfait"
+msgstr "Dépannage : forfait"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
+msgstr "Saut sans dégâts facturé (1 = oui, 0 = non)"
+
 #: app/templates/rp/staff.html
 msgid "Voiture non achetée : avertissement après (s)"
 msgstr "Voiture non achetée : avertissement après (s)"
