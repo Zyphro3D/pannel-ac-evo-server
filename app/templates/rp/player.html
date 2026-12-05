@@ -53,7 +53,13 @@
         <div id="rp-toll-rows"></div><p class="rp-empty">{{ _('Débité automatiquement au passage du péage. Détail dans le relevé.') }}</p></section>
     </div>
 
-    <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2><div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
+    <div class="rp-grid rp-g2">
+      <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2><div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
+      <section class="card rp-card" id="rp-ins" hidden><h2>{{ _('Assurance') }}</h2>
+        <div class="rp-big" id="rp-ins-state"></div><div id="rp-ins-rows"></div>
+        <p class="rp-empty">{{ _('Les amendes ne sont jamais couvertes. Pas de renouvellement automatique.') }}</p>
+        <button type="button" class="btn btn-secondary" id="rp-ins-buy"></button><p class="rp-msg" id="rp-ins-msg" role="status"></p></section>
+    </div>
 
     <div class="rp-grid rp-g2">
       <section class="card rp-card"><h2>{{ _('Lier ZCoach') }}</h2>
@@ -87,13 +93,16 @@
   'err': {'balance': _('Solde insuffisant.'), 'owned': _('Tu l\'as déjà.'), 'unknown': _('Joueur inconnu.'),
           'ambiguous': _('Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP.'),
           'amount': _('Montant invalide.'), 'self': _('Pas à toi-même.'), 'not_found': _('Introuvable.'),
-          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
+          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'),
-            'toll': _('Péage'), 'stamp': _('Passeport')},
+            'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance')},
   'left': _('%(n)s lieux restent à découvrir.', n='{n}'), 'all_done': _('Tous les lieux sont tamponnés.'),
   'no_stamp': _('Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon.'),
   'more': _('Voir les %(n)s lieux', n='{n}'), 'less': _('Réduire'), 'paid7': _('Payé sur 7 jours'), 'price': _('Prix par passage'),
+  'ins_until': _("Assuré jusqu'au %(d)s", d='{d}'), 'ins_none': _('Non assuré'), 'ins_premium': _('Prime'),
+  'ins_days': _('%(n)s jours', n='{n}'), 'ins_cover': _('Réparations et dépannages payés'),
+  'ins_buy': _('Souscrire'), 'ins_extend': _('Prolonger de %(n)s jours', n='{n}'),
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')}
 }|tojson }}</script>
 {% endblock %}

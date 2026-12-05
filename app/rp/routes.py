@@ -66,6 +66,14 @@ def _passport(sid: str) -> dict:
     return dict(count=len(rows), total=total, places=[dict(name=n, at=a.isoformat()) for n, a in rows])
 
 
+def _insurance(sid: str) -> dict:
+    """état de l'assurance pour la page joueur : fin (ou None), prime, durée, part couverte ; premium 0 = pas proposée."""
+    cfg = economy.load_config()
+    until = economy.insured_until(sid)
+    return dict(until=until.isoformat() if until else None, premium=int(cfg["insurance_premium"]),
+                days=int(cfg["insurance_days"]), pct=int(cfg["insurance_cover_pct"]))
+
+
 def _toll_week(sid: str) -> dict:
     """passages au péage des 7 derniers jours ; zones = 0 quand le serveur n'a pas de péage (carte masquée)."""
     from sqlalchemy import func
@@ -336,6 +344,16 @@ def buy(sid, p, car_id):
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
+@rp_player_bp.route("/insurance", methods=["POST"])
+@_require_enabled
+@_player_required
+@_consented
+def insurance(sid, p):
+    res = economy.buy_insurance(sid)
+    db.session.commit()
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
 @rp_player_bp.route("/transfer", methods=["POST"])
 @limiter.limit("30 per hour")
 @_require_enabled
@@ -416,6 +434,7 @@ def me(sid):
         available=p.available, frozen=p.frozen, role=p.role,
         stamps=_passport(sid),
         toll=_toll_week(sid),
+        insurance=_insurance(sid),
         cars=[dict(id=c.id, label=c.label, klass=c.klass) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],

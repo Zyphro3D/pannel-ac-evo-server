@@ -7773,3 +7773,45 @@ msgstr "Police: hit-and-run fine (jump during a chase)"
 
 msgid "Police : points retirés pour délit de fuite"
 msgstr "Police: points removed for hit-and-run"
+
+msgid "Assurance"
+msgstr "Insurance"
+
+msgid "Les amendes ne sont jamais couvertes. Pas de renouvellement automatique."
+msgstr "Fines are never covered. No automatic renewal."
+
+#, python-format
+msgid "Assuré jusqu'au %(d)s"
+msgstr "Insured until %(d)s"
+
+msgid "Non assuré"
+msgstr "Not insured"
+
+msgid "Prime"
+msgstr "Premium"
+
+#, python-format
+msgid "%(n)s jours"
+msgstr "%(n)s days"
+
+msgid "Réparations et dépannages payés"
+msgstr "Repairs and tows covered"
+
+msgid "Souscrire"
+msgstr "Take out"
+
+#, python-format
+msgid "Prolonger de %(n)s jours"
+msgstr "Extend by %(n)s days"
+
+msgid "Pas d'assurance sur ce serveur."
+msgstr "No insurance on this server."
+
+msgid "Assurance : prime (0 = pas d'assurance)"
+msgstr "Insurance: premium (0 = no insurance)"
+
+msgid "Assurance : durée couverte par la prime (jours, 365 max)"
+msgstr "Insurance: days covered by the premium (365 max)"
+
+msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
+msgstr "Insurance: share of repairs and tows paid, in percent"

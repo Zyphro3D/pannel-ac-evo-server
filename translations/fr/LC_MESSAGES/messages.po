@@ -7396,3 +7396,45 @@ msgstr "Police : amende pour délit de fuite (saut pendant une poursuite)"
 
 msgid "Police : points retirés pour délit de fuite"
 msgstr "Police : points retirés pour délit de fuite"
+
+msgid "Assurance"
+msgstr "Assurance"
+
+msgid "Les amendes ne sont jamais couvertes. Pas de renouvellement automatique."
+msgstr "Les amendes ne sont jamais couvertes. Pas de renouvellement automatique."
+
+#, python-format
+msgid "Assuré jusqu'au %(d)s"
+msgstr "Assuré jusqu'au %(d)s"
+
+msgid "Non assuré"
+msgstr "Non assuré"
+
+msgid "Prime"
+msgstr "Prime"
+
+#, python-format
+msgid "%(n)s jours"
+msgstr "%(n)s jours"
+
+msgid "Réparations et dépannages payés"
+msgstr "Réparations et dépannages payés"
+
+msgid "Souscrire"
+msgstr "Souscrire"
+
+#, python-format
+msgid "Prolonger de %(n)s jours"
+msgstr "Prolonger de %(n)s jours"
+
+msgid "Pas d'assurance sur ce serveur."
+msgstr "Pas d'assurance sur ce serveur."
+
+msgid "Assurance : prime (0 = pas d'assurance)"
+msgstr "Assurance : prime (0 = pas d'assurance)"
+
+msgid "Assurance : durée couverte par la prime (jours, 365 max)"
+msgstr "Assurance : durée couverte par la prime (jours, 365 max)"
+
+msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
+msgstr "Assurance : part payée des réparations et dépannages, en pourcentage"

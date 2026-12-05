@@ -7863,3 +7863,45 @@ msgstr "Polizei: Bußgeld für Fahrerflucht (Sprung während einer Verfolgung)"
 
 msgid "Police : points retirés pour délit de fuite"
 msgstr "Polizei: Punktabzug für Fahrerflucht"
+
+msgid "Assurance"
+msgstr "Versicherung"
+
+msgid "Les amendes ne sont jamais couvertes. Pas de renouvellement automatique."
+msgstr "Bußgelder sind nie gedeckt. Keine automatische Verlängerung."
+
+#, python-format
+msgid "Assuré jusqu'au %(d)s"
+msgstr "Versichert bis %(d)s"
+
+msgid "Non assuré"
+msgstr "Nicht versichert"
+
+msgid "Prime"
+msgstr "Prämie"
+
+#, python-format
+msgid "%(n)s jours"
+msgstr "%(n)s Tage"
+
+msgid "Réparations et dépannages payés"
+msgstr "Gedeckte Reparaturen und Abschleppen"
+
+msgid "Souscrire"
+msgstr "Abschließen"
+
+#, python-format
+msgid "Prolonger de %(n)s jours"
+msgstr "Um %(n)s Tage verlängern"
+
+msgid "Pas d'assurance sur ce serveur."
+msgstr "Keine Versicherung auf diesem Server."
+
+msgid "Assurance : prime (0 = pas d'assurance)"
+msgstr "Versicherung: Prämie (0 = keine Versicherung)"
+
+msgid "Assurance : durée couverte par la prime (jours, 365 max)"
+msgstr "Versicherung: durch die Prämie gedeckte Tage (max. 365)"
+
+msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
+msgstr "Versicherung: übernommener Anteil an Reparaturen und Abschleppen, in Prozent"

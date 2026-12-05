@@ -370,3 +370,37 @@ def test_passeport_lieux_secrets_et_peage_de_la_semaine(rp):
             RpTransaction.query.filter_by(steam_id=SID, kind="stamp", ref="Lieu vu").delete()
             RpZone.query.filter(RpZone.id.in_(ids)).delete(synchronize_session=False)
             db.session.commit()
+
+
+def test_assurance_paie_sa_part_des_reparations(rp):
+    c = rp
+    h = _pair(c)
+    from app.rp.models import RpInsurance, RpPlayer
+    from app.services.database import db
+    cfg = c.post("/admin/rp/api/config", json={"insurance_premium": 300, "insurance_days": 7, "insurance_cover_pct": 150}).get_json()["config"]
+    assert cfg["insurance_cover_pct"] == 80                      # plus de 100 % refusé
+    assert c.post("/rp/api/insurance").get_json()["error"] == "balance"
+    with _ctx(c):
+        db.session.get(RpPlayer, SID).balance = 1000
+        db.session.commit()
+    assert c.post("/rp/api/insurance").get_json()["ok"]
+    first = c.get("/rp/api/me").get_json()["insurance"]["until"]
+    assert c.post("/rp/api/insurance").get_json()["ok"]          # prolongée depuis la fin en cours, pas depuis maintenant
+    me = c.get("/rp/api/me").get_json()
+    from datetime import datetime
+    assert (datetime.fromisoformat(me["insurance"]["until"]) - datetime.fromisoformat(first)).days == 7
+    assert me["balance"] == 400 and me["insurance"]["pct"] == 80
+    c.post("/admin/rp/api/zones", json={"kind": "garage", "name": "Garage assurance", "x": 0, "z": 0, "r": 50})
+    _send(c, h, [(0, 0)] * 8, dmg=[36, 9, 25, 37, 107])
+    _send(c, h, [(0, 0)] * 8, t0=2.0, dmg=[0] * 5)
+    me = c.get("/rp/api/me").get_json()
+    price = 100 + 214 * 20
+    assert me["balance"] == 400 - (price - price * 80 // 100)    # le joueur paie 20 %
+    assert me["transactions"][0]["kind"] == "repair" and me["transactions"][0]["note"] == f"assurance −{price * 80 // 100}"
+    assert c.get("/rp/api/export").get_json()["insurance"]
+    c.post("/admin/rp/api/config", json={"insurance_premium": 0})
+    assert c.post("/rp/api/insurance").get_json()["error"] == "off"
+    c.post("/admin/rp/api/config", json={"insurance_premium": 300})
+    with _ctx(c):
+        RpInsurance.query.filter_by(steam_id=SID).delete()
+        db.session.commit()

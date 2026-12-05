@@ -76,7 +76,7 @@ class RpTransaction(db.Model):
     id         = db.Column(db.Integer, primary_key=True)
     steam_id   = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
     amount     = db.Column(db.Integer, nullable=False)          # signé : + crédit, − débit
-    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund
+    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance
     ref        = db.Column(db.String(40), nullable=True)        # amende #12, mission #3, voiture…
     note       = db.Column(db.String(200), nullable=True)
     actor      = db.Column(db.String(60), nullable=True)        # « système », nom du membre du staff, Steam ID de l'autre joueur
@@ -197,3 +197,11 @@ class RpStamp(db.Model):
     at       = db.Column(db.DateTime, default=_utcnow)
 
     __table_args__ = (db.UniqueConstraint("steam_id", "zone_id"),)
+
+
+class RpInsurance(db.Model):
+    """assurance du joueur : couvre réparations et dépannages jusqu'à « until » (prime payée d'avance, renouvelée à la main)."""
+    __tablename__ = "rp_insurance"
+
+    steam_id = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), primary_key=True)
+    until    = db.Column(db.DateTime, nullable=False)

@@ -28,6 +28,9 @@ DEFAULTS = {
     "police_arrest_fine": 500,       # poursuite terminée par une arrestation
     "police_flee_fine": 1000,        # délit de fuite : saut de position (stand, reconnexion, autre voiture) pendant une poursuite…
     "police_flee_points": 3,         # … et points retirés
+    "insurance_premium": 300,        # assurance : prime payée d'avance (0 = pas d'assurance sur le serveur)…
+    "insurance_days": 7,             # … pour tant de jours…
+    "insurance_cover_pct": 80,       # … et part des réparations et dépannages qu'elle paie (les amendes jamais)
 }
 
 
@@ -42,6 +45,13 @@ def config(overrides: dict | None = None) -> dict:
 def repair_price(before: float, cfg: dict) -> int:
     """remise à neuf au garage : forfait + dégâts effacés (en zones, suspension comprise) × prix."""
     return round(cfg["repair_base"] + before * cfg["repair_per_damage"])
+
+
+def insured_share(amount: int, cfg: dict) -> tuple[int, int]:
+    """(part du joueur, part de l'assurance) pour une réparation ou un dépannage d'un joueur assuré."""
+    pct = max(0, min(100, int(cfg["insurance_cover_pct"])))
+    covered = int(amount) * pct // 100
+    return int(amount) - covered, covered
 
 
 def speeding_fine(over: float, cfg: dict) -> tuple[int, int]:

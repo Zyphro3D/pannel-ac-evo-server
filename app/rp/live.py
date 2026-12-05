@@ -13,7 +13,7 @@ from collections import deque
 
 from app.services.database import db
 
-from . import adapters, economy, missions
+from . import adapters, economy, missions, rules
 from .engine import PlayerTrack, Zone
 from .models import RpMessage, RpMission, RpPlayer, RpZone, _utcnow
 from .rules import PlayerRules
@@ -167,8 +167,14 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
                          x=eff.get("x"), z=eff.get("z"))
         economy.message(sid, "fine_" + eff["reason"], amount=f.amount, **eff.get("params", {}))
     elif kind == "debit":
-        economy.post(sid, -eff["amount"], eff["reason"], note=str(eff.get("params", {}).get("place") or ""))
-        economy.message(sid, "debit_" + eff["reason"], amount=eff["amount"], **eff.get("params", {}))
+        note, amount, key = str(eff.get("params", {}).get("place") or ""), eff["amount"], "debit_" + eff["reason"]
+        if eff["reason"] in ("repair", "tow") and economy.insured_until(sid):
+            amount, covered = rules.insured_share(amount, economy.load_config())
+            note, key = f"assurance −{covered}", key + "_insured"
+            eff = dict(eff, params=dict(eff.get("params", {}), covered=covered))
+        if amount:
+            economy.post(sid, -amount, eff["reason"], note=note)
+        economy.message(sid, key, amount=amount, **eff.get("params", {}))
     elif kind == "message":
         economy.message(sid, eff["key"], spoken=eff.get("spoken", True), **eff.get("params", {}))
     elif kind == "cancel_missions" and sess.mission:

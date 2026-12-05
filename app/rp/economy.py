@@ -53,7 +53,8 @@ def _valid_value(k, v) -> bool:
     if k == "speeding":
         return (isinstance(v, list) and 0 < len(v) <= 10 and
                 all(isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1e6 for x in r) for r in v))
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1e7
+    top = 100 if k == "insurance_cover_pct" else 1e7
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
 
 
 def save_config(values: dict) -> dict:
@@ -217,6 +218,35 @@ def buy_car(steam_id: str, car_id: int) -> str:
     return "ok"
 
 
+def insured_until(steam_id: str):
+    """fin de l'assurance du joueur si elle court encore, sinon None."""
+    from .models import RpInsurance
+    row = db.session.get(RpInsurance, steam_id)
+    return row.until if row and row.until > _utcnow() else None
+
+
+def buy_insurance(steam_id: str) -> str:
+    """souscrire ou prolonger : 'ok', 'off' (prime à 0 sur ce serveur), 'frozen', 'balance'. Prolonge depuis la fin en cours."""
+    from datetime import timedelta
+    from .models import RpInsurance
+    cfg = load_config()
+    premium, days = int(cfg["insurance_premium"]), min(int(cfg["insurance_days"]), 365)
+    if premium <= 0 or days <= 0:
+        return "off"
+    me = db.session.get(RpPlayer, steam_id)
+    if me is not None and me.frozen:
+        return "frozen"
+    if not spend(steam_id, premium, "insurance", note=f"{days} j"):
+        return "balance"
+    row = db.session.get(RpInsurance, steam_id)
+    start = max(row.until, _utcnow()) if row else _utcnow()
+    if row is None:
+        row = RpInsurance(steam_id=steam_id, until=start)
+        db.session.add(row)
+    row.until = start + timedelta(days=days)
+    return "ok"
+
+
 def owned_keys(steam_id: str) -> set[str]:
     rows = (db.session.query(RpCar.key).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == steam_id).all())
@@ -241,8 +271,8 @@ def delete_player(steam_id: str) -> None:
             t = db.session.get(RpTombstone, key) or RpTombstone(key=key)
             t.points, t.balance, t.frozen = p.points, min(0, p.balance - unpaid), p.frozen
             db.session.add(t)
-    from .models import RpStamp
-    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp):
+    from .models import RpInsurance, RpStamp
+    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp, RpInsurance):
         model.query.filter_by(steam_id=steam_id).delete()
     if p:
         db.session.delete(p)
@@ -250,7 +280,7 @@ def delete_player(steam_id: str) -> None:
 
 def export_player(steam_id: str) -> dict:
     """droit d'accès : tout ce que le serveur garde sur le joueur."""
-    from .models import RpDevice, RpMission
+    from .models import RpDevice, RpInsurance, RpMission
 
     def rows(model, *cols):
         return [{c: (getattr(r, c).isoformat() if hasattr(getattr(r, c), "isoformat") else getattr(r, c)) for c in cols}
@@ -267,6 +297,7 @@ def export_player(steam_id: str) -> dict:
         "missions": rows(RpMission, "id", "kind", "reward", "state", "paid", "created_at", "ended_at"),
         "cars": rows(RpOwnership, "car_id", "bought_at", "paid"),
         "messages": rows(RpMessage, "id", "text", "created_at", "delivered_at"),
+        "insurance": rows(RpInsurance, "until"),
     }
 
 

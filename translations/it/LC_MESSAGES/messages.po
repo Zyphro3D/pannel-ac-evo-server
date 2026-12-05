@@ -7853,3 +7853,45 @@ msgstr "Polizia: multa per fuga (salto durante un inseguimento)"
 
 msgid "Police : points retirés pour délit de fuite"
 msgstr "Polizia: punti tolti per fuga"
+
+msgid "Assurance"
+msgstr "Assicurazione"
+
+msgid "Les amendes ne sont jamais couvertes. Pas de renouvellement automatique."
+msgstr "Le multe non sono mai coperte. Nessun rinnovo automatico."
+
+#, python-format
+msgid "Assuré jusqu'au %(d)s"
+msgstr "Assicurato fino al %(d)s"
+
+msgid "Non assuré"
+msgstr "Non assicurato"
+
+msgid "Prime"
+msgstr "Premio"
+
+#, python-format
+msgid "%(n)s jours"
+msgstr "%(n)s giorni"
+
+msgid "Réparations et dépannages payés"
+msgstr "Riparazioni e soccorsi coperti"
+
+msgid "Souscrire"
+msgstr "Sottoscrivi"
+
+#, python-format
+msgid "Prolonger de %(n)s jours"
+msgstr "Prolunga di %(n)s giorni"
+
+msgid "Pas d'assurance sur ce serveur."
+msgstr "Nessuna assicurazione su questo server."
+
+msgid "Assurance : prime (0 = pas d'assurance)"
+msgstr "Assicurazione: premio (0 = nessuna assicurazione)"
+
+msgid "Assurance : durée couverte par la prime (jours, 365 max)"
+msgstr "Assicurazione: giorni coperti dal premio (max 365)"
+
+msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
+msgstr "Assicurazione: quota pagata di riparazioni e soccorsi, in percentuale"

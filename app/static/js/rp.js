@@ -45,6 +45,22 @@
     if (t.price !== null) $('rp-toll-rows').append(row(el('span', {}, T.price), el('span', { class: 'rp-num' }, fmt(t.price) + ' ' + T.cur)));
   }
 
+  function renderInsurance(i) {
+    $('rp-ins').hidden = !i.premium;
+    $('rp-ins-state').textContent = i.until ? T.ins_until.replace('{d}', new Date(i.until + 'Z').toLocaleString()) : T.ins_none;
+    $('rp-ins-rows').replaceChildren(
+      row(el('span', {}, T.ins_premium), el('span', { class: 'rp-num' }, fmt(i.premium) + ' ' + T.cur + ' / ' + T.ins_days.replace('{n}', i.days))),
+      row(el('span', {}, T.ins_cover), el('span', { class: 'rp-num' }, i.pct + ' %')));
+    const b = $('rp-ins-buy');
+    b.textContent = i.until ? T.ins_extend.replace('{n}', i.days) : T.ins_buy;
+    b.onclick = async () => {
+      b.disabled = true;
+      const r = await post('/rp/api/insurance');
+      b.disabled = false;
+      say('rp-ins-msg', r.ok ? T.done : errText(r), r.ok); load();
+    };
+  }
+
   function render(d) {
     $('rp-consent').hidden = d.consented;
     $('rp-main').hidden = !d.consented;
@@ -55,7 +71,7 @@
     $('rp-fines-n').textContent = unpaid.length;
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
-    renderPassport(d.stamps); renderToll(d.toll);
+    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance);
 
     const tx = $('rp-tx'); tx.replaceChildren();
     d.transactions.slice(0, 12).forEach((t) => tx.append(row(
