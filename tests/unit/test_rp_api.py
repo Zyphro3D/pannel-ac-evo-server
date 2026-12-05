@@ -404,3 +404,39 @@ def test_assurance_paie_sa_part_des_reparations(rp):
     with _ctx(c):
         RpInsurance.query.filter_by(steam_id=SID).delete()
         db.session.commit()
+
+
+def test_location_compte_comme_possedee_jusqu_a_la_fin(rp):
+    c = rp
+    _pair(c)
+    from datetime import datetime, timedelta
+    from app.rp import economy
+    from app.rp.models import RpPlayer, RpRental
+    from app.services.database import db
+    car = c.post("/admin/rp/api/cars", json={"key": "car_loc", "label": "Voiture louée", "price": 20000}).get_json()["id"]
+    cfg = c.post("/admin/rp/api/config", json={"rental_pct": 5, "rental_hours": 2}).get_json()["config"]
+    assert cfg["rental_pct"] == 5
+    assert c.post(f"/rp/api/cars/{car}/rent").get_json()["error"] == "balance"
+    with _ctx(c):
+        db.session.get(RpPlayer, SID).balance = 2500
+        db.session.commit()
+    assert c.post(f"/rp/api/cars/{car}/rent").get_json()["ok"]
+    assert c.post(f"/rp/api/cars/{car}/rent").get_json()["ok"]            # prolongée : 4 h en tout
+    me = c.get("/rp/api/me").get_json()
+    shop = next(x for x in me["shop"] if x["id"] == car)
+    assert me["balance"] == 500 and shop["rent"] == 1000 and me["rental_hours"] == 2
+    assert 3.9 < (datetime.fromisoformat(shop["rented"]) - datetime.utcnow()).total_seconds() / 3600 <= 4
+    assert me["transactions"][0]["kind"] == "rental"
+    with _ctx(c):
+        assert "car_loc" in economy.owned_keys(SID)
+        RpRental.query.filter_by(steam_id=SID, car_id=car).first().until = datetime.utcnow() - timedelta(seconds=1)
+        db.session.commit()
+        assert "car_loc" not in economy.owned_keys(SID)                     # location finie : plus à lui
+    assert c.get("/rp/api/export").get_json()["rentals"]
+    c.post("/admin/rp/api/config", json={"rental_pct": 0})
+    assert c.post(f"/rp/api/cars/{car}/rent").get_json()["error"] == "off"
+    c.post("/admin/rp/api/config", json={"rental_pct": 5})
+    with _ctx(c):
+        RpRental.query.filter_by(steam_id=SID).delete()
+        db.session.commit()
+    c.post("/admin/rp/api/cars", json={"key": "car_loc", "label": "Voiture louée", "price": 20000, "on_sale": False})

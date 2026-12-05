@@ -53,7 +53,7 @@ def _valid_value(k, v) -> bool:
     if k == "speeding":
         return (isinstance(v, list) and 0 < len(v) <= 10 and
                 all(isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1e6 for x in r) for r in v))
-    top = 100 if k == "insurance_cover_pct" else 1e7
+    top = 100 if k in ("insurance_cover_pct", "rental_pct") else 1e7
     return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
 
 
@@ -247,10 +247,54 @@ def buy_insurance(steam_id: str) -> str:
     return "ok"
 
 
+def rental_price(car: RpCar, cfg: dict) -> int:
+    """prix d'une location : pourcentage du prix de vente, au moins 1 si la voiture est payante."""
+    pct = max(0, min(100, int(cfg["rental_pct"])))
+    return max(1, car.price * pct // 100) if car.price and pct else 0
+
+
+def rent_car(steam_id: str, car_id: int) -> str:
+    """location : 'ok', 'off' (location coupée ou voiture gratuite), 'unknown', 'owned', 'frozen', 'balance'.
+    Relouer une voiture déjà louée prolonge depuis la fin en cours."""
+    from datetime import timedelta
+    from .models import RpRental
+    cfg = load_config()
+    car = db.session.get(RpCar, car_id)
+    if car is None or not car.on_sale:
+        return "unknown"
+    hours, price = min(int(cfg["rental_hours"]), 24 * 30), rental_price(car, cfg)
+    if not price or hours <= 0:
+        return "off"
+    if RpOwnership.query.filter_by(steam_id=steam_id, car_id=car_id).first():
+        return "owned"
+    me = db.session.get(RpPlayer, steam_id)
+    if me is not None and me.frozen:
+        return "frozen"
+    if not spend(steam_id, price, "rental", ref=car.key, note=f"{car.label} · {hours} h"):
+        return "balance"
+    row = RpRental.query.filter_by(steam_id=steam_id, car_id=car_id).first()
+    now = _utcnow()
+    if row is None:
+        row = RpRental(steam_id=steam_id, car_id=car_id, until=now)
+        db.session.add(row)
+    row.until = max(row.until, now) + timedelta(hours=hours)
+    return "ok"
+
+
+def rentals(steam_id: str) -> dict[int, object]:
+    """locations en cours : car_id → fin."""
+    from .models import RpRental
+    return {r.car_id: r.until for r in RpRental.query.filter(RpRental.steam_id == steam_id, RpRental.until > _utcnow())}
+
+
 def owned_keys(steam_id: str) -> set[str]:
+    """voitures achetées et voitures louées dont la location court encore."""
+    from .models import RpRental
     rows = (db.session.query(RpCar.key).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == steam_id).all())
-    return {k for (k,) in rows}
+    rented = (db.session.query(RpCar.key).join(RpRental, RpRental.car_id == RpCar.id)
+              .filter(RpRental.steam_id == steam_id, RpRental.until > _utcnow()).all())
+    return {k for (k,) in rows + rented}
 
 
 def enforce_ownership() -> bool:
@@ -271,8 +315,9 @@ def delete_player(steam_id: str) -> None:
             t = db.session.get(RpTombstone, key) or RpTombstone(key=key)
             t.points, t.balance, t.frozen = p.points, min(0, p.balance - unpaid), p.frozen
             db.session.add(t)
-    from .models import RpInsurance, RpStamp
-    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp, RpInsurance):
+    from .models import RpInsurance, RpRental, RpStamp
+    for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp, RpInsurance,
+                  RpRental):
         model.query.filter_by(steam_id=steam_id).delete()
     if p:
         db.session.delete(p)
@@ -280,7 +325,7 @@ def delete_player(steam_id: str) -> None:
 
 def export_player(steam_id: str) -> dict:
     """droit d'accès : tout ce que le serveur garde sur le joueur."""
-    from .models import RpDevice, RpInsurance, RpMission
+    from .models import RpDevice, RpInsurance, RpMission, RpRental
 
     def rows(model, *cols):
         return [{c: (getattr(r, c).isoformat() if hasattr(getattr(r, c), "isoformat") else getattr(r, c)) for c in cols}
@@ -298,6 +343,7 @@ def export_player(steam_id: str) -> dict:
         "cars": rows(RpOwnership, "car_id", "bought_at", "paid"),
         "messages": rows(RpMessage, "id", "text", "created_at", "delivered_at"),
         "insurance": rows(RpInsurance, "until"),
+        "rentals": rows(RpRental, "car_id", "until"),
     }
 
 

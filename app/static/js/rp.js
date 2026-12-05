@@ -100,12 +100,17 @@
     const shop = $('rp-shop'); shop.replaceChildren();
     const mine = new Set(d.cars.map((c) => c.id));
     d.cars.forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label), el('span', { class: 'rp-pill ok', style: 'align-self:flex-start' }, T.yours))));
+    const act = (c, what, label, cls) => el('button', { type: 'button', class: 'btn ' + cls, onclick: async (ev) => {
+      ev.target.disabled = true;
+      const r = await post('/rp/api/cars/' + c.id + '/' + what);
+      say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+    } }, label);
     d.shop.filter((c) => !mine.has(c.id)).forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label),
+      c.rented ? el('span', { class: 'rp-pill ok', style: 'align-self:flex-start' },
+        T.rented.replace('{d}', new Date(c.rented + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))) : '',
       el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),
-      el('button', { type: 'button', class: 'btn btn-secondary', onclick: async () => {
-        const r = await post('/rp/api/cars/' + c.id + '/buy');
-        say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
-      } }, T.buy))));
+      act(c, 'buy', T.buy, 'btn-secondary'),
+      c.rent ? act(c, 'rent', (c.rented ? T.rent_more : T.rent).replace('{h}', d.rental_hours).replace('{p}', fmt(c.rent) + ' ' + T.cur), 'btn-ghost') : '')));
     if (!shop.children.length) shop.append(el('p', { class: 'rp-empty' }, T.none));
 
     const dv = $('rp-devices'); dv.replaceChildren();

@@ -7438,3 +7438,24 @@ msgstr "Assurance : durée couverte par la prime (jours, 365 max)"
 
 msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
 msgstr "Assurance : part payée des réparations et dépannages, en pourcentage"
+
+#, python-format
+msgid "Louer %(h)s h · %(p)s"
+msgstr "Louer %(h)s h · %(p)s"
+
+#, python-format
+msgid "Prolonger de %(h)s h · %(p)s"
+msgstr "Prolonger de %(h)s h · %(p)s"
+
+#, python-format
+msgid "Louée jusqu'au %(d)s"
+msgstr "Louée jusqu'au %(d)s"
+
+msgid "Location"
+msgstr "Location"
+
+msgid "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+msgstr "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+
+msgid "Location : durée (heures)"
+msgstr "Location : durée (heures)"

@@ -344,6 +344,17 @@ def buy(sid, p, car_id):
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
+@rp_player_bp.route("/cars/<int:car_id>/rent", methods=["POST"])
+@_require_enabled
+@_player_required
+@_consented
+def rent(sid, p, car_id):
+    res = economy.rent_car(sid, car_id)
+    db.session.commit()
+    live.session(sid).owned_at = 0.0  # la voiture louée compte tout de suite
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
 @rp_player_bp.route("/insurance", methods=["POST"])
 @_require_enabled
 @_player_required
@@ -427,6 +438,7 @@ def me(sid):
     import re as _re
     steam_like = _re.compile(r"^7656119\d{10}$")
     from .models import RpMission, RpOwnership, RpTransaction
+    cfg, rented = economy.load_config(), economy.rentals(sid)
     cars = (db.session.query(RpCar).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == sid).all())
     return jsonify(
@@ -445,7 +457,10 @@ def me(sid):
                   for m in RpMission.query.filter_by(steam_id=sid).order_by(RpMission.id.desc()).limit(20)],
         devices=[dict(id=d.id, label=d.label, last_seen=d.last_seen.isoformat() if d.last_seen else None)
                  for d in RpDevice.query.filter_by(steam_id=sid, revoked=False)],
-        shop=[dict(id=c.id, label=c.label, price=c.price, klass=c.klass) for c in RpCar.query.filter_by(on_sale=True)],
+        shop=[dict(id=c.id, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
+                   rented=rented[c.id].isoformat() if c.id in rented else None)
+              for c in RpCar.query.filter_by(on_sale=True)],
+        rental_hours=int(cfg["rental_hours"]),
     )
 
 

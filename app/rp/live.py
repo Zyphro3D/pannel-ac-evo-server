@@ -122,7 +122,10 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
             sess.trail.popleft()
 
         if time.monotonic() - sess.owned_at > 30:
-            sess.owned, sess.owned_at = economy.owned_keys(steam_id), time.monotonic()
+            before, sess.owned, sess.owned_at = sess.owned, economy.owned_keys(steam_id), time.monotonic()
+            car = sess.track.car
+            if before and car in before and car not in sess.owned and economy.enforce_ownership():  # location finie au volant
+                economy.message(steam_id, "rental_over")
         enforce = economy.enforce_ownership()
         zs = {z.id: z for z in sess.track.zones}
         effects = sess.rules.on_events(events, zs, sess.track.car, sess.owned, enforce, now)

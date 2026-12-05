@@ -7815,3 +7815,24 @@ msgstr "Insurance: days covered by the premium (365 max)"
 
 msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
 msgstr "Insurance: share of repairs and tows paid, in percent"
+
+#, python-format
+msgid "Louer %(h)s h · %(p)s"
+msgstr "Rent %(h)s h · %(p)s"
+
+#, python-format
+msgid "Prolonger de %(h)s h · %(p)s"
+msgstr "Extend %(h)s h · %(p)s"
+
+#, python-format
+msgid "Louée jusqu'au %(d)s"
+msgstr "Rented until %(d)s"
+
+msgid "Location"
+msgstr "Rental"
+
+msgid "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+msgstr "Rental: price as a percentage of the sale price (0 = no rental)"
+
+msgid "Location : durée (heures)"
+msgstr "Rental: duration (hours)"

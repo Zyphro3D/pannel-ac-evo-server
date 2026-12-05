@@ -7905,3 +7905,24 @@ msgstr "Versicherung: durch die Prämie gedeckte Tage (max. 365)"
 
 msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
 msgstr "Versicherung: übernommener Anteil an Reparaturen und Abschleppen, in Prozent"
+
+#, python-format
+msgid "Louer %(h)s h · %(p)s"
+msgstr "%(h)s Std. mieten · %(p)s"
+
+#, python-format
+msgid "Prolonger de %(h)s h · %(p)s"
+msgstr "Um %(h)s Std. verlängern · %(p)s"
+
+#, python-format
+msgid "Louée jusqu'au %(d)s"
+msgstr "Gemietet bis %(d)s"
+
+msgid "Location"
+msgstr "Miete"
+
+msgid "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+msgstr "Miete: Preis in Prozent des Kaufpreises (0 = keine Miete)"
+
+msgid "Location : durée (heures)"
+msgstr "Miete: Dauer (Stunden)"

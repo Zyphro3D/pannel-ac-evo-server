@@ -76,7 +76,7 @@ class RpTransaction(db.Model):
     id         = db.Column(db.Integer, primary_key=True)
     steam_id   = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
     amount     = db.Column(db.Integer, nullable=False)          # signé : + crédit, − débit
-    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance
+    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance, rental
     ref        = db.Column(db.String(40), nullable=True)        # amende #12, mission #3, voiture…
     note       = db.Column(db.String(200), nullable=True)
     actor      = db.Column(db.String(60), nullable=True)        # « système », nom du membre du staff, Steam ID de l'autre joueur
@@ -205,3 +205,15 @@ class RpInsurance(db.Model):
 
     steam_id = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), primary_key=True)
     until    = db.Column(db.DateTime, nullable=False)
+
+
+class RpRental(db.Model):
+    """location d'une voiture de la concession : elle compte comme possédée jusqu'à « until » (une ligne par joueur et voiture)."""
+    __tablename__ = "rp_rental"
+
+    id       = db.Column(db.Integer, primary_key=True)
+    steam_id = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
+    car_id   = db.Column(db.Integer, db.ForeignKey("rp_car.id"), nullable=False)
+    until    = db.Column(db.DateTime, nullable=False)
+
+    __table_args__ = (db.UniqueConstraint("steam_id", "car_id"),)

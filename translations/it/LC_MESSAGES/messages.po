@@ -7895,3 +7895,24 @@ msgstr "Assicurazione: giorni coperti dal premio (max 365)"
 
 msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
 msgstr "Assicurazione: quota pagata di riparazioni e soccorsi, in percentuale"
+
+#, python-format
+msgid "Louer %(h)s h · %(p)s"
+msgstr "Noleggia %(h)s h · %(p)s"
+
+#, python-format
+msgid "Prolonger de %(h)s h · %(p)s"
+msgstr "Prolunga di %(h)s h · %(p)s"
+
+#, python-format
+msgid "Louée jusqu'au %(d)s"
+msgstr "Noleggiata fino al %(d)s"
+
+msgid "Location"
+msgstr "Noleggio"
+
+msgid "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+msgstr "Noleggio: prezzo in percentuale del prezzo di vendita (0 = nessun noleggio)"
+
+msgid "Location : durée (heures)"
+msgstr "Noleggio: durata (ore)"

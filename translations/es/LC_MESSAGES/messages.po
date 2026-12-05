@@ -7936,3 +7936,24 @@ msgstr "Seguro: días cubiertos por la prima (365 máx.)"
 
 msgid "Assurance : part payée des réparations et dépannages, en pourcentage"
 msgstr "Seguro: parte pagada de reparaciones y grúas, en porcentaje"
+
+#, python-format
+msgid "Louer %(h)s h · %(p)s"
+msgstr "Alquilar %(h)s h · %(p)s"
+
+#, python-format
+msgid "Prolonger de %(h)s h · %(p)s"
+msgstr "Ampliar %(h)s h · %(p)s"
+
+#, python-format
+msgid "Louée jusqu'au %(d)s"
+msgstr "Alquilado hasta el %(d)s"
+
+msgid "Location"
+msgstr "Alquiler"
+
+msgid "Location : prix en pourcentage du prix de vente (0 = pas de location)"
+msgstr "Alquiler: precio en porcentaje del precio de venta (0 = sin alquiler)"
+
+msgid "Location : durée (heures)"
+msgstr "Alquiler: duración (horas)"
