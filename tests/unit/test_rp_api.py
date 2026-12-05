@@ -174,6 +174,9 @@ def test_remise_a_neuf_au_garage_facturee_sur_les_degats_reels_du_jeu(rp):
     assert me["balance"] == -(100 + 214 * 20)                    # forfait + 2,14 zones × 2000
     from app.rp.routes import clean_sample
     assert clean_sample({"t": 1, "x": 0, "z": 0, "dmg": [-5, 900, 0, 0, 0]})["dmg"][:2] == [0, 2]
+    # base partagée entre les tests : solde remis à zéro (une dette survit à la suppression), puis suppression
+    assert c.post(f"/admin/rp/api/players/{SID}/adjust", json={"amount": 4380, "note": "fin du test"}).get_json()["ok"]
+    assert c.post("/rp/api/delete", json={"confirm": "SUPPRIMER"}).get_json()["ok"]
 
 
 def test_presence_exigee_quand_les_journaux_sont_suivis(rp, monkeypatch):
