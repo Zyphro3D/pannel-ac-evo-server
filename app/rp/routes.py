@@ -134,10 +134,12 @@ def clean_sample(s) -> dict | None:
     if not all(math.isfinite(v) for v in (t, x, z)) or abs(x) > 1e6 or abs(z) > 1e6:
         return None
     dmg = s.get("dmg") if isinstance(s.get("dmg"), list) else []
+    # le jeu envoie des points de dégâts par zone (journal ZCoach du 05/12 : [36, 9, 25, 37, 107]) ;
+    # le moteur et les tarifs comptent en zones (1 = 100 points), d'où la division
     return dict(
         t=t, x=x, y=_num(s.get("y"), -1e5, 1e5), z=z,
         speed=_num(s.get("speed"), 0, 600), car=str(s.get("car") or "")[:64],
-        fuel=_num(s.get("fuel"), 0, 1000), dmg=[_num(v, 0, 10) for v in dmg[:5]],
+        fuel=_num(s.get("fuel"), 0, 1000), dmg=[_num(v, 0, 200) / 100 for v in dmg[:5]],
         g_lat=_num(s.get("g_lat"), -20, 20), g_lon=_num(s.get("g_lon"), -20, 20),
         pit=bool(s.get("pit")), status=int(_num(s.get("status"), 0, 10)),
     )

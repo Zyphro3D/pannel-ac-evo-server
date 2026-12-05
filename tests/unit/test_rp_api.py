@@ -66,7 +66,7 @@ def _send(c, h, path, t0=0.0, dt=0.25, **extra):
     out, t = _Phone(), t0
     batch = []
     for x, v in path:
-        s = dict(t=t, x=x, y=0, z=0, speed=v, car="Car_A", fuel=extra.get("fuel", 30), dmg=[0] * 5)
+        s = dict(t=t, x=x, y=0, z=0, speed=v, car="Car_A", fuel=extra.get("fuel", 30), dmg=extra.get("dmg", [0] * 5))
         batch.append(s)
         t += dt
         if len(batch) == 8:
@@ -161,6 +161,19 @@ def test_echantillons_mal_formes_ecartes(rp):
     assert clean_sample("texte") is None
     s = clean_sample({"t": 1, "x": 2, "z": 3, "speed": 9999, "dmg": [1, 2, 3, 4, 5, 6, 7], "car": "x" * 500})
     assert s["speed"] == 600 and len(s["dmg"]) == 5 and len(s["car"]) == 64
+
+
+def test_remise_a_neuf_au_garage_facturee_sur_les_degats_reels_du_jeu(rp):
+    """cas réel du 05/12 : 97 232 facturés, car les points de dégâts du jeu étaient pris pour des zones (0 à 1)."""
+    c = rp
+    h = _pair(c)
+    assert c.post("/admin/rp/api/zones", json={"kind": "garage", "name": "Garage", "x": 0, "z": 0, "r": 50}).status_code == 200
+    _send(c, h, [(0, 0)] * 8, dmg=[36, 9, 25, 37, 107])          # zones relevées par ZCoach après le choc
+    _send(c, h, [(0, 0)] * 8, t0=2.0, dmg=[0] * 5)               # remise à neuf au stand
+    me = c.get("/rp/api/me").get_json()
+    assert me["balance"] == -(100 + 214 * 20)                    # forfait + 2,14 zones × 2000
+    from app.rp.routes import clean_sample
+    assert clean_sample({"t": 1, "x": 0, "z": 0, "dmg": [-5, 900, 0, 0, 0]})["dmg"][:2] == [0, 2]
 
 
 def test_presence_exigee_quand_les_journaux_sont_suivis(rp, monkeypatch):
