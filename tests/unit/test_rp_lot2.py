@@ -113,3 +113,31 @@ def test_poursuite_semee(rp2):
         _at(c, OTHER, 2000, speed=100, n=20)
         _at(c, COP, 0, n=1)
     assert police.chase_of(OTHER) is None
+
+
+def test_saut_pendant_une_poursuite_delit_de_fuite(rp2):
+    """décision du 05/12 : le suspect qui se téléporte (retour au stand) paie le délit de fuite ; le policier qui saute abandonne."""
+    from app.rp.models import RpFine, RpPlayer
+    from app.services.database import db
+    c = rp2
+    c.post(f"/admin/rp/api/players/{COP}/role", json={"role": "police"})
+    _at(c, COP, 0)
+    _at(c, OTHER, 100, speed=60)
+    with c.app.app_context():
+        pts = db.session.get(RpPlayer, OTHER).points
+        assert police.start_chase(COP, OTHER) == "ok"
+    _at(c, OTHER, 9000, speed=60, n=1)          # 8,9 km en 1 s : saut
+    assert police.chase_of(OTHER) is None
+    with c.app.app_context():
+        f = RpFine.query.filter_by(steam_id=OTHER, detail="délit de fuite").order_by(RpFine.id.desc()).first()
+        assert f is not None and (f.amount, f.points, f.issuer) == (1000, 3, "Agent")
+        assert db.session.get(RpPlayer, OTHER).points == pts - 3
+        n = RpFine.query.filter_by(steam_id=OTHER, detail="délit de fuite").count()
+    _at(c, OTHER, 9000, n=2)
+    _at(c, COP, 8990)                            # le policier le rejoint (saut du policier : rien pour le suspect)
+    with c.app.app_context():
+        assert police.start_chase(COP, OTHER) == "ok"
+    _at(c, COP, 0, n=1)
+    assert police.chase_of(OTHER) is None
+    with c.app.app_context():
+        assert RpFine.query.filter_by(steam_id=OTHER, detail="délit de fuite").count() == n

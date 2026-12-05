@@ -34,6 +34,10 @@ TEXTS = {
         "chase_arrested": "{who} est arrêté.",
         "chase_escape": "Tu as semé la police.",
         "chase_escaped": "{who} t'a semé.",
+        "chase_flee": "Délit de fuite : {amount} {cur} d'amende et {points} points retirés.",
+        "chase_fled": "{who} a pris la fuite : délit de fuite constaté.",
+        "chase_dropped": "{officer} a abandonné la poursuite.",
+        "chase_dropped_self": "Poursuite de {who} abandonnée.",
     },
     "en": {
         "fine_speeding": "Caught at {speed} in a {limit} zone. Fine: {amount} {cur}.",
@@ -65,6 +69,10 @@ TEXTS = {
         "chase_arrested": "{who} is under arrest.",
         "chase_escape": "You lost the police.",
         "chase_escaped": "{who} got away.",
+        "chase_flee": "Hit and run: {amount} {cur} fine and {points} points removed.",
+        "chase_fled": "{who} fled: hit and run recorded.",
+        "chase_dropped": "{officer} gave up the chase.",
+        "chase_dropped_self": "Chase of {who} dropped.",
     },
 }
 

@@ -25,6 +25,9 @@ DEFAULTS = {
     "passport_bonus": 1000,          # … et bonus quand tous les lieux sont tamponnés
     "police_fine_max": 1000,         # amende maximale qu'un policier peut donner
     "police_range_m": 50,            # le policier doit être à moins de… du joueur
+    "police_arrest_fine": 500,       # poursuite terminée par une arrestation
+    "police_flee_fine": 1000,        # délit de fuite : saut de position (stand, reconnexion, autre voiture) pendant une poursuite…
+    "police_flee_points": 3,         # … et points retirés
 }
 
 

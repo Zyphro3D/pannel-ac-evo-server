@@ -7844,3 +7844,12 @@ msgstr "Pagato in 7 giorni"
 
 msgid "Prix par passage"
 msgstr "Prezzo per passaggio"
+
+msgid "Police : amende d'arrestation"
+msgstr "Polizia: multa di arresto"
+
+msgid "Police : amende pour délit de fuite (saut pendant une poursuite)"
+msgstr "Polizia: multa per fuga (salto durante un inseguimento)"
+
+msgid "Police : points retirés pour délit de fuite"
+msgstr "Polizia: punti tolti per fuga"

@@ -141,6 +141,8 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
                 if e["type"] == "stop" and zs.get(e["zone"]) is not None and zs[e["zone"]].kind == "landmark":
                     economy.stamp(steam_id, zs[e["zone"]])
         from . import police
+        if any(e["type"] == "jump" for e in events):
+            police.jumped(steam_id)
         police.tick(steam_id)
         if p is not None and p.frozen and sess.mission is not None:
             for e in sess.mission.cancel():  # compte gelé par le staff : aucune mission ne va au bout

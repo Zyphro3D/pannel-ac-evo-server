@@ -19,7 +19,6 @@ ARREST_M, ARREST_S, ARREST_KMH = 20.0, 5.0, 3.0
 ESCAPE_M, ESCAPE_S = 1000.0, 60.0
 CHASE_MAX_S = 600.0
 START_RANGE_M = 300.0
-ARREST_FINE = 500
 
 _lock = threading.Lock()
 
@@ -134,12 +133,35 @@ def tick(sid: str) -> None:
         officer, target = economy.player(c.officer), economy.player(c.target)
         on, tn = officer.name if officer else "?", target.name if target else "?"
         if end == "arrest":
-            economy.fine(c.target, "police", ARREST_FINE, 0, detail="arrestation", issuer=on[:60])
-            economy.message(c.target, "chase_arrest", officer=on, amount=ARREST_FINE)
+            amount = int(economy.load_config()["police_arrest_fine"])
+            economy.fine(c.target, "police", amount, 0, detail="arrestation", issuer=on[:60])
+            economy.message(c.target, "chase_arrest", officer=on, amount=amount)
             economy.message(c.officer, "chase_arrested", who=tn)
         else:
             economy.message(c.target, "chase_escape")
             economy.message(c.officer, "chase_escaped", who=tn)
+
+
+def jumped(sid: str) -> None:
+    """saut de position (retour au stand, reconnexion, changement de voiture) pendant une poursuite (décision du 05/12) :
+    suspect = délit de fuite, amende et points ; policier = poursuite abandonnée, sans suite pour le suspect."""
+    from . import economy
+    with _lock:
+        c = next((c for c in _chases.values() if sid in (c.officer, c.target)), None)
+        if c is None:
+            return
+        del _chases[c.target]
+    officer, target = economy.player(c.officer), economy.player(c.target)
+    on, tn = officer.name if officer else "?", target.name if target else "?"
+    if sid == c.target:
+        cfg = economy.load_config()
+        amount, points = int(cfg["police_flee_fine"]), int(cfg["police_flee_points"])
+        economy.fine(c.target, "police", amount, points, detail="délit de fuite", issuer=on[:60])
+        economy.message(c.target, "chase_flee", officer=on, amount=amount, points=points)
+        economy.message(c.officer, "chase_fled", who=tn)
+    else:
+        economy.message(c.target, "chase_dropped", officer=on)
+        economy.message(c.officer, "chase_dropped_self", who=tn)
 
 
 def chase_of(sid: str) -> dict | None:
