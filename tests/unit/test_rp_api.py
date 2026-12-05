@@ -112,7 +112,7 @@ def test_parcours_complet(rp):
     path = [(800 + i * 5.5, 80) for i in range(80)]
     r, t = _send(c, h, path)
     phone = r.get_json()
-    assert phone["ok"] and phone["fines"]["count"] == 1 and phone["fines"]["total"] == 300
+    assert phone["ok"] and phone["fines"]["count"] == 1 and phone["fines"]["total"] == 300 + 25 * 10  # 80 pour 50 : 25 km/h au-delà de la tolérance
     assert any("Flashé à 80" in m["text"] for m in phone["messages"])
     me = c.get("/rp/api/me").get_json()
     assert me["points"] == 12 - 3 and me["fines"][0]["detail"] == "Adenau"
@@ -126,7 +126,7 @@ def test_parcours_complet(rp):
     assert c.post(f"/rp/api/cars/{car}/buy").get_json()["ok"]
     assert c.post(f"/rp/api/cars/{car}/buy").get_json()["error"] == "owned"
     me = c.get("/rp/api/me").get_json()
-    assert me["balance"] == 2000 - 300 - 1000 and [x["label"] for x in me["cars"]] == ["Voiture A"]
+    assert me["balance"] == 2000 - 550 - 1000 and [x["label"] for x in me["cars"]] == ["Voiture A"]
 
     # annulation par le staff : remboursée et points rendus
     assert c.post(f"/admin/rp/api/fines/{fid}/cancel").get_json()["ok"]

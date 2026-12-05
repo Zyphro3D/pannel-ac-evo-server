@@ -12,6 +12,7 @@ DEFAULTS = {
     "repair_per_damage": 2000,       # … + somme des dégâts (0 à 5) × ce prix
     "tow_jump": 1,                   # 1 = saut sans dégâts facturé aussi, 0 = non (à couper si un changement de session du serveur facture tout le monde)
     "tow_fee": 200,                  # dépannage (saut voulu ou remise à neuf hors garage) : forfait + prix du garage
+    "speeding_per_kmh": 10,          # amende : forfait de la tranche + ce prix par km/h de dépassement (demande du 06/12)
     "speeding": [[20, 90, 1], [50, 300, 3], [9999, 900, 6]],  # [dépassement max km/h, amende, points]
     "unowned_grace_s": 120,          # voiture qui n'est pas au joueur : avertissement après…
     "unowned_fine_s": 600,           # … puis amende après…
@@ -42,11 +43,12 @@ def repair_price(before: float, cfg: dict) -> int:
 
 def speeding_fine(over: float, cfg: dict) -> tuple[int, int]:
     """amende et points pour un dépassement de « over » km/h (tolérance déjà retirée par le radar)."""
+    per_kmh = float(cfg["speeding_per_kmh"]) * max(0.0, over)
     for limit, amount, points in cfg["speeding"]:
         if over <= limit:
-            return int(amount), int(points)
+            return round(amount + per_kmh), int(points)
     amount, points = cfg["speeding"][-1][1:]
-    return int(amount), int(points)
+    return round(amount + per_kmh), int(points)
 
 
 class PlayerRules:

@@ -6324,6 +6324,9 @@ msgstr "Dépannage hors garage"
 msgid "Dépannage : forfait"
 msgstr "Dépannage : forfait"
 
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Radar : prix par km/h de dépassement"
+
 msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
 msgstr "Saut sans dégâts facturé (1 = oui, 0 = non)"
 

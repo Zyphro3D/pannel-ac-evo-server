@@ -6787,10 +6787,13 @@ msgstr "Riparazione: per danno"
 msgid "Dépannage hors garage"
 msgstr "Soccorso fuori dal garage"
 
-msgid "Soccorso: forfait"
+msgid "Dépannage : forfait"
 msgstr "Soccorso: forfait"
 
-msgid "Addebitare un salto senza danni (1 = sì, 0 = no)"
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Autovelox: prezzo per km/h oltre il limite"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
 msgstr "Addebitare un salto senza danni (1 = sì, 0 = no)"
 
 #: app/templates/rp/staff.html

@@ -6814,10 +6814,13 @@ msgstr "Reparación: por daño"
 msgid "Dépannage hors garage"
 msgstr "Remolque fuera del garaje"
 
-msgid "Remolque: tarifa fija"
+msgid "Dépannage : forfait"
 msgstr "Remolque: tarifa fija"
 
-msgid "Cobrar un salto sin daños (1 = sí, 0 = no)"
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Radar: precio por km/h de exceso"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
 msgstr "Cobrar un salto sin daños (1 = sí, 0 = no)"
 
 #: app/templates/rp/staff.html

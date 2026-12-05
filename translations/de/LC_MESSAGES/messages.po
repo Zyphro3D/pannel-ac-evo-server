@@ -6796,10 +6796,13 @@ msgstr "Reparatur: pro Schaden"
 msgid "Dépannage hors garage"
 msgstr "Abschleppen außerhalb der Garage"
 
-msgid "Abschleppen: Pauschale"
+msgid "Dépannage : forfait"
 msgstr "Abschleppen: Pauschale"
 
-msgid "Sprung ohne Schaden berechnen (1 = ja, 0 = nein)"
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Blitzer: Preis pro km/h zu schnell"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
 msgstr "Sprung ohne Schaden berechnen (1 = ja, 0 = nein)"
 
 #: app/templates/rp/staff.html

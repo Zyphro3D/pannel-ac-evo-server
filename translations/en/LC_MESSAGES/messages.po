@@ -6719,10 +6719,13 @@ msgstr "Repair: per damage"
 msgid "Dépannage hors garage"
 msgstr "Towing outside a garage"
 
-msgid "Towing: flat fee"
+msgid "Dépannage : forfait"
 msgstr "Towing: flat fee"
 
-msgid "Charge a jump without damage (1 = yes, 0 = no)"
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Speed camera: price per km/h over"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
 msgstr "Charge a jump without damage (1 = yes, 0 = no)"
 
 #: app/templates/rp/staff.html

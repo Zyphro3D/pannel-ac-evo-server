@@ -40,9 +40,12 @@ def test_radar_flashe_une_fois_par_passage_et_bareme():
     sp = [e for e in evs if e["type"] == "speeding"]
     assert len(sp) == 1 and sp[0]["limit"] == 50
     eff = rules.PlayerRules().on_events(sp, {2: RADAR}, "car_a", {"car_a"}, True, 0)
-    assert eff[0]["kind"] == "fine" and (eff[0]["amount"], eff[0]["points"]) == (300, 3)  # 80 pour 50 + 5 : 25 de trop
-    assert rules.speeding_fine(15, rules.config()) == (90, 1)
-    assert rules.speeding_fine(80, rules.config()) == (900, 6)
+    assert eff[0]["kind"] == "fine" and (eff[0]["amount"], eff[0]["points"]) == (300 + 250, 3)  # 80 pour 50 + 5 : 25 de trop, à 10 par km/h
+    assert rules.speeding_fine(15, rules.config()) == (90 + 150, 1)
+    assert rules.speeding_fine(80, rules.config()) == (900 + 800, 6)
+    # le prix suit le dépassement dans une même tranche (essai du 06/12 : 5 ou 100 km/h de trop coûtaient pareil)
+    assert rules.speeding_fine(55, rules.config())[0] < rules.speeding_fine(150, rules.config())[0]
+    assert rules.speeding_fine(15, rules.config({"speeding_per_kmh": 0})) == (90, 1)  # 0 = tranches seules, comme avant
 
 
 def test_radar_respecte_la_limite():
