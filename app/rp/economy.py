@@ -53,7 +53,7 @@ def _valid_value(k, v) -> bool:
     if k == "speeding":
         return (isinstance(v, list) and 0 < len(v) <= 10 and
                 all(isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1e6 for x in r) for r in v))
-    top = 100 if k in ("insurance_cover_pct", "rental_pct") else 1e7
+    top = 100 if k in ("insurance_cover_pct", "rental_pct", "credit_down_pct", "credit_share_pct") else 1e7
     return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
 
 
@@ -247,6 +247,89 @@ def buy_insurance(steam_id: str) -> str:
     return "ok"
 
 
+def credit_terms(car: RpCar, cfg: dict) -> dict | None:
+    """apport et total à rembourser pour acheter « car » à crédit ; None si pas de crédit (coupé ou voiture gratuite)."""
+    days = min(int(cfg["credit_days"]), 365)
+    if days <= 0 or not car.price:
+        return None
+    down = -(-car.price * max(0, min(100, int(cfg["credit_down_pct"]))) // 100)   # arrondi au-dessus
+    if down >= car.price:
+        return None
+    return dict(down=down, total=(car.price - down) * (100 + int(cfg["credit_rate_pct"])) // 100, days=days)
+
+
+def open_loan(steam_id: str):
+    from .models import RpLoan
+    return RpLoan.query.filter(RpLoan.steam_id == steam_id, RpLoan.due > 0).first()
+
+
+def buy_car_credit(steam_id: str, car_id: int) -> str:
+    """achat à crédit : 'ok', 'unknown', 'off', 'owned', 'frozen', 'loan_open' (un seul crédit à la fois), 'balance' (apport)."""
+    from datetime import timedelta
+    from .models import RpLoan
+    car = db.session.get(RpCar, car_id)
+    if car is None or not car.on_sale:
+        return "unknown"
+    terms = credit_terms(car, load_config())
+    if terms is None:
+        return "off"
+    if RpOwnership.query.filter_by(steam_id=steam_id, car_id=car_id).first():
+        return "owned"
+    me = db.session.get(RpPlayer, steam_id)
+    if me is not None and me.frozen:
+        return "frozen"
+    if open_loan(steam_id):
+        return "loan_open"
+    if not spend(steam_id, terms["down"], "purchase", ref=car.key, note=f"{car.label} · apport"):
+        return "balance"
+    db.session.add(RpOwnership(steam_id=steam_id, car_id=car_id, paid=terms["down"]))
+    db.session.add(RpLoan(steam_id=steam_id, car_id=car_id, total=terms["total"], due=terms["total"],
+                          deadline=_utcnow() + timedelta(days=terms["days"])))
+    return "ok"
+
+
+def _repaid(loan, amount: int) -> None:
+    loan.due -= amount
+    if loan.due <= 0:
+        loan.due = 0
+        message(loan.steam_id, "loan_paid")
+
+
+def repay_loan(steam_id: str, amount: int | None = None) -> str:
+    """remboursement à la main (tout le reste si amount est vide) : 'ok', 'none', 'amount', 'balance'."""
+    loan = open_loan(steam_id)
+    if loan is None:
+        return "none"
+    amount = loan.due if amount is None else int(amount)
+    if amount <= 0:
+        return "amount"
+    amount = min(amount, loan.due)
+    if not spend(steam_id, amount, "loan", ref=f"crédit #{loan.id}"):
+        return "balance"
+    _repaid(loan, amount)
+    return "ok"
+
+
+def loan_share(steam_id: str, earned: int) -> int:
+    """prélèvement sur un gain de mission tant qu'un crédit court ; renvoie le montant prélevé."""
+    loan = open_loan(steam_id)
+    if loan is None or earned <= 0:
+        return 0
+    take = min(loan.due, earned * max(0, min(100, int(load_config()["credit_share_pct"]))) // 100)
+    if take:
+        post(steam_id, -take, "loan", ref=f"crédit #{loan.id}", note="prélèvement mission")
+        _repaid(loan, take)
+    return take
+
+
+def pledged_keys(steam_id: str) -> set[str]:
+    """voitures gagées : crédit non soldé après l'échéance."""
+    from .models import RpLoan
+    rows = (db.session.query(RpCar.key).join(RpLoan, RpLoan.car_id == RpCar.id)
+            .filter(RpLoan.steam_id == steam_id, RpLoan.due > 0, RpLoan.deadline < _utcnow()).all())
+    return {k for (k,) in rows}
+
+
 def rental_price(car: RpCar, cfg: dict) -> int:
     """prix d'une location : pourcentage du prix de vente, au moins 1 si la voiture est payante."""
     pct = max(0, min(100, int(cfg["rental_pct"])))
@@ -288,13 +371,13 @@ def rentals(steam_id: str) -> dict[int, object]:
 
 
 def owned_keys(steam_id: str) -> set[str]:
-    """voitures achetées et voitures louées dont la location court encore."""
+    """voitures achetées et voitures louées dont la location court encore, moins les voitures gagées (crédit en retard)."""
     from .models import RpRental
     rows = (db.session.query(RpCar.key).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == steam_id).all())
     rented = (db.session.query(RpCar.key).join(RpRental, RpRental.car_id == RpCar.id)
               .filter(RpRental.steam_id == steam_id, RpRental.until > _utcnow()).all())
-    return {k for (k,) in rows + rented}
+    return {k for (k,) in rows + rented} - pledged_keys(steam_id)
 
 
 def enforce_ownership() -> bool:
@@ -309,15 +392,16 @@ def delete_player(steam_id: str) -> None:
     from .models import RpDevice, RpLinkCode, RpMission, RpTombstone
     p = db.session.get(RpPlayer, steam_id)
     if p:
-        unpaid = sum(f.amount for f in RpFine.query.filter_by(steam_id=steam_id, state="unpaid"))
+        loan = open_loan(steam_id)
+        unpaid = sum(f.amount for f in RpFine.query.filter_by(steam_id=steam_id, state="unpaid")) + (loan.due if loan else 0)
         key = token_hash("rp:" + steam_id)
         if p.points < int(load_config()["licence_points"]) or p.balance - unpaid < 0 or p.frozen:
             t = db.session.get(RpTombstone, key) or RpTombstone(key=key)
             t.points, t.balance, t.frozen = p.points, min(0, p.balance - unpaid), p.frozen
             db.session.add(t)
-    from .models import RpInsurance, RpRental, RpStamp
+    from .models import RpInsurance, RpLoan, RpRental, RpStamp
     for model in (RpMessage, RpFine, RpMission, RpOwnership, RpTransaction, RpDevice, RpLinkCode, RpStamp, RpInsurance,
-                  RpRental):
+                  RpRental, RpLoan):
         model.query.filter_by(steam_id=steam_id).delete()
     if p:
         db.session.delete(p)
@@ -325,7 +409,7 @@ def delete_player(steam_id: str) -> None:
 
 def export_player(steam_id: str) -> dict:
     """droit d'accès : tout ce que le serveur garde sur le joueur."""
-    from .models import RpDevice, RpInsurance, RpMission, RpRental
+    from .models import RpDevice, RpInsurance, RpLoan, RpMission, RpRental
 
     def rows(model, *cols):
         return [{c: (getattr(r, c).isoformat() if hasattr(getattr(r, c), "isoformat") else getattr(r, c)) for c in cols}
@@ -344,6 +428,7 @@ def export_player(steam_id: str) -> dict:
         "messages": rows(RpMessage, "id", "text", "created_at", "delivered_at"),
         "insurance": rows(RpInsurance, "until"),
         "rentals": rows(RpRental, "car_id", "until"),
+        "loans": rows(RpLoan, "id", "car_id", "total", "due", "deadline", "created_at"),
     }
 
 

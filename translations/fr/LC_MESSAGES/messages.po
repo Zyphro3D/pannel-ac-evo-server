@@ -7459,3 +7459,56 @@ msgstr "Location : prix en pourcentage du prix de vente (0 = pas de location)"
 
 msgid "Location : durée (heures)"
 msgstr "Location : durée (heures)"
+
+msgid "Montant à rembourser"
+msgstr "Montant à rembourser"
+
+msgid "Rembourser"
+msgstr "Rembourser"
+
+msgid "Tout rembourser"
+msgstr "Tout rembourser"
+
+#, python-format
+msgid "À crédit · apport %(p)s"
+msgstr "À crédit · apport %(p)s"
+
+#, python-format
+msgid "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+msgstr "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+
+#, python-format
+msgid "reste %(d)s sur %(t)s"
+msgstr "reste %(d)s sur %(t)s"
+
+#, python-format
+msgid "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+msgstr "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+
+msgid "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+msgstr "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+
+#, python-format
+msgid "Crédit : %(c)s"
+msgstr "Crédit : %(c)s"
+
+msgid "Crédit"
+msgstr "Crédit"
+
+msgid "Un crédit est déjà en cours : rembourse-le d'abord."
+msgstr "Un crédit est déjà en cours : rembourse-le d'abord."
+
+msgid "Aucun crédit en cours."
+msgstr "Aucun crédit en cours."
+
+msgid "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+msgstr "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+
+msgid "Crédit : apport, en pourcentage du prix"
+msgstr "Crédit : apport, en pourcentage du prix"
+
+msgid "Crédit : coût, en pourcentage du reste dû"
+msgstr "Crédit : coût, en pourcentage du reste dû"
+
+msgid "Crédit : part des gains de missions prélevée, en pourcentage"
+msgstr "Crédit : part des gains de missions prélevée, en pourcentage"

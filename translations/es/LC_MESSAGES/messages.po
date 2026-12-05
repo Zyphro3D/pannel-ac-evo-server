@@ -7957,3 +7957,56 @@ msgstr "Alquiler: precio en porcentaje del precio de venta (0 = sin alquiler)"
 
 msgid "Location : durée (heures)"
 msgstr "Alquiler: duración (horas)"
+
+msgid "Montant à rembourser"
+msgstr "Importe a devolver"
+
+msgid "Rembourser"
+msgstr "Devolver"
+
+msgid "Tout rembourser"
+msgstr "Devolver todo"
+
+#, python-format
+msgid "À crédit · apport %(p)s"
+msgstr "A crédito · entrada %(p)s"
+
+#, python-format
+msgid "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+msgstr "Entrada de %(d)s, luego %(t)s a devolver en %(n)s días."
+
+#, python-format
+msgid "reste %(d)s sur %(t)s"
+msgstr "quedan %(d)s de %(t)s"
+
+#, python-format
+msgid "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+msgstr "A saldar antes del %(d)s. Se descuenta el %(s)s %% de lo ganado en misiones."
+
+msgid "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+msgstr "Plazo vencido: coche embargado, ya no cuenta como tuyo hasta que devuelvas el crédito."
+
+#, python-format
+msgid "Crédit : %(c)s"
+msgstr "Crédito: %(c)s"
+
+msgid "Crédit"
+msgstr "Crédito"
+
+msgid "Un crédit est déjà en cours : rembourse-le d'abord."
+msgstr "Ya tienes un crédito en curso: devuélvelo primero."
+
+msgid "Aucun crédit en cours."
+msgstr "Ningún crédito en curso."
+
+msgid "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+msgstr "Crédito: días para devolver (0 = sin crédito)"
+
+msgid "Crédit : apport, en pourcentage du prix"
+msgstr "Crédito: entrada, en porcentaje del precio"
+
+msgid "Crédit : coût, en pourcentage du reste dû"
+msgstr "Crédito: coste, en porcentaje de lo adeudado"
+
+msgid "Crédit : part des gains de missions prélevée, en pourcentage"
+msgstr "Crédito: parte de lo ganado en misiones descontada, en porcentaje"

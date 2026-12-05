@@ -7836,3 +7836,56 @@ msgstr "Rental: price as a percentage of the sale price (0 = no rental)"
 
 msgid "Location : durée (heures)"
 msgstr "Rental: duration (hours)"
+
+msgid "Montant à rembourser"
+msgstr "Amount to repay"
+
+msgid "Rembourser"
+msgstr "Repay"
+
+msgid "Tout rembourser"
+msgstr "Repay all"
+
+#, python-format
+msgid "À crédit · apport %(p)s"
+msgstr "On credit · %(p)s down"
+
+#, python-format
+msgid "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+msgstr "%(d)s down, then %(t)s to repay within %(n)s days."
+
+#, python-format
+msgid "reste %(d)s sur %(t)s"
+msgstr "%(d)s of %(t)s left"
+
+#, python-format
+msgid "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+msgstr "Repay before %(d)s. %(s)s %% of mission earnings are deducted."
+
+msgid "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+msgstr "Deadline passed: car seized, it no longer counts as yours until the loan is repaid."
+
+#, python-format
+msgid "Crédit : %(c)s"
+msgstr "Loan: %(c)s"
+
+msgid "Crédit"
+msgstr "Loan"
+
+msgid "Un crédit est déjà en cours : rembourse-le d'abord."
+msgstr "A loan is already running: repay it first."
+
+msgid "Aucun crédit en cours."
+msgstr "No loan running."
+
+msgid "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+msgstr "Loan: days to repay (0 = no loans)"
+
+msgid "Crédit : apport, en pourcentage du prix"
+msgstr "Loan: down payment, as a percentage of the price"
+
+msgid "Crédit : coût, en pourcentage du reste dû"
+msgstr "Loan: cost, as a percentage of the amount owed"
+
+msgid "Crédit : part des gains de missions prélevée, en pourcentage"
+msgstr "Loan: share of mission earnings deducted, as a percentage"

@@ -440,3 +440,48 @@ def test_location_compte_comme_possedee_jusqu_a_la_fin(rp):
         RpRental.query.filter_by(steam_id=SID).delete()
         db.session.commit()
     c.post("/admin/rp/api/cars", json={"key": "car_loc", "label": "Voiture louée", "price": 20000, "on_sale": False})
+
+
+def test_credit_auto_apport_prelevement_et_gage(rp):
+    c = rp
+    _pair(c)
+    from datetime import datetime, timedelta
+    from app.rp import economy
+    from app.rp.models import RpLoan, RpOwnership, RpPlayer
+    from app.services.database import db
+    car = c.post("/admin/rp/api/cars", json={"key": "car_cred", "label": "Voiture à crédit", "price": 20000}).get_json()["id"]
+    c.post("/admin/rp/api/config", json={"credit_days": 14, "credit_down_pct": 20, "credit_rate_pct": 10, "credit_share_pct": 30})
+    shop = next(x for x in c.get("/rp/api/me").get_json()["shop"] if x["id"] == car)
+    assert shop["credit"] == {"down": 4000, "total": 17600, "days": 14}   # (20 000 − 4 000) + 10 %
+    with _ctx(c):
+        db.session.get(RpPlayer, SID).balance = 5000
+        db.session.commit()
+    assert c.post(f"/rp/api/cars/{car}/credit").get_json()["ok"]
+    me = c.get("/rp/api/me").get_json()
+    assert me["balance"] == 1000 and me["loan"]["due"] == 17600 and not me["loan"]["overdue"]
+    assert c.post(f"/rp/api/cars/{car}/credit").get_json()["error"] == "owned"
+    assert c.post("/rp/api/loan/repay", json={"amount": "500"}).get_json()["error"] == "amount"
+    assert c.post("/rp/api/loan/repay", json={"amount": 500}).get_json()["ok"]
+    with _ctx(c):
+        assert economy.loan_share(SID, 10000) == 3000                     # 30 % d'une mission
+        db.session.commit()
+        assert "car_cred" in economy.owned_keys(SID)
+        RpLoan.query.filter_by(steam_id=SID).first().deadline = datetime.utcnow() - timedelta(seconds=1)
+        db.session.commit()
+        assert "car_cred" not in economy.owned_keys(SID)                  # échéance passée : voiture gagée
+    me = c.get("/rp/api/me").get_json()
+    assert me["loan"]["due"] == 17600 - 500 - 3000 and me["loan"]["overdue"]
+    assert c.post("/rp/api/loan/repay").get_json()["error"] == "balance"
+    with _ctx(c):
+        db.session.get(RpPlayer, SID).balance = 20000
+        db.session.commit()
+    assert c.post("/rp/api/loan/repay").get_json()["ok"]                  # tout le reste
+    me = c.get("/rp/api/me").get_json()
+    assert me["loan"] is None and me["balance"] == 20000 - 14100
+    assert c.get("/rp/api/export").get_json()["loans"][0]["due"] == 0
+    with _ctx(c):
+        assert "car_cred" in economy.owned_keys(SID)                      # dégagée
+        RpLoan.query.filter_by(steam_id=SID).delete()
+        RpOwnership.query.filter_by(steam_id=SID, car_id=car).delete()
+        db.session.commit()
+    c.post("/admin/rp/api/cars", json={"key": "car_cred", "label": "Voiture à crédit", "price": 20000, "on_sale": False})

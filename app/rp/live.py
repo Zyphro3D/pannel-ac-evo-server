@@ -124,8 +124,8 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         if time.monotonic() - sess.owned_at > 30:
             before, sess.owned, sess.owned_at = sess.owned, economy.owned_keys(steam_id), time.monotonic()
             car = sess.track.car
-            if before and car in before and car not in sess.owned and economy.enforce_ownership():  # location finie au volant
-                economy.message(steam_id, "rental_over")
+            if before and car in before and car not in sess.owned and economy.enforce_ownership():  # location finie ou voiture gagée, au volant
+                economy.message(steam_id, "loan_overdue" if car in economy.pledged_keys(steam_id) else "rental_over")
         enforce = economy.enforce_ownership()
         zs = {z.id: z for z in sess.track.zones}
         effects = sess.rules.on_events(events, zs, sess.track.car, sess.owned, enforce, now)
@@ -208,6 +208,9 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
             if p:
                 p.xp = (p.xp or 0) + max(1, got // 10)
             economy.message(sid, "mission_done", amount=got)
+            taken = economy.loan_share(sid, got)
+            if taken:
+                economy.message(sid, "loan_taken", amount=taken, left=economy.open_loan(sid).due if economy.open_loan(sid) else 0)
         elif eff["amount"]:
             economy.message(sid, "mission_capped")
     elif kind == "mission_failed":

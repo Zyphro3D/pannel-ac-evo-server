@@ -54,7 +54,14 @@
     </div>
 
     <div class="rp-grid rp-g2">
-      <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2><div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
+      <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2>
+        <div id="rp-loan" hidden><div class="rp-row"><span id="rp-loan-car"></span><span class="rp-num" id="rp-loan-due"></span></div>
+          <div class="rp-bar" aria-hidden="true"><span id="rp-loan-bar"></span></div>
+          <p class="rp-empty" id="rp-loan-note"></p>
+          <div class="rp-row"><input type="number" min="1" step="1" id="rp-loan-amount" class="form-control" style="max-width:10rem" aria-label="{{ _('Montant à rembourser') }}">
+            <span><button type="button" class="btn btn-secondary" id="rp-loan-pay">{{ _('Rembourser') }}</button>
+            <button type="button" class="btn btn-ghost" id="rp-loan-all">{{ _('Tout rembourser') }}</button></span></div></div>
+        <div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
       <section class="card rp-card" id="rp-ins" hidden><h2>{{ _('Assurance') }}</h2>
         <div class="rp-big" id="rp-ins-state"></div><div id="rp-ins-rows"></div>
         <p class="rp-empty">{{ _('Les amendes ne sont jamais couvertes. Pas de renouvellement automatique.') }}</p>
@@ -93,10 +100,10 @@
   'err': {'balance': _('Solde insuffisant.'), 'owned': _('Tu l\'as déjà.'), 'unknown': _('Joueur inconnu.'),
           'ambiguous': _('Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP.'),
           'amount': _('Montant invalide.'), 'self': _('Pas à toi-même.'), 'not_found': _('Introuvable.'),
-          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
+          'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'loan_open': _('Un crédit est déjà en cours : rembourse-le d\'abord.'), 'none': _('Aucun crédit en cours.'), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'),
-            'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location')},
+            'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location'), 'loan': _('Crédit')},
   'left': _('%(n)s lieux restent à découvrir.', n='{n}'), 'all_done': _('Tous les lieux sont tamponnés.'),
   'no_stamp': _('Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon.'),
   'more': _('Voir les %(n)s lieux', n='{n}'), 'less': _('Réduire'), 'paid7': _('Payé sur 7 jours'), 'price': _('Prix par passage'),
@@ -104,6 +111,12 @@
   'ins_days': _('%(n)s jours', n='{n}'), 'ins_cover': _('Réparations et dépannages payés'),
   'rent': _('Louer %(h)s h · %(p)s', h='{h}', p='{p}'), 'rent_more': _('Prolonger de %(h)s h · %(p)s', h='{h}', p='{p}'),
   'rented': _("Louée jusqu'au %(d)s", d='{d}'),
+  'credit': _('À crédit · apport %(p)s', p='{p}'),
+  'credit_terms': _('Apport %(d)s, puis %(t)s à rembourser en %(n)s jours.', d='{d}', t='{t}', n='{n}'),
+  'loan_due': _('reste %(d)s sur %(t)s', d='{d}', t='{t}'),
+  'loan_note': _('À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés.', d='{d}', s='{s}'),
+  'loan_late': _('Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n\'est pas remboursé.'),
+  'loan_car': _('Crédit : %(c)s', c='{c}'),
   'ins_buy': _('Souscrire'), 'ins_extend': _('Prolonger de %(n)s jours', n='{n}'),
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')}
 }|tojson }}</script>

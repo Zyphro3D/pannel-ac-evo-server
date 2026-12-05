@@ -76,7 +76,7 @@ class RpTransaction(db.Model):
     id         = db.Column(db.Integer, primary_key=True)
     steam_id   = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
     amount     = db.Column(db.Integer, nullable=False)          # signé : + crédit, − débit
-    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance, rental
+    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance, rental, loan
     ref        = db.Column(db.String(40), nullable=True)        # amende #12, mission #3, voiture…
     note       = db.Column(db.String(200), nullable=True)
     actor      = db.Column(db.String(60), nullable=True)        # « système », nom du membre du staff, Steam ID de l'autre joueur
@@ -217,3 +217,17 @@ class RpRental(db.Model):
     until    = db.Column(db.DateTime, nullable=False)
 
     __table_args__ = (db.UniqueConstraint("steam_id", "car_id"),)
+
+
+class RpLoan(db.Model):
+    """crédit auto : apport payé à l'achat, reste dû + coût du crédit remboursé par prélèvement sur les missions ou à la main.
+    Passé « deadline » sans être soldé, la voiture est gagée : elle ne compte plus comme possédée jusqu'au solde."""
+    __tablename__ = "rp_loan"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    steam_id   = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
+    car_id     = db.Column(db.Integer, db.ForeignKey("rp_car.id"), nullable=False)
+    total      = db.Column(db.Integer, nullable=False)          # montant à rembourser au départ
+    due        = db.Column(db.Integer, nullable=False)          # reste dû
+    deadline   = db.Column(db.DateTime, nullable=False)
+    created_at = db.Column(db.DateTime, default=_utcnow)

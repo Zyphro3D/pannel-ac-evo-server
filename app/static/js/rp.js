@@ -45,6 +45,23 @@
     if (t.price !== null) $('rp-toll-rows').append(row(el('span', {}, T.price), el('span', { class: 'rp-num' }, fmt(t.price) + ' ' + T.cur)));
   }
 
+  function renderLoan(l, share) {
+    $('rp-loan').hidden = !l;
+    if (!l) return;
+    $('rp-loan-car').textContent = T.loan_car.replace('{c}', l.car);
+    $('rp-loan-due').textContent = T.loan_due.replace('{d}', fmt(l.due) + ' ' + T.cur).replace('{t}', fmt(l.total) + ' ' + T.cur);
+    $('rp-loan-bar').style.width = (l.total ? 100 * (l.total - l.due) / l.total : 0) + '%';
+    const n = $('rp-loan-note');
+    n.textContent = l.overdue ? T.loan_late : T.loan_note.replace('{d}', new Date(l.deadline + 'Z').toLocaleString()).replace('{s}', share);
+    n.className = l.overdue ? 'rp-msg err' : 'rp-empty';
+    const pay = async (amount) => {
+      const r = await post('/rp/api/loan/repay', amount ? { amount } : {});
+      say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+    };
+    $('rp-loan-pay').onclick = () => { const a = parseInt($('rp-loan-amount').value, 10); if (a > 0) pay(a); else say('rp-shop-msg', T.err.amount, false); };
+    $('rp-loan-all').onclick = () => pay(null);
+  }
+
   function renderInsurance(i) {
     $('rp-ins').hidden = !i.premium;
     $('rp-ins-state').textContent = i.until ? T.ins_until.replace('{d}', new Date(i.until + 'Z').toLocaleString()) : T.ins_none;
@@ -71,7 +88,7 @@
     $('rp-fines-n').textContent = unpaid.length;
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
-    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance);
+    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderLoan(d.loan, d.credit_share);
 
     const tx = $('rp-tx'); tx.replaceChildren();
     d.transactions.slice(0, 12).forEach((t) => tx.append(row(
@@ -110,6 +127,14 @@
         T.rented.replace('{d}', new Date(c.rented + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))) : '',
       el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),
       act(c, 'buy', T.buy, 'btn-secondary'),
+      c.credit && !d.loan ? el('button', { type: 'button', class: 'btn btn-ghost',
+        title: T.credit_terms.replace('{d}', fmt(c.credit.down) + ' ' + T.cur).replace('{t}', fmt(c.credit.total) + ' ' + T.cur).replace('{n}', c.credit.days),
+        onclick: async (ev) => {
+          if (!confirm(ev.target.title)) return;
+          ev.target.disabled = true;
+          const r = await post('/rp/api/cars/' + c.id + '/credit');
+          say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+        } }, T.credit.replace('{p}', fmt(c.credit.down) + ' ' + T.cur)) : '',
       c.rent ? act(c, 'rent', (c.rented ? T.rent_more : T.rent).replace('{h}', d.rental_hours).replace('{p}', fmt(c.rent) + ' ' + T.cur), 'btn-ghost') : '')));
     if (!shop.children.length) shop.append(el('p', { class: 'rp-empty' }, T.none));
 

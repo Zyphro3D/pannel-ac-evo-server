@@ -7926,3 +7926,56 @@ msgstr "Miete: Preis in Prozent des Kaufpreises (0 = keine Miete)"
 
 msgid "Location : durée (heures)"
 msgstr "Miete: Dauer (Stunden)"
+
+msgid "Montant à rembourser"
+msgstr "Rückzahlungsbetrag"
+
+msgid "Rembourser"
+msgstr "Zurückzahlen"
+
+msgid "Tout rembourser"
+msgstr "Alles zurückzahlen"
+
+#, python-format
+msgid "À crédit · apport %(p)s"
+msgstr "Auf Kredit · Anzahlung %(p)s"
+
+#, python-format
+msgid "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+msgstr "Anzahlung %(d)s, dann %(t)s in %(n)s Tagen zurückzuzahlen."
+
+#, python-format
+msgid "reste %(d)s sur %(t)s"
+msgstr "noch %(d)s von %(t)s"
+
+#, python-format
+msgid "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+msgstr "Bis %(d)s zu begleichen. %(s)s %% der Missionseinnahmen werden einbehalten."
+
+msgid "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+msgstr "Frist abgelaufen: Auto gepfändet, es zählt nicht mehr als deins, bis der Kredit zurückgezahlt ist."
+
+#, python-format
+msgid "Crédit : %(c)s"
+msgstr "Kredit: %(c)s"
+
+msgid "Crédit"
+msgstr "Kredit"
+
+msgid "Un crédit est déjà en cours : rembourse-le d'abord."
+msgstr "Es läuft bereits ein Kredit: zahle ihn zuerst zurück."
+
+msgid "Aucun crédit en cours."
+msgstr "Kein laufender Kredit."
+
+msgid "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+msgstr "Kredit: Tage zur Rückzahlung (0 = kein Kredit)"
+
+msgid "Crédit : apport, en pourcentage du prix"
+msgstr "Kredit: Anzahlung in Prozent des Preises"
+
+msgid "Crédit : coût, en pourcentage du reste dû"
+msgstr "Kredit: Kosten in Prozent des Restbetrags"
+
+msgid "Crédit : part des gains de missions prélevée, en pourcentage"
+msgstr "Kredit: einbehaltener Anteil der Missionseinnahmen in Prozent"

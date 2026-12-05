@@ -7916,3 +7916,56 @@ msgstr "Noleggio: prezzo in percentuale del prezzo di vendita (0 = nessun nolegg
 
 msgid "Location : durée (heures)"
 msgstr "Noleggio: durata (ore)"
+
+msgid "Montant à rembourser"
+msgstr "Importo da rimborsare"
+
+msgid "Rembourser"
+msgstr "Rimborsa"
+
+msgid "Tout rembourser"
+msgstr "Rimborsa tutto"
+
+#, python-format
+msgid "À crédit · apport %(p)s"
+msgstr "A rate · anticipo %(p)s"
+
+#, python-format
+msgid "Apport %(d)s, puis %(t)s à rembourser en %(n)s jours."
+msgstr "Anticipo %(d)s, poi %(t)s da rimborsare in %(n)s giorni."
+
+#, python-format
+msgid "reste %(d)s sur %(t)s"
+msgstr "restano %(d)s su %(t)s"
+
+#, python-format
+msgid "À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés."
+msgstr "Da saldare entro il %(d)s. Viene trattenuto il %(s)s %% dei guadagni delle missioni."
+
+msgid "Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n'est pas remboursé."
+msgstr "Scadenza superata: auto pignorata, non conta più come tua finché il prestito non è rimborsato."
+
+#, python-format
+msgid "Crédit : %(c)s"
+msgstr "Prestito: %(c)s"
+
+msgid "Crédit"
+msgstr "Prestito"
+
+msgid "Un crédit est déjà en cours : rembourse-le d'abord."
+msgstr "C'è già un prestito in corso: rimborsalo prima."
+
+msgid "Aucun crédit en cours."
+msgstr "Nessun prestito in corso."
+
+msgid "Crédit : délai pour rembourser (jours, 0 = pas de crédit)"
+msgstr "Prestito: giorni per rimborsare (0 = nessun prestito)"
+
+msgid "Crédit : apport, en pourcentage du prix"
+msgstr "Prestito: anticipo, in percentuale del prezzo"
+
+msgid "Crédit : coût, en pourcentage du reste dû"
+msgstr "Prestito: costo, in percentuale del residuo"
+
+msgid "Crédit : part des gains de missions prélevée, en pourcentage"
+msgstr "Prestito: quota dei guadagni delle missioni trattenuta, in percentuale"

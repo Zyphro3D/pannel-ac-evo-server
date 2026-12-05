@@ -66,6 +66,16 @@ def _passport(sid: str) -> dict:
     return dict(count=len(rows), total=total, places=[dict(name=n, at=a.isoformat()) for n, a in rows])
 
 
+def _loan(sid: str) -> dict | None:
+    """crédit en cours pour la page joueur, ou None."""
+    loan = economy.open_loan(sid)
+    if loan is None:
+        return None
+    car = db.session.get(RpCar, loan.car_id)
+    return dict(car=car.label if car else "?", total=loan.total, due=loan.due, deadline=loan.deadline.isoformat(),
+                overdue=loan.deadline < _utcnow())
+
+
 def _insurance(sid: str) -> dict:
     """état de l'assurance pour la page joueur : fin (ou None), prime, durée, part couverte ; premium 0 = pas proposée."""
     cfg = economy.load_config()
@@ -355,6 +365,31 @@ def rent(sid, p, car_id):
     return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
+@rp_player_bp.route("/cars/<int:car_id>/credit", methods=["POST"])
+@_require_enabled
+@_player_required
+@_consented
+def buy_credit(sid, p, car_id):
+    res = economy.buy_car_credit(sid, car_id)
+    db.session.commit()
+    live.session(sid).owned_at = 0.0
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
+@rp_player_bp.route("/loan/repay", methods=["POST"])
+@_require_enabled
+@_player_required
+@_consented
+def loan_repay(sid, p):
+    amount = (request.get_json(silent=True) or {}).get("amount")
+    if amount is not None and (not isinstance(amount, int) or isinstance(amount, bool)):
+        return jsonify(ok=False, error="amount")
+    res = economy.repay_loan(sid, amount)
+    db.session.commit()
+    live.session(sid).owned_at = 0.0  # voiture dégagée tout de suite si le crédit est soldé
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
+
+
 @rp_player_bp.route("/insurance", methods=["POST"])
 @_require_enabled
 @_player_required
@@ -457,10 +492,12 @@ def me(sid):
                   for m in RpMission.query.filter_by(steam_id=sid).order_by(RpMission.id.desc()).limit(20)],
         devices=[dict(id=d.id, label=d.label, last_seen=d.last_seen.isoformat() if d.last_seen else None)
                  for d in RpDevice.query.filter_by(steam_id=sid, revoked=False)],
+        loan=_loan(sid),
         shop=[dict(id=c.id, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
+                   credit=economy.credit_terms(c, cfg),
                    rented=rented[c.id].isoformat() if c.id in rented else None)
               for c in RpCar.query.filter_by(on_sale=True)],
-        rental_hours=int(cfg["rental_hours"]),
+        rental_hours=int(cfg["rental_hours"]), credit_share=int(cfg["credit_share_pct"]),
     )
 
 
