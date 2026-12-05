@@ -116,7 +116,7 @@ def spend(steam_id: str, amount: int, kind: str, ref: str | None = None, note: s
     return True
 
 
-DM_KEYS = ("fine_", "payment_in", "licence_suspended")  # ce qui mérite aussi un message privé Discord
+DM_KEYS = ("fine_", "payment_in", "licence_suspended", "season_")  # ce qui mérite aussi un message privé Discord
 
 
 def message(steam_id: str, key: str, spoken: bool = True, **params) -> RpMessage:

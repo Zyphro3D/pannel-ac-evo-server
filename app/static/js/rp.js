@@ -45,6 +45,19 @@
     if (t.price !== null) $('rp-toll-rows').append(row(el('span', {}, T.price), el('span', { class: 'rp-num' }, fmt(t.price) + ' ' + T.cur)));
   }
 
+  function renderSeason(s) {
+    $('rp-season').hidden = !s;
+    if (!s) return;
+    $('rp-season-n').textContent = s.number;
+    $('rp-season-me').textContent = s.me ? T.season_me.replace('{r}', s.me.rank).replace('{n}', s.players).replace('{s}', fmt(s.me.score) + ' ' + T.cur) : T.season_none;
+    $('rp-season-info').textContent = T.season_info.replace('{e}', new Date(s.ends + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))
+      .replace('{p}', s.prizes.map((p) => fmt(p)).join(' / ') + ' ' + T.cur);
+    $('rp-season-last').replaceChildren(s.last && s.last.podium.length
+      ? el('p', { class: 'rp-empty' }, T.season_last.replace('{n}', s.last.number).replace('{p}', s.last.podium.map((r) => r.rank + '. ' + r.name).join(', '))) : '');
+    const top = $('rp-season-top'); top.replaceChildren();
+    s.top.forEach((r) => top.append(row(el('span', {}, r.rank + '. ' + r.name), el('span', { class: 'rp-num' }, fmt(r.score) + ' ' + T.cur))));
+  }
+
   function renderLoan(l, share) {
     $('rp-loan').hidden = !l;
     if (!l) return;
@@ -88,7 +101,7 @@
     $('rp-fines-n').textContent = unpaid.length;
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
-    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderLoan(d.loan, d.credit_share);
+    renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderLoan(d.loan, d.credit_share); renderSeason(d.season);
 
     const tx = $('rp-tx'); tx.replaceChildren();
     d.transactions.slice(0, 12).forEach((t) => tx.append(row(

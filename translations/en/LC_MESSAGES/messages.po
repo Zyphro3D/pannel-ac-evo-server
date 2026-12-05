@@ -7889,3 +7889,55 @@ msgstr "Loan: cost, as a percentage of the amount owed"
 
 msgid "Crédit : part des gains de missions prélevée, en pourcentage"
 msgstr "Loan: share of mission earnings deducted, as a percentage"
+
+msgid "Saison"
+msgstr "Season"
+
+msgid "Clore la saison maintenant"
+msgstr "End the season now"
+
+msgid "Saisons : durée (jours, 0 = pas de saisons)"
+msgstr "Seasons: length (days, 0 = no seasons)"
+
+msgid "Saisons : prime du 1er"
+msgstr "Seasons: 1st place prize"
+
+msgid "Saisons : prime du 2e"
+msgstr "Seasons: 2nd place prize"
+
+msgid "Saisons : prime du 3e"
+msgstr "Seasons: 3rd place prize"
+
+msgid "Saisons : permis rendu à tous au début (1 = oui, 0 = non)"
+msgstr "Seasons: licence points restored for everyone at the start (1 = yes, 0 = no)"
+
+#, python-format
+msgid "Ouverte le %(s)s, close le %(e)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Opened %(s)s, ends %(e)s. Ranked on money earned (missions, passport)."
+
+msgid "Saisons coupées (durée 0 dans les barèmes)."
+msgstr "Seasons off (length 0 in the rates)."
+
+msgid "Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence."
+msgstr "End the season now? Podium prizes are paid and a new season starts."
+
+msgid "Personne au classement pour l'instant."
+msgstr "Nobody ranked yet."
+
+#, python-format
+msgid "Place %(r)s sur %(n)s · %(s)s"
+msgstr "Rank %(r)s of %(n)s · %(s)s"
+
+msgid "Pas encore classé : fais une mission ou tamponne un lieu."
+msgstr "Not ranked yet: do a mission or stamp a place."
+
+#, python-format
+msgid "Fin le %(e)s. Primes : %(p)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Ends %(e)s. Prizes: %(p)s. Ranked on money earned (missions, passport)."
+
+#, python-format
+msgid "Saison %(n)s : %(p)s"
+msgstr "Season %(n)s: %(p)s"
+
+msgid "Prime de saison"
+msgstr "Season prize"

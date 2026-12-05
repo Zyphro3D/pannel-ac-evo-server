@@ -45,6 +45,12 @@
       <section class="card rp-card"><h2>{{ _('Amendes') }}</h2><div id="rp-fines"></div><p class="rp-msg" id="rp-fines-msg" role="status"></p></section>
     </div>
 
+    <section class="card rp-card" id="rp-season" hidden><h2>{{ _('Saison') }} <span id="rp-season-n"></span></h2>
+      <div class="rp-grid rp-g2">
+        <div><div class="rp-big" id="rp-season-me"></div><p class="rp-empty" id="rp-season-info"></p><div id="rp-season-last"></div></div>
+        <div id="rp-season-top"></div>
+      </div></section>
+
     <div class="rp-grid rp-g2">
       <section class="card rp-card"><h2>{{ _('Lieux tamponnés') }}</h2><div id="rp-places"></div>
         <button type="button" class="btn btn-secondary" id="rp-places-more" hidden></button></section>
@@ -103,7 +109,7 @@
           'confirm': _('Tape SUPPRIMER pour confirmer.'), 'off': _("Pas d'assurance sur ce serveur."), 'loan_open': _('Un crédit est déjà en cours : rembourse-le d\'abord.'), 'none': _('Aucun crédit en cours.'), 'frozen': _('Compte gelé par le staff.'), 'busy': _('Trop de demandes, attends un peu.'), 'net': _('Panneau injoignable, réessaie.')},
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'),
-            'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location'), 'loan': _('Crédit')},
+            'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location'), 'loan': _('Crédit'), 'season': _('Prime de saison')},
   'left': _('%(n)s lieux restent à découvrir.', n='{n}'), 'all_done': _('Tous les lieux sont tamponnés.'),
   'no_stamp': _('Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon.'),
   'more': _('Voir les %(n)s lieux', n='{n}'), 'less': _('Réduire'), 'paid7': _('Payé sur 7 jours'), 'price': _('Prix par passage'),
@@ -117,6 +123,10 @@
   'loan_note': _('À solder avant le %(d)s. %(s)s %% des gains de missions sont prélevés.', d='{d}', s='{s}'),
   'loan_late': _('Échéance passée : voiture gagée, elle ne compte plus comme la tienne tant que le crédit n\'est pas remboursé.'),
   'loan_car': _('Crédit : %(c)s', c='{c}'),
+  'season_me': _('Place %(r)s sur %(n)s · %(s)s', r='{r}', n='{n}', s='{s}'),
+  'season_none': _('Pas encore classé : fais une mission ou tamponne un lieu.'),
+  'season_info': _('Fin le %(e)s. Primes : %(p)s. Classement sur l\'argent gagné (missions, passeport).', e='{e}', p='{p}'),
+  'season_last': _('Saison %(n)s : %(p)s', n='{n}', p='{p}'),
   'ins_buy': _('Souscrire'), 'ins_extend': _('Prolonger de %(n)s jours', n='{n}'),
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')}
 }|tojson }}</script>

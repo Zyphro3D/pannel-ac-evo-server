@@ -21,7 +21,7 @@ from app import limiter
 from app.services.database import db
 from app.utils import admin_required_json
 
-from . import adapters, economy, enabled, live
+from . import adapters, economy, enabled, live, seasons
 from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPlayer, RpStamp, RpZone, _utcnow, token_hash)
 
 rp_api_bp = Blueprint("rp_api", __name__, url_prefix="/api/rp/v1")
@@ -208,6 +208,7 @@ def telemetry():
     samples = [c for c in (clean_sample(s) for s in raw[:MAX_SAMPLES]) if c]
     dev.last_seen = _utcnow()
     db.session.commit()
+    seasons.tick()  # saison échue : podium payé avant les gains de cette séance
     if not samples:
         return _err("samples")
     return jsonify(live.ingest(dev.steam_id, samples))
@@ -473,6 +474,7 @@ def me(sid):
     import re as _re
     steam_like = _re.compile(r"^7656119\d{10}$")
     from .models import RpMission, RpOwnership, RpTransaction
+    seasons.tick()
     cfg, rented = economy.load_config(), economy.rentals(sid)
     cars = (db.session.query(RpCar).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == sid).all())
@@ -493,6 +495,7 @@ def me(sid):
         devices=[dict(id=d.id, label=d.label, last_seen=d.last_seen.isoformat() if d.last_seen else None)
                  for d in RpDevice.query.filter_by(steam_id=sid, revoked=False)],
         loan=_loan(sid),
+        season=seasons.summary(sid),
         shop=[dict(id=c.id, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
                    credit=economy.credit_terms(c, cfg),
                    rented=rented[c.id].isoformat() if c.id in rented else None)
@@ -679,6 +682,25 @@ def staff_cars():
         return jsonify(ok=True, id=car.id)
     return jsonify(ok=True, cars=[dict(id=c.id, key=c.key, label=c.label, price=c.price, klass=c.klass, on_sale=c.on_sale)
                                   for c in RpCar.query.order_by(RpCar.label)])
+
+
+@rp_staff_bp.route("/season", methods=["GET"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_season():
+    seasons.tick()
+    return jsonify(ok=True, season=seasons.summary())
+
+
+@rp_staff_bp.route("/season/close", methods=["POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_season_close():
+    done = seasons.close(seasons.current(), actor=getattr(current_user, "username", "staff"))
+    db.session.commit()
+    return jsonify(ok=done, season=seasons.summary())
 
 
 @rp_staff_bp.route("/config", methods=["GET", "POST"])

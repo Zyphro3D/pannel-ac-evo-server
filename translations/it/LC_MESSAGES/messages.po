@@ -7969,3 +7969,55 @@ msgstr "Prestito: costo, in percentuale del residuo"
 
 msgid "Crédit : part des gains de missions prélevée, en pourcentage"
 msgstr "Prestito: quota dei guadagni delle missioni trattenuta, in percentuale"
+
+msgid "Saison"
+msgstr "Stagione"
+
+msgid "Clore la saison maintenant"
+msgstr "Chiudi la stagione ora"
+
+msgid "Saisons : durée (jours, 0 = pas de saisons)"
+msgstr "Stagioni: durata (giorni, 0 = nessuna stagione)"
+
+msgid "Saisons : prime du 1er"
+msgstr "Stagioni: premio del 1°"
+
+msgid "Saisons : prime du 2e"
+msgstr "Stagioni: premio del 2°"
+
+msgid "Saisons : prime du 3e"
+msgstr "Stagioni: premio del 3°"
+
+msgid "Saisons : permis rendu à tous au début (1 = oui, 0 = non)"
+msgstr "Stagioni: punti patente restituiti a tutti all'inizio (1 = sì, 0 = no)"
+
+#, python-format
+msgid "Ouverte le %(s)s, close le %(e)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Aperta il %(s)s, chiude il %(e)s. Classifica sul denaro guadagnato (missioni, passaporto)."
+
+msgid "Saisons coupées (durée 0 dans les barèmes)."
+msgstr "Stagioni disattivate (durata 0 nelle tariffe)."
+
+msgid "Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence."
+msgstr "Chiudere la stagione ora? I premi del podio vengono pagati e inizia una nuova stagione."
+
+msgid "Personne au classement pour l'instant."
+msgstr "Ancora nessuno in classifica."
+
+#, python-format
+msgid "Place %(r)s sur %(n)s · %(s)s"
+msgstr "Posto %(r)s su %(n)s · %(s)s"
+
+msgid "Pas encore classé : fais une mission ou tamponne un lieu."
+msgstr "Non ancora in classifica: fai una missione o timbra un luogo."
+
+#, python-format
+msgid "Fin le %(e)s. Primes : %(p)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Termina il %(e)s. Premi: %(p)s. Classifica sul denaro guadagnato (missioni, passaporto)."
+
+#, python-format
+msgid "Saison %(n)s : %(p)s"
+msgstr "Stagione %(n)s: %(p)s"
+
+msgid "Prime de saison"
+msgstr "Premio di stagione"

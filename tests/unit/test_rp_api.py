@@ -485,3 +485,46 @@ def test_credit_auto_apport_prelevement_et_gage(rp):
         RpOwnership.query.filter_by(steam_id=SID, car_id=car).delete()
         db.session.commit()
     c.post("/admin/rp/api/cars", json={"key": "car_cred", "label": "Voiture à crédit", "price": 20000, "on_sale": False})
+
+
+def test_saison_podium_permis_et_cloture_a_l_echeance(rp):
+    c = rp
+    _pair(c)
+    from datetime import timedelta
+    from app.rp import economy, seasons
+    from app.rp.models import RpMessage, RpPlayer, RpSeason
+    from app.services.database import db
+    c.post("/admin/rp/api/config", json={"season_days": 30, "season_prize_1": 3000, "season_prize_2": 1500,
+                                         "season_prize_3": 750, "season_reset_points": 1})
+    c.post("/admin/rp/api/season/close")                           # saison neuve : rien des tests précédents
+    n = c.get("/admin/rp/api/season").get_json()["season"]["number"]
+    with _ctx(c):
+        if db.session.get(RpPlayer, "76561190000000999") is None:
+            db.session.add(RpPlayer(steam_id="76561190000000999", name="Second", consent_version=1))
+        p = db.session.get(RpPlayer, SID)
+        p.balance, p.points = 0, 4
+        economy.post(SID, 800, "mission")
+        economy.post(SID, 50, "stamp")
+        economy.post(SID, 5000, "transfer")                        # un virement ne compte pas
+        economy.post("76561190000000999", 300, "mission")
+        db.session.commit()
+    me = c.get("/rp/api/me").get_json()["season"]
+    assert me["number"] == n and me["me"] == {"rank": 1, "score": 850} and [r["name"] for r in me["top"]] == [me["top"][0]["name"], "Second"]
+    assert c.post("/admin/rp/api/season/close").get_json()["ok"]
+    me = c.get("/rp/api/me").get_json()
+    assert me["balance"] == 850 + 5000 + 3000 and me["points"] == 12  # prime du 1er, permis rendu
+    assert me["season"]["number"] == n + 1 and me["season"]["me"] is None
+    assert [(r["rank"], r["prize"]) for r in me["season"]["last"]["podium"]] == [(1, 3000), (2, 1500)]
+    assert me["transactions"][0]["kind"] == "season"
+    with _ctx(c):
+        assert RpMessage.query.filter(RpMessage.steam_id == SID, RpMessage.text.like("%place 1%")).count()
+        s = seasons.current()
+        s.started_at -= timedelta(days=31)                         # échue : close à la requête suivante
+        db.session.commit()
+        seasons.tick(force=True)
+        assert seasons.current().id == s.id + 1 and db.session.get(RpSeason, s.id).ended_at is not None
+        assert not seasons.close(db.session.get(RpSeason, s.id))   # déjà close : rien versé deux fois
+        db.session.commit()
+    c.post("/admin/rp/api/config", json={"season_days": 0})
+    assert c.get("/rp/api/me").get_json()["season"] is None
+    c.post("/admin/rp/api/config", json={"season_days": 30})

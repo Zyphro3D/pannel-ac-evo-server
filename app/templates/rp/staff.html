@@ -86,6 +86,10 @@
       <textarea id="rp-speeding" class="form-control" rows="3"></textarea>
       <div><button type="button" class="btn btn-primary" id="rp-config-save">{{ _('Enregistrer') }}</button></div>
       <p class="rp-msg" id="rp-config-msg" role="status"></p></div>
+    <div class="card rp-card mt-3"><h2>{{ _('Saison') }} <span id="rp-season-n"></span></h2>
+      <p class="rp-empty" id="rp-season-info"></p><div id="rp-season-top"></div>
+      <div><button type="button" class="btn btn-secondary" id="rp-season-close">{{ _('Clore la saison maintenant') }}</button></div>
+      <p class="rp-msg" id="rp-season-msg" role="status"></p></div>
   </section>
 
   <section id="rp-pane-discord" role="tabpanel" class="mt-3" hidden>
@@ -111,9 +115,13 @@
   'adjust': _('Valider'), 'amount': _('Montant'), 'reason': _('Motif'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'yes': _('oui'), 'no': _('non'),
   'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),
   'curLabel': _('Monnaie (8 caractères max, vide = « cr »)'),
+  'season_info': _('Ouverte le %(s)s, close le %(e)s. Classement sur l\'argent gagné (missions, passeport).', s='{s}', e='{e}'),
+  'season_off': _('Saisons coupées (durée 0 dans les barèmes).'),
+  'season_confirm': _('Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence.'),
+  'season_empty': _('Personne au classement pour l\'instant.'),
   'cfg': {'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
           'speeding_per_kmh': _('Radar : prix par km/h de dépassement'),
-          'toll_price': _("Péage : prix par défaut (si la zone n'a pas le sien)"), 'stamp_reward': _("Passeport : prime par nouveau tampon"), 'passport_bonus': _("Passeport : bonus quand tous les lieux sont tamponnés"), 'police_fine_max': _("Police : amende maximale"), 'police_range_m': _("Police : distance maximale pour verbaliser (m)"), 'police_arrest_fine': _("Police : amende d'arrestation"), 'police_flee_fine': _("Police : amende pour délit de fuite (saut pendant une poursuite)"), 'police_flee_points': _("Police : points retirés pour délit de fuite"), 'insurance_premium': _("Assurance : prime (0 = pas d'assurance)"), 'insurance_days': _('Assurance : durée couverte par la prime (jours, 365 max)'), 'insurance_cover_pct': _('Assurance : part payée des réparations et dépannages, en pourcentage'), 'rental_pct': _('Location : prix en pourcentage du prix de vente (0 = pas de location)'), 'rental_hours': _('Location : durée (heures)'), 'credit_days': _('Crédit : délai pour rembourser (jours, 0 = pas de crédit)'), 'credit_down_pct': _("Crédit : apport, en pourcentage du prix"), 'credit_rate_pct': _('Crédit : coût, en pourcentage du reste dû'), 'credit_share_pct': _('Crédit : part des gains de missions prélevée, en pourcentage'), 'tow_fee': _('Dépannage : forfait'), 'tow_jump': _('Saut sans dégâts facturé (1 = oui, 0 = non)'), 'unowned_grace_s': _('Voiture non achetée : avertissement après (s)'),
+          'toll_price': _("Péage : prix par défaut (si la zone n'a pas le sien)"), 'stamp_reward': _("Passeport : prime par nouveau tampon"), 'passport_bonus': _("Passeport : bonus quand tous les lieux sont tamponnés"), 'police_fine_max': _("Police : amende maximale"), 'police_range_m': _("Police : distance maximale pour verbaliser (m)"), 'police_arrest_fine': _("Police : amende d'arrestation"), 'police_flee_fine': _("Police : amende pour délit de fuite (saut pendant une poursuite)"), 'police_flee_points': _("Police : points retirés pour délit de fuite"), 'insurance_premium': _("Assurance : prime (0 = pas d'assurance)"), 'insurance_days': _('Assurance : durée couverte par la prime (jours, 365 max)'), 'insurance_cover_pct': _('Assurance : part payée des réparations et dépannages, en pourcentage'), 'rental_pct': _('Location : prix en pourcentage du prix de vente (0 = pas de location)'), 'rental_hours': _('Location : durée (heures)'), 'credit_days': _('Crédit : délai pour rembourser (jours, 0 = pas de crédit)'), 'credit_down_pct': _("Crédit : apport, en pourcentage du prix"), 'credit_rate_pct': _('Crédit : coût, en pourcentage du reste dû'), 'credit_share_pct': _('Crédit : part des gains de missions prélevée, en pourcentage'), 'season_days': _('Saisons : durée (jours, 0 = pas de saisons)'), 'season_prize_1': _('Saisons : prime du 1er'), 'season_prize_2': _('Saisons : prime du 2e'), 'season_prize_3': _('Saisons : prime du 3e'), 'season_reset_points': _('Saisons : permis rendu à tous au début (1 = oui, 0 = non)'), 'tow_fee': _('Dépannage : forfait'), 'tow_jump': _('Saut sans dégâts facturé (1 = oui, 0 = non)'), 'unowned_grace_s': _('Voiture non achetée : avertissement après (s)'),
           'unowned_fine_s': _('… amende après (s)'), 'unowned_fine': _('… montant'), 'unowned_repeat_s': _('… puis toutes les (s)'),
           'earn_cap_hour': _('Gains max par heure'), 'licence_points': _('Points du permis neuf')}
 }|tojson }}</script>

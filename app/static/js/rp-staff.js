@@ -140,7 +140,25 @@
     if (r.ok) { e.target.reset(); $('rc-sale').checked = true; loadCars(); }
   });
 
+  async function loadSeason() {
+    const d = await api('/admin/rp/api/season'); const s = d.season;
+    $('rp-season-n').textContent = s ? s.number : '';
+    $('rp-season-info').textContent = s ? T.season_info.replace('{s}', when(s.started)).replace('{e}', when(s.ends)) : T.season_off;
+    $('rp-season-close').hidden = !s;
+    const top = $('rp-season-top'); top.replaceChildren();
+    if (s) {
+      s.top.forEach((r) => top.append(el('div', { class: 'rp-row' }, el('span', {}, r.rank + '. ' + r.name), el('span', { class: 'rp-num' }, fmt(r.score)))));
+      if (!s.top.length) top.append(el('p', { class: 'rp-empty' }, T.season_empty));
+    }
+  }
+  $('rp-season-close').addEventListener('click', async () => {
+    if (!confirm(T.season_confirm)) return;
+    const r = await api('/admin/rp/api/season/close', 'POST');
+    say('rp-season-msg', r.ok ? '✓' : (r.error || '✗'), r.ok); loadSeason();
+  });
+
   async function loadConfig() {
+    loadSeason();
     const d = await api('/admin/rp/api/config'); const f = $('rp-config-form'); f.replaceChildren();
     f.append(el('label', { for: 'rcfg-currency' }, T.curLabel,
       el('input', { id: 'rcfg-currency', class: 'form-control', type: 'text', maxlength: '8', value: d.currency })));

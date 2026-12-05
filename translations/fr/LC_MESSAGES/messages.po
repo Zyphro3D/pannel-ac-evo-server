@@ -7512,3 +7512,55 @@ msgstr "Crédit : coût, en pourcentage du reste dû"
 
 msgid "Crédit : part des gains de missions prélevée, en pourcentage"
 msgstr "Crédit : part des gains de missions prélevée, en pourcentage"
+
+msgid "Saison"
+msgstr "Saison"
+
+msgid "Clore la saison maintenant"
+msgstr "Clore la saison maintenant"
+
+msgid "Saisons : durée (jours, 0 = pas de saisons)"
+msgstr "Saisons : durée (jours, 0 = pas de saisons)"
+
+msgid "Saisons : prime du 1er"
+msgstr "Saisons : prime du 1er"
+
+msgid "Saisons : prime du 2e"
+msgstr "Saisons : prime du 2e"
+
+msgid "Saisons : prime du 3e"
+msgstr "Saisons : prime du 3e"
+
+msgid "Saisons : permis rendu à tous au début (1 = oui, 0 = non)"
+msgstr "Saisons : permis rendu à tous au début (1 = oui, 0 = non)"
+
+#, python-format
+msgid "Ouverte le %(s)s, close le %(e)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Ouverte le %(s)s, close le %(e)s. Classement sur l'argent gagné (missions, passeport)."
+
+msgid "Saisons coupées (durée 0 dans les barèmes)."
+msgstr "Saisons coupées (durée 0 dans les barèmes)."
+
+msgid "Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence."
+msgstr "Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence."
+
+msgid "Personne au classement pour l'instant."
+msgstr "Personne au classement pour l'instant."
+
+#, python-format
+msgid "Place %(r)s sur %(n)s · %(s)s"
+msgstr "Place %(r)s sur %(n)s · %(s)s"
+
+msgid "Pas encore classé : fais une mission ou tamponne un lieu."
+msgstr "Pas encore classé : fais une mission ou tamponne un lieu."
+
+#, python-format
+msgid "Fin le %(e)s. Primes : %(p)s. Classement sur l'argent gagné (missions, passeport)."
+msgstr "Fin le %(e)s. Primes : %(p)s. Classement sur l'argent gagné (missions, passeport)."
+
+#, python-format
+msgid "Saison %(n)s : %(p)s"
+msgstr "Saison %(n)s : %(p)s"
+
+msgid "Prime de saison"
+msgstr "Prime de saison"

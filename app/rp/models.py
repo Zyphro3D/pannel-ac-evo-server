@@ -76,7 +76,7 @@ class RpTransaction(db.Model):
     id         = db.Column(db.Integer, primary_key=True)
     steam_id   = db.Column(db.String(32), db.ForeignKey("rp_player.steam_id"), nullable=False, index=True)
     amount     = db.Column(db.Integer, nullable=False)          # signé : + crédit, − débit
-    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance, rental, loan
+    kind       = db.Column(db.String(20), nullable=False)       # fuel, repair, tow, fine, mission, transfer, purchase, staff, refund, insurance, rental, loan, season
     ref        = db.Column(db.String(40), nullable=True)        # amende #12, mission #3, voiture…
     note       = db.Column(db.String(200), nullable=True)
     actor      = db.Column(db.String(60), nullable=True)        # « système », nom du membre du staff, Steam ID de l'autre joueur
@@ -231,3 +231,13 @@ class RpLoan(db.Model):
     due        = db.Column(db.Integer, nullable=False)          # reste dû
     deadline   = db.Column(db.DateTime, nullable=False)
     created_at = db.Column(db.DateTime, default=_utcnow)
+
+
+class RpSeason(db.Model):
+    """saison RP : classement sur l'argent gagné (missions, passeport) entre le début et la fin. Saison en cours = ended_at vide."""
+    __tablename__ = "rp_season"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    started_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
+    ended_at   = db.Column(db.DateTime, nullable=True)
+    results    = db.Column(db.Text, nullable=True)            # JSON : [{rank, name, score, prize}] du podium, gardé à la clôture
