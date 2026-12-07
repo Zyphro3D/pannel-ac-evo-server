@@ -1,5 +1,12 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Secteurs des tours en direct : ils s'affichent aussi en practice et en qualif (avant, seulement en course). Ceux des tours déjà faits sont retrouvés dans le journal du jeu, et le tableau « Temps non officiels » les montre.
+- « Temps non officiels » : un tour déjà présent dans un résultat de session reprend la validité que le jeu lui avait donnée. Il rejoint le classement ou disparaît, au lieu d'être affiché deux fois.
+
 ### v2.9.1 — 07/12/2026
 
 **Nouveautés**

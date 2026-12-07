@@ -89,7 +89,8 @@
       <p class="card p-4 mt-1 max-w-[75ch]">{{ _("L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés.") }}</p>
     </details>
     <table class="lb-table">
-      <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Pilote') }}</th><th>{{ _('Véhicule') }}</th><th>{{ _('Temps') }}</th>
+      <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Pilote') }}</th><th>{{ _('Véhicule') }}</th>
+        <th>{{ _('Secteur 1') }}</th><th>{{ _('Secteur 2') }}</th><th>{{ _('Secteur 3') }}</th><th>{{ _('Temps') }}</th>
         {% if current_user.is_authenticated and current_user.is_superadmin %}<th></th>{% endif %}</tr></thead>
       <tbody>
         {% for lap in unverified %}
@@ -97,6 +98,7 @@
           <td class="lb-splits">{{ lap.recorded_at | local_dt_short }}</td>
           <td class="lb-driver">{{ lap.driver }}</td>
           <td class="lb-car-name">{{ lap.car }}</td>
+          {% for s in lap.sectors %}<td class="lb-splits">{{ s }}</td>{% endfor %}
           <td class="lb-time">{{ lap.time }}</td>
           {% if current_user.is_authenticated and current_user.is_superadmin %}
           <td><form method="post" action="{{ url_for('leaderboard.validate_lap', lap_id=lap.id) }}">

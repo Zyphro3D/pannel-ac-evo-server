@@ -73,6 +73,7 @@ def _get_client(server_id: int) -> dict:
                 "sid_car_raw":           {},
                 "car_splits":            {},
                 "lap_flags":             {},      # (car_id, temps ms) -> drapeaux du tour, lus dans le classement diffusé
+                "lap_sectors":           {},      # (car_id, temps ms) -> secteurs, même source
                 "lap_flags_cond":        threading.Condition(),
                 "bests_done":            set(),   # meilleurs tours officiels déjà rapprochés de la base
                 "recently_disconnected": {},
@@ -242,11 +243,28 @@ def _read_timing_lap(raw) -> tuple[int, int] | None:
     return (ms, flags) if isinstance(ms, int) and isinstance(flags, int) and 0 < ms < 2**31 else None
 
 
+def _read_lap_splits(raw) -> tuple | None:
+    """Secteurs d'un RaceTimingLap (champ 3, entiers groupés ou non) ; None s'ils ne font pas le temps du tour."""
+    f = _parse_proto(raw) if raw else {}
+    splits = []
+    for v in f.get(3, []):
+        if isinstance(v, int):
+            splits.append(v)
+            continue
+        pos = 0
+        while pos < len(v):
+            n, pos = _read_varint(v, pos)
+            splits.append(n)
+    if not 2 <= len(splits) <= 3 or sum(splits) != f.get(4, [0])[0]:
+        return None
+    return tuple(splits + [None])[:3]
+
+
 def _note_lap_flags(c, lb: dict, server_id: int):
     """Retient les drapeaux du dernier tour (champ 6) et du meilleur tour (champ 7) de chaque voiture.
     Le serveur diffuse ce classement quelques millisecondes après chaque ligne « New lap »."""
     from app.services.results_parser import lap_is_valid
-    seen, bests = {}, []
+    seen, bests, sectors = {}, [], {}
     for line in lb.get(2, []):
         ef = _parse_proto(line)
         guid = _parse_proto(ef.get(1, [b''])[0])
@@ -260,10 +278,12 @@ def _note_lap_flags(c, lb: dict, server_id: int):
                 bests.append(best)
         if last:
             seen[(car_id, last[0])] = last[1]
+            sectors[(car_id, last[0])] = _read_lap_splits(state[6][0])
     with c["lap_flags_cond"]:
         new_bests = [b for b in bests if b not in c["bests_done"]]
         c["bests_done"].update(new_bests)
         c["lap_flags"].update(seen)
+        c["lap_sectors"].update(sectors)
         c["lap_flags_cond"].notify_all()
     if new_bests:
         _confirm_unknown_laps(server_id, new_bests)
@@ -331,6 +351,7 @@ def _wait_lap_flags(c, car_id: str, lap_ms: int) -> int | None:
         flags = c["lap_flags"].get(key)
         if len(c["lap_flags"]) > 2000:
             c["lap_flags"].clear()
+            c["lap_sectors"].clear()
     if flags is None:
         log.warning("tour %s ms sans drapeaux : non classé (car=%s)", lap_ms, car_id)
     return flags
@@ -1123,6 +1144,7 @@ def _on_newlap_log(m, c, server_id):
             log.debug("newlap: repli sid/car_raw via live_state impossible (server=%s, car_id=%s)", server_id, car_id)
 
     s1, s2, s3 = _pop_car_sectors(c, car_id, lap_ms)
+    s1, s2, s3 = c["lap_sectors"].get((car_id, lap_ms)) or (s1, s2, s3)
     if notify:
         cache = _refresh_track_cache(c, server_id)
         try:

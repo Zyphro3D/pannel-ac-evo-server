@@ -182,3 +182,48 @@ def test_temps_non_verifies_visibles_et_validables(admin_client, laps):
     with app.app_context():
         from app.models import TrackMeta
         assert get_circuit_entries(TrackMeta.query.filter_by(id=laps).one())[0][0]["time"] == "5:00.003"
+
+
+def test_secteurs_du_journal():
+    from datetime import datetime, timedelta
+    from app.services.lap_recovery import _sectors
+    fin = datetime(2026, 12, 6, 20, 32, 21)
+
+    def ev(avant_s, fin_tour, idx, ms):
+        return fin - timedelta(seconds=avant_s), fin_tour, idx, ms
+    # deux voitures entremêlées : somme et heures de passage désignent les bons secteurs (vrai tour de 7:19.353)
+    melange = [ev(318, False, 0, 121434), ev(317, False, 0, 120000), ev(170, False, 1, 147801),
+               ev(169, False, 1, 150000), ev(0, True, 2, 170118)]
+    assert _sectors(melange, 439353) == (121434, 147801, 170118)
+    assert _sectors(melange, 445000) == (None, None, None)
+    assert _sectors([ev(65, False, 0, 60000), ev(0, True, 1, 65000)], 125000) == (60000, 65000, None)
+    assert _sectors([ev(300, False, 0, 60000), ev(0, True, 1, 65000)], 125000) == (None, None, None)
+
+
+def test_secteurs_du_direct():
+    from app.services.ace_tcp_client import _field_varint, _read_lap_splits, _varint
+    groupe = b"".join(_varint(v) for v in (121434, 147801, 170118))
+    raw = _varint(3 << 3 | 2) + _varint(len(groupe)) + groupe + _field_varint(4, 439353)
+    assert _read_lap_splits(raw) == (121434, 147801, 170118)
+    assert _read_lap_splits(raw[:-1] + b"\x01") is None
+
+
+def test_validite_reprise_des_resultats(admin_client, laps, monkeypatch):
+    from datetime import timedelta
+    from app.models import LapRecord, SessionResult, _utcnow
+    from app.services import lap_recovery, results_parser
+    from app.services.database import db
+    with admin_client.application.app_context():
+        for ms in (500001, 500002, 500003):
+            db.session.add(LapRecord(server_id=991, steam_id="76561190000000010", nickname="R", car="voiture_test",
+                                     track_value=TRACK, lap_time_ms=ms, recorded_at=_utcnow() - timedelta(hours=1)))
+        db.session.add(SessionResult(raw_json="{}", raw_json_hash="reprise-test", track="x", session_type="Practice"))
+        db.session.commit()
+        monkeypatch.setattr(results_parser, "get_parsed", lambda r: {"standings": [
+            {"player_id": "76561190000000010", "all_laps": [{"time_ms": 500001, "flags": 2}, {"time_ms": 500002, "flags": 1}]}]}
+            if r.raw_json_hash == "reprise-test" else {})
+        assert lap_recovery.match_session_results() == 2
+        got = {r.lap_time_ms: r.lap_flags for r in LapRecord.query.filter_by(server_id=991)}
+        SessionResult.query.filter_by(raw_json_hash="reprise-test").delete()
+        db.session.commit()
+    assert got == {500001: 2, 500002: 1, 500003: None}

@@ -165,10 +165,10 @@ def _collect_best_by_track() -> dict:
     car_names: dict[str, str] = {}
     for sid, nick, car_slug, track_value, lap_ms, sectors in _live_laps():
         track_key = track_keys.get(track_value)
-        if not track_key or not car_slug or not lap_ms or lap_ms <= 0:
+        if not track_key or not lap_ms or lap_ms <= 0:
             continue
         if car_slug not in car_names:
-            car_names[car_slug] = get_car_name(car_slug)
+            car_names[car_slug] = get_car_name(car_slug) if car_slug else "—"
         car_name = car_names[car_slug]
         key = (*track_key, sid, car_name)
         if key not in best or lap_ms < best[key]["time_ms"]:
@@ -184,7 +184,11 @@ def _collect_best_by_track() -> dict:
             }
 
     by_track: dict[tuple, list] = {}
-    for (track, layout, _pilot, _car), entry in best.items():
+    shown = set()       # même tour vu par les deux sources, sous deux noms de voiture : une seule ligne
+    for (track, layout, pilot, _car), entry in best.items():
+        if (track, layout, pilot, entry["time_ms"]) in shown:
+            continue
+        shown.add((track, layout, pilot, entry["time_ms"]))
         by_track.setdefault((track, layout), []).append(entry)
 
     _circuits_cache = by_track
@@ -201,7 +205,8 @@ def unverified_by_track() -> dict:
     out: dict[str, list] = {}
     for lap in best.values():
         out.setdefault(lap.track_value, []).append({
-            "id": lap.id, "driver": lap.nickname, "car": get_car_name(lap.car), "time": _fmt_ms(lap.lap_time_ms),
+            "id": lap.id, "driver": lap.nickname, "car": get_car_name(lap.car) if lap.car else "—",
+            "sectors": [_fmt_ms(s) if s else "—" for s in (lap.sector1_ms, lap.sector2_ms, lap.sector3_ms)], "time": _fmt_ms(lap.lap_time_ms),
             "time_ms": lap.lap_time_ms, "recorded_at": lap.recorded_at})
     return out
 
