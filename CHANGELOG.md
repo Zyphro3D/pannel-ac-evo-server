@@ -1,6 +1,6 @@
 # Changelog
 
-### À venir
+### v2.9.3 — 07/12/2026
 
 **Corrections**
 
