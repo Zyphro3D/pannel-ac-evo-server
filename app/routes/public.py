@@ -309,10 +309,11 @@ def build_pilot_circuit_overview(steam_id: str) -> list:
     """Un élément par circuit actif où le pilote a au moins un temps enregistré
     (LapRecord récents + LapArchive compactés), même forme que
     leaderboard.build_circuit_overview() pour réutiliser le même gabarit de carte."""
+    from app.routes.leaderboard import not_invalid_lap_filter
     best_by_track: dict[str, dict] = {}
     count_by_track: dict[str, int] = {}
 
-    for lap in LapRecord.query.filter_by(steam_id=steam_id).all():
+    for lap in LapRecord.query.filter_by(steam_id=steam_id).filter(not_invalid_lap_filter()).all():
         tv = lap.track_value
         count_by_track[tv] = count_by_track.get(tv, 0) + 1
         if tv not in best_by_track or lap.lap_time_ms < best_by_track[tv]["time_ms"]:
@@ -346,7 +347,8 @@ def get_pilot_circuit_entries(track_meta, steam_id: str, category: str | None = 
     par le nom d'affichage (get_car_name, déjà utilisé pour l'historique) pour
     retrouver la catégorie/PI via le même lookup que leaderboard.py."""
     from app.services.kspkg_reader import get_car_name
-    from app.routes.leaderboard import build_car_lookup
+    from app.routes.leaderboard import build_car_lookup, not_invalid_lap_filter
+    from app.services.results_parser import lap_is_valid
 
     car_lookup = build_car_lookup()
 
@@ -368,10 +370,13 @@ def get_pilot_circuit_entries(track_meta, steam_id: str, category: str | None = 
     entries = [
         _entry(lap.car, lap.lap_time_ms, lap.recorded_at.strftime("%d/%m/%Y"),
                lap.sector1_ms, lap.sector2_ms, lap.sector3_ms)
-        for lap in LapRecord.query.filter_by(steam_id=steam_id, track_value=track_meta.track_value).all()
+        for lap in (LapRecord.query.filter_by(steam_id=steam_id, track_value=track_meta.track_value)
+                    .filter(not_invalid_lap_filter()).all())
     ]
     for arc in LapArchive.query.filter_by(steam_id=steam_id, track_value=track_meta.track_value).all():
         for lap in _json.loads(arc.laps_json):
+            if lap.get("f") is not None and not lap_is_valid(lap["f"]):
+                continue
             entries.append(_entry(lap.get("car", ""), lap.get("t", 0), arc.period,
                                    lap.get("s1"), lap.get("s2"), lap.get("s3")))
 

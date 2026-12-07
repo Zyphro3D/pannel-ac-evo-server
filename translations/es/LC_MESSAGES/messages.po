@@ -5390,8 +5390,8 @@ msgstr "Últimas vueltas"
 msgid "Voir tous les tours →"
 msgstr "Ver todas las vueltas →"
 
-msgid "Chaque tour bouclé sur les serveurs, en direct"
-msgstr "Cada vuelta completada en los servidores, en directo"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Cada vuelta válida completada en los servidores, en directo"
 
 msgid "Aucun tour enregistré pour le moment."
 msgstr "Aún no hay vueltas registradas."

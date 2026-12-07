@@ -5314,8 +5314,8 @@ msgstr "Latest laps"
 msgid "Voir tous les tours →"
 msgstr "See all laps →"
 
-msgid "Chaque tour bouclé sur les serveurs, en direct"
-msgstr "Every lap completed on the servers, live"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Every valid lap completed on the servers, live"
 
 msgid "Aucun tour enregistré pour le moment."
 msgstr "No laps recorded yet."

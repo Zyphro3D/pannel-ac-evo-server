@@ -148,7 +148,7 @@
     <section class="view" id="view-laps">
       <div class="col-head">
         <h1>{{ _('Derniers tours') }}</h1>
-        <p>{{ _('Chaque tour bouclé sur les serveurs, en direct') }}</p>
+        <p>{{ _('Chaque tour valide bouclé sur les serveurs, en direct') }}</p>
       </div>
       <div class="card" hx-get="{{ url_for('leaderboard.laps_table') }}" hx-trigger="every 30s" hx-swap="innerHTML">
         {% include "_partials/latest_laps_table.html" %}

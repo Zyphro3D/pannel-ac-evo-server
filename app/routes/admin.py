@@ -150,6 +150,7 @@ def _migrate_lap_record_sectors(db):
         ("sector1_ms", "INTEGER"),
         ("sector2_ms", "INTEGER"),
         ("sector3_ms", "INTEGER"),
+        ("lap_flags",  "INTEGER"),
     ]
     with db.engine.connect() as conn:
         existing = [r[1] for r in conn.execute(sa.text("PRAGMA table_info(lap_record)"))]

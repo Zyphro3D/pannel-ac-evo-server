@@ -4,6 +4,7 @@ import time
 from flask import Blueprint, redirect, url_for, request, render_template
 from app.models import LapArchive, LapRecord, SessionResult, TrackMeta
 from app.services.database import db
+from app.services.results_parser import lap_is_valid
 from app.services.server_config import load_cars, CAR_PROP_MAPS as _PROP_MAPS, CAR_CATEGORY_ORDER as _CAT_ORDER
 
 log = logging.getLogger(__name__)
@@ -42,30 +43,42 @@ def _fmt_ms(ms: int) -> str:
     return f"{minutes}:{rest // 1000:02d}.{rest % 1000:03d}"
 
 
+def valid_lap_filter():
+    """Équivalent SQL de results_parser.lap_is_valid (NULL = inconnu = exclu)."""
+    return LapRecord.lap_flags.op("&")(2 | 1 | 128) == 2
+
+
+def not_invalid_lap_filter():
+    """Historique personnel : écarte les tours invalides, garde ceux d'avant les drapeaux (inconnus)."""
+    return db.or_(LapRecord.lap_flags.is_(None), valid_lap_filter())
+
+
 def _track_keys() -> dict:
     """track_value -> (circuit, tracé), la clé utilisée par les résultats de session."""
     return {tm.track_value: (tm.track_name, tm.layout) for tm in TrackMeta.query.all()}
 
 
 def _live_laps():
-    """Tours enregistrés en direct (récents puis archivés) : (steam_id, pseudo, voiture, circuit, ms, secteurs)."""
+    """Tours valides enregistrés en direct (récents puis archivés) : (steam_id, pseudo, voiture, circuit, ms, secteurs)."""
     rows = LapRecord.query.with_entities(
         LapRecord.steam_id, LapRecord.nickname, LapRecord.car, LapRecord.track_value, LapRecord.lap_time_ms,
-        LapRecord.sector1_ms, LapRecord.sector2_ms, LapRecord.sector3_ms).order_by(LapRecord.id)
+        LapRecord.sector1_ms, LapRecord.sector2_ms, LapRecord.sector3_ms).filter(valid_lap_filter()).order_by(LapRecord.id)
     for sid, nick, car, track, ms, s1, s2, s3 in rows:
         yield sid, nick, car, track, ms, (s1, s2, s3)
     for arc in LapArchive.query.yield_per(100):
         for lap in json.loads(arc.laps_json):
+            if not lap_is_valid(lap.get("f")):
+                continue
             yield (arc.steam_id, arc.nickname, lap.get("car", ""), arc.track_value, lap.get("t", 0),
                    (lap.get("s1"), lap.get("s2"), lap.get("s3")))
 
 
 def latest_laps(limit: int) -> list:
-    """Derniers tours bouclés, tous serveurs confondus, du plus récent au plus ancien."""
+    """Derniers tours valides, tous serveurs confondus, du plus récent au plus ancien."""
     from app.services.kspkg_reader import get_car_name
     tracks = {tm.track_value: tm for tm in TrackMeta.query.all()}
     laps = []
-    for lap in LapRecord.query.order_by(LapRecord.id.desc()).limit(limit):
+    for lap in LapRecord.query.filter(valid_lap_filter()).order_by(LapRecord.id.desc()).limit(limit):
         tm = tracks.get(lap.track_value)
         parts = (lap.track_value or "").split("|")
         laps.append({
@@ -116,11 +129,16 @@ def _collect_best_by_track() -> dict:
                 continue
 
             if is_race:
-                lap_ms  = driver.get("fastest_lap_ms", 0)
-                lap_str = driver.get("fastest_lap", "")
+                # Le tour le plus rapide d'une course peut être coupé : seul le meilleur tour valide compte
+                valid   = [l for l in driver.get("all_laps", []) if l["time_ms"] > 0 and lap_is_valid(l["flags"])]
+                lap     = min(valid, key=lambda l: l["time_ms"], default={})
+                lap_ms  = lap.get("time_ms", 0)
+                lap_str = lap.get("time", "")
+                splits  = [s["time"] for s in lap.get("splits", [])]
             else:
                 lap_ms  = driver.get("best_lap_ms", 0)
                 lap_str = driver.get("best_lap", "")
+                splits  = driver.get("best_splits", [])
 
             if not lap_ms or lap_ms <= 0:
                 continue
@@ -136,7 +154,7 @@ def _collect_best_by_track() -> dict:
                     "car":     car_name,
                     "p1":      info.get("p1", ""),
                     "pi":      info.get("pi", 0),
-                    "splits":  driver.get("best_splits", []),
+                    "splits":  splits,
                 }
 
     from app.services.kspkg_reader import get_car_name

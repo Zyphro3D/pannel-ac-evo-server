@@ -5373,8 +5373,8 @@ msgstr "Derniers tours"
 msgid "Voir tous les tours →"
 msgstr "Voir tous les tours →"
 
-msgid "Chaque tour bouclé sur les serveurs, en direct"
-msgstr "Chaque tour bouclé sur les serveurs, en direct"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Chaque tour valide bouclé sur les serveurs, en direct"
 
 msgid "Aucun tour enregistré pour le moment."
 msgstr "Aucun tour enregistré pour le moment."

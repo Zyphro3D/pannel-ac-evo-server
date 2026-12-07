@@ -5366,8 +5366,8 @@ msgstr "Letzte Runden"
 msgid "Voir tous les tours →"
 msgstr "Alle Runden ansehen →"
 
-msgid "Chaque tour bouclé sur les serveurs, en direct"
-msgstr "Jede auf den Servern gefahrene Runde, live"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Jede gültige Runde auf den Servern, live"
 
 msgid "Aucun tour enregistré pour le moment."
 msgstr "Noch keine Runden aufgezeichnet."

@@ -72,6 +72,9 @@ def _get_client(server_id: int) -> dict:
                 "num_to_sid":            {},
                 "sid_car_raw":           {},
                 "car_splits":            {},
+                "lap_flags":             {},      # (car_id, temps ms) -> drapeaux du tour, lus dans le classement diffusé
+                "lap_flags_cond":        threading.Condition(),
+                "bests_done":            set(),   # meilleurs tours officiels déjà rapprochés de la base
                 "recently_disconnected": {},
                 "race_state":            {"server_best_ms": None},
                 "chat_buffer":           collections.deque(maxlen=50),
@@ -232,6 +235,80 @@ def _build_chat(text: str) -> bytes:
 
 # ── Parsing des messages entrants ─────────────────────────────────────────────
 
+def _read_timing_lap(raw) -> tuple[int, int] | None:
+    """RaceTimingLap : champ 4 = temps (ms), champ 7 = drapeaux. None sans temps."""
+    f = _parse_proto(raw) if raw else {}
+    ms, flags = f.get(4, [0])[0], f.get(7, [0])[0]
+    return (ms, flags) if isinstance(ms, int) and isinstance(flags, int) and 0 < ms < 2**31 else None
+
+
+def _note_lap_flags(c, lb: dict, server_id: int):
+    """Retient les drapeaux du dernier tour (champ 6) et du meilleur tour (champ 7) de chaque voiture.
+    Le serveur diffuse ce classement quelques millisecondes après chaque ligne « New lap »."""
+    from app.services.results_parser import lap_is_valid
+    seen, bests = {}, []
+    for line in lb.get(2, []):
+        ef = _parse_proto(line)
+        guid = _parse_proto(ef.get(1, [b''])[0])
+        car_id = f"{guid.get(1, [0])[0]:016x}-{guid.get(2, [0])[0]:016x}"
+        state = _parse_proto(ef.get(7, [b''])[0])
+        best = _read_timing_lap(state.get(7, [b''])[0])
+        last = _read_timing_lap(state.get(6, [b''])[0])
+        if best:
+            seen[(car_id, best[0])] = best[1]
+            if lap_is_valid(best[1]):
+                bests.append(best)
+        if last:
+            seen[(car_id, last[0])] = last[1]
+    with c["lap_flags_cond"]:
+        new_bests = [b for b in bests if b not in c["bests_done"]]
+        c["bests_done"].update(new_bests)
+        c["lap_flags"].update(seen)
+        c["lap_flags_cond"].notify_all()
+    if new_bests:
+        _confirm_unknown_laps(server_id, new_bests)
+
+
+def _confirm_unknown_laps(server_id: int, bests: list):
+    """Un tour enregistré sans drapeaux (bot déconnecté, panel mis à jour en cours de session) devient
+    valide si le jeu le donne comme meilleur tour officiel. Seulement s'il n'y a aucune ambiguïté."""
+    if _flask_app is None:
+        return
+    from datetime import datetime, timedelta, timezone
+    with _flask_app.app_context():
+        from app.models import LapRecord
+        from app.services.database import db
+        since = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=48)
+        changed = False
+        for ms, flags in bests:
+            rows = (LapRecord.query.filter_by(server_id=server_id, lap_time_ms=ms, lap_flags=None)
+                    .filter(LapRecord.recorded_at >= since).limit(2).all())
+            if len(rows) == 1:
+                rows[0].lap_flags = flags
+                changed = True
+        if changed:
+            db.session.commit()
+            from app.routes.leaderboard import invalidate_circuits_cache
+            invalidate_circuits_cache()
+
+
+_LAP_FLAGS_WAIT_S = 2.0
+
+
+def _wait_lap_flags(c, car_id: str, lap_ms: int) -> int | None:
+    """Drapeaux du tour qui vient d'être journalisé, ou None si le classement n'arrive pas."""
+    key = (car_id, lap_ms)
+    with c["lap_flags_cond"]:
+        if c["connected"]:
+            c["lap_flags_cond"].wait_for(lambda: key in c["lap_flags"], timeout=_LAP_FLAGS_WAIT_S)
+        flags = c["lap_flags"].get(key)
+        if len(c["lap_flags"]) > 2000:
+            c["lap_flags"].clear()
+    if flags is None:
+        log.warning("tour %s ms sans drapeaux : non classé (car=%s)", lap_ms, car_id)
+    return flags
+
+
 def _parse_broadcast(payload: bytes, server_id: int):
     """BroadcastStateMessage → extrait PlatformRaceLeaderboard."""
     c        = _get_client(server_id)
@@ -250,6 +327,11 @@ def _parse_broadcast(payload: bytes, server_id: int):
 
     lb_bytes = af.get(2, [b''])[0]
     lb = _parse_proto(lb_bytes)
+
+    try:
+        _note_lap_flags(c, lb, server_id)
+    except Exception:
+        log.exception("drapeaux de tour illisibles (server=%s)", server_id)
 
     updates = {}
     for entry_bytes in lb.get(2, []):
@@ -972,13 +1054,17 @@ def _on_newlap_log(m, c, server_id):
     lap_ms = _parse_lap_ms(lap_str)
     if lap_ms <= 0:
         return
+    from app.services.results_parser import lap_is_valid
+    flags = _wait_lap_flags(c, car_id, lap_ms)
+    # Discord : un tour invalide n'est pas annoncé ; sans information, l'annonce reste comme avant
+    announce = flags is None or lap_is_valid(flags)
     notify = False
     with c["lb_lock"]:
         sid     = c["car_id_to_sid"].get(car_id, "")
         name    = c["leaderboard"].get(sid, {}).get("name", "?") if sid else "?"
         car_raw = c["sid_car_raw"].get(sid, "") if sid else ""
         best    = c["race_state"]["server_best_ms"]
-        if best is None or lap_ms < best:
+        if announce and (best is None or lap_ms < best):
             c["race_state"]["server_best_ms"] = lap_ms
             notify = True
 
@@ -1022,7 +1108,7 @@ def _on_newlap_log(m, c, server_id):
         except Exception:
             pass
     if sid:
-        _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1, s2, s3)
+        _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1, s2, s3, flags)
 
 
 def _refresh_track_cache(c, server_id):
@@ -1055,7 +1141,9 @@ def _server_record(server_id, track_value):
     try:
         with _flask_app.app_context():
             from app.models import LapRecord
+            from app.routes.leaderboard import valid_lap_filter
             rec = (LapRecord.query.filter_by(server_id=server_id, track_value=track_value)
+                   .filter(valid_lap_filter())
                    .order_by(LapRecord.lap_time_ms.asc()).first())
             return (rec.lap_time_ms, rec.nickname, rec.car) if rec else None
     except Exception:
@@ -1063,7 +1151,8 @@ def _server_record(server_id, track_value):
         return None
 
 
-def _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1_ms=None, s2_ms=None, s3_ms=None):
+def _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1_ms=None, s2_ms=None, s3_ms=None,
+                flags=None):
     """Persiste un tour en DB, indépendamment de toute fin de session (v1.9.4)."""
     if _flask_app is None:
         return
@@ -1076,7 +1165,7 @@ def _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1_ms=None, s2_ms=None
                 server_id=server_id, steam_id=sid, nickname=name, car=car_raw,
                 track_value=cache["track_value"], session_type=cache["session_type"],
                 lap_time_ms=lap_ms,
-                sector1_ms=s1_ms, sector2_ms=s2_ms, sector3_ms=s3_ms,
+                sector1_ms=s1_ms, sector2_ms=s2_ms, sector3_ms=s3_ms, lap_flags=flags,
             ))
             db.session.commit()
             from app.routes.leaderboard import invalidate_circuits_cache
@@ -1111,6 +1200,7 @@ def _on_session_reset(c, seen):
         c["join_times"].clear()
         c["recently_disconnected"].clear()
         c["car_splits"].clear()
+        c["bests_done"] = set()
         c["race_state"]["server_best_ms"] = None
     seen.clear()
 

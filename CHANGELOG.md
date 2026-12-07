@@ -4,12 +4,13 @@
 
 **Nouveautés**
 
-- Résultats : nouvelle vue « Derniers tours » (aussi en haut de la vue d'ensemble). Chaque tour bouclé sur les serveurs y apparaît avec le pilote, la voiture, le circuit et l'heure, sans attendre la fin de la session.
+- Résultats : nouvelle vue « Derniers tours » (aussi en haut de la vue d'ensemble). Chaque tour valide bouclé sur les serveurs y apparaît avec le pilote, la voiture, le circuit et l'heure, sans attendre la fin de la session.
 
 **Corrections**
 
-- Classement par circuit : les tours enregistrés en direct y entrent dès qu'ils sont bouclés, y compris ceux déjà en base. Avant, seuls les résultats de fin de session comptaient, et un serveur en boucle n'en écrit jamais.
+- Classement par circuit : les tours enregistrés en direct y entrent dès qu'ils sont bouclés. Avant, seuls les résultats de fin de session comptaient, et un serveur en boucle n'en écrit jamais.
 - Classement par circuit : chaque pilote garde son meilleur temps avec chaque voiture. Avant, une seule ligne restait par voiture et le plus rapide effaçait les autres.
+- Seuls les tours que le jeu donne valides sont classés, listés et annoncés sur Discord : un tour coupé est écarté, en course aussi. Les tours en direct enregistrés avant cette version n'ont pas cette information et ne sont pas classés ; ils restent dans « Mes temps ».
 
 ### v2.8.4 — 01/12/2026
 
