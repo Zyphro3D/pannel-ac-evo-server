@@ -826,6 +826,14 @@ def stop_watchdog(server_id: int):
     srv["watchdog_stop"].set()
 
 
+def stop_all_watchdogs():
+    """Arrête tous les watchdogs (arrêt du panel) : à l'extinction, les serveurs de jeu s'arrêtent en
+    même temps que lui, et un watchdog encore actif y verrait des plantages à relancer.
+    Appelée depuis un gestionnaire de signal : ne prend aucun verrou."""
+    for srv in list(_servers.values()):
+        srv["watchdog_stop"].set()
+
+
 def _check_docker_restart_policy(server_id: int) -> None:
     """Vérifie que le container a restart:no — sinon double lancement possible."""
     try:

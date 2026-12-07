@@ -125,3 +125,11 @@ def test_reprise_dans_l_appli_l_url_refaite_porte_le_jeton(tmp_path, monkeypatch
     assert {k: v for k, v in avant.items() if k != "results_post_url"} == \
            {k: v for k, v in apres.items() if k != "results_post_url"}
     assert _read_launch(lcp)[0]["seasondefinition"] == sd
+
+
+def test_arret_du_panel_coupe_tous_les_watchdogs(monkeypatch):
+    # Sinon, à l'extinction, les serveurs de jeu arrêtés en même temps que le panel passent pour plantés
+    monkeypatch.setattr(pm, "_servers", {})
+    stops = [pm._get_server(i)["watchdog_stop"] for i in (1, 2)]
+    pm.stop_all_watchdogs()
+    assert all(s.is_set() for s in stops)

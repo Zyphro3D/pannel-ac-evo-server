@@ -115,6 +115,7 @@ def create_server_container(server) -> dict:
             volumes      = volumes,
             security_opt = info["security_opt"] or ["seccomp:unconfined"],
             network      = info["network_name"],
+            init         = True,          # comme le service aceserver de docker-compose.yml
             restart_policy = {"Name": "no"},
             labels       = _compose_labels(info["compose_project"], server.id),
             detach       = True,
@@ -205,6 +206,7 @@ def _compose_override_yaml(servers: list, image: str, reference_volume: str = ""
             f'      SERVER_ID: "{srv.id}"',
             f"    security_opt:",
             f"      - seccomp:unconfined",
+            f"    init: true",
             f'    restart: "no"',
         ]
 
