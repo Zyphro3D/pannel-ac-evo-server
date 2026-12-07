@@ -22,6 +22,15 @@ services:
       SECRETS: 0
     networks:
       - dockerproxy
+    # Docker relancé sans arrêter les conteneurs (live-restore, mise à jour de Docker) : son socket est recréé et
+    # ce conteneur garde l'ancien, mort, donc répond 503 sans fin. Il s'arrête alors de lui-même, et
+    # « restart » le relance sur le nouveau socket.
+    healthcheck:
+      test: ["CMD-SHELL", "for i in 1 2 3; do wget -q -T 5 -O /dev/null http://127.0.0.1:2375/_ping && exit 0; sleep 3; done; kill 1; exit 1"]
+      interval: 30s
+      timeout: 40s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
 
   panel:

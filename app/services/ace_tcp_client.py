@@ -1388,6 +1388,7 @@ def _log_tail_docker(server_id: int):
     seen: set[str] = set()
     import docker as _docker
     _client_cache = None
+    down_since = None       # début d'une coupure avec Docker : signalée, puis tours manqués relus au retour
     while c["running"]:
         try:
             if _client_cache is None:
@@ -1395,6 +1396,14 @@ def _log_tail_docker(server_id: int):
                 # de logs Docker après un stop() si aucune nouvelle ligne n'arrive
                 _client_cache = _docker.from_env(timeout=30)
             container = _client_cache.containers.get(c["container_name"])
+            if down_since is not None:
+                log.warning("journal du serveur %s de nouveau lisible après %d s : reprise des tours manqués",
+                            server_id, time.time() - down_since)
+                down_since = None
+                # les 5 dernières minutes sont laissées au direct : relire une fois ce délai passé
+                t = threading.Timer(360, _recover_past_laps, args=(server_id,))
+                t.daemon = True
+                t.start()
             for chunk in container.logs(stream=True, follow=True,
                                         since=int(time.time()) - 5):
                 if not c["running"]:
@@ -1404,6 +1413,9 @@ def _log_tail_docker(server_id: int):
         except Exception as e:
             _client_cache = None
             log.debug("log_tail_docker error: %s", e)
+            if down_since is None:
+                down_since = time.time()
+                log.warning("journal du serveur %s illisible, tours et tchat non suivis : %s", server_id, str(e)[:200])
             if c["running"]:
                 time.sleep(5)
 

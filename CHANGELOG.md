@@ -1,5 +1,12 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Une mise à jour de Docker qui laisse tourner les conteneurs (`live-restore`) coupait le panel de Docker jusqu'au redémarrage de la machine : plus aucun tour, tchat ni état de serveur. Le conteneur `dockerproxy` détecte la coupure et se relance seul en moins d'une minute.
+- Après une coupure avec Docker, le panel relit le journal du jeu et reprend les tours manqués. La coupure est signalée dans le journal du panel.
+
 ### v2.9.2 — 07/12/2026
 
 **Corrections**
