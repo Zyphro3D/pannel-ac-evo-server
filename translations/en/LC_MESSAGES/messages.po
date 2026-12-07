@@ -5320,6 +5320,21 @@ msgstr "Every valid lap completed on the servers, live"
 msgid "Aucun tour enregistré pour le moment."
 msgstr "No laps recorded yet."
 
+msgid "Pourquoi ?"
+msgstr "Why?"
+
+msgid "Temps non officiels"
+msgstr "Unofficial times"
+
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "This one is on us. Before version 2.9.0, the panel saved lap times without noting whether the game counted them as valid. These times were really set on track, but we can no longer prove that no corner was cut. So they are shown here, outside the ranking. Sorry to the drivers affected."
+
+msgid "Valider ce temps"
+msgstr "Validate this time"
+
+msgid "Non officiel"
+msgstr "Unofficial"
+
 #~ msgid "Administration serveur"
 #~ msgstr "Server administration"
 

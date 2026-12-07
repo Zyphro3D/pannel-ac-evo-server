@@ -252,6 +252,11 @@
               <span class="circuit-top1-label">{{ _('Top 1') }}</span>
               <span class="circuit-top1-time">{{ c.best.time }}</span>
             </div>
+            {% elif c.unverified %}
+            <div class="circuit-top1-box">
+              <span class="circuit-top1-label">{{ _('Non officiel') }}</span>
+              <span class="circuit-top1-time">{{ c.unverified.time }}</span>
+            </div>
             {% else %}
             <div class="absolute bottom-0 left-0 right-0 p-1.5"
                  style="background: linear-gradient(to top, rgba(6,9,20,0.88), transparent);">

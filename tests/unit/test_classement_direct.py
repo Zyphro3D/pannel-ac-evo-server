@@ -67,7 +67,7 @@ def test_pages_publiques_sans_steamid(admin_client, laps):
         r = anonyme.get(url)
         page = r.get_data(as_text=True)
         assert r.status_code == 200 and "7:19.353" in page
-        assert "7656119" not in page and "Tricheur" not in page
+        assert "7656119" not in page and ("Tricheur" not in page or "circuit" in url)
 
 
 CAR = (0x44A76EBF1CB7D671, 0x726EC6824769CC86)
@@ -131,22 +131,54 @@ def test_tour_inconnu_confirme_par_le_meilleur_officiel(admin_client, laps, monk
     assert got == {439353: 2, 438000: None}
 
 
-def test_reprise_par_les_grilles_de_depart(admin_client, laps, monkeypatch):
-    """Seul le temps officiel de la grille confirme un tour ; un autre serveur ou une autre semaine, non."""
-    from datetime import datetime
+def _journal():
+    from datetime import datetime, timedelta, timezone
+    jour = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
+    a, b = "4a7ed00d1638639d-92affba10bd93f8f", "439ada0485fde6d9-51fdc5b2497f0398"
+    textes = ["[server] Season Definition", '[server]  "name": "Mon serveur",', '[server]   "track_content_data": {',
+              '[server]    "name": "Circuit Test",', '[server]   "event_name": "Circuit Test",',
+              "[gameplay] TimeAttackRemote Qualifying created",
+              f"[server] Car [{a}] #85 for driver Grille (x) [76561190000000007]",
+              f"[gameplay] 76561190000000007 connected (true) on car voiture_test, with new carId {a}",
+              f"[server] Car [{b}] #2 for driver Coupeur [76561190000000008]",
+              f"[gameplay] 76561190000000008 connected (true) on car voiture_test, with new carId {b}",
+              f"[gameplay] New lap carId {a}: 06:51.660", f"[gameplay] New lap carId {a}: 06:50.000",
+              f"[gameplay] New lap carId {a}: 06:55.000", f"[gameplay] New lap carId {b}: 06:23.490",
+              "[gameplay] TimeAttackRemote Warmup created", f"[gameplay] New lap carId {b}: 06:40.000",
+              "[gameplay] STARTING GRID (best): #0 - [85] Grille (x) (06:51.660)",
+              "[gameplay] STARTING GRID (best): #1 - [2] Coupeur (35791:23.647)"]
+    return [f"[{jour} 14:13:{i:02d}.000] {t.replace('] ', '] [info] ', 1)}" for i, t in enumerate(textes)]
+
+
+def test_reprise_complete_du_journal(admin_client, laps):
     from app.models import LapRecord
-    from app.services import ace_tcp_client as tcp
-    from app.services.database import db
-    monkeypatch.setattr(tcp, "_flask_app", admin_client.application)
-    with admin_client.application.app_context():
-        for srv, ms, jour in ((989, 111660, 4), (989, 143490, 4), (990, 111660, 4), (989, 110505, 1)):
-            db.session.add(LapRecord(server_id=srv, steam_id="76561190000000007", nickname="Grille", car="voiture_test",
-                                     track_value=TRACK, lap_time_ms=ms, recorded_at=datetime(2026, 12, jour, 14, 13)))
-        db.session.commit()
-    grille = "[2026-12-04 14:27:18.706] [gameplay] [info] STARTING GRID (best): #%d - [%d] %s (%s)\n"
-    lignes = [grille % v for v in ((0, 85, "Andrew (x)", "01:51.660"), (2, 296, "Even", "35791:23.647"),
-                                   (0, 85, "Andrew (x)", "01:51.660"), (1, 7, "Italo", "01:50.505"))]
-    assert tcp._confirm_from_grid(lignes, 989) == 1
-    with admin_client.application.app_context():
-        ok = [(r.server_id, r.lap_time_ms) for r in LapRecord.query.filter_by(nickname="Grille", lap_flags=2)]
-    assert ok == [(989, 111660)]
+    from app.services.lap_recovery import recover
+    app = admin_client.application
+    assert recover(app, 989, _journal())["ajoutés"] == 5
+    assert recover(app, 989, _journal())["ajoutés"] == 0            # relancer ne double rien
+    with app.app_context():
+        got = {r.lap_time_ms: r.lap_flags for r in LapRecord.query.filter_by(server_id=989)}
+    # officiel = valide ; plus rapide que l'officiel = coupé ; le reste inconnu
+    assert got == {411660: 2, 410000: 1, 415000: None, 383490: 1, 400000: None}
+
+
+def test_temps_non_verifies_visibles_et_validables(admin_client, laps):
+    from app.models import LapRecord
+    from app.routes.leaderboard import get_circuit_entries
+    app, url = admin_client.application, f"/results/circuit/{laps}"
+    with app.app_context():
+        inconnu = LapRecord.query.filter_by(lap_flags=None).one().id
+        coupe = LapRecord.query.filter_by(lap_flags=1).one().id
+    anonyme = app.test_client()
+    page = anonyme.get(url).get_data(as_text=True)
+    assert "Temps non officiels" in page and "erreur vient de nous" in page
+    assert "5:00.003" in page and "5:00.000" not in page and "/validate" not in page and "7656119" not in page
+    anonyme.post(f"/results/laps/{inconnu}/validate")
+    admin_client.post(f"/results/laps/{coupe}/validate")
+    with app.app_context():
+        assert LapRecord.query.filter_by(id=inconnu).one().lap_flags is None
+        assert LapRecord.query.filter_by(id=coupe).one().lap_flags == 1
+    assert admin_client.post(f"/results/laps/{inconnu}/validate").status_code == 302
+    with app.app_context():
+        from app.models import TrackMeta
+        assert get_circuit_entries(TrackMeta.query.filter_by(id=laps).one())[0][0]["time"] == "5:00.003"

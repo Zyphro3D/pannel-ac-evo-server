@@ -5379,6 +5379,21 @@ msgstr "Chaque tour valide bouclé sur les serveurs, en direct"
 msgid "Aucun tour enregistré pour le moment."
 msgstr "Aucun tour enregistré pour le moment."
 
+msgid "Pourquoi ?"
+msgstr "Pourquoi ?"
+
+msgid "Temps non officiels"
+msgstr "Temps non officiels"
+
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+
+msgid "Valider ce temps"
+msgstr "Valider ce temps"
+
+msgid "Non officiel"
+msgstr "Non officiel"
+
 #~ msgid "Administration serveur"
 #~ msgstr "Administration serveur"
 

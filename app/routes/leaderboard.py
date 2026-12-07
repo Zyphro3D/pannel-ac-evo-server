@@ -2,9 +2,12 @@ import json
 import logging
 import time
 from flask import Blueprint, redirect, url_for, request, render_template
+from flask_login import current_user
 from app.models import LapArchive, LapRecord, SessionResult, TrackMeta
 from app.services.database import db
 from app.services.results_parser import lap_is_valid
+from app.utils import superadmin_required
+from app.services import audit
 from app.services.server_config import load_cars, CAR_PROP_MAPS as _PROP_MAPS, CAR_CATEGORY_ORDER as _CAT_ORDER
 
 log = logging.getLogger(__name__)
@@ -78,7 +81,7 @@ def latest_laps(limit: int) -> list:
     from app.services.kspkg_reader import get_car_name
     tracks = {tm.track_value: tm for tm in TrackMeta.query.all()}
     laps = []
-    for lap in LapRecord.query.filter(valid_lap_filter()).order_by(LapRecord.id.desc()).limit(limit):
+    for lap in LapRecord.query.filter(valid_lap_filter()).order_by(LapRecord.recorded_at.desc(), LapRecord.id.desc()).limit(limit):
         tm = tracks.get(lap.track_value)
         parts = (lap.track_value or "").split("|")
         laps.append({
@@ -189,6 +192,20 @@ def _collect_best_by_track() -> dict:
     return by_track
 
 
+def unverified_by_track() -> dict:
+    """track_value -> meilleurs tours à la validité inconnue, un par pilote et par voiture, triés."""
+    from app.services.kspkg_reader import get_car_name
+    best: dict[tuple, LapRecord] = {}
+    for lap in LapRecord.query.filter(LapRecord.lap_flags.is_(None)).order_by(LapRecord.lap_time_ms, LapRecord.id):
+        best.setdefault((lap.track_value, lap.steam_id, lap.car), lap)
+    out: dict[str, list] = {}
+    for lap in best.values():
+        out.setdefault(lap.track_value, []).append({
+            "id": lap.id, "driver": lap.nickname, "car": get_car_name(lap.car), "time": _fmt_ms(lap.lap_time_ms),
+            "time_ms": lap.lap_time_ms, "recorded_at": lap.recorded_at})
+    return out
+
+
 def build_circuit_overview() -> list:
     """Un élément par circuit actif (TrackMeta), avec ou sans résultat.
 
@@ -197,12 +214,14 @@ def build_circuit_overview() -> list:
     n'est jamais moins prioritaire qu'un circuit sans temps, peu importe le nom.
     """
     by_track = _collect_best_by_track()
+    unverified = unverified_by_track()
     overview = []
     for tm in TrackMeta.query.filter_by(is_active=True).order_by(TrackMeta.track_name).all():
         entries = by_track.get((tm.track_name, tm.layout), [])
         best = min(entries, key=lambda e: e["time_ms"]) if entries else None
-        overview.append({"track_meta": tm, "best": best, "total": len(entries)})
-    overview.sort(key=lambda c: (c["best"] is None, c["track_meta"].track_name))
+        overview.append({"track_meta": tm, "best": best, "total": len(entries),
+                         "unverified": next(iter(unverified.get(tm.track_value, [])), None)})
+    overview.sort(key=lambda c: (c["best"] is None, c["unverified"] is None, c["track_meta"].track_name))
     return overview
 
 
@@ -261,5 +280,20 @@ def circuit_detail(track_id):
         return render_template("_partials/circuit_results_table.html", entries=entries)
 
     return render_template("circuit_detail.html", track=tm, entries=entries,
+                           unverified=unverified_by_track().get(tm.track_value, []),
                            filter_options=filter_options,
                            car=car, category=category, pi_min=pi_min, pi_max=pi_max)
+
+
+@leaderboard_bp.route("/results/laps/<int:lap_id>/validate", methods=["POST"])
+@superadmin_required
+def validate_lap(lap_id):
+    """Le super-admin accepte un tour dont le jeu n'a pas transmis la validité. Jamais un tour invalide."""
+    lap = db.get_or_404(LapRecord, lap_id)
+    tm = TrackMeta.query.filter_by(track_value=lap.track_value).first_or_404()
+    if lap.lap_flags is None:
+        lap.lap_flags = 2
+        db.session.commit()
+        invalidate_circuits_cache()
+        audit.record("lap.validate", target=f"{lap.nickname} {_fmt_ms(lap.lap_time_ms)}", detail={"lap_id": lap.id})
+    return redirect(url_for("leaderboard.circuit_detail", track_id=tm.id))

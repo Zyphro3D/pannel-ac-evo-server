@@ -5396,6 +5396,21 @@ msgstr "Cada vuelta válida completada en los servidores, en directo"
 msgid "Aucun tour enregistré pour le moment."
 msgstr "Aún no hay vueltas registradas."
 
+msgid "Pourquoi ?"
+msgstr "¿Por qué?"
+
+msgid "Temps non officiels"
+msgstr "Tiempos no oficiales"
+
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "El error es nuestro. Antes de la versión 2.9.0, el panel guardaba los tiempos sin anotar si el juego los daba por válidos. Estos tiempos se hicieron de verdad en pista, pero ya no podemos demostrar que no se recortó ninguna curva. Por eso aparecen aquí, fuera de la clasificación. Pedimos disculpas a los pilotos afectados."
+
+msgid "Valider ce temps"
+msgstr "Validar este tiempo"
+
+msgid "Non officiel"
+msgstr "No oficial"
+
 #~ msgid "Administration serveur"
 #~ msgstr "Administración del servidor"
 

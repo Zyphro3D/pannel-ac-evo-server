@@ -1,5 +1,15 @@
 # Changelog
 
+### v2.9.1 — 07/12/2026
+
+**Nouveautés**
+
+- Page d'un circuit : tableau « Temps non officiels », hors classement, avec une bulle d'explication, pour les tours dont le panel ne connaît pas la validité (enregistrés avant la 2.9.0). Le super-admin peut en valider un d'un clic.
+
+**Corrections**
+
+- Au démarrage, le panel relit le journal de chaque serveur de jeu et ajoute les tours absents de la base. Les qualifs dont la grille de départ donne le résultat officiel servent à classer les tours valides et à écarter les tours coupés.
+
 ### v2.9.0 — 07/12/2026
 
 **Nouveautés**
