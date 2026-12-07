@@ -5308,6 +5308,18 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Impacts"
 
+msgid "Derniers tours"
+msgstr "Latest laps"
+
+msgid "Voir tous les tours →"
+msgstr "See all laps →"
+
+msgid "Chaque tour bouclé sur les serveurs, en direct"
+msgstr "Every lap completed on the servers, live"
+
+msgid "Aucun tour enregistré pour le moment."
+msgstr "No laps recorded yet."
+
 #~ msgid "Administration serveur"
 #~ msgstr "Server administration"
 

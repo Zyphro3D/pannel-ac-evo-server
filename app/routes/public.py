@@ -461,10 +461,10 @@ def pilot_register(event_id):
 @public_bp.route("/results")
 @limiter.limit("60 per minute")
 def results():
-    from app.routes.leaderboard import build_circuit_overview
+    from app.routes.leaderboard import build_circuit_overview, latest_laps
 
     initial_view = request.args.get("v", "overview")
-    if initial_view not in ("overview", "results", "leaderboard", "fairplay", "rating"):
+    if initial_view not in ("overview", "laps", "results", "leaderboard", "fairplay", "rating"):
         initial_view = "overview"
 
     rows = (SessionResult.query
@@ -498,7 +498,7 @@ def results():
 
     return render_template("results.html",
                            sessions=sessions, groups=groups,
-                           circuits=circuits,
+                           circuits=circuits, laps=latest_laps(50),
                            fairplay=fairplay, fairplay_min_laps=MIN_LAPS, fairplay_since=fairplay_since,
                            rating=rating, rating_provisional_races=_rating.PROVISIONAL_RACES,
                            initial_view=initial_view)

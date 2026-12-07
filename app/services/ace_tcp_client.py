@@ -1079,6 +1079,8 @@ def _record_lap(c, server_id, sid, name, car_raw, lap_ms, s1_ms=None, s2_ms=None
                 sector1_ms=s1_ms, sector2_ms=s2_ms, sector3_ms=s3_ms,
             ))
             db.session.commit()
+            from app.routes.leaderboard import invalidate_circuits_cache
+            invalidate_circuits_cache()     # le tour apparaît tout de suite dans le classement
     except Exception:
         log.exception("Échec persistance LapRecord (server_id=%s, sid=%s)", server_id, sid)
 

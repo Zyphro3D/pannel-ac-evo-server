@@ -41,7 +41,7 @@
   {# ── Filtres ── #}
   <form class="flex flex-wrap items-center gap-2 mb-5"
         hx-get="{{ url_for('leaderboard.circuit_detail', track_id=track.id) }}"
-        hx-trigger="change"
+        hx-trigger="change, every 30s"
         hx-target="#circuit-results"
         hx-swap="innerHTML">
     <div class="w-44">

@@ -1,7 +1,8 @@
+import json
 import logging
 import time
 from flask import Blueprint, redirect, url_for, request, render_template
-from app.models import SessionResult, TrackMeta
+from app.models import LapArchive, LapRecord, SessionResult, TrackMeta
 from app.services.database import db
 from app.services.server_config import load_cars, CAR_PROP_MAPS as _PROP_MAPS, CAR_CATEGORY_ORDER as _CAT_ORDER
 
@@ -36,8 +37,54 @@ def build_car_lookup() -> dict:
     return lookup
 
 
+def _fmt_ms(ms: int) -> str:
+    minutes, rest = divmod(int(ms), 60000)
+    return f"{minutes}:{rest // 1000:02d}.{rest % 1000:03d}"
+
+
+def _track_keys() -> dict:
+    """track_value -> (circuit, tracé), la clé utilisée par les résultats de session."""
+    return {tm.track_value: (tm.track_name, tm.layout) for tm in TrackMeta.query.all()}
+
+
+def _live_laps():
+    """Tours enregistrés en direct (récents puis archivés) : (steam_id, pseudo, voiture, circuit, ms, secteurs)."""
+    rows = LapRecord.query.with_entities(
+        LapRecord.steam_id, LapRecord.nickname, LapRecord.car, LapRecord.track_value, LapRecord.lap_time_ms,
+        LapRecord.sector1_ms, LapRecord.sector2_ms, LapRecord.sector3_ms).order_by(LapRecord.id)
+    for sid, nick, car, track, ms, s1, s2, s3 in rows:
+        yield sid, nick, car, track, ms, (s1, s2, s3)
+    for arc in LapArchive.query.yield_per(100):
+        for lap in json.loads(arc.laps_json):
+            yield (arc.steam_id, arc.nickname, lap.get("car", ""), arc.track_value, lap.get("t", 0),
+                   (lap.get("s1"), lap.get("s2"), lap.get("s3")))
+
+
+def latest_laps(limit: int) -> list:
+    """Derniers tours bouclés, tous serveurs confondus, du plus récent au plus ancien."""
+    from app.services.kspkg_reader import get_car_name
+    tracks = {tm.track_value: tm for tm in TrackMeta.query.all()}
+    laps = []
+    for lap in LapRecord.query.order_by(LapRecord.id.desc()).limit(limit):
+        tm = tracks.get(lap.track_value)
+        parts = (lap.track_value or "").split("|")
+        laps.append({
+            "driver": lap.nickname or "?",
+            "car": get_car_name(lap.car) if lap.car else "—",
+            "track": tm.track_name if tm else parts[0] or "—",
+            "layout": tm.layout if tm else (parts[1] if len(parts) > 1 else ""),
+            "track_id": tm.id if tm else None,
+            "time": _fmt_ms(lap.lap_time_ms),
+            "recorded_at": lap.recorded_at,
+        })
+    return laps
+
+
 def _collect_best_by_track() -> dict:
-    """Meilleur temps par (track, layout, véhicule), tous circuits confondus (cache 60s)."""
+    """Meilleur temps par (track, layout, pilote, véhicule), tous circuits confondus (cache 60s).
+
+    Deux sources : les résultats de fin de session et les tours enregistrés en direct. Un serveur
+    en boucle (cycle) n'écrit jamais de résultat : sans les tours en direct, il n'aurait aucun classement."""
     global _circuits_cache, _circuits_cache_at
     if _circuits_cache is not None and (time.monotonic() - _circuits_cache_at) < _CIRCUITS_TTL:
         return _circuits_cache
@@ -78,7 +125,8 @@ def _collect_best_by_track() -> dict:
             if not lap_ms or lap_ms <= 0:
                 continue
 
-            key = (track, layout, car_name)
+            pilot = driver.get("player_id") or driver.get("nickname", "")
+            key = (track, layout, pilot, car_name)
             if key not in best or lap_ms < best[key]["time_ms"]:
                 info = car_lookup.get(car_name, {})
                 best[key] = {
@@ -91,8 +139,31 @@ def _collect_best_by_track() -> dict:
                     "splits":  driver.get("best_splits", []),
                 }
 
+    from app.services.kspkg_reader import get_car_name
+    track_keys = _track_keys()
+    car_names: dict[str, str] = {}
+    for sid, nick, car_slug, track_value, lap_ms, sectors in _live_laps():
+        track_key = track_keys.get(track_value)
+        if not track_key or not car_slug or not lap_ms or lap_ms <= 0:
+            continue
+        if car_slug not in car_names:
+            car_names[car_slug] = get_car_name(car_slug)
+        car_name = car_names[car_slug]
+        key = (*track_key, sid, car_name)
+        if key not in best or lap_ms < best[key]["time_ms"]:
+            info = car_lookup.get(car_name, {})
+            best[key] = {
+                "time_ms": lap_ms,
+                "time":    _fmt_ms(lap_ms),
+                "driver":  nick,
+                "car":     car_name,
+                "p1":      info.get("p1", ""),
+                "pi":      info.get("pi", 0),
+                "splits":  [_fmt_ms(s) if s else "—" for s in sectors],
+            }
+
     by_track: dict[tuple, list] = {}
-    for (track, layout, _car), entry in best.items():
+    for (track, layout, _pilot, _car), entry in best.items():
         by_track.setdefault((track, layout), []).append(entry)
 
     _circuits_cache = by_track
@@ -149,6 +220,13 @@ def get_circuit_entries(track_meta, car: str | None = None, category: str | None
 @leaderboard_bp.route("/leaderboard")
 def leaderboard():
     return redirect(url_for("public.results", v="leaderboard"))
+
+
+@leaderboard_bp.route("/results/laps")
+def laps_table():
+    """Fragment rafraîchi par la page Résultats : derniers tours bouclés."""
+    limit = min(max(request.args.get("n", 50, type=int), 1), 100)
+    return render_template("_partials/latest_laps_table.html", laps=latest_laps(limit))
 
 
 @leaderboard_bp.route("/results/circuit/<int:track_id>")

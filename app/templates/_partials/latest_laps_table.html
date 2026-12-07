@@ -1,0 +1,28 @@
+{% if laps %}
+<div class="overflow-x-auto">
+<table class="lb-table">
+  <thead>
+    <tr>
+      <th>{{ _('Date') }}</th>
+      <th>{{ _('Pilote') }}</th>
+      <th>{{ _('Véhicule') }}</th>
+      <th>{{ _('Circuit') }}</th>
+      <th>{{ _('Temps') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for lap in laps %}
+    <tr>
+      <td class="lb-splits">{{ lap.recorded_at | local_dt_short }}</td>
+      <td class="lb-driver">{{ lap.driver }}</td>
+      <td class="lb-car-name">{{ lap.car }}</td>
+      <td>{% if lap.track_id %}<a href="{{ url_for('leaderboard.circuit_detail', track_id=lap.track_id) }}">{{ lap.track }} · {{ lap.layout }}</a>{% else %}{{ lap.track }} · {{ lap.layout }}{% endif %}</td>
+      <td class="lb-time">{{ lap.time }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="p-6 text-center text-dim">{{ _('Aucun tour enregistré pour le moment.') }}</div>
+{% endif %}

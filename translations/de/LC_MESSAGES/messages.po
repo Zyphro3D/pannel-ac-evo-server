@@ -5360,6 +5360,18 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Aufpralle"
 
+msgid "Derniers tours"
+msgstr "Letzte Runden"
+
+msgid "Voir tous les tours →"
+msgstr "Alle Runden ansehen →"
+
+msgid "Chaque tour bouclé sur les serveurs, en direct"
+msgstr "Jede auf den Servern gefahrene Runde, live"
+
+msgid "Aucun tour enregistré pour le moment."
+msgstr "Noch keine Runden aufgezeichnet."
+
 #~ msgid "Administration serveur"
 #~ msgstr "Serververwaltung"
 

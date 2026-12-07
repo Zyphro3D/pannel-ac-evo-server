@@ -5358,6 +5358,18 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Impatti"
 
+msgid "Derniers tours"
+msgstr "Ultimi giri"
+
+msgid "Voir tous les tours →"
+msgstr "Vedi tutti i giri →"
+
+msgid "Chaque tour bouclé sur les serveurs, en direct"
+msgstr "Ogni giro completato sui server, in diretta"
+
+msgid "Aucun tour enregistré pour le moment."
+msgstr "Nessun giro registrato per ora."
+
 #~ msgid "Administration serveur"
 #~ msgstr "Amministrazione del server"
 
