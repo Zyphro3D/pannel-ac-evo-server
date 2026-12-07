@@ -129,3 +129,24 @@ def test_tour_inconnu_confirme_par_le_meilleur_officiel(admin_client, laps, monk
     with admin_client.application.app_context():
         got = {r.lap_time_ms: r.lap_flags for r in LapRecord.query.filter_by(server_id=988)}
     assert got == {439353: 2, 438000: None}
+
+
+def test_reprise_par_les_grilles_de_depart(admin_client, laps, monkeypatch):
+    """Seul le temps officiel de la grille confirme un tour ; un autre serveur ou une autre semaine, non."""
+    from datetime import datetime
+    from app.models import LapRecord
+    from app.services import ace_tcp_client as tcp
+    from app.services.database import db
+    monkeypatch.setattr(tcp, "_flask_app", admin_client.application)
+    with admin_client.application.app_context():
+        for srv, ms, jour in ((989, 111660, 4), (989, 143490, 4), (990, 111660, 4), (989, 110505, 1)):
+            db.session.add(LapRecord(server_id=srv, steam_id="76561190000000007", nickname="Grille", car="voiture_test",
+                                     track_value=TRACK, lap_time_ms=ms, recorded_at=datetime(2026, 12, jour, 14, 13)))
+        db.session.commit()
+    grille = "[2026-12-04 14:27:18.706] [gameplay] [info] STARTING GRID (best): #%d - [%d] %s (%s)\n"
+    lignes = [grille % v for v in ((0, 85, "Andrew (x)", "01:51.660"), (2, 296, "Even", "35791:23.647"),
+                                   (0, 85, "Andrew (x)", "01:51.660"), (1, 7, "Italo", "01:50.505"))]
+    assert tcp._confirm_from_grid(lignes, 989) == 1
+    with admin_client.application.app_context():
+        ok = [(r.server_id, r.lap_time_ms) for r in LapRecord.query.filter_by(nickname="Grille", lap_flags=2)]
+    assert ok == [(989, 111660)]

@@ -292,6 +292,69 @@ def _confirm_unknown_laps(server_id: int, bests: list):
             invalidate_circuits_cache()
 
 
+_RE_GRID_BEST = re.compile(r'^\[([^\]]+)\] \[gameplay\] \[info\] STARTING GRID \(best\): .*\((\d+:\d+\.\d+)\)\s*$')
+_GRID_WINDOW_S = 16 * 3600      # durée d'une qualif + décalage horaire possible du journal
+
+
+def _confirm_from_grid(lines, server_id: int) -> int:
+    """Reprise des tours enregistrés sans drapeaux : avant chaque course, le jeu écrit sur la grille le
+    meilleur temps VALIDE de qualif de chaque pilote (35791:23.647 s'il n'en a aucun). Un tour en base
+    au même temps, sur le même serveur et à la même période, est donc valide. Renvoie leur nombre."""
+    if _flask_app is None:
+        return 0
+    from datetime import datetime, timedelta
+    grid = {}
+    for line in lines:
+        m = _RE_GRID_BEST.search(line)
+        if m:
+            grid[(m.group(1)[:13], _parse_lap_ms(m.group(2)))] = m.group(1)[:19]
+    done = 0
+    with _flask_app.app_context():
+        from app.models import LapRecord
+        from app.services.database import db
+        for (_hour, ms), ts in grid.items():
+            try:
+                at = datetime.strptime(ts, "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            delta = timedelta(seconds=_GRID_WINDOW_S)
+            rows = (LapRecord.query.filter_by(server_id=server_id, lap_time_ms=ms, lap_flags=None)
+                    .filter(LapRecord.recorded_at.between(at - delta, at + delta)).limit(2).all())
+            if len(rows) == 1:
+                rows[0].lap_flags = 2
+                done += 1
+        if done:
+            db.session.commit()
+            from app.routes.leaderboard import invalidate_circuits_cache
+            invalidate_circuits_cache()
+    log.info("reprise des tours : %d tour(s) confirmé(s) par les grilles de départ (server=%s)", done, server_id)
+    return done
+
+
+def _recover_past_laps(server_id: int):
+    """Au démarrage : relit le journal du serveur de jeu, ligne par ligne, sans jamais gêner le suivi en direct."""
+    c = _get_client(server_id)
+
+    def docker_lines():
+        import docker as _docker
+        container = _docker.from_env(timeout=60).containers.get(c["container_name"])
+        rest = b""
+        for chunk in container.logs(stream=True, follow=False):
+            *full, rest = (rest + chunk).split(b"\n")
+            for raw in full:
+                if b"STARTING GRID" in raw:
+                    yield raw.decode("utf-8", errors="replace").rstrip("\r")
+
+    try:
+        if c["deploy_mode"] == "docker_split":
+            _confirm_from_grid(docker_lines(), server_id)
+        elif c["log_file"]:
+            with open(c["log_file"], encoding="utf-8", errors="replace") as f:
+                _confirm_from_grid(f, server_id)
+    except Exception as e:
+        log.warning("reprise des tours impossible (server=%s) : %s", server_id, e)
+
+
 _LAP_FLAGS_WAIT_S = 2.0
 
 
@@ -1398,6 +1461,9 @@ def start(host: str, port: int, steam_id: str,
 
     threading.Thread(target=_connect_loop, args=(server_id,),
                      daemon=True, name=f"ace-tcp-client-{server_id}").start()
+
+    threading.Thread(target=_recover_past_laps, args=(server_id,),
+                     daemon=True, name=f"ace-lap-recovery-{server_id}").start()
 
     # Ce thread lit en continu les logs du serveur de jeu : tours (LapRecord), chat,
     # connexions/déconnexions, et messages de bienvenue s'ils sont configurés. Il doit

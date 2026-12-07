@@ -1,6 +1,6 @@
 # Changelog
 
-### À venir
+### v2.9.0 — 07/12/2026
 
 **Nouveautés**
 
@@ -10,7 +10,7 @@
 
 - Classement par circuit : les tours enregistrés en direct y entrent dès qu'ils sont bouclés. Avant, seuls les résultats de fin de session comptaient, et un serveur en boucle n'en écrit jamais.
 - Classement par circuit : chaque pilote garde son meilleur temps avec chaque voiture. Avant, une seule ligne restait par voiture et le plus rapide effaçait les autres.
-- Seuls les tours que le jeu donne valides sont classés, listés et annoncés sur Discord : un tour coupé est écarté, en course aussi. Les tours en direct enregistrés avant cette version n'ont pas cette information et ne sont pas classés ; ils restent dans « Mes temps ».
+- Seuls les tours que le jeu donne valides sont classés, listés et annoncés sur Discord : un tour coupé est écarté, en course aussi. Les tours en direct enregistrés avant cette version n'ont pas cette information : au démarrage, le panel relit les journaux du jeu et classe ceux que les grilles de départ prouvent valides. Les autres restent dans « Mes temps ».
 
 ### v2.8.4 — 01/12/2026
 
