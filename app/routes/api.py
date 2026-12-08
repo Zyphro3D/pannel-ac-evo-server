@@ -123,13 +123,19 @@ def server_container_stats():
     return jsonify({"available": True, **stats})
 
 
-def _do_start(auto_restart: bool | None = None, server_id: int = 1) -> dict:
+def _do_start(auto_restart: bool | None = None, server_id: int = 1, config_name: str | None = None) -> dict:
+    """Démarre le serveur sur ``config_name``, ou sur la config active du serveur de la session."""
+    name   = config_name or get_active_config_name()
+    config = load_config_by_name(name) if config_name else None
+    if config_name and config is None:
+        return {"ok": False, "error": "config_not_found"}
     st = get_status(server_id)
     if auto_restart is None:
         auto_restart = _default_auto_restart(server_id)
-    if st["running"] and st["config"] != get_active_config_name():
+    if st["running"] and st["config"] != name:
         stop_server(server_id)
-    config = load_config()
+    if config is None:
+        config = load_config()
 
     if config["Event"].get("SelectedSessionTypeValue") == "GameModeType_RACE_WEEKEND":
         try:
@@ -150,16 +156,16 @@ def _do_start(auto_restart: bool | None = None, server_id: int = 1) -> dict:
     server_name = server.name
 
     # Déploie la config dans server-{id}/ avec les bons ports (tracking + rotation)
-    deploy_config(get_active_config_name(), server_id)
+    deploy_config(name, server_id)
 
     serverconfig_b64, seasondefinition_b64 = config_builder.build_launch_args(
         config, tcp_listener=tcp_port, udp_listener=udp_port, server_name=server_name,
         server_id=server_id)
-    result = start_server(serverconfig_b64, seasondefinition_b64, get_active_config_name(),
+    result = start_server(serverconfig_b64, seasondefinition_b64, name,
                           auto_restart=auto_restart, server_id=server_id, http_port=server.http_port)
 
     if result.get("ok"):
-        discord_notifier.safe_notify(discord_notifier.notify_start, config, get_active_config_name(),
+        discord_notifier.safe_notify(discord_notifier.notify_start, config, name,
                                      server_id=server_id, server_name=server_name or "")
 
     return result
@@ -199,15 +205,18 @@ def server_auto_restart():
 @login_required
 @_admin_required_json
 def server_stop():
-    sid = _current_server_id()
-    config_name = get_status(sid).get("config") or get_active_config_name()
+    return jsonify(_do_stop(_current_server_id()))
+
+
+def _do_stop(sid: int) -> dict:
+    config_name = get_status(sid).get("config") or get_active_config_name(sid)
     from app.models import Server as _Server
     _stop_srv = db.session.get(_Server, sid)
     result = stop_server(sid)
     if result.get("ok"):
         discord_notifier.safe_notify(discord_notifier.notify_stop, config_name,
                                      server_id=sid, server_name=_stop_srv.name if _stop_srv else "")
-    return jsonify(result)
+    return result
 
 
 @api_bp.route("/server/restart", methods=["POST"])
@@ -222,6 +231,43 @@ def server_restart():
     except Exception as e:
         log.exception("Server action failed")
         result = {"ok": False, "error": str(e)}
+    return jsonify(result)
+
+
+@api_bp.route("/servers/<int:server_id>/<any(start, stop, restart):action>", methods=["POST"])
+@login_required
+@_admin_required_json
+def servers_action(server_id, action):
+    """Vue d'ensemble : agit sur un serveur précis, sans changer celui choisi dans la session.
+    Le redémarrage garde la configuration en cours (la config active peut être une autre, ouverte
+    pour modification ou remplacée par le roulement)."""
+    from app.models import Server as _Server
+    from app.services import overview
+    srv = db.session.get(_Server, server_id)
+    if srv is None or not srv.is_enabled:
+        return jsonify({"ok": False, "error": "not_found"}), 404
+    try:
+        if action == "stop":
+            result = _do_stop(server_id)
+        else:
+            state = get_server_raw_state(server_id)
+            name  = state.get("config")
+            if name not in list_configs():
+                name = get_active_config_name(server_id)
+            auto = _default_auto_restart(server_id)
+            # Config vérifiée avant l'arrêt : illisible, elle laisserait le serveur éteint
+            if not name or load_config_by_name(name) is None:
+                result = {"ok": False, "error": "config_not_found"}
+            else:
+                if action == "restart":
+                    stop_server(server_id)
+                result = _do_start(auto_restart=auto, server_id=server_id, config_name=name)
+    except Exception as e:
+        log.exception("Server action failed")
+        result = {"ok": False, "error": str(e)}
+    overview.note_action(server_id, result)
+    if not result.get("ok"):
+        result = {**result, "detail": overview.error_label(result.get("error"))}
     return jsonify(result)
 
 

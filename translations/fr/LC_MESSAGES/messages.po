@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.17.0\n"
 
 #: app/routes/admin.py:318
 msgid "Type d'email inconnu."
@@ -189,12 +189,8 @@ msgstr ""
 "toutes les configs)"
 
 #: app/routes/admin.py:593
-msgid ""
-"Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque "
-"configuration a son propre réglage"
-msgstr ""
-"Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque "
-"configuration a son propre réglage"
+msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -3736,7 +3732,6 @@ msgstr ""
 "automatiquement à l'envoi."
 
 #: app/templates/settings.html:779
-#, python-brace-format
 msgid "🏁 En ligne · {circuit}"
 msgstr "🏁 En ligne · {circuit}"
 
@@ -5372,1003 +5367,32 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Accrochages"
 
-#: app/templates/base.html:180
-msgid "Thème clair ou foncé"
-msgstr "Thème clair ou foncé"
+msgid "Derniers tours"
+msgstr "Derniers tours"
 
-msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
-msgstr "Panel redémarré : reconnectez-vous pour vérifier la version"
+msgid "Voir tous les tours →"
+msgstr "Voir tous les tours →"
 
-#, python-brace-format
-msgid ""
-"Première ligne du message — Connexion joueur. Variables : {pilot}, "
-"{name}, {num}, {car}, {steam_id}"
-msgstr ""
-"Première ligne du message — Connexion joueur. Variables : {pilot}, "
-"{name}, {num}, {car}, {steam_id}"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Chaque tour valide bouclé sur les serveurs, en direct"
 
-#, python-brace-format
-msgid ""
-"Première ligne du message — Déconnexion joueur. Variables : {pilot}, "
-"{name}, {duration}, {steam_id}"
-msgstr ""
-"Première ligne du message — Déconnexion joueur. Variables : {pilot}, "
-"{name}, {duration}, {steam_id}"
+msgid "Aucun tour enregistré pour le moment."
+msgstr "Aucun tour enregistré pour le moment."
 
-#, python-brace-format
-msgid ""
-"Première ligne du message — Changement de véhicule. Variables : {pilot}, "
-"{name}, {num}, {old_car}, {new_car}"
-msgstr ""
-"Première ligne du message — Changement de véhicule. Variables : {pilot}, "
-"{name}, {num}, {old_car}, {new_car}"
+msgid "Pourquoi ?"
+msgstr "Pourquoi ?"
 
-#, python-brace-format
-msgid ""
-"Première ligne du message — Action admin. Variables : {icon}, {action}, "
-"{target}, {admin}, {detail}"
-msgstr ""
-"Première ligne du message — Action admin. Variables : {icon}, {action}, "
-"{target}, {admin}, {detail}"
+msgid "Temps non officiels"
+msgstr "Temps non officiels"
 
-#, python-brace-format
-msgid ""
-"Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, "
-"{car}, {circuit}"
-msgstr ""
-"Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, "
-"{car}, {circuit}"
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
 
-#, python-brace-format
-msgid "Titre embed — Plantage. Variables : {config}"
-msgstr "Titre embed — Plantage. Variables : {config}"
+msgid "Valider ce temps"
+msgstr "Valider ce temps"
 
-msgid "Tableau de bord"
-msgstr "Tableau de bord"
-
-msgid "état, démarrer, arrêter, journaux"
-msgstr "état, démarrer, arrêter, journaux"
-
-msgid "circuit, météo, sessions, voitures"
-msgstr "circuit, météo, sessions, voitures"
-
-msgid "Roulement"
-msgstr "Roulement"
-
-msgid "enchaîner les configs de ce serveur"
-msgstr "enchaîner les configs de ce serveur"
-
-msgid "Réglages du serveur"
-msgstr "Réglages du serveur"
-
-msgid "nom, ports, mots de passe, Discord"
-msgstr "nom, ports, mots de passe, Discord"
-
-msgid "Courses et pilotes"
-msgstr "Courses et pilotes"
-
-msgid "soirées, inscriptions, lancement auto"
-msgstr "soirées, inscriptions, lancement auto"
-
-msgid "manches, points, classement"
-msgstr "manches, points, classement"
-
-msgid "comptes à valider, profils"
-msgstr "comptes à valider, profils"
-
-msgid "Accès et sanctions"
-msgstr "Accès et sanctions"
-
-msgid "bannis, liste blanche, lest"
-msgstr "bannis, liste blanche, lest"
-
-msgid "Contenu du jeu"
-msgstr "Contenu du jeu"
-
-msgid "catalogue, images"
-msgstr "catalogue, images"
-
-msgid "tracés, images"
-msgstr "tracés, images"
-
-msgid "ajouter un serveur, ports"
-msgstr "ajouter un serveur, ports"
-
-msgid "Réglages généraux"
-msgstr "Réglages généraux"
-
-msgid "nom, logo, langue, sécurité"
-msgstr "nom, logo, langue, sécurité"
-
-msgid "Discord, e-mails, bot en jeu"
-msgstr "Discord, e-mails, bot en jeu"
-
-msgid "Comptes admin"
-msgstr "Comptes admin"
-
-msgid "organisateurs et droits"
-msgstr "organisateurs et droits"
-
-msgid "Mise à jour"
-msgstr "Mise à jour"
-
-msgid "version, mise à jour signée"
-msgstr "version, mise à jour signée"
-
-msgid "exporter, restaurer"
-msgstr "exporter, restaurer"
-
-msgid "Santé et journal"
-msgstr "Santé et journal"
-
-msgid "état du serveur, journal d'audit"
-msgstr "état du serveur, journal d'audit"
-
-msgid "Mot de passe du serveur (pilotes, admin)"
-msgstr "Mot de passe du serveur (pilotes, admin)"
-
-msgid "Réglages du serveur › Mots de passe"
-msgstr "Réglages du serveur › Mots de passe"
-
-msgid "Ports TCP / UDP / HTTP"
-msgstr "Ports TCP / UDP / HTTP"
-
-msgid "Réglages du serveur › Réseau"
-msgstr "Réglages du serveur › Réseau"
-
-msgid "Nom affiché dans la liste des serveurs"
-msgstr "Nom affiché dans la liste des serveurs"
-
-msgid "Réglages du serveur › Identité"
-msgstr "Réglages du serveur › Identité"
-
-msgid "Webhooks Discord de ce serveur"
-msgstr "Webhooks Discord de ce serveur"
-
-msgid "Réglages du serveur › Discord"
-msgstr "Réglages du serveur › Discord"
-
-msgid "Installer ou mettre à jour le serveur de jeu"
-msgstr "Installer ou mettre à jour le serveur de jeu"
-
-msgid "Réglages du serveur › Serveur de jeu"
-msgstr "Réglages du serveur › Serveur de jeu"
-
-msgid "Circuit, météo, heure"
-msgstr "Circuit, météo, heure"
-
-msgid "Configurations › Événement"
-msgstr "Configurations › Événement"
-
-msgid "Durées des sessions (practice, qualif, course)"
-msgstr "Durées des sessions (practice, qualif, course)"
-
-msgid "Configurations › Sessions"
-msgstr "Configurations › Sessions"
-
-msgid "Voitures autorisées"
-msgstr "Voitures autorisées"
-
-msgid "Configurations › Véhicules"
-msgstr "Configurations › Véhicules"
-
-msgid "Roulement et changement par inactivité"
-msgstr "Roulement et changement par inactivité"
-
-msgid "Démarrer, arrêter, relance automatique"
-msgstr "Démarrer, arrêter, relance automatique"
-
-msgid "Journaux du serveur de jeu"
-msgstr "Journaux du serveur de jeu"
-
-msgid "Tableau de bord › Logs"
-msgstr "Tableau de bord › Logs"
-
-msgid "Créer une soirée course"
-msgstr "Créer une soirée course"
-
-msgid "Événements › Nouvel événement"
-msgstr "Événements › Nouvel événement"
-
-msgid "Lancer le serveur à l'heure de l'événement"
-msgstr "Lancer le serveur à l'heure de l'événement"
-
-msgid "Événements › Lancement automatique"
-msgstr "Événements › Lancement automatique"
-
-msgid "Championnat et barème de points"
-msgstr "Championnat et barème de points"
-
-msgid "Valider les inscriptions de pilotes"
-msgstr "Valider les inscriptions de pilotes"
-
-msgid "Bannir un joueur"
-msgstr "Bannir un joueur"
-
-msgid "Liste blanche (serveur privé)"
-msgstr "Liste blanche (serveur privé)"
-
-msgid "Lest et restricteur par pilote"
-msgstr "Lest et restricteur par pilote"
-
-msgid "Image d'une voiture"
-msgstr "Image d'une voiture"
-
-msgid "Image d'un circuit"
-msgstr "Image d'un circuit"
-
-msgid "Ajouter un mod de voiture"
-msgstr "Ajouter un mod de voiture"
-
-msgid "Mods (barre du haut)"
-msgstr "Mods (barre du haut)"
-
-msgid "Nom, logo et bannière du panel"
-msgstr "Nom, logo et bannière du panel"
-
-msgid "Réglages généraux › Identité"
-msgstr "Réglages généraux › Identité"
-
-msgid "Langue et fuseau horaire"
-msgstr "Langue et fuseau horaire"
-
-msgid "Réglages généraux › Langue"
-msgstr "Réglages généraux › Langue"
-
-msgid "Adresse publique du panel"
-msgstr "Adresse publique du panel"
-
-msgid "Sécurité de connexion"
-msgstr "Sécurité de connexion"
-
-msgid "Réglages généraux › Sécurité"
-msgstr "Réglages généraux › Sécurité"
-
-msgid "Webhooks Discord (principal, pilotes, course)"
-msgstr "Webhooks Discord (principal, pilotes, course)"
-
-msgid "Notifications › Discord"
-msgstr "Notifications › Discord"
-
-msgid "Textes des messages Discord"
-msgstr "Textes des messages Discord"
-
-msgid "Notifications › Messages Discord"
-msgstr "Notifications › Messages Discord"
-
-msgid "Mention d'un rôle Discord"
-msgstr "Mention d'un rôle Discord"
-
-msgid "Notifications › Mentions"
-msgstr "Notifications › Mentions"
-
-msgid "E-mails (SMTP)"
-msgstr "E-mails (SMTP)"
-
-msgid "Notifications › E-mails"
-msgstr "Notifications › E-mails"
-
-msgid "Messages du bot en jeu"
-msgstr "Messages du bot en jeu"
-
-msgid "Notifications › Bot en jeu"
-msgstr "Notifications › Bot en jeu"
-
-msgid "Comptes organisateurs"
-msgstr "Comptes organisateurs"
-
-msgid "Mettre à jour le panel"
-msgstr "Mettre à jour le panel"
-
-msgid "Sauvegarder ou restaurer"
-msgstr "Sauvegarder ou restaurer"
-
-msgid "Journal d'audit (qui a fait quoi)"
-msgstr "Journal d'audit (qui a fait quoi)"
-
-msgid "Santé et journal › Journal d'audit"
-msgstr "Santé et journal › Journal d'audit"
-
-msgid "Ressources du serveur (CPU, mémoire, disque)"
-msgstr "Ressources du serveur (CPU, mémoire, disque)"
-
-msgid "Mon mot de passe, double authentification"
-msgstr "Mon mot de passe, double authentification"
-
-msgid "tous les serveurs"
-msgstr "tous les serveurs"
-
-msgid "tout le panel"
-msgstr "tout le panel"
-
-msgid "Où régler… ?"
-msgstr "Où régler… ?"
-
-msgid "changer"
-msgstr "changer"
-
-#, python-format
-msgid "Aucun réglage pour « %(q)s »."
-msgstr "Aucun réglage pour « %(q)s »."
-
-msgid "Chercher dans la documentation"
-msgstr "Chercher dans la documentation"
-
-msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
-msgstr "Où régler… ? (webhook, mot de passe, port, logo…)"
-
-msgid "Mots de passe"
-msgstr "Mots de passe"
-
-msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
-msgstr "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
-
-msgid ""
-"Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-"
-"dessous pour enchaîner plusieurs circuits."
-msgstr ""
-"Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-"
-"dessous pour enchaîner plusieurs circuits."
-
-msgid "Ce serveur seulement"
-msgstr "Ce serveur seulement"
-
-msgid "Tous les serveurs"
-msgstr "Tous les serveurs"
-
-msgid "numéro partagé, commande impossible"
-msgstr "numéro partagé, commande impossible"
-
-msgid ""
-"Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les "
-"voitures de route). Le jeu ne vise une voiture que par son numéro : ces "
-"pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, "
-"passez par Accès et sanctions."
-msgstr ""
-"Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les "
-"voitures de route). Le jeu ne vise une voiture que par son numéro : ces "
-"pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, "
-"passez par Accès et sanctions."
-
-msgid ""
-"Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni "
-"l'endroit d'un contact : ils figurent dans les résultats en fin de "
-"session."
-msgstr ""
-"Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni "
-"l'endroit d'un contact : ils figurent dans les résultats en fin de "
-"session."
-
-msgid "Par pilote"
-msgstr "Par pilote"
-
-msgid "Tous les contacts"
-msgstr "Tous les contacts"
-
-msgid "Fil des contacts"
-msgstr "Fil des contacts"
-
-msgid "T"
-msgstr "T"
-
-msgid "à surveiller"
-msgstr "à surveiller"
-
-msgid "Aucun contact pour l’instant."
-msgstr "Aucun contact pour l’instant."
-
-msgid "Contacts sur Discord"
-msgstr "Contacts sur Discord"
-
-msgid ""
-"Envoie sur le webhook course les contacts avec dégâts, regroupés une fois"
-" par minute. Demande « Contacts en direct » (true/false, désactivé par "
-"défaut)."
-msgstr ""
-"Envoie sur le webhook course les contacts avec dégâts, regroupés une fois"
-" par minute. Demande « Contacts en direct » (true/false, désactivé par "
-"défaut)."
-
-msgid ""
-"Contacts avec dégâts sur Discord (salon course, regroupés par minute) : "
-"interrupteur dans Paramètres → Notifications, désactivé par défaut."
-msgstr ""
-"Contacts avec dégâts sur Discord (salon course, regroupés par minute) : "
-"interrupteur dans Paramètres → Notifications, désactivé par défaut."
-
-msgid ""
-"Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux "
-"absents de sa liste de voitures. Pris en compte au prochain démarrage du "
-"serveur."
-msgstr ""
-
-msgid "Aucun"
-msgstr ""
-
-msgid "Serveur invalide"
-msgstr ""
-
-#, python-format
-msgid "Serveurs qui chargent %(name)s"
-msgstr ""
-
-msgid ""
-"Serveurs enregistrés : pris en compte au prochain démarrage de chaque "
-"serveur"
-msgstr ""
-
-#, python-brace-format
-msgid "Mettre à {pits}"
-msgstr "Mettre à {pits}"
-
-#: app/routes/admin.py:593
-msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-msgstr "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-
-#: app/templates/rp/player.html
-msgid "Jeu de rôle"
-msgstr "Jeu de rôle"
-
-#: app/templates/rp/player.html
-msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
-msgstr "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie "
-"Steam, puis reviens ici."
-msgstr ""
-"Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie "
-"Steam, puis reviens ici."
-
-#: app/templates/rp/player.html
-msgid "Règles du jeu de rôle"
-msgstr "Règles du jeu de rôle"
-
-#: app/templates/rp/player.html
-msgid ""
-"Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, "
-"vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 "
-"secondes."
-msgstr ""
-"Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, "
-"vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 "
-"secondes."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le propriétaire de ce serveur est responsable de ces données. Les "
-"positions ne sont pas conservées ; seules les amendes gardent le lieu de "
-"l'infraction."
-msgstr ""
-"Le propriétaire de ce serveur est responsable de ces données. Les "
-"positions ne sont pas conservées ; seules les amendes gardent le lieu de "
-"l'infraction."
-
-#: app/templates/rp/player.html
-msgid ""
-"Radars, carburant, réparations et voitures non achetées sont facturés "
-"selon les barèmes du serveur. Le staff peut annuler une amende."
-msgstr ""
-"Radars, carburant, réparations et voitures non achetées sont facturés "
-"selon les barèmes du serveur. Le staff peut annuler une amende."
-
-#: app/templates/rp/player.html
-msgid ""
-"Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout "
-"moment, depuis cette page."
-msgstr ""
-"Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout "
-"moment, depuis cette page."
-
-#: app/templates/rp/player.html
-msgid "J'accepte ces règles"
-msgstr "J'accepte ces règles"
-
-#: app/templates/rp/player.html
-msgid "Langue des messages en jeu"
-msgstr "Langue des messages en jeu"
-
-#: app/templates/rp/player.html
-msgid "Commencer"
-msgstr "Commencer"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Solde"
-msgstr "Solde"
-
-#: app/templates/rp/player.html
-msgid "Permis"
-msgstr "Permis"
-
-#: app/templates/rp/player.html
-msgid "points"
-msgstr "points"
-
-#: app/templates/rp/player.html
-msgid "Amendes à payer"
-msgstr "Amendes à payer"
-
-#: app/templates/rp/player.html
-msgid "Missions"
-msgstr "Missions"
-
-#: app/templates/rp/player.html
-msgid "Disponible"
-msgstr "Disponible"
-
-#: app/templates/rp/player.html
-msgid "Les missions arrivent dans ZCoach."
-msgstr "Les missions arrivent dans ZCoach."
-
-#: app/templates/rp/player.html
-msgid "Relevé"
-msgstr "Relevé"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Amendes"
-msgstr "Amendes"
-
-#: app/templates/rp/player.html
-msgid "Garage et concession"
-msgstr "Garage et concession"
-
-#: app/templates/rp/player.html
-msgid "Lier ZCoach"
-msgstr "Lier ZCoach"
-
-#: app/templates/rp/player.html
-msgid ""
-"Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 "
-"minutes, une seule fois)."
-msgstr ""
-"Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 "
-"minutes, une seule fois)."
-
-#: app/templates/rp/player.html
-msgid "Afficher un code"
-msgstr "Afficher un code"
-
-#: app/templates/rp/player.html
-msgid "Discord, virements et données"
-msgstr "Discord, virements et données"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Discord"
-msgstr "Discord"
-
-#: app/templates/rp/player.html
-msgid "Lier Discord"
-msgstr "Lier Discord"
-
-#: app/templates/rp/player.html
-msgid "Envoyer à (nom RP)"
-msgstr "Envoyer à (nom RP)"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Montant"
-msgstr "Montant"
-
-#: app/templates/rp/player.html
-msgid "Virement"
-msgstr "Virement"
-
-#: app/templates/rp/player.html
-msgid "Mes données"
-msgstr "Mes données"
-
-#: app/templates/rp/player.html
-msgid "Supprimer mon compte RP : tape SUPPRIMER"
-msgstr "Supprimer mon compte RP : tape SUPPRIMER"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Rien pour le moment."
-msgstr "Rien pour le moment."
-
-#: app/templates/rp/player.html
-msgid "Payer"
-msgstr "Payer"
-
-#: app/templates/rp/player.html
-msgid "payée"
-msgstr "payée"
-
-#: app/templates/rp/player.html
-msgid "annulée"
-msgstr "annulée"
-
-#: app/templates/rp/player.html
-msgid "Acheter"
-msgstr "Acheter"
-
-#: app/templates/rp/player.html
-msgid "à toi"
-msgstr "à toi"
-
-#: app/templates/rp/player.html
-msgid "vu"
-msgstr "vu"
-
-#: app/templates/rp/player.html
-msgid "jamais vu"
-msgstr "jamais vu"
-
-#: app/templates/rp/player.html
-msgid "Fait."
-msgstr "Fait."
-
-#: app/templates/rp/player.html
-msgid "Coche la case pour accepter les règles."
-msgstr "Coche la case pour accepter les règles."
-
-#: app/templates/rp/player.html
-msgid "Solde insuffisant."
-msgstr "Solde insuffisant."
-
-#: app/templates/rp/player.html
-msgid "Tu l'as déjà."
-msgstr "Tu l'as déjà."
-
-#: app/templates/rp/player.html
-msgid "Joueur inconnu."
-msgstr "Joueur inconnu."
-
-#: app/templates/rp/player.html
-msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
-msgstr "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
-
-#: app/templates/rp/player.html
-msgid "Montant invalide."
-msgstr "Montant invalide."
-
-#: app/templates/rp/player.html
-msgid "Pas à toi-même."
-msgstr "Pas à toi-même."
-
-#: app/templates/rp/player.html
-msgid "Introuvable."
-msgstr "Introuvable."
-
-#: app/templates/rp/player.html
-msgid "Tape SUPPRIMER pour confirmer."
-msgstr "Tape SUPPRIMER pour confirmer."
-
-#: app/templates/rp/player.html
-msgid "Compte gelé par le staff."
-msgstr "Compte gelé par le staff."
-
-#: app/templates/rp/player.html
-msgid "Trop de demandes, attends un peu."
-msgstr "Trop de demandes, attends un peu."
-
-#: app/templates/rp/player.html
-msgid "Panneau injoignable, réessaie."
-msgstr "Panneau injoignable, réessaie."
-
-#: app/templates/rp/player.html
-msgid "Plein"
-msgstr "Plein"
-
-#: app/templates/rp/player.html
-msgid "Réparation"
-msgstr "Réparation"
-
-#: app/templates/rp/player.html
-msgid "Dépannage"
-msgstr "Dépannage"
-
-#: app/templates/rp/player.html
-msgid "Amende payée"
-msgstr "Amende payée"
-
-#: app/templates/rp/player.html
-msgid "Mission"
-msgstr "Mission"
-
-#: app/templates/rp/player.html
-msgid "Achat"
-msgstr "Achat"
-
-#: app/templates/rp/player.html
-msgid "Staff"
-msgstr "Staff"
-
-#: app/templates/rp/player.html
-msgid "Remboursement"
-msgstr "Remboursement"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Radar"
-msgstr "Radar"
-
-#: app/templates/rp/player.html
-msgid "Voiture non achetée"
-msgstr "Voiture non achetée"
-
-#: app/templates/rp/player.html
-msgid "Police"
-msgstr "Police"
-
-#: app/services/admin_nav.py app/templates/rp/staff.html
-msgid "Jeu de rôle (RP)"
-msgstr "Jeu de rôle (RP)"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Argent, missions, radars et carte en direct des joueurs RP. Les joueurs "
-"envoient leur position par ZCoach (mode RP gratuit)."
-msgstr ""
-"Argent, missions, radars et carte en direct des joueurs RP. Les joueurs "
-"envoient leur position par ZCoach (mode RP gratuit)."
-
-#: app/templates/rp/staff.html
-msgid "Module désactivé"
-msgstr "Module désactivé"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis "
-"redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID)"
-" sert à vérifier que les joueurs sont vraiment sur le serveur."
-msgstr ""
-"Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis "
-"redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID)"
-" sert à vérifier que les joueurs sont vraiment sur le serveur."
-
-#: app/templates/rp/staff.html
-msgid "Sections RP"
-msgstr "Sections RP"
-
-#: app/templates/rp/staff.html
-msgid "Carte"
-msgstr "Carte"
-
-#: app/templates/rp/staff.html
-msgid "Journal"
-msgstr "Journal"
-
-#: app/templates/rp/staff.html
-msgid "Zones"
-msgstr "Zones"
-
-#: app/templates/rp/staff.html
-msgid "Concession"
-msgstr "Concession"
-
-#: app/templates/rp/staff.html
-msgid "Barèmes"
-msgstr "Barèmes"
-
-#: app/templates/rp/staff.html
-msgid "Carte en direct"
-msgstr "Carte en direct"
-
-#: app/templates/rp/staff.html
-msgid "Présence vérifiée par les journaux"
-msgstr "Présence vérifiée par les journaux"
-
-#: app/templates/rp/staff.html
-msgid "Ajuster (montant + motif)"
-msgstr "Ajuster (montant + motif)"
-
-#: app/templates/rp/staff.html
-msgid "Quand"
-msgstr "Quand"
-
-#: app/templates/rp/staff.html
-msgid "Motif"
-msgstr "Motif"
-
-#: app/templates/rp/staff.html
-msgid "Transactions"
-msgstr "Transactions"
-
-#: app/templates/rp/staff.html
-msgid "Par"
-msgstr "Par"
-
-#: app/templates/rp/staff.html
-msgid "Nouvelle zone"
-msgstr "Nouvelle zone"
-
-#: app/templates/rp/staff.html
-msgid "Station-service"
-msgstr "Station-service"
-
-#: app/templates/rp/staff.html
-msgid "Garage"
-msgstr "Garage"
-
-#: app/templates/rp/staff.html
-msgid "Départ de mission"
-msgstr "Départ de mission"
-
-#: app/templates/rp/staff.html
-msgid "Arrivée de mission"
-msgstr "Arrivée de mission"
-
-#: app/templates/rp/staff.html
-msgid "Lieu"
-msgstr "Lieu"
-
-#: app/templates/rp/staff.html
-msgid "Rayon (m)"
-msgstr "Rayon (m)"
-
-#: app/templates/rp/staff.html
-msgid "Limite (radar, km/h)"
-msgstr "Limite (radar, km/h)"
-
-#: app/templates/rp/staff.html
-msgid "Prix au litre (station)"
-msgstr "Prix au litre (station)"
-
-#: app/templates/rp/staff.html
-msgid "Position d'un joueur en ligne"
-msgstr "Position d'un joueur en ligne"
-
-#: app/templates/rp/staff.html
-msgid "Créer la zone"
-msgstr "Créer la zone"
-
-#: app/templates/rp/staff.html
-msgid "Rayon"
-msgstr "Rayon"
-
-#: app/templates/rp/staff.html
-msgid "Importer un pack de zones (JSON)"
-msgstr "Importer un pack de zones (JSON)"
-
-#: app/templates/rp/staff.html
-msgid "Ajouter ou modifier une voiture"
-msgstr "Ajouter ou modifier une voiture"
-
-#: app/templates/rp/staff.html
-msgid ""
-"La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne "
-"voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le "
-"contrôle « voiture non achetée » est coupé."
-msgstr ""
-"La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne "
-"voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le "
-"contrôle « voiture non achetée » est coupé."
-
-#: app/templates/rp/staff.html
-msgid "Clé"
-msgstr "Clé"
-
-#: app/templates/rp/staff.html
-msgid "Prix"
-msgstr "Prix"
-
-#: app/templates/rp/staff.html
-msgid "Classe"
-msgstr "Classe"
-
-#: app/templates/rp/staff.html
-msgid "En vente"
-msgstr "En vente"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Radars : une ligne par tranche, « dépassement max ; amende ; points » "
-"(dépassement au-delà de la tolérance du radar)."
-msgstr ""
-"Radars : une ligne par tranche, « dépassement max ; amende ; points » "
-"(dépassement au-delà de la tolérance du radar)."
-
-#: app/templates/rp/staff.html
-msgid "Bot Discord"
-msgstr "Bot Discord"
-
-#: app/templates/rp/staff.html
-msgid "présente"
-msgstr "présente"
-
-#: app/templates/rp/staff.html
-msgid "absente"
-msgstr "absente"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Dans le portail développeur Discord, coller dans « Interactions Endpoint "
-"URL » :"
-msgstr ""
-"Dans le portail développeur Discord, coller dans « Interactions Endpoint "
-"URL » :"
-
-#: app/templates/rp/staff.html
-msgid "Déclarer les commandes /rp"
-msgstr "Déclarer les commandes /rp"
-
-#: app/templates/rp/staff.html
-msgid "Enregistré."
-msgstr "Enregistré."
-
-#: app/templates/rp/staff.html
-msgid "Geler"
-msgstr "Geler"
-
-#: app/templates/rp/staff.html
-msgid "Dégeler"
-msgstr "Dégeler"
-
-#: app/templates/rp/staff.html
-msgid "non : bot en jeu absent"
-msgstr "non : bot en jeu absent"
-
-#: app/templates/rp/staff.html
-msgid "Refusé :"
-msgstr "Refusé :"
-
-#: app/templates/rp/staff.html
-msgid "Panneau injoignable."
-msgstr "Panneau injoignable."
-
-#: app/templates/rp/staff.html
-msgid "Prix du litre"
-msgstr "Prix du litre"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : forfait"
-msgstr "Réparation : forfait"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : par dégât"
-msgstr "Réparation : par dégât"
-
-#: app/templates/rp/staff.html
-msgid "Dépannage hors garage"
-msgstr "Dépannage hors garage"
-
-msgid "Dépannage : forfait"
-msgstr "Dépannage : forfait"
-
-msgid "Radar : prix par km/h de dépassement"
-msgstr "Radar : prix par km/h de dépassement"
-
-msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
-msgstr "Saut sans dégâts facturé (1 = oui, 0 = non)"
-
-#: app/templates/rp/staff.html
-msgid "Voiture non achetée : avertissement après (s)"
-msgstr "Voiture non achetée : avertissement après (s)"
-
-#: app/templates/rp/staff.html
-msgid "… amende après (s)"
-msgstr "… amende après (s)"
-
-#: app/templates/rp/staff.html
-msgid "… montant"
-msgstr "… montant"
-
-#: app/templates/rp/staff.html
-msgid "… puis toutes les (s)"
-msgstr "… puis toutes les (s)"
-
-#: app/templates/rp/staff.html
-msgid "Gains max par heure"
-msgstr "Gains max par heure"
-
-#: app/templates/rp/staff.html
-msgid "Points du permis neuf"
-msgstr "Points du permis neuf"
-
-#: app/services/admin_nav.py
-msgid "argent, missions, radars, carte en direct"
-msgstr "argent, missions, radars, carte en direct"
-
-#: app/templates/rp/staff.html
-msgid "à payer"
-msgstr "à payer"
-
-#: app/templates/rp/staff.html
-msgid "Péage"
-msgstr "Péage"
-
-#: app/templates/rp/staff.html
-msgid "Prix (station : au litre, péage : par passage)"
-msgstr "Prix (station : au litre, péage : par passage)"
+msgid "Non officiel"
+msgstr "Non officiel"
 
 #~ msgid "Administration serveur"
 #~ msgstr "Administration serveur"
@@ -7334,6 +6358,1044 @@ msgstr "Prix (station : au litre, péage : par passage)"
 #~ msgid "Fin de session"
 #~ msgstr "Fin de session"
 
+
+#: app/templates/base.html:180
+msgid "Thème clair ou foncé"
+msgstr "Thème clair ou foncé"
+
+msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
+msgstr "Panel redémarré : reconnectez-vous pour vérifier la version"
+
+msgid "Première ligne du message — Connexion joueur. Variables : {pilot}, {name}, {num}, {car}, {steam_id}"
+msgstr "Première ligne du message — Connexion joueur. Variables : {pilot}, {name}, {num}, {car}, {steam_id}"
+
+msgid "Première ligne du message — Déconnexion joueur. Variables : {pilot}, {name}, {duration}, {steam_id}"
+msgstr "Première ligne du message — Déconnexion joueur. Variables : {pilot}, {name}, {duration}, {steam_id}"
+
+msgid "Première ligne du message — Changement de véhicule. Variables : {pilot}, {name}, {num}, {old_car}, {new_car}"
+msgstr "Première ligne du message — Changement de véhicule. Variables : {pilot}, {name}, {num}, {old_car}, {new_car}"
+
+msgid "Première ligne du message — Action admin. Variables : {icon}, {action}, {target}, {admin}, {detail}"
+msgstr "Première ligne du message — Action admin. Variables : {icon}, {action}, {target}, {admin}, {detail}"
+
+msgid "Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, {car}, {circuit}"
+msgstr "Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, {car}, {circuit}"
+
+msgid "Titre embed — Plantage. Variables : {config}"
+msgstr "Titre embed — Plantage. Variables : {config}"
+
+msgid "Tableau de bord"
+msgstr "Tableau de bord"
+
+msgid "état, démarrer, arrêter, journaux"
+msgstr "état, démarrer, arrêter, journaux"
+
+msgid "circuit, météo, sessions, voitures"
+msgstr "circuit, météo, sessions, voitures"
+
+msgid "Roulement"
+msgstr "Roulement"
+
+msgid "enchaîner les configs de ce serveur"
+msgstr "enchaîner les configs de ce serveur"
+
+msgid "Réglages du serveur"
+msgstr "Réglages du serveur"
+
+msgid "nom, ports, mots de passe, Discord"
+msgstr "nom, ports, mots de passe, Discord"
+
+msgid "Courses et pilotes"
+msgstr "Courses et pilotes"
+
+msgid "soirées, inscriptions, lancement auto"
+msgstr "soirées, inscriptions, lancement auto"
+
+msgid "manches, points, classement"
+msgstr "manches, points, classement"
+
+msgid "comptes à valider, profils"
+msgstr "comptes à valider, profils"
+
+msgid "Accès et sanctions"
+msgstr "Accès et sanctions"
+
+msgid "bannis, liste blanche, lest"
+msgstr "bannis, liste blanche, lest"
+
+msgid "Contenu du jeu"
+msgstr "Contenu du jeu"
+
+msgid "catalogue, images"
+msgstr "catalogue, images"
+
+msgid "tracés, images"
+msgstr "tracés, images"
+
+msgid "ajouter un serveur, ports"
+msgstr "ajouter un serveur, ports"
+
+msgid "Réglages généraux"
+msgstr "Réglages généraux"
+
+msgid "nom, logo, langue, sécurité"
+msgstr "nom, logo, langue, sécurité"
+
+msgid "Discord, e-mails, bot en jeu"
+msgstr "Discord, e-mails, bot en jeu"
+
+msgid "Comptes admin"
+msgstr "Comptes admin"
+
+msgid "organisateurs et droits"
+msgstr "organisateurs et droits"
+
+msgid "Mise à jour"
+msgstr "Mise à jour"
+
+msgid "version, mise à jour signée"
+msgstr "version, mise à jour signée"
+
+msgid "exporter, restaurer"
+msgstr "exporter, restaurer"
+
+msgid "Santé et journal"
+msgstr "Santé et journal"
+
+msgid "état du serveur, journal d'audit"
+msgstr "état du serveur, journal d'audit"
+
+msgid "Mot de passe du serveur (pilotes, admin)"
+msgstr "Mot de passe du serveur (pilotes, admin)"
+
+msgid "Réglages du serveur › Mots de passe"
+msgstr "Réglages du serveur › Mots de passe"
+
+msgid "Ports TCP / UDP / HTTP"
+msgstr "Ports TCP / UDP / HTTP"
+
+msgid "Réglages du serveur › Réseau"
+msgstr "Réglages du serveur › Réseau"
+
+msgid "Nom affiché dans la liste des serveurs"
+msgstr "Nom affiché dans la liste des serveurs"
+
+msgid "Réglages du serveur › Identité"
+msgstr "Réglages du serveur › Identité"
+
+msgid "Webhooks Discord de ce serveur"
+msgstr "Webhooks Discord de ce serveur"
+
+msgid "Réglages du serveur › Discord"
+msgstr "Réglages du serveur › Discord"
+
+msgid "Installer ou mettre à jour le serveur de jeu"
+msgstr "Installer ou mettre à jour le serveur de jeu"
+
+msgid "Réglages du serveur › Serveur de jeu"
+msgstr "Réglages du serveur › Serveur de jeu"
+
+msgid "Circuit, météo, heure"
+msgstr "Circuit, météo, heure"
+
+msgid "Configurations › Événement"
+msgstr "Configurations › Événement"
+
+msgid "Durées des sessions (practice, qualif, course)"
+msgstr "Durées des sessions (practice, qualif, course)"
+
+msgid "Configurations › Sessions"
+msgstr "Configurations › Sessions"
+
+msgid "Voitures autorisées"
+msgstr "Voitures autorisées"
+
+msgid "Configurations › Véhicules"
+msgstr "Configurations › Véhicules"
+
+msgid "Roulement et changement par inactivité"
+msgstr "Roulement et changement par inactivité"
+
+msgid "Démarrer, arrêter, relance automatique"
+msgstr "Démarrer, arrêter, relance automatique"
+
+msgid "Journaux du serveur de jeu"
+msgstr "Journaux du serveur de jeu"
+
+msgid "Tableau de bord › Logs"
+msgstr "Tableau de bord › Logs"
+
+msgid "Créer une soirée course"
+msgstr "Créer une soirée course"
+
+msgid "Événements › Nouvel événement"
+msgstr "Événements › Nouvel événement"
+
+msgid "Lancer le serveur à l'heure de l'événement"
+msgstr "Lancer le serveur à l'heure de l'événement"
+
+msgid "Événements › Lancement automatique"
+msgstr "Événements › Lancement automatique"
+
+msgid "Championnat et barème de points"
+msgstr "Championnat et barème de points"
+
+msgid "Valider les inscriptions de pilotes"
+msgstr "Valider les inscriptions de pilotes"
+
+msgid "Bannir un joueur"
+msgstr "Bannir un joueur"
+
+msgid "Liste blanche (serveur privé)"
+msgstr "Liste blanche (serveur privé)"
+
+msgid "Lest et restricteur par pilote"
+msgstr "Lest et restricteur par pilote"
+
+msgid "Image d'une voiture"
+msgstr "Image d'une voiture"
+
+msgid "Image d'un circuit"
+msgstr "Image d'un circuit"
+
+msgid "Ajouter un mod de voiture"
+msgstr "Ajouter un mod de voiture"
+
+msgid "Mods (barre du haut)"
+msgstr "Mods (barre du haut)"
+
+msgid "Nom, logo et bannière du panel"
+msgstr "Nom, logo et bannière du panel"
+
+msgid "Réglages généraux › Identité"
+msgstr "Réglages généraux › Identité"
+
+msgid "Langue et fuseau horaire"
+msgstr "Langue et fuseau horaire"
+
+msgid "Réglages généraux › Langue"
+msgstr "Réglages généraux › Langue"
+
+msgid "Adresse publique du panel"
+msgstr "Adresse publique du panel"
+
+msgid "Sécurité de connexion"
+msgstr "Sécurité de connexion"
+
+msgid "Réglages généraux › Sécurité"
+msgstr "Réglages généraux › Sécurité"
+
+msgid "Webhooks Discord (principal, pilotes, course)"
+msgstr "Webhooks Discord (principal, pilotes, course)"
+
+msgid "Notifications › Discord"
+msgstr "Notifications › Discord"
+
+msgid "Textes des messages Discord"
+msgstr "Textes des messages Discord"
+
+msgid "Notifications › Messages Discord"
+msgstr "Notifications › Messages Discord"
+
+msgid "Mention d'un rôle Discord"
+msgstr "Mention d'un rôle Discord"
+
+msgid "Notifications › Mentions"
+msgstr "Notifications › Mentions"
+
+msgid "E-mails (SMTP)"
+msgstr "E-mails (SMTP)"
+
+msgid "Notifications › E-mails"
+msgstr "Notifications › E-mails"
+
+msgid "Messages du bot en jeu"
+msgstr "Messages du bot en jeu"
+
+msgid "Notifications › Bot en jeu"
+msgstr "Notifications › Bot en jeu"
+
+msgid "Comptes organisateurs"
+msgstr "Comptes organisateurs"
+
+msgid "Mettre à jour le panel"
+msgstr "Mettre à jour le panel"
+
+msgid "Sauvegarder ou restaurer"
+msgstr "Sauvegarder ou restaurer"
+
+msgid "Journal d'audit (qui a fait quoi)"
+msgstr "Journal d'audit (qui a fait quoi)"
+
+msgid "Santé et journal › Journal d'audit"
+msgstr "Santé et journal › Journal d'audit"
+
+msgid "Ressources du serveur (CPU, mémoire, disque)"
+msgstr "Ressources du serveur (CPU, mémoire, disque)"
+
+msgid "Mon mot de passe, double authentification"
+msgstr "Mon mot de passe, double authentification"
+
+msgid "tous les serveurs"
+msgstr "tous les serveurs"
+
+msgid "tout le panel"
+msgstr "tout le panel"
+
+msgid "Où régler… ?"
+msgstr "Où régler… ?"
+
+msgid "changer"
+msgstr "changer"
+
+#, python-format
+msgid "Aucun réglage pour « %(q)s »."
+msgstr "Aucun réglage pour « %(q)s »."
+
+msgid "Chercher dans la documentation"
+msgstr "Chercher dans la documentation"
+
+msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
+msgstr "Où régler… ? (webhook, mot de passe, port, logo…)"
+
+msgid "Mots de passe"
+msgstr "Mots de passe"
+
+msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
+msgstr "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
+
+msgid "Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-dessous pour enchaîner plusieurs circuits."
+msgstr "Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-dessous pour enchaîner plusieurs circuits."
+
+msgid "Ce serveur seulement"
+msgstr "Ce serveur seulement"
+
+msgid "Tous les serveurs"
+msgstr "Tous les serveurs"
+
+msgid "numéro partagé, commande impossible"
+msgstr "numéro partagé, commande impossible"
+
+msgid "Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les voitures de route). Le jeu ne vise une voiture que par son numéro : ces pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, passez par Accès et sanctions."
+msgstr "Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les voitures de route). Le jeu ne vise une voiture que par son numéro : ces pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, passez par Accès et sanctions."
+
+msgid "Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni l'endroit d'un contact : ils figurent dans les résultats en fin de session."
+msgstr "Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni l'endroit d'un contact : ils figurent dans les résultats en fin de session."
+
+msgid "Par pilote"
+msgstr "Par pilote"
+
+msgid "Tous les contacts"
+msgstr "Tous les contacts"
+
+msgid "Fil des contacts"
+msgstr "Fil des contacts"
+
+msgid "T"
+msgstr "T"
+
+msgid "à surveiller"
+msgstr "à surveiller"
+
+msgid "Aucun contact pour l’instant."
+msgstr "Aucun contact pour l’instant."
+
+msgid "Contacts sur Discord"
+msgstr "Contacts sur Discord"
+
+msgid "Envoie sur le webhook course les contacts avec dégâts, regroupés une fois par minute. Demande « Contacts en direct » (true/false, désactivé par défaut)."
+msgstr "Envoie sur le webhook course les contacts avec dégâts, regroupés une fois par minute. Demande « Contacts en direct » (true/false, désactivé par défaut)."
+
+msgid "Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+msgstr "Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+
+msgid "Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux absents de sa liste de voitures. Pris en compte au prochain démarrage du serveur."
+msgstr ""
+
+msgid "Aucun"
+msgstr ""
+
+msgid "Serveur invalide"
+msgstr ""
+
+msgid "Serveurs qui chargent %(name)s"
+msgstr ""
+
+msgid "Serveurs enregistrés : pris en compte au prochain démarrage de chaque serveur"
+msgstr ""
+
+msgid "Mettre à {pits}"
+msgstr "Mettre à {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "joueurs et état de tous les serveurs"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "État de tous les serveurs, joueurs connectés"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+
+msgid "Joueurs connectés :"
+msgstr "Joueurs connectés :"
+
+msgid "Joueurs connectés"
+msgstr "Joueurs connectés"
+
+msgid "Serveurs occupés :"
+msgstr "Serveurs occupés :"
+
+msgid "Serveurs en marche"
+msgstr "Serveurs en marche"
+
+msgid "À vérifier :"
+msgstr "À vérifier :"
+
+msgid "Aucun problème"
+msgstr "Aucun problème"
+
+msgid "À surveiller"
+msgstr "À surveiller"
+
+msgid "Machine"
+msgstr "Machine"
+
+msgid "Mémoire libre :"
+msgstr "Mémoire libre :"
+
+msgid "Disque libre :"
+msgstr "Disque libre :"
+
+msgid "Pic 24 h :"
+msgstr "Pic 24 h :"
+
+msgid "Ensuite :"
+msgstr "Ensuite :"
+
+msgid "Au démarrage :"
+msgstr "Au démarrage :"
+
+msgid "Liste du jeu"
+msgstr "Liste du jeu"
+
+msgid "visible"
+msgstr "visible"
+
+msgid "absent"
+msgstr "absent"
+
+msgid "Bot du panel"
+msgstr "Bot du panel"
+
+msgid "connecté"
+msgstr "connecté"
+
+msgid "déconnecté"
+msgstr "déconnecté"
+
+msgid "Relance auto"
+msgstr "Relance auto"
+
+msgid "Plantages 24 h"
+msgstr "Plantages 24 h"
+
+msgid "Ouvrir"
+msgstr "Ouvrir"
+
+msgid "Dernières erreurs du journal"
+msgstr "Dernières erreurs du journal"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Dernières lignes utiles du journal"
+
+msgid "Le serveur tourne déjà."
+msgstr "Le serveur tourne déjà."
+
+msgid "Conteneur introuvable."
+msgstr "Conteneur introuvable."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configuration introuvable ou illisible."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "Le serveur de jeu n'a pas pu être lancé."
+
+msgid "Le serveur ne tournait pas."
+msgstr "Le serveur ne tournait pas."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker ne répond pas : état du serveur inconnu."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Plante en boucle : %(n)s plantages en 10 minutes."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+
+msgid "Le jeu charge."
+msgstr "Le jeu charge."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "En marche, mais le jeu ne répond pas."
+
+msgid "Relance automatique en cours."
+msgstr "Relance automatique en cours."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Arrêté par manque de mémoire."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "S'est arrêté tout seul (code %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "S'est arrêté tout seul."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Démarrage refusé : %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Joueurs, heure par heure sur 24 h"
+
+msgid "Dernière heure"
+msgstr "Dernière heure"
+
+msgid "Disque"
+msgstr "Disque"
+
+msgid "pic"
+msgstr "pic"
+
+msgid "dispo"
+msgstr "dispo"
+
+msgid "Visible dans le jeu"
+msgstr "Visible dans le jeu"
+
+msgid "Sans relance auto"
+msgstr "Sans relance auto"
+
+#: app/routes/admin.py:593
+msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
+msgstr "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
+
+#: app/templates/rp/player.html
+msgid "Jeu de rôle"
+msgstr "Jeu de rôle"
+
+#: app/templates/rp/player.html
+msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
+msgstr "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
+
+#: app/templates/rp/player.html
+msgid "Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici."
+msgstr "Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici."
+
+#: app/templates/rp/player.html
+msgid "Règles du jeu de rôle"
+msgstr "Règles du jeu de rôle"
+
+#: app/templates/rp/player.html
+msgid "Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes."
+msgstr "Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes."
+
+#: app/templates/rp/player.html
+msgid "Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l'infraction."
+msgstr "Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l'infraction."
+
+#: app/templates/rp/player.html
+msgid "Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende."
+msgstr "Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende."
+
+#: app/templates/rp/player.html
+msgid "Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page."
+msgstr "Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page."
+
+#: app/templates/rp/player.html
+msgid "J'accepte ces règles"
+msgstr "J'accepte ces règles"
+
+#: app/templates/rp/player.html
+msgid "Langue des messages en jeu"
+msgstr "Langue des messages en jeu"
+
+#: app/templates/rp/player.html
+msgid "Commencer"
+msgstr "Commencer"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Solde"
+msgstr "Solde"
+
+#: app/templates/rp/player.html
+msgid "Permis"
+msgstr "Permis"
+
+#: app/templates/rp/player.html
+msgid "points"
+msgstr "points"
+
+#: app/templates/rp/player.html
+msgid "Amendes à payer"
+msgstr "Amendes à payer"
+
+#: app/templates/rp/player.html
+msgid "Missions"
+msgstr "Missions"
+
+#: app/templates/rp/player.html
+msgid "Disponible"
+msgstr "Disponible"
+
+#: app/templates/rp/player.html
+msgid "Les missions arrivent dans ZCoach."
+msgstr "Les missions arrivent dans ZCoach."
+
+#: app/templates/rp/player.html
+msgid "Relevé"
+msgstr "Relevé"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Amendes"
+msgstr "Amendes"
+
+#: app/templates/rp/player.html
+msgid "Garage et concession"
+msgstr "Garage et concession"
+
+#: app/templates/rp/player.html
+msgid "Lier ZCoach"
+msgstr "Lier ZCoach"
+
+#: app/templates/rp/player.html
+msgid "Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 minutes, une seule fois)."
+msgstr "Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 minutes, une seule fois)."
+
+#: app/templates/rp/player.html
+msgid "Afficher un code"
+msgstr "Afficher un code"
+
+#: app/templates/rp/player.html
+msgid "Discord, virements et données"
+msgstr "Discord, virements et données"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Discord"
+msgstr "Discord"
+
+#: app/templates/rp/player.html
+msgid "Lier Discord"
+msgstr "Lier Discord"
+
+#: app/templates/rp/player.html
+msgid "Envoyer à (nom RP)"
+msgstr "Envoyer à (nom RP)"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Montant"
+msgstr "Montant"
+
+#: app/templates/rp/player.html
+msgid "Virement"
+msgstr "Virement"
+
+#: app/templates/rp/player.html
+msgid "Mes données"
+msgstr "Mes données"
+
+#: app/templates/rp/player.html
+msgid "Supprimer mon compte RP : tape SUPPRIMER"
+msgstr "Supprimer mon compte RP : tape SUPPRIMER"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Rien pour le moment."
+msgstr "Rien pour le moment."
+
+#: app/templates/rp/player.html
+msgid "Payer"
+msgstr "Payer"
+
+#: app/templates/rp/player.html
+msgid "payée"
+msgstr "payée"
+
+#: app/templates/rp/player.html
+msgid "annulée"
+msgstr "annulée"
+
+#: app/templates/rp/player.html
+msgid "Acheter"
+msgstr "Acheter"
+
+#: app/templates/rp/player.html
+msgid "à toi"
+msgstr "à toi"
+
+#: app/templates/rp/player.html
+msgid "vu"
+msgstr "vu"
+
+#: app/templates/rp/player.html
+msgid "jamais vu"
+msgstr "jamais vu"
+
+#: app/templates/rp/player.html
+msgid "Fait."
+msgstr "Fait."
+
+#: app/templates/rp/player.html
+msgid "Coche la case pour accepter les règles."
+msgstr "Coche la case pour accepter les règles."
+
+#: app/templates/rp/player.html
+msgid "Solde insuffisant."
+msgstr "Solde insuffisant."
+
+#: app/templates/rp/player.html
+msgid "Tu l'as déjà."
+msgstr "Tu l'as déjà."
+
+#: app/templates/rp/player.html
+msgid "Joueur inconnu."
+msgstr "Joueur inconnu."
+
+#: app/templates/rp/player.html
+msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
+msgstr "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
+
+#: app/templates/rp/player.html
+msgid "Montant invalide."
+msgstr "Montant invalide."
+
+#: app/templates/rp/player.html
+msgid "Pas à toi-même."
+msgstr "Pas à toi-même."
+
+#: app/templates/rp/player.html
+msgid "Introuvable."
+msgstr "Introuvable."
+
+#: app/templates/rp/player.html
+msgid "Tape SUPPRIMER pour confirmer."
+msgstr "Tape SUPPRIMER pour confirmer."
+
+#: app/templates/rp/player.html
+msgid "Compte gelé par le staff."
+msgstr "Compte gelé par le staff."
+
+#: app/templates/rp/player.html
+msgid "Trop de demandes, attends un peu."
+msgstr "Trop de demandes, attends un peu."
+
+#: app/templates/rp/player.html
+msgid "Panneau injoignable, réessaie."
+msgstr "Panneau injoignable, réessaie."
+
+#: app/templates/rp/player.html
+msgid "Plein"
+msgstr "Plein"
+
+#: app/templates/rp/player.html
+msgid "Réparation"
+msgstr "Réparation"
+
+#: app/templates/rp/player.html
+msgid "Dépannage"
+msgstr "Dépannage"
+
+#: app/templates/rp/player.html
+msgid "Amende payée"
+msgstr "Amende payée"
+
+#: app/templates/rp/player.html
+msgid "Mission"
+msgstr "Mission"
+
+#: app/templates/rp/player.html
+msgid "Achat"
+msgstr "Achat"
+
+#: app/templates/rp/player.html
+msgid "Staff"
+msgstr "Staff"
+
+#: app/templates/rp/player.html
+msgid "Remboursement"
+msgstr "Remboursement"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Radar"
+msgstr "Radar"
+
+#: app/templates/rp/player.html
+msgid "Voiture non achetée"
+msgstr "Voiture non achetée"
+
+#: app/templates/rp/player.html
+msgid "Police"
+msgstr "Police"
+
+#: app/services/admin_nav.py app/templates/rp/staff.html
+msgid "Jeu de rôle (RP)"
+msgstr "Jeu de rôle (RP)"
+
+#: app/templates/rp/staff.html
+msgid "Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit)."
+msgstr "Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit)."
+
+#: app/templates/rp/staff.html
+msgid "Module désactivé"
+msgstr "Module désactivé"
+
+#: app/templates/rp/staff.html
+msgid "Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur."
+msgstr "Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur."
+
+#: app/templates/rp/staff.html
+msgid "Sections RP"
+msgstr "Sections RP"
+
+#: app/templates/rp/staff.html
+msgid "Carte"
+msgstr "Carte"
+
+#: app/templates/rp/staff.html
+msgid "Journal"
+msgstr "Journal"
+
+#: app/templates/rp/staff.html
+msgid "Zones"
+msgstr "Zones"
+
+#: app/templates/rp/staff.html
+msgid "Concession"
+msgstr "Concession"
+
+#: app/templates/rp/staff.html
+msgid "Barèmes"
+msgstr "Barèmes"
+
+#: app/templates/rp/staff.html
+msgid "Carte en direct"
+msgstr "Carte en direct"
+
+#: app/templates/rp/staff.html
+msgid "Présence vérifiée par les journaux"
+msgstr "Présence vérifiée par les journaux"
+
+#: app/templates/rp/staff.html
+msgid "Ajuster (montant + motif)"
+msgstr "Ajuster (montant + motif)"
+
+#: app/templates/rp/staff.html
+msgid "Quand"
+msgstr "Quand"
+
+#: app/templates/rp/staff.html
+msgid "Motif"
+msgstr "Motif"
+
+#: app/templates/rp/staff.html
+msgid "Transactions"
+msgstr "Transactions"
+
+#: app/templates/rp/staff.html
+msgid "Par"
+msgstr "Par"
+
+#: app/templates/rp/staff.html
+msgid "Nouvelle zone"
+msgstr "Nouvelle zone"
+
+#: app/templates/rp/staff.html
+msgid "Station-service"
+msgstr "Station-service"
+
+#: app/templates/rp/staff.html
+msgid "Garage"
+msgstr "Garage"
+
+#: app/templates/rp/staff.html
+msgid "Départ de mission"
+msgstr "Départ de mission"
+
+#: app/templates/rp/staff.html
+msgid "Arrivée de mission"
+msgstr "Arrivée de mission"
+
+#: app/templates/rp/staff.html
+msgid "Lieu"
+msgstr "Lieu"
+
+#: app/templates/rp/staff.html
+msgid "Rayon (m)"
+msgstr "Rayon (m)"
+
+#: app/templates/rp/staff.html
+msgid "Limite (radar, km/h)"
+msgstr "Limite (radar, km/h)"
+
+#: app/templates/rp/staff.html
+msgid "Prix au litre (station)"
+msgstr "Prix au litre (station)"
+
+#: app/templates/rp/staff.html
+msgid "Position d'un joueur en ligne"
+msgstr "Position d'un joueur en ligne"
+
+#: app/templates/rp/staff.html
+msgid "Créer la zone"
+msgstr "Créer la zone"
+
+#: app/templates/rp/staff.html
+msgid "Rayon"
+msgstr "Rayon"
+
+#: app/templates/rp/staff.html
+msgid "Importer un pack de zones (JSON)"
+msgstr "Importer un pack de zones (JSON)"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter ou modifier une voiture"
+msgstr "Ajouter ou modifier une voiture"
+
+#: app/templates/rp/staff.html
+msgid "La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le contrôle « voiture non achetée » est coupé."
+msgstr "La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le contrôle « voiture non achetée » est coupé."
+
+#: app/templates/rp/staff.html
+msgid "Clé"
+msgstr "Clé"
+
+#: app/templates/rp/staff.html
+msgid "Prix"
+msgstr "Prix"
+
+#: app/templates/rp/staff.html
+msgid "Classe"
+msgstr "Classe"
+
+#: app/templates/rp/staff.html
+msgid "En vente"
+msgstr "En vente"
+
+#: app/templates/rp/staff.html
+msgid "Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar)."
+msgstr "Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar)."
+
+#: app/templates/rp/staff.html
+msgid "Bot Discord"
+msgstr "Bot Discord"
+
+#: app/templates/rp/staff.html
+msgid "présente"
+msgstr "présente"
+
+#: app/templates/rp/staff.html
+msgid "absente"
+msgstr "absente"
+
+#: app/templates/rp/staff.html
+msgid "Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :"
+msgstr "Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :"
+
+#: app/templates/rp/staff.html
+msgid "Déclarer les commandes /rp"
+msgstr "Déclarer les commandes /rp"
+
+#: app/templates/rp/staff.html
+msgid "Enregistré."
+msgstr "Enregistré."
+
+#: app/templates/rp/staff.html
+msgid "Geler"
+msgstr "Geler"
+
+#: app/templates/rp/staff.html
+msgid "Dégeler"
+msgstr "Dégeler"
+
+#: app/templates/rp/staff.html
+msgid "non : bot en jeu absent"
+msgstr "non : bot en jeu absent"
+
+#: app/templates/rp/staff.html
+msgid "Refusé :"
+msgstr "Refusé :"
+
+#: app/templates/rp/staff.html
+msgid "Panneau injoignable."
+msgstr "Panneau injoignable."
+
+#: app/templates/rp/staff.html
+msgid "Prix du litre"
+msgstr "Prix du litre"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : forfait"
+msgstr "Réparation : forfait"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : par dégât"
+msgstr "Réparation : par dégât"
+
+#: app/templates/rp/staff.html
+msgid "Dépannage hors garage"
+msgstr "Dépannage hors garage"
+
+msgid "Dépannage : forfait"
+msgstr "Dépannage : forfait"
+
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Radar : prix par km/h de dépassement"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
+msgstr "Saut sans dégâts facturé (1 = oui, 0 = non)"
+
+#: app/templates/rp/staff.html
+msgid "Voiture non achetée : avertissement après (s)"
+msgstr "Voiture non achetée : avertissement après (s)"
+
+#: app/templates/rp/staff.html
+msgid "… amende après (s)"
+msgstr "… amende après (s)"
+
+#: app/templates/rp/staff.html
+msgid "… montant"
+msgstr "… montant"
+
+#: app/templates/rp/staff.html
+msgid "… puis toutes les (s)"
+msgstr "… puis toutes les (s)"
+
+#: app/templates/rp/staff.html
+msgid "Gains max par heure"
+msgstr "Gains max par heure"
+
+#: app/templates/rp/staff.html
+msgid "Points du permis neuf"
+msgstr "Points du permis neuf"
+
+#: app/services/admin_nav.py
+msgid "argent, missions, radars, carte en direct"
+msgstr "argent, missions, radars, carte en direct"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "à payer"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Péage"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Prix (station : au litre, péage : par passage)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Monnaie (8 caractères max, vide = « cr »)"

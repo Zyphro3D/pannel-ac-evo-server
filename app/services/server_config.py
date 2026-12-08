@@ -157,14 +157,15 @@ def list_configs() -> list[str]:
     return sorted(p.name for p in d.glob("*.json") if p.is_file())
 
 
-def get_active_config_name() -> str:
-    """Config active stockée en DB par serveur ; fallback sur le premier fichier trouvé."""
+def get_active_config_name(server_id: int | None = None) -> str:
+    """Config active stockée en DB par serveur ; fallback sur le premier fichier trouvé.
+    Sans ``server_id`` : le serveur choisi dans la session."""
     from app.models import Server
     from app.services.database import db
     configs = list_configs()
     if not configs:
         return ""
-    sid = _current_server_id()
+    sid = server_id or _current_server_id()
     srv = db.session.get(Server, sid)
     name = srv.active_config if srv else None
     if name and name in configs:

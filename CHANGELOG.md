@@ -1,5 +1,65 @@
 # Changelog
 
+### v2.10.1 — 08/12/2026
+
+**Corrections**
+
+- Avec plusieurs serveurs, la Vue d'ensemble affichait « le jeu ne répond pas » pour tous les serveurs sauf le premier, alors qu'ils tournaient. Le panel les interrogeait sur le mauvais port ; leur nombre de joueurs, toujours vide ou à 0 sur le panel et l'accueil, s'affiche maintenant.
+
+### v2.10.0 — 08/12/2026
+
+**Nouveautés**
+
+- Page « Vue d'ensemble » (menu Admin → Panel, ou menu de choix du serveur) : le total des joueurs connectés, puis chaque serveur avec ses joueurs, son circuit, son état et ses boutons Démarrer, Redémarrer, Arrêter. Mise à jour toutes les 10 secondes.
+- Chaque serveur a sa carte, avec la photo et le tracé du circuit, les places occupées et la fréquentation des dernières 24 h.
+- L'état d'un serveur ne se limite plus à « en marche » : la page signale un jeu qui ne répond pas, un arrêt inattendu, des plantages en boucle, un manque de mémoire, et un serveur coupé de Kunos, donc absent de la liste dans le jeu. Les dernières erreurs du journal s'affichent sous le serveur.
+- Depuis cette page, un redémarrage garde la configuration en cours.
+
+**Corrections**
+
+- Le bot du panel n'est plus compté comme un joueur : un serveur vide affichait 1 joueur, et le roulement par inactivité ne se déclenchait plus.
+- Le panel et les serveurs de jeu s'arrêtent proprement quand Docker ou la machine s'éteint.
+
+**À savoir**
+
+- Cette mise à jour recrée les serveurs de jeu : les joueurs connectés sont déconnectés. À faire quand les serveurs sont vides.
+
+### v2.9.3 — 07/12/2026
+
+**Corrections**
+
+- Une mise à jour de Docker qui laisse tourner les conteneurs (`live-restore`) coupait le panel de Docker jusqu'au redémarrage de la machine : plus aucun tour, tchat ni état de serveur. Le conteneur `dockerproxy` détecte la coupure et se relance seul en moins d'une minute.
+- Après une coupure avec Docker, le panel relit le journal du jeu et reprend les tours manqués. La coupure est signalée dans le journal du panel.
+
+### v2.9.2 — 07/12/2026
+
+**Corrections**
+
+- Secteurs des tours en direct : ils s'affichent aussi en practice et en qualif (avant, seulement en course). Ceux des tours déjà faits sont retrouvés dans le journal du jeu, et le tableau « Temps non officiels » les montre.
+- « Temps non officiels » : un tour déjà présent dans un résultat de session reprend la validité que le jeu lui avait donnée. Il rejoint le classement ou disparaît, au lieu d'être affiché deux fois.
+
+### v2.9.1 — 07/12/2026
+
+**Nouveautés**
+
+- Page d'un circuit : tableau « Temps non officiels », hors classement, avec une bulle d'explication, pour les tours dont le panel ne connaît pas la validité (enregistrés avant la 2.9.0). Le super-admin peut en valider un d'un clic.
+
+**Corrections**
+
+- Au démarrage, le panel relit le journal de chaque serveur de jeu et ajoute les tours absents de la base. Les qualifs dont la grille de départ donne le résultat officiel servent à classer les tours valides et à écarter les tours coupés.
+
+### v2.9.0 — 07/12/2026
+
+**Nouveautés**
+
+- Résultats : nouvelle vue « Derniers tours » (aussi en haut de la vue d'ensemble). Chaque tour valide bouclé sur les serveurs y apparaît avec le pilote, la voiture, le circuit et l'heure, sans attendre la fin de la session.
+
+**Corrections**
+
+- Classement par circuit : les tours enregistrés en direct y entrent dès qu'ils sont bouclés. Avant, seuls les résultats de fin de session comptaient, et un serveur en boucle n'en écrit jamais.
+- Classement par circuit : chaque pilote garde son meilleur temps avec chaque voiture. Avant, une seule ligne restait par voiture et le plus rapide effaçait les autres.
+- Seuls les tours que le jeu donne valides sont classés, listés et annoncés sur Discord : un tour coupé est écarté, en course aussi. Les tours en direct enregistrés avant cette version n'ont pas cette information : au démarrage, le panel relit les journaux du jeu et classe ceux que les grilles de départ prouvent valides. Les autres restent dans « Mes temps ».
+
 ### v2.8.4 — 01/12/2026
 
 **Sécurité**

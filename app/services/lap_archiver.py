@@ -50,6 +50,11 @@ def archive_old_laps(app):
     retention_months = int(app.config.get("LAP_HISTORY_RETENTION_MONTHS", "6") or 6)
     cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=retention_months * 30)
 
+    # Un tour que le jeu donne invalide ne sert à rien une fois ancien : il n'est pas archivé
+    from app.routes.leaderboard import not_invalid_lap_filter
+    LapRecord.query.filter(LapRecord.recorded_at < cutoff, db.not_(not_invalid_lap_filter())).delete(synchronize_session=False)
+    db.session.commit()
+
     old_laps = LapRecord.query.filter(LapRecord.recorded_at < cutoff).all()
     if not old_laps:
         return
@@ -63,7 +68,7 @@ def archive_old_laps(app):
     for (server_id, steam_id, track_value, session_type, period), laps in groups.items():
         new_entries = [
             {"t": l.lap_time_ms, "car": l.car,
-             "s1": l.sector1_ms, "s2": l.sector2_ms, "s3": l.sector3_ms}
+             "s1": l.sector1_ms, "s2": l.sector2_ms, "s3": l.sector3_ms, "f": l.lap_flags}
             for l in laps
         ]
         nickname = laps[-1].nickname or laps[0].nickname

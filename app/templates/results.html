@@ -20,6 +20,12 @@
         </svg>
         {{ _("Vue d'ensemble") }}
       </a>
+      <a class="race-sidebar-link" data-view="laps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>
+        </svg>
+        {{ _('Derniers tours') }}
+      </a>
       <a class="race-sidebar-link" data-view="results">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M5 22V4M5 4h12l-2 4 2 4H5"/>
@@ -79,6 +85,14 @@
       </div>
 
       <div class="block-head">
+        <span class="block-head-title">{{ _('Derniers tours') }}</span>
+        <a class="block-link" data-view="laps">{{ _('Voir tous les tours →') }}</a>
+      </div>
+      <div class="card mb-6" hx-get="{{ url_for('leaderboard.laps_table', n=8) }}" hx-trigger="every 30s" hx-swap="innerHTML">
+        {% with laps = laps[:8] %}{% include "_partials/latest_laps_table.html" %}{% endwith %}
+      </div>
+
+      <div class="block-head">
         <span class="block-head-title">{{ _('Derniers résultats') }}</span>
         <a class="block-link" data-view="results">{{ _('Voir tous les résultats →') }}</a>
       </div>
@@ -128,6 +142,17 @@
         {% endfor %}
       </div>
       {% endif %}
+    </section>
+
+    {# ══════════════ DERNIERS TOURS ══════════════ #}
+    <section class="view" id="view-laps">
+      <div class="col-head">
+        <h1>{{ _('Derniers tours') }}</h1>
+        <p>{{ _('Chaque tour valide bouclé sur les serveurs, en direct') }}</p>
+      </div>
+      <div class="card" hx-get="{{ url_for('leaderboard.laps_table') }}" hx-trigger="every 30s" hx-swap="innerHTML">
+        {% include "_partials/latest_laps_table.html" %}
+      </div>
     </section>
 
     {# ══════════════ RÉSULTATS ══════════════ #}
@@ -226,6 +251,11 @@
             <div class="circuit-top1-box">
               <span class="circuit-top1-label">{{ _('Top 1') }}</span>
               <span class="circuit-top1-time">{{ c.best.time }}</span>
+            </div>
+            {% elif c.unverified %}
+            <div class="circuit-top1-box">
+              <span class="circuit-top1-label">{{ _('Non officiel') }}</span>
+              <span class="circuit-top1-time">{{ c.unverified.time }}</span>
             </div>
             {% else %}
             <div class="absolute bottom-0 left-0 right-0 p-1.5"

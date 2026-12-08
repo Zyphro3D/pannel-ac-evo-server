@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.17.0\n"
 
 #: app/routes/admin.py:318
 msgid "Type d'email inconnu."
@@ -190,12 +190,8 @@ msgstr ""
 "le configurazioni)"
 
 #: app/routes/admin.py:593
-msgid ""
-"Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque "
-"configuration a son propre réglage"
-msgstr ""
-"Posti di una nuova configurazione (1–128, default 8); poi ogni "
-"configurazione ha la propria impostazione"
+msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Posti di una nuova configurazione (1–128, default 8); poi ogni configurazione ha la propria impostazione"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -3735,7 +3731,6 @@ msgstr ""
 "sostituite automaticamente all'invio."
 
 #: app/templates/settings.html:779
-#, python-brace-format
 msgid "🏁 En ligne · {circuit}"
 msgstr "🏁 Online · {circuit}"
 
@@ -5363,1478 +5358,32 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Impatti"
 
-# Installation simple (première installation, progression SteamCMD)
-msgid "Serveur ACE EVO pas encore installé"
-msgstr "Server ACE EVO non ancora installato"
+msgid "Derniers tours"
+msgstr "Ultimi giri"
 
-msgid "le panel le télécharge pour vous : il suffit de saisir votre compte Steam."
-msgstr "il pannello lo scarica per te: basta inserire il tuo account Steam."
+msgid "Voir tous les tours →"
+msgstr "Vedi tutti i giri →"
 
-msgid "Installer le serveur"
-msgstr "Installa il server"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Ogni giro valido completato sui server, in diretta"
 
-msgid ""
-"Le serveur ACE EVO n'est pas encore installé. Le panel le télécharge avec"
-" SteamCMD (installé automatiquement) : saisissez simplement votre compte "
-"Steam."
-msgstr ""
-"Il server ACE EVO non è ancora installato. Il pannello lo scarica con "
-"SteamCMD (installato automaticamente): basta inserire il tuo account "
-"Steam."
+msgid "Aucun tour enregistré pour le moment."
+msgstr "Nessun giro registrato per ora."
 
-msgid "Installation du serveur ACE EVO"
-msgstr "Installazione del server ACE EVO"
+msgid "Pourquoi ?"
+msgstr "Perché?"
 
-msgid ""
-"Le téléchargement peut prendre plusieurs minutes. Vous pouvez laisser "
-"cette fenêtre ouverte."
-msgstr ""
-"Il download può richiedere diversi minuti. Puoi lasciare aperta questa "
-"finestra."
+msgid "Temps non officiels"
+msgstr "Tempi non ufficiali"
 
-msgid "Détails (sortie SteamCMD)"
-msgstr "Dettagli (output di SteamCMD)"
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "L'errore è nostro. Prima della versione 2.9.0 il pannello salvava i tempi senza annotare se il gioco li considerava validi. Questi tempi sono stati davvero fatti in pista, ma non possiamo più dimostrare che nessuna curva sia stata tagliata. Per questo sono mostrati qui, fuori classifica. Ci scusiamo con i piloti coinvolti."
 
-msgid "Installer le serveur ACE EVO"
-msgstr "Installa il server ACE EVO"
+msgid "Valider ce temps"
+msgstr "Convalida questo tempo"
 
-msgid "Installer"
-msgstr "Installa"
-
-msgid "Mise à jour du serveur ACE EVO"
-msgstr "Aggiornamento del server ACE EVO"
-
-msgid "Téléchargement du serveur..."
-msgstr "Download del server..."
-
-msgid "Installation de SteamCMD..."
-msgstr "Installazione di SteamCMD..."
-
-msgid "Préparation de SteamCMD..."
-msgstr "Preparazione di SteamCMD..."
-
-msgid "Connexion à Steam..."
-msgstr "Connessione a Steam..."
-
-msgid "Arrêt du serveur de jeu..."
-msgstr "Arresto del server di gioco..."
-
-msgid "Finalisation (voitures et circuits)..."
-msgstr "Completamento (auto e circuiti)..."
-
-msgid "Échec, voir les détails"
-msgstr "Non riuscito, vedi i dettagli"
-
-msgid "Serveur ACE EVO installé : vous pouvez le démarrer depuis la page Serveur"
-msgstr "Server ACE EVO installato: puoi avviarlo dalla pagina Server"
-
-msgid "Aller à la page Serveur"
-msgstr "Vai alla pagina Server"
-
-# Mise à jour du panel depuis le panel (manifeste signé)
-msgid ""
-"Agent de mise à jour absent : relancez une fois la commande "
-"d'installation sur la machine"
-msgstr ""
-"Agente di aggiornamento assente: esegui una volta il comando di "
-"installazione sulla macchina"
-
-msgid ""
-"Chaque version est signée : le panel et la machine vérifient la signature"
-" et l'empreinte avant d'installer, et reviennent à la version précédente "
-"si le panel ne redémarre pas. Réglages, base de données et fichiers du "
-"jeu sont conservés."
-msgstr ""
-"Ogni versione è firmata: il pannello e la macchina verificano firma e "
-"impronta prima di installare, e tornano alla versione precedente se il "
-"pannello non si riavvia. Impostazioni, database e file di gioco vengono "
-"conservati."
-
-msgid "Construction de la nouvelle version (quelques minutes)..."
-msgstr "Compilazione della nuova versione (qualche minuto)..."
-
-msgid "Demande transmise à la machine (prise en compte dans la minute)..."
-msgstr "Richiesta inviata alla macchina (presa in carico entro un minuto)..."
-
-msgid "Le panel est à jour"
-msgstr "Il pannello è aggiornato"
-
-msgid "Le panel ne répondait pas : retour à la version précédente..."
-msgstr "Il pannello non rispondeva: ritorno alla versione precedente..."
-
-msgid ""
-"Le panel sera indisponible quelques instants pendant son redémarrage : "
-"laissez cette page ouverte."
-msgstr ""
-"Il pannello non sarà disponibile per qualche istante durante il riavvio: "
-"lascia aperta questa pagina."
-
-msgid "Mettre à jour vers"
-msgstr "Aggiorna a"
-
-msgid "Mise à jour annulée, version précédente rétablie"
-msgstr "Aggiornamento annullato, versione precedente ripristinata"
-
-msgid "Mise à jour du panel"
-msgstr "Aggiornamento del pannello"
-
-msgid "Mise à jour du panel vers"
-msgstr "Aggiornamento del pannello a"
-
-msgid "Nouvelle version disponible"
-msgstr "Nuova versione disponibile"
-
-#, python-format
-msgid "Nouvelle version du panel : v%(v)s"
-msgstr "Nuova versione del pannello: v%(v)s"
-
-msgid "Panel mis à jour en"
-msgstr "Pannello aggiornato a"
-
-msgid ""
-"Pour mettre à jour depuis le panel, relancez une fois la commande "
-"d'installation sur la machine : elle installe l'agent de mise à jour."
-msgstr ""
-"Per aggiornare dal pannello, esegui una volta il comando di installazione"
-" sulla macchina: installa l'agente di aggiornamento."
-
-msgid "Recharger la page"
-msgstr "Ricarica la pagina"
-
-msgid "Redémarrage du panel..."
-msgstr "Riavvio del pannello..."
-
-msgid "Téléchargement de la nouvelle version..."
-msgstr "Download della nuova versione..."
-
-msgid "Une mise à jour est déjà demandée"
-msgstr "Un aggiornamento è già stato richiesto"
-
-msgid "Version installée"
-msgstr "Versione installata"
-
-msgid "Voir la mise à jour"
-msgstr "Vedi l'aggiornamento"
-
-msgid "Vérification de la signature et de l'empreinte..."
-msgstr "Verifica di firma e impronta..."
-
-msgid "Vérification impossible"
-msgstr "Verifica impossibile"
-
-msgid "Vérifiez d'abord les mises à jour"
-msgstr "Controlla prima gli aggiornamenti"
-
-msgid "Échec de la mise à jour"
-msgstr "Aggiornamento non riuscito"
-
-#: app/templates/base.html:180
-msgid "Thème clair ou foncé"
-msgstr "Tema chiaro o scuro"
-
-msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
-msgstr "Pannello riavviato: accedi di nuovo per verificare la versione"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Connexion joueur. Variables : {pilot}, "
-"{name}, {num}, {car}, {steam_id}"
-msgstr ""
-"Prima riga del messaggio — Connessione giocatore. Variabili: {pilot}, "
-"{name}, {num}, {car}, {steam_id}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Déconnexion joueur. Variables : {pilot}, "
-"{name}, {duration}, {steam_id}"
-msgstr ""
-"Prima riga del messaggio — Disconnessione giocatore. Variabili: {pilot}, "
-"{name}, {duration}, {steam_id}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Changement de véhicule. Variables : {pilot}, "
-"{name}, {num}, {old_car}, {new_car}"
-msgstr ""
-"Prima riga del messaggio — Cambio auto. Variabili: {pilot}, {name}, "
-"{num}, {old_car}, {new_car}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Action admin. Variables : {icon}, {action}, "
-"{target}, {admin}, {detail}"
-msgstr ""
-"Prima riga del messaggio — Azione admin. Variabili: {icon}, {action}, "
-"{target}, {admin}, {detail}"
-
-#, python-brace-format
-msgid ""
-"Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, "
-"{car}, {circuit}"
-msgstr ""
-"Titolo embed — Miglior giro della sessione. Variabili: {name}, {lap}, "
-"{car}, {circuit}"
-
-#, python-brace-format
-msgid "Titre embed — Plantage. Variables : {config}"
-msgstr "Titolo embed — Crash. Variabili: {config}"
-
-msgid "Tableau de bord"
-msgstr "Pannello"
-
-msgid "état, démarrer, arrêter, journaux"
-msgstr "stato, avvio, arresto, log"
-
-msgid "circuit, météo, sessions, voitures"
-msgstr "circuito, meteo, sessioni, auto"
-
-msgid "Roulement"
-msgstr "Rotazione"
-
-msgid "enchaîner les configs de ce serveur"
-msgstr "concatenare le config di questo server"
-
-msgid "Réglages du serveur"
-msgstr "Impostazioni del server"
-
-msgid "nom, ports, mots de passe, Discord"
-msgstr "nome, porte, password, Discord"
-
-msgid "Courses et pilotes"
-msgstr "Gare e piloti"
-
-msgid "soirées, inscriptions, lancement auto"
-msgstr "serate, iscrizioni, avvio automatico"
-
-msgid "manches, points, classement"
-msgstr "round, punti, classifica"
-
-msgid "comptes à valider, profils"
-msgstr "account da approvare, profili"
-
-msgid "Accès et sanctions"
-msgstr "Accesso e sanzioni"
-
-msgid "bannis, liste blanche, lest"
-msgstr "ban, lista bianca, zavorra"
-
-msgid "Contenu du jeu"
-msgstr "Contenuti del gioco"
-
-msgid "catalogue, images"
-msgstr "catalogo, immagini"
-
-msgid "tracés, images"
-msgstr "tracciati, immagini"
-
-msgid "ajouter un serveur, ports"
-msgstr "aggiungi un server, porte"
-
-msgid "Réglages généraux"
-msgstr "Impostazioni generali"
-
-msgid "nom, logo, langue, sécurité"
-msgstr "nome, logo, lingua, sicurezza"
-
-msgid "Discord, e-mails, bot en jeu"
-msgstr "Discord, e-mail, bot in gioco"
-
-msgid "Comptes admin"
-msgstr "Account admin"
-
-msgid "organisateurs et droits"
-msgstr "organizzatori e permessi"
-
-msgid "Mise à jour"
-msgstr "Aggiornamento"
-
-msgid "version, mise à jour signée"
-msgstr "versione, aggiornamento firmato"
-
-msgid "exporter, restaurer"
-msgstr "esporta, ripristina"
-
-msgid "Santé et journal"
-msgstr "Stato e registro"
-
-msgid "état du serveur, journal d'audit"
-msgstr "stato del server, registro di audit"
-
-msgid "Mot de passe du serveur (pilotes, admin)"
-msgstr "Password del server (piloti, admin)"
-
-msgid "Réglages du serveur › Mots de passe"
-msgstr "Impostazioni del server › Password"
-
-msgid "Ports TCP / UDP / HTTP"
-msgstr "Porte TCP / UDP / HTTP"
-
-msgid "Réglages du serveur › Réseau"
-msgstr "Impostazioni del server › Rete"
-
-msgid "Nom affiché dans la liste des serveurs"
-msgstr "Nome mostrato nell'elenco dei server"
-
-msgid "Réglages du serveur › Identité"
-msgstr "Impostazioni del server › Identità"
-
-msgid "Webhooks Discord de ce serveur"
-msgstr "Webhook Discord di questo server"
-
-msgid "Réglages du serveur › Discord"
-msgstr "Impostazioni del server › Discord"
-
-msgid "Installer ou mettre à jour le serveur de jeu"
-msgstr "Installare o aggiornare il server di gioco"
-
-msgid "Réglages du serveur › Serveur de jeu"
-msgstr "Impostazioni del server › Server di gioco"
-
-msgid "Circuit, météo, heure"
-msgstr "Circuito, meteo, ora"
-
-msgid "Configurations › Événement"
-msgstr "Configurazioni › Evento"
-
-msgid "Durées des sessions (practice, qualif, course)"
-msgstr "Durata delle sessioni (prove, qualifica, gara)"
-
-msgid "Configurations › Sessions"
-msgstr "Configurazioni › Sessioni"
-
-msgid "Voitures autorisées"
-msgstr "Auto consentite"
-
-msgid "Configurations › Véhicules"
-msgstr "Configurazioni › Veicoli"
-
-msgid "Roulement et changement par inactivité"
-msgstr "Rotazione e cambio per inattività"
-
-msgid "Démarrer, arrêter, relance automatique"
-msgstr "Avvia, arresta, riavvio automatico"
-
-msgid "Journaux du serveur de jeu"
-msgstr "Log del server di gioco"
-
-msgid "Tableau de bord › Logs"
-msgstr "Pannello › Log"
-
-msgid "Créer une soirée course"
-msgstr "Crea una serata di gara"
-
-msgid "Événements › Nouvel événement"
-msgstr "Eventi › Nuovo evento"
-
-msgid "Lancer le serveur à l'heure de l'événement"
-msgstr "Avviare il server all'ora dell'evento"
-
-msgid "Événements › Lancement automatique"
-msgstr "Eventi › Avvio automatico"
-
-msgid "Championnat et barème de points"
-msgstr "Campionato e punteggio"
-
-msgid "Valider les inscriptions de pilotes"
-msgstr "Approvare le iscrizioni dei piloti"
-
-msgid "Bannir un joueur"
-msgstr "Bannare un giocatore"
-
-msgid "Liste blanche (serveur privé)"
-msgstr "Lista bianca (server privato)"
-
-msgid "Lest et restricteur par pilote"
-msgstr "Zavorra e restrittore per pilota"
-
-msgid "Image d'une voiture"
-msgstr "Immagine di un'auto"
-
-msgid "Image d'un circuit"
-msgstr "Immagine di un circuito"
-
-msgid "Ajouter un mod de voiture"
-msgstr "Aggiungi una mod auto"
-
-msgid "Mods (barre du haut)"
-msgstr "Mod (barra in alto)"
-
-msgid "Nom, logo et bannière du panel"
-msgstr "Nome, logo e banner del pannello"
-
-msgid "Réglages généraux › Identité"
-msgstr "Impostazioni generali › Identità"
-
-msgid "Langue et fuseau horaire"
-msgstr "Lingua e fuso orario"
-
-msgid "Réglages généraux › Langue"
-msgstr "Impostazioni generali › Lingua"
-
-msgid "Adresse publique du panel"
-msgstr "Indirizzo pubblico del pannello"
-
-msgid "Sécurité de connexion"
-msgstr "Sicurezza dell'accesso"
-
-msgid "Réglages généraux › Sécurité"
-msgstr "Impostazioni generali › Sicurezza"
-
-msgid "Webhooks Discord (principal, pilotes, course)"
-msgstr "Webhook Discord (principale, piloti, gara)"
-
-msgid "Notifications › Discord"
-msgstr "Notifiche › Discord"
-
-msgid "Textes des messages Discord"
-msgstr "Testi dei messaggi Discord"
-
-msgid "Notifications › Messages Discord"
-msgstr "Notifiche › Messaggi Discord"
-
-msgid "Mention d'un rôle Discord"
-msgstr "Menzione di un ruolo Discord"
-
-msgid "Notifications › Mentions"
-msgstr "Notifiche › Menzioni"
-
-msgid "E-mails (SMTP)"
-msgstr "E-mail (SMTP)"
-
-msgid "Notifications › E-mails"
-msgstr "Notifiche › E-mail"
-
-msgid "Messages du bot en jeu"
-msgstr "Messaggi del bot in gioco"
-
-msgid "Notifications › Bot en jeu"
-msgstr "Notifiche › Bot in gioco"
-
-msgid "Comptes organisateurs"
-msgstr "Account organizzatori"
-
-msgid "Mettre à jour le panel"
-msgstr "Aggiornare il pannello"
-
-msgid "Sauvegarder ou restaurer"
-msgstr "Backup o ripristino"
-
-msgid "Journal d'audit (qui a fait quoi)"
-msgstr "Registro di audit (chi ha fatto cosa)"
-
-msgid "Santé et journal › Journal d'audit"
-msgstr "Stato e registro › Registro di audit"
-
-msgid "Ressources du serveur (CPU, mémoire, disque)"
-msgstr "Risorse del server (CPU, memoria, disco)"
-
-msgid "Mon mot de passe, double authentification"
-msgstr "La mia password, autenticazione a due fattori"
-
-msgid "tous les serveurs"
-msgstr "tutti i server"
-
-msgid "tout le panel"
-msgstr "tutto il pannello"
-
-msgid "Où régler… ?"
-msgstr "Dove impostare…?"
-
-msgid "changer"
-msgstr "cambia"
-
-#, python-format
-msgid "Aucun réglage pour « %(q)s »."
-msgstr "Nessuna impostazione per «%(q)s»."
-
-msgid "Chercher dans la documentation"
-msgstr "Cerca nella documentazione"
-
-msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
-msgstr "Dove impostare…? (webhook, password, porta, logo…)"
-
-msgid "Mots de passe"
-msgstr "Password"
-
-msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
-msgstr "Questa coda riguarda solo questo server: ogni server ha la sua."
-
-msgid ""
-"Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-"
-"dessous pour enchaîner plusieurs circuits."
-msgstr ""
-"Nessuna configurazione nella rotazione di questo server. Aggiungine qui "
-"sotto per concatenare più circuiti."
-
-msgid "Ce serveur seulement"
-msgstr "Solo questo server"
-
-msgid "Tous les serveurs"
-msgstr "Tutti i server"
-
-msgid "numéro partagé, commande impossible"
-msgstr "numero condiviso, comando impossibile"
-
-msgid ""
-"Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les "
-"voitures de route). Le jeu ne vise une voiture que par son numéro : ces "
-"pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, "
-"passez par Accès et sanctions."
-msgstr ""
-"Più piloti hanno lo stesso numero di auto (spesso 0 sulle auto stradali)."
-" Il gioco individua un'auto solo dal suo numero: questi piloti non "
-"possono ricevere comandi. Per bannarne uno, usa Accesso e sanzioni."
-
-msgid ""
-"Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni "
-"l'endroit d'un contact : ils figurent dans les résultats en fin de "
-"session."
-msgstr ""
-"Visibile solo agli admin. Il gioco non registra velocità né luogo di un "
-"contatto: compaiono nei risultati a fine sessione."
-
-msgid "Par pilote"
-msgstr "Per pilota"
-
-msgid "Tous les contacts"
-msgstr "Tutti i contatti"
-
-msgid "Fil des contacts"
-msgstr "Elenco dei contatti"
-
-msgid "T"
-msgstr "G"
-
-msgid "à surveiller"
-msgstr "da tenere d'occhio"
-
-msgid "Aucun contact pour l’instant."
-msgstr "Nessun contatto per ora."
-
-msgid "Contacts sur Discord"
-msgstr "Contatti su Discord"
-
-msgid ""
-"Envoie sur le webhook course les contacts avec dégâts, regroupés une fois"
-" par minute. Demande « Contacts en direct » (true/false, désactivé par "
-"défaut)."
-msgstr ""
-"Invia al webhook gara i contatti con danni, raggruppati una volta al "
-"minuto. Richiede «Contatti in diretta» (true/false, disattivato di "
-"default)."
-
-msgid ""
-"Contacts avec dégâts sur Discord (salon course, regroupés par minute) : "
-"interrupteur dans Paramètres → Notifications, désactivé par défaut."
-msgstr ""
-"Contatti con danni su Discord (canale gara, raggruppati per minuto): "
-"interruttore in Impostazioni → Notifiche, disattivato di default."
-
-msgid ""
-"Nom affiché comme expéditeur des messages du bot dans le tchat du jeu. Le"
-" bot occupe alors une place de stand (aucune voiture visible en piste). "
-"Laisser vide : le jeu affiche « LoadingPlayer »."
-msgstr ""
-"Nome mostrato come mittente dei messaggi del bot nella chat di gioco. Il "
-"bot occupa allora un box (nessuna auto visibile in pista). Lasciare "
-"vuoto: il gioco mostra «LoadingPlayer»."
-
-msgid ""
-"Délai en secondes entre l'arrivée d'un joueur et les messages d'accueil, "
-"le temps qu'il sorte des menus (défaut 20)."
-msgstr ""
-"Ritardo in secondi tra l'arrivo di un giocatore e i messaggi di "
-"benvenuto, il tempo di uscire dai menu (predefinito 20)."
-
-msgid "Laisser vide : LoadingPlayer"
-msgstr "Lasciare vuoto: LoadingPlayer"
-
-msgid ""
-"Nom affiché comme expéditeur des messages du bot dans le tchat du jeu "
-"(sinon « LoadingPlayer ») : Paramètres → Notifications."
-msgstr ""
-"Nome mostrato come mittente dei messaggi del bot nella chat di gioco "
-"(altrimenti «LoadingPlayer»): Impostazioni → Notifiche."
-
-msgid ""
-"Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres "
-"→ Notifications."
-msgstr ""
-"Ritardo prima dei messaggi di benvenuto del bot (20 s predefiniti): "
-"Impostazioni → Notifiche."
-
-msgid "trop de requêtes, réessaie dans une minute"
-msgstr "troppe richieste, riprova tra un minuto"
-
-msgid ""
-"Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux "
-"absents de sa liste de voitures. Pris en compte au prochain démarrage du "
-"serveur."
-msgstr ""
-"Un server richiede ai suoi giocatori tutti i mod che carica, anche quelli"
-" assenti dalla sua lista di auto. Applicato al prossimo avvio del server."
-
-msgid "Aucun"
-msgstr "Nessuno"
-
-msgid "Serveur invalide"
-msgstr "Server non valido"
-
-#, python-format
-msgid "Serveurs qui chargent %(name)s"
-msgstr "Server che caricano %(name)s"
-
-msgid ""
-"Serveurs enregistrés : pris en compte au prochain démarrage de chaque "
-"serveur"
-msgstr "Server salvati: applicato al prossimo avvio di ogni server"
-
-msgid "Archive attendue : .zip, .7z ou .rar"
-msgstr "Archivio previsto: .zip, .7z o .rar"
-
-msgid "Mods à télécharger"
-msgstr "Mod da scaricare"
-
-msgid ""
-"Certains serveurs utilisent du contenu moddé : installe-le avant de les "
-"rejoindre, sinon le jeu refuse la connexion (« Content unavailable or "
-"version mismatch »)."
-msgstr ""
-"Alcuni server usano contenuti modificati: installali prima di entrare, "
-"altrimenti il gioco rifiuta la connessione («Content unavailable or "
-"version mismatch»)."
-
-msgid "Installation"
-msgstr "Installazione"
-
-msgid "Ferme Assetto Corsa EVO."
-msgstr "Chiudi Assetto Corsa EVO."
-
-msgid ""
-"Pack : décompresse l'archive et lance l'installeur qu'elle contient, ou "
-"suis son fichier README."
-msgstr ""
-"Pack: estrai l'archivio e avvia l'installer contenuto, oppure segui il "
-"suo README."
-
-msgid ""
-"Fichiers .kspkg seuls : copie-les dans ce dossier (crée-le s'il n'existe "
-"pas) :"
-msgstr "File .kspkg singoli: copiali in questa cartella (creala se non esiste):"
-
-msgid "Relance le jeu et rejoins le serveur depuis la liste des serveurs."
-msgstr "Riavvia il gioco ed entra nel server dalla lista dei server."
-
-msgid ""
-"Les fichiers doivent être exactement ceux du serveur : ne renomme pas et "
-"ne remplace pas un mod par une autre version."
-msgstr ""
-"I file devono essere esattamente quelli del server: non rinominarli e non"
-" sostituire un mod con un'altra versione."
-
-msgid "Pack complet"
-msgstr "Pack completo"
-
-msgid ""
-"Contient tout le nécessaire pour ce serveur (circuit et voitures) : c'est"
-" le seul téléchargement à faire."
-msgstr ""
-"Contiene tutto il necessario per questo server (circuito e auto): è "
-"l'unico download da fare."
-
-msgid "Télécharger le pack"
-msgstr "Scarica il pack"
-
-#, python-format
-msgid "Fichiers .kspkg (%(n)d)"
-msgstr "File .kspkg (%(n)d)"
-
-msgid "déjà inclus dans le pack"
-msgstr "già inclusi nel pack"
-
-msgid ""
-"Aucun serveur ne demande de mod pour le moment : tu peux tous les "
-"rejoindre directement."
-msgstr "Al momento nessun server richiede mod: puoi entrare in tutti direttamente."
-
-msgid "Pack client par serveur"
-msgstr "Pack client per server"
-
-msgid ""
-"Un circuit moddé s'installe côté serveur avec l'installeur de son auteur."
-" Ici, tu déposes l'archive que les joueurs doivent installer (circuit et "
-"voitures) : elle est proposée à tous sur la page publique Mods, avec les "
-".kspkg affectés au serveur."
-msgstr ""
-"Un circuito modificato si installa sul server con l'installer del suo "
-"autore. Qui carichi l'archivio che i giocatori devono installare "
-"(circuito e auto): è offerto a tutti nella pagina pubblica Mod, insieme "
-"ai .kspkg assegnati al server."
-
-msgid "Voir la page publique"
-msgstr "Vedi la pagina pubblica"
-
-msgid "Aucun pack"
-msgstr "Nessun pack"
-
-msgid "Remplacer"
-msgstr "Sostituisci"
-
-msgid "Envoyer un pack"
-msgstr "Carica un pack"
-
-msgid "Envoi du pack…"
-msgstr "Caricamento del pack…"
-
-msgid "Pack enregistré"
-msgstr "Pack salvato"
-
-msgid "Supprimer ce pack ?"
-msgstr "Eliminare questo pack?"
-
-msgid "Mods requis : télécharger"
-msgstr "Mod richiesti: scarica"
-
-#, python-format
-msgid "Serveur réservé aux inscrits : expulsion après %(s)d s."
-msgstr "Solo iscritti: espulsione dopo %(s)d s."
-
-msgid "Serveur ouvert à tous."
-msgstr "Server aperto a tutti."
-
-msgid "Lien invalide : adresse https:// attendue"
-msgstr "Link non valido: indirizzo https:// previsto"
-
-msgid ""
-"Proposé par son auteur sur sa propre page : télécharge-le là-bas, il "
-"contient tout le nécessaire pour ce serveur (circuit et voitures)."
-msgstr ""
-"Offerto dall'autore sulla sua pagina: scaricalo lì, contiene tutto il "
-"necessario per questo server (circuito e auto)."
-
-msgid "Télécharger chez l'auteur"
-msgstr "Scarica dall'autore"
-
-#, python-format
-msgid "Inclus : %(cars)s"
-msgstr "Incluso: %(cars)s"
-
-msgid ""
-"Si la licence de l'auteur ne permet pas de redistribuer ses fichiers, "
-"donne plutôt le lien de sa page de téléchargement : la page publique "
-"renverra vers lui et ne servira aucun de ses fichiers."
-msgstr ""
-"Se la licenza dell'autore non consente di ridistribuire i suoi file, "
-"indica il link alla sua pagina di download: la pagina pubblica rimanderà "
-"lì e non servirà nessuno dei suoi file."
-
-msgid "Ou lien vers la page de l'auteur"
-msgstr "Oppure link alla pagina dell'autore"
-
-msgid "Lien enregistré"
-msgstr "Link salvato"
-
-msgid ""
-"Un pilote sans inscription confirmée à un événement publié de ce serveur "
-"est prévenu par le bot (en anglais), puis expulsé à la fin du délai. Le "
-"bot doit pouvoir passer admin (mot de passe admin du serveur)."
-msgstr ""
-"Un pilota senza iscrizione confermata a un evento pubblicato di questo "
-"server viene avvisato dal bot (in inglese), poi espulso allo scadere del "
-"tempo. Il bot deve poter diventare admin (password admin del server)."
-
-msgid "Réservé aux inscrits"
-msgstr "Solo iscritti"
-
-msgid "expulsion après"
-msgstr "espulsione dopo"
-
-msgid "Délai avant expulsion (secondes)"
-msgstr "Tempo prima dell'espulsione (secondi)"
-
-#, python-format
-msgid "Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
-msgstr "Iscrizione confermata a %(n)d gara/e: puoi entrare nel server."
-
-msgid "Aucune manche ouverte pour le moment."
-msgstr "Nessuna gara aperta al momento."
-
-msgid "Connexion Steam expirée : recommence."
-msgstr "Accesso Steam scaduto: ricomincia."
-
-msgid ""
-"Cet email est déjà utilisé : connecte-toi avec ce compte puis lie ton "
-"Steam."
-msgstr ""
-"Questa email è già in uso: accedi con quell'account e collega il tuo "
-"Steam."
-
-#, python-format
-msgid ""
-"Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux "
-"rejoindre le serveur."
-msgstr ""
-"Benvenuto %(name)s! Iscrizione confermata a %(n)d gara/e: puoi entrare "
-"nel server."
-
-msgid "Rejoindre le championnat"
-msgstr "Partecipa al campionato"
-
-msgid "Comment ça marche"
-msgstr "Come funziona"
-
-#, python-format
-msgid ""
-"Ce serveur est réservé aux pilotes inscrits : sans inscription, le bot te"
-" prévient puis t'expulse au bout de %(m)d min."
-msgstr ""
-"Questo server è riservato ai piloti iscritti: senza iscrizione, il bot ti"
-" avvisa e ti espelle dopo %(m)d min."
-
-msgid "Connecte-toi avec Steam (le compte avec lequel tu joues)."
-msgstr "Accedi con Steam (l'account con cui giochi)."
-
-msgid "Première fois : choisis ton pseudo et donne ton email."
-msgstr "Prima volta: scegli il tuo nickname e inserisci la tua email."
-
-msgid ""
-"Tu es inscrit tout de suite à toutes les manches à venir : rejoins le "
-"serveur."
-msgstr "Sei subito iscritto a tutte le prossime gare: entra nel server."
-
-msgid "Steam vérifié. Dernière étape : ton pseudo et ton email."
-msgstr "Steam verificato. Ultimo passo: nickname ed email."
-
-msgid "Pseudo (nom in-game)"
-msgstr "Nickname (nome in gioco)"
-
-msgid "Créer mon compte et rejoindre"
-msgstr "Crea il mio account e partecipa"
-
-msgid ""
-"Tu es inscrit à toutes les manches à venir. Rejoins le serveur depuis la "
-"liste des serveurs du jeu."
-msgstr ""
-"Sei iscritto a tutte le prossime gare. Entra nel server dalla lista dei "
-"server del gioco."
-
-msgid "Se connecter avec Steam et rejoindre"
-msgstr "Accedi con Steam e partecipa"
-
-msgid ""
-"Steam confirme seulement ton identifiant de joueur : aucun mot de passe "
-"n'est partagé avec ce site."
-msgstr ""
-"Steam conferma solo il tuo ID giocatore: nessuna password viene condivisa"
-" con questo sito."
-
-msgid "Manches à venir"
-msgstr "Prossime gare"
-
-msgid "Inscrit"
-msgstr "Iscritto"
-
-msgid "Aucune manche publiée pour le moment."
-msgstr "Nessuna gara pubblicata per ora."
-
-msgid "Choisis ta voiture."
-msgstr "Scegli la tua auto."
-
-msgid "Ta voiture pour le championnat"
-msgstr "La tua auto per il campionato"
-
-msgid "Choisir…"
-msgstr "Scegli…"
-
-msgid ""
-"Rejoins le serveur avec cette voiture : le bot te le rappelle si tu en "
-"prends une autre."
-msgstr ""
-"Entra nel server con questa auto: il bot te lo ricorda se ne scegli "
-"un'altra."
-
-msgid "Changer de voiture"
-msgstr "Cambia auto"
-
-msgid "Choisis ta voiture parmi celles du serveur."
-msgstr "Scegli la tua auto tra quelle del server."
-
-#, python-brace-format
-msgid "Mettre à {pits}"
-msgstr "Imposta a {pits}"
-
-#: app/routes/admin.py:593
-msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-msgstr "Numero massimo di giocatori simultanei (1–128, default 8)"
-
-#: app/templates/rp/player.html
-msgid "Jeu de rôle"
-msgstr "Gioco di ruolo"
-
-#: app/templates/rp/player.html
-msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
-msgstr ""
-"I tuoi soldi, le tue auto, le tue multe e le tue missioni su questo "
-"server."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie "
-"Steam, puis reviens ici."
-msgstr ""
-"Il gioco di ruolo richiede un account Steam collegato: apri «Il mio "
-"account», collega Steam e torna qui."
-
-#: app/templates/rp/player.html
-msgid "Règles du jeu de rôle"
-msgstr "Regole del gioco di ruolo"
-
-#: app/templates/rp/player.html
-msgid ""
-"Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, "
-"vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 "
-"secondes."
-msgstr ""
-"Mentre guidi, ZCoach invia a questo pannello solo: posizione, velocità, "
-"auto, carburante, danni e accelerazioni, ogni 2 secondi."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le propriétaire de ce serveur est responsable de ces données. Les "
-"positions ne sont pas conservées ; seules les amendes gardent le lieu de "
-"l'infraction."
-msgstr ""
-"Il proprietario di questo server è responsabile di questi dati. Le "
-"posizioni non vengono conservate; solo le multe mantengono il luogo "
-"dell'infrazione."
-
-#: app/templates/rp/player.html
-msgid ""
-"Radars, carburant, réparations et voitures non achetées sont facturés "
-"selon les barèmes du serveur. Le staff peut annuler une amende."
-msgstr ""
-"Autovelox, carburante, riparazioni e auto non acquistate vengono "
-"addebitati secondo le tariffe del server. Lo staff può annullare una "
-"multa."
-
-#: app/templates/rp/player.html
-msgid ""
-"Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout "
-"moment, depuis cette page."
-msgstr ""
-"Puoi scaricare tutti i tuoi dati o eliminare il tuo account RP in "
-"qualsiasi momento, da questa pagina."
-
-#: app/templates/rp/player.html
-msgid "J'accepte ces règles"
-msgstr "Accetto queste regole"
-
-#: app/templates/rp/player.html
-msgid "Langue des messages en jeu"
-msgstr "Lingua dei messaggi in gioco"
-
-#: app/templates/rp/player.html
-msgid "Commencer"
-msgstr "Inizia"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Solde"
-msgstr "Saldo"
-
-#: app/templates/rp/player.html
-msgid "Permis"
-msgstr "Patente"
-
-#: app/templates/rp/player.html
-msgid "points"
-msgstr "punti"
-
-#: app/templates/rp/player.html
-msgid "Amendes à payer"
-msgstr "Multe da pagare"
-
-#: app/templates/rp/player.html
-msgid "Missions"
-msgstr "Missioni"
-
-#: app/templates/rp/player.html
-msgid "Disponible"
-msgstr "Disponibile"
-
-#: app/templates/rp/player.html
-msgid "Les missions arrivent dans ZCoach."
-msgstr "Le missioni appaiono in ZCoach."
-
-#: app/templates/rp/player.html
-msgid "Relevé"
-msgstr "Estratto conto"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Amendes"
-msgstr "Multe"
-
-#: app/templates/rp/player.html
-msgid "Garage et concession"
-msgstr "Garage e concessionaria"
-
-#: app/templates/rp/player.html
-msgid "Lier ZCoach"
-msgstr "Collega ZCoach"
-
-#: app/templates/rp/player.html
-msgid ""
-"Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 "
-"minutes, une seule fois)."
-msgstr ""
-"In ZCoach › RP, incolla l'indirizzo di questo pannello e il codice "
-"(valido 10 minuti, un solo utilizzo)."
-
-#: app/templates/rp/player.html
-msgid "Afficher un code"
-msgstr "Mostra un codice"
-
-#: app/templates/rp/player.html
-msgid "Discord, virements et données"
-msgstr "Discord, bonifici e dati"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Discord"
-msgstr "Discord"
-
-#: app/templates/rp/player.html
-msgid "Lier Discord"
-msgstr "Collega Discord"
-
-#: app/templates/rp/player.html
-msgid "Envoyer à (nom RP)"
-msgstr "Invia a (nome RP)"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Montant"
-msgstr "Importo"
-
-#: app/templates/rp/player.html
-msgid "Virement"
-msgstr "Bonifico"
-
-#: app/templates/rp/player.html
-msgid "Mes données"
-msgstr "I miei dati"
-
-#: app/templates/rp/player.html
-msgid "Supprimer mon compte RP : tape SUPPRIMER"
-msgstr "Elimina il mio account RP: scrivi SUPPRIMER"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Rien pour le moment."
-msgstr "Niente per ora."
-
-#: app/templates/rp/player.html
-msgid "Payer"
-msgstr "Paga"
-
-#: app/templates/rp/player.html
-msgid "payée"
-msgstr "pagata"
-
-#: app/templates/rp/player.html
-msgid "annulée"
-msgstr "annullata"
-
-#: app/templates/rp/player.html
-msgid "Acheter"
-msgstr "Acquista"
-
-#: app/templates/rp/player.html
-msgid "à toi"
-msgstr "tua"
-
-#: app/templates/rp/player.html
-msgid "vu"
-msgstr "visto"
-
-#: app/templates/rp/player.html
-msgid "jamais vu"
-msgstr "mai visto"
-
-#: app/templates/rp/player.html
-msgid "Fait."
-msgstr "Fatto."
-
-#: app/templates/rp/player.html
-msgid "Coche la case pour accepter les règles."
-msgstr "Spunta la casella per accettare le regole."
-
-#: app/templates/rp/player.html
-msgid "Solde insuffisant."
-msgstr "Saldo insufficiente."
-
-#: app/templates/rp/player.html
-msgid "Tu l'as déjà."
-msgstr "Ce l'hai già."
-
-#: app/templates/rp/player.html
-msgid "Joueur inconnu."
-msgstr "Giocatore sconosciuto."
-
-#: app/templates/rp/player.html
-msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
-msgstr "Più giocatori hanno questo nome: chiedigli di cambiare nome RP."
-
-#: app/templates/rp/player.html
-msgid "Montant invalide."
-msgstr "Importo non valido."
-
-#: app/templates/rp/player.html
-msgid "Pas à toi-même."
-msgstr "Non a te stesso."
-
-#: app/templates/rp/player.html
-msgid "Introuvable."
-msgstr "Non trovato."
-
-#: app/templates/rp/player.html
-msgid "Tape SUPPRIMER pour confirmer."
-msgstr "Scrivi SUPPRIMER per confermare."
-
-#: app/templates/rp/player.html
-msgid "Compte gelé par le staff."
-msgstr "Account congelato dallo staff."
-
-#: app/templates/rp/player.html
-msgid "Trop de demandes, attends un peu."
-msgstr "Troppe richieste, aspetta un po'."
-
-#: app/templates/rp/player.html
-msgid "Panneau injoignable, réessaie."
-msgstr "Pannello irraggiungibile, riprova."
-
-#: app/templates/rp/player.html
-msgid "Plein"
-msgstr "Pieno"
-
-#: app/templates/rp/player.html
-msgid "Réparation"
-msgstr "Riparazione"
-
-#: app/templates/rp/player.html
-msgid "Dépannage"
-msgstr "Soccorso"
-
-#: app/templates/rp/player.html
-msgid "Amende payée"
-msgstr "Multa pagata"
-
-#: app/templates/rp/player.html
-msgid "Mission"
-msgstr "Missione"
-
-#: app/templates/rp/player.html
-msgid "Achat"
-msgstr "Acquisto"
-
-#: app/templates/rp/player.html
-msgid "Staff"
-msgstr "Staff"
-
-#: app/templates/rp/player.html
-msgid "Remboursement"
-msgstr "Rimborso"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Radar"
-msgstr "Autovelox"
-
-#: app/templates/rp/player.html
-msgid "Voiture non achetée"
-msgstr "Auto non acquistata"
-
-#: app/templates/rp/player.html
-msgid "Police"
-msgstr "Polizia"
-
-#: app/services/admin_nav.py app/templates/rp/staff.html
-msgid "Jeu de rôle (RP)"
-msgstr "Gioco di ruolo (RP)"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Argent, missions, radars et carte en direct des joueurs RP. Les joueurs "
-"envoient leur position par ZCoach (mode RP gratuit)."
-msgstr ""
-"Soldi, missioni, autovelox e mappa in diretta dei giocatori RP. I "
-"giocatori inviano la loro posizione tramite ZCoach (modalità RP "
-"gratuita)."
-
-#: app/templates/rp/staff.html
-msgid "Module désactivé"
-msgstr "Modulo disattivato"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis "
-"redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID)"
-" sert à vérifier que les joueurs sont vraiment sur le serveur."
-msgstr ""
-"Per attivarlo: Impostazioni › variabili, imposta RP_ENABLED su true e "
-"riavvia il pannello. Il monitoraggio dei log (bot in gioco, "
-"ACE_BOT_STEAM_ID) serve a verificare che i giocatori siano davvero sul "
-"server."
-
-#: app/templates/rp/staff.html
-msgid "Sections RP"
-msgstr "Sezioni RP"
-
-#: app/templates/rp/staff.html
-msgid "Carte"
-msgstr "Mappa"
-
-#: app/templates/rp/staff.html
-msgid "Journal"
-msgstr "Registro"
-
-#: app/templates/rp/staff.html
-msgid "Zones"
-msgstr "Zone"
-
-#: app/templates/rp/staff.html
-msgid "Concession"
-msgstr "Concessionaria"
-
-#: app/templates/rp/staff.html
-msgid "Barèmes"
-msgstr "Tariffe"
-
-#: app/templates/rp/staff.html
-msgid "Carte en direct"
-msgstr "Mappa in diretta"
-
-#: app/templates/rp/staff.html
-msgid "Présence vérifiée par les journaux"
-msgstr "Presenza verificata dai log"
-
-#: app/templates/rp/staff.html
-msgid "Ajuster (montant + motif)"
-msgstr "Modifica (importo + motivo)"
-
-#: app/templates/rp/staff.html
-msgid "Quand"
-msgstr "Quando"
-
-#: app/templates/rp/staff.html
-msgid "Motif"
-msgstr "Motivo"
-
-#: app/templates/rp/staff.html
-msgid "Transactions"
-msgstr "Transazioni"
-
-#: app/templates/rp/staff.html
-msgid "Par"
-msgstr "Da"
-
-#: app/templates/rp/staff.html
-msgid "Nouvelle zone"
-msgstr "Nuova zona"
-
-#: app/templates/rp/staff.html
-msgid "Station-service"
-msgstr "Stazione di servizio"
-
-#: app/templates/rp/staff.html
-msgid "Garage"
-msgstr "Garage"
-
-#: app/templates/rp/staff.html
-msgid "Départ de mission"
-msgstr "Partenza missione"
-
-#: app/templates/rp/staff.html
-msgid "Arrivée de mission"
-msgstr "Arrivo missione"
-
-#: app/templates/rp/staff.html
-msgid "Lieu"
-msgstr "Luogo"
-
-#: app/templates/rp/staff.html
-msgid "Rayon (m)"
-msgstr "Raggio (m)"
-
-#: app/templates/rp/staff.html
-msgid "Limite (radar, km/h)"
-msgstr "Limite (autovelox, km/h)"
-
-#: app/templates/rp/staff.html
-msgid "Prix au litre (station)"
-msgstr "Prezzo al litro (stazione)"
-
-#: app/templates/rp/staff.html
-msgid "Position d'un joueur en ligne"
-msgstr "Posizione di un giocatore online"
-
-#: app/templates/rp/staff.html
-msgid "Créer la zone"
-msgstr "Crea la zona"
-
-#: app/templates/rp/staff.html
-msgid "Rayon"
-msgstr "Raggio"
-
-#: app/templates/rp/staff.html
-msgid "Importer un pack de zones (JSON)"
-msgstr "Importa un pacchetto di zone (JSON)"
-
-#: app/templates/rp/staff.html
-msgid "Ajouter ou modifier une voiture"
-msgstr "Aggiungi o modifica un'auto"
-
-#: app/templates/rp/staff.html
-msgid ""
-"La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne "
-"voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le "
-"contrôle « voiture non achetée » est coupé."
-msgstr ""
-"La chiave è il nome dell'auto inviato da ZCoach (vedi la mappa: colonna "
-"auto dei giocatori online). Finché nessuna auto è in vendita, il "
-"controllo «auto non acquistata» è disattivato."
-
-#: app/templates/rp/staff.html
-msgid "Clé"
-msgstr "Chiave"
-
-#: app/templates/rp/staff.html
-msgid "Prix"
-msgstr "Prezzo"
-
-#: app/templates/rp/staff.html
-msgid "Classe"
-msgstr "Classe"
-
-#: app/templates/rp/staff.html
-msgid "En vente"
-msgstr "In vendita"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Radars : une ligne par tranche, « dépassement max ; amende ; points » "
-"(dépassement au-delà de la tolérance du radar)."
-msgstr ""
-"Autovelox: una riga per fascia, «eccesso max; multa; punti» (eccesso "
-"oltre la tolleranza dell'autovelox)."
-
-#: app/templates/rp/staff.html
-msgid "Bot Discord"
-msgstr "Bot Discord"
-
-#: app/templates/rp/staff.html
-msgid "présente"
-msgstr "presente"
-
-#: app/templates/rp/staff.html
-msgid "absente"
-msgstr "assente"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Dans le portail développeur Discord, coller dans « Interactions Endpoint "
-"URL » :"
-msgstr ""
-"Nel portale sviluppatori di Discord, incolla in «Interactions Endpoint "
-"URL»:"
-
-#: app/templates/rp/staff.html
-msgid "Déclarer les commandes /rp"
-msgstr "Registra i comandi /rp"
-
-#: app/templates/rp/staff.html
-msgid "Enregistré."
-msgstr "Salvato."
-
-#: app/templates/rp/staff.html
-msgid "Geler"
-msgstr "Congela"
-
-#: app/templates/rp/staff.html
-msgid "Dégeler"
-msgstr "Scongela"
-
-#: app/templates/rp/staff.html
-msgid "non : bot en jeu absent"
-msgstr "no: bot in gioco assente"
-
-#: app/templates/rp/staff.html
-msgid "Refusé :"
-msgstr "Rifiutato:"
-
-#: app/templates/rp/staff.html
-msgid "Panneau injoignable."
-msgstr "Pannello irraggiungibile."
-
-#: app/templates/rp/staff.html
-msgid "Prix du litre"
-msgstr "Prezzo al litro"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : forfait"
-msgstr "Riparazione: forfait"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : par dégât"
-msgstr "Riparazione: per danno"
-
-#: app/templates/rp/staff.html
-msgid "Dépannage hors garage"
-msgstr "Soccorso fuori dal garage"
-
-msgid "Dépannage : forfait"
-msgstr "Soccorso: forfait"
-
-msgid "Radar : prix par km/h de dépassement"
-msgstr "Autovelox: prezzo per km/h oltre il limite"
-
-msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
-msgstr "Addebitare un salto senza danni (1 = sì, 0 = no)"
-
-#: app/templates/rp/staff.html
-msgid "Voiture non achetée : avertissement après (s)"
-msgstr "Auto non acquistata: avviso dopo (s)"
-
-#: app/templates/rp/staff.html
-msgid "… amende après (s)"
-msgstr "… multa dopo (s)"
-
-#: app/templates/rp/staff.html
-msgid "… montant"
-msgstr "… importo"
-
-#: app/templates/rp/staff.html
-msgid "… puis toutes les (s)"
-msgstr "… poi ogni (s)"
-
-#: app/templates/rp/staff.html
-msgid "Gains max par heure"
-msgstr "Guadagni max all'ora"
-
-#: app/templates/rp/staff.html
-msgid "Points du permis neuf"
-msgstr "Punti della patente nuova"
-
-#: app/services/admin_nav.py
-msgid "argent, missions, radars, carte en direct"
-msgstr "soldi, missioni, autovelox, mappa in diretta"
-
-#: app/templates/rp/staff.html
-msgid "à payer"
-msgstr "da pagare"
-
-#: app/templates/rp/staff.html
-msgid "Péage"
-msgstr "Pedaggio"
-
-#: app/templates/rp/staff.html
-msgid "Prix (station : au litre, péage : par passage)"
-msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"
+msgid "Non officiel"
+msgstr "Non ufficiale"
 
 #~ msgid "Administration serveur"
 #~ msgstr "Amministrazione del server"
@@ -7791,6 +6340,1389 @@ msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"
 #~ msgid "Fin de session"
 #~ msgstr "Fine sessione"
 
+# Installation simple (première installation, progression SteamCMD)
+
+msgid "Serveur ACE EVO pas encore installé"
+msgstr "Server ACE EVO non ancora installato"
+
+msgid "le panel le télécharge pour vous : il suffit de saisir votre compte Steam."
+msgstr "il pannello lo scarica per te: basta inserire il tuo account Steam."
+
+msgid "Installer le serveur"
+msgstr "Installa il server"
+
+msgid "Le serveur ACE EVO n'est pas encore installé. Le panel le télécharge avec SteamCMD (installé automatiquement) : saisissez simplement votre compte Steam."
+msgstr "Il server ACE EVO non è ancora installato. Il pannello lo scarica con SteamCMD (installato automaticamente): basta inserire il tuo account Steam."
+
+msgid "Installation du serveur ACE EVO"
+msgstr "Installazione del server ACE EVO"
+
+msgid "Le téléchargement peut prendre plusieurs minutes. Vous pouvez laisser cette fenêtre ouverte."
+msgstr "Il download può richiedere diversi minuti. Puoi lasciare aperta questa finestra."
+
+msgid "Détails (sortie SteamCMD)"
+msgstr "Dettagli (output di SteamCMD)"
+
+msgid "Installer le serveur ACE EVO"
+msgstr "Installa il server ACE EVO"
+
+msgid "Installer"
+msgstr "Installa"
+
+msgid "Mise à jour du serveur ACE EVO"
+msgstr "Aggiornamento del server ACE EVO"
+
+msgid "Téléchargement du serveur..."
+msgstr "Download del server..."
+
+msgid "Installation de SteamCMD..."
+msgstr "Installazione di SteamCMD..."
+
+msgid "Préparation de SteamCMD..."
+msgstr "Preparazione di SteamCMD..."
+
+msgid "Connexion à Steam..."
+msgstr "Connessione a Steam..."
+
+msgid "Arrêt du serveur de jeu..."
+msgstr "Arresto del server di gioco..."
+
+msgid "Finalisation (voitures et circuits)..."
+msgstr "Completamento (auto e circuiti)..."
+
+msgid "Échec, voir les détails"
+msgstr "Non riuscito, vedi i dettagli"
+
+msgid "Serveur ACE EVO installé : vous pouvez le démarrer depuis la page Serveur"
+msgstr "Server ACE EVO installato: puoi avviarlo dalla pagina Server"
+
+msgid "Aller à la page Serveur"
+msgstr "Vai alla pagina Server"
+
+# Mise à jour du panel depuis le panel (manifeste signé)
+
+msgid "Agent de mise à jour absent : relancez une fois la commande d'installation sur la machine"
+msgstr "Agente di aggiornamento assente: esegui una volta il comando di installazione sulla macchina"
+
+msgid "Chaque version est signée : le panel et la machine vérifient la signature et l'empreinte avant d'installer, et reviennent à la version précédente si le panel ne redémarre pas. Réglages, base de données et fichiers du jeu sont conservés."
+msgstr "Ogni versione è firmata: il pannello e la macchina verificano firma e impronta prima di installare, e tornano alla versione precedente se il pannello non si riavvia. Impostazioni, database e file di gioco vengono conservati."
+
+msgid "Construction de la nouvelle version (quelques minutes)..."
+msgstr "Compilazione della nuova versione (qualche minuto)..."
+
+msgid "Demande transmise à la machine (prise en compte dans la minute)..."
+msgstr "Richiesta inviata alla macchina (presa in carico entro un minuto)..."
+
+msgid "Le panel est à jour"
+msgstr "Il pannello è aggiornato"
+
+msgid "Le panel ne répondait pas : retour à la version précédente..."
+msgstr "Il pannello non rispondeva: ritorno alla versione precedente..."
+
+msgid "Le panel sera indisponible quelques instants pendant son redémarrage : laissez cette page ouverte."
+msgstr "Il pannello non sarà disponibile per qualche istante durante il riavvio: lascia aperta questa pagina."
+
+msgid "Mettre à jour vers"
+msgstr "Aggiorna a"
+
+msgid "Mise à jour annulée, version précédente rétablie"
+msgstr "Aggiornamento annullato, versione precedente ripristinata"
+
+msgid "Mise à jour du panel"
+msgstr "Aggiornamento del pannello"
+
+msgid "Mise à jour du panel vers"
+msgstr "Aggiornamento del pannello a"
+
+msgid "Nouvelle version disponible"
+msgstr "Nuova versione disponibile"
+
+msgid "Nouvelle version du panel : v%(v)s"
+msgstr "Nuova versione del pannello: v%(v)s"
+
+msgid "Panel mis à jour en"
+msgstr "Pannello aggiornato a"
+
+msgid "Pour mettre à jour depuis le panel, relancez une fois la commande d'installation sur la machine : elle installe l'agent de mise à jour."
+msgstr "Per aggiornare dal pannello, esegui una volta il comando di installazione sulla macchina: installa l'agente di aggiornamento."
+
+msgid "Recharger la page"
+msgstr "Ricarica la pagina"
+
+msgid "Redémarrage du panel..."
+msgstr "Riavvio del pannello..."
+
+msgid "Téléchargement de la nouvelle version..."
+msgstr "Download della nuova versione..."
+
+msgid "Une mise à jour est déjà demandée"
+msgstr "Un aggiornamento è già stato richiesto"
+
+msgid "Version installée"
+msgstr "Versione installata"
+
+msgid "Voir la mise à jour"
+msgstr "Vedi l'aggiornamento"
+
+msgid "Vérification de la signature et de l'empreinte..."
+msgstr "Verifica di firma e impronta..."
+
+msgid "Vérification impossible"
+msgstr "Verifica impossibile"
+
+msgid "Vérifiez d'abord les mises à jour"
+msgstr "Controlla prima gli aggiornamenti"
+
+msgid "Échec de la mise à jour"
+msgstr "Aggiornamento non riuscito"
+
+#: app/templates/base.html:180
+msgid "Thème clair ou foncé"
+msgstr "Tema chiaro o scuro"
+
+msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
+msgstr "Pannello riavviato: accedi di nuovo per verificare la versione"
+
+msgid "Première ligne du message — Connexion joueur. Variables : {pilot}, {name}, {num}, {car}, {steam_id}"
+msgstr "Prima riga del messaggio — Connessione giocatore. Variabili: {pilot}, {name}, {num}, {car}, {steam_id}"
+
+msgid "Première ligne du message — Déconnexion joueur. Variables : {pilot}, {name}, {duration}, {steam_id}"
+msgstr "Prima riga del messaggio — Disconnessione giocatore. Variabili: {pilot}, {name}, {duration}, {steam_id}"
+
+msgid "Première ligne du message — Changement de véhicule. Variables : {pilot}, {name}, {num}, {old_car}, {new_car}"
+msgstr "Prima riga del messaggio — Cambio auto. Variabili: {pilot}, {name}, {num}, {old_car}, {new_car}"
+
+msgid "Première ligne du message — Action admin. Variables : {icon}, {action}, {target}, {admin}, {detail}"
+msgstr "Prima riga del messaggio — Azione admin. Variabili: {icon}, {action}, {target}, {admin}, {detail}"
+
+msgid "Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, {car}, {circuit}"
+msgstr "Titolo embed — Miglior giro della sessione. Variabili: {name}, {lap}, {car}, {circuit}"
+
+msgid "Titre embed — Plantage. Variables : {config}"
+msgstr "Titolo embed — Crash. Variabili: {config}"
+
+msgid "Tableau de bord"
+msgstr "Pannello"
+
+msgid "état, démarrer, arrêter, journaux"
+msgstr "stato, avvio, arresto, log"
+
+msgid "circuit, météo, sessions, voitures"
+msgstr "circuito, meteo, sessioni, auto"
+
+msgid "Roulement"
+msgstr "Rotazione"
+
+msgid "enchaîner les configs de ce serveur"
+msgstr "concatenare le config di questo server"
+
+msgid "Réglages du serveur"
+msgstr "Impostazioni del server"
+
+msgid "nom, ports, mots de passe, Discord"
+msgstr "nome, porte, password, Discord"
+
+msgid "Courses et pilotes"
+msgstr "Gare e piloti"
+
+msgid "soirées, inscriptions, lancement auto"
+msgstr "serate, iscrizioni, avvio automatico"
+
+msgid "manches, points, classement"
+msgstr "round, punti, classifica"
+
+msgid "comptes à valider, profils"
+msgstr "account da approvare, profili"
+
+msgid "Accès et sanctions"
+msgstr "Accesso e sanzioni"
+
+msgid "bannis, liste blanche, lest"
+msgstr "ban, lista bianca, zavorra"
+
+msgid "Contenu du jeu"
+msgstr "Contenuti del gioco"
+
+msgid "catalogue, images"
+msgstr "catalogo, immagini"
+
+msgid "tracés, images"
+msgstr "tracciati, immagini"
+
+msgid "ajouter un serveur, ports"
+msgstr "aggiungi un server, porte"
+
+msgid "Réglages généraux"
+msgstr "Impostazioni generali"
+
+msgid "nom, logo, langue, sécurité"
+msgstr "nome, logo, lingua, sicurezza"
+
+msgid "Discord, e-mails, bot en jeu"
+msgstr "Discord, e-mail, bot in gioco"
+
+msgid "Comptes admin"
+msgstr "Account admin"
+
+msgid "organisateurs et droits"
+msgstr "organizzatori e permessi"
+
+msgid "Mise à jour"
+msgstr "Aggiornamento"
+
+msgid "version, mise à jour signée"
+msgstr "versione, aggiornamento firmato"
+
+msgid "exporter, restaurer"
+msgstr "esporta, ripristina"
+
+msgid "Santé et journal"
+msgstr "Stato e registro"
+
+msgid "état du serveur, journal d'audit"
+msgstr "stato del server, registro di audit"
+
+msgid "Mot de passe du serveur (pilotes, admin)"
+msgstr "Password del server (piloti, admin)"
+
+msgid "Réglages du serveur › Mots de passe"
+msgstr "Impostazioni del server › Password"
+
+msgid "Ports TCP / UDP / HTTP"
+msgstr "Porte TCP / UDP / HTTP"
+
+msgid "Réglages du serveur › Réseau"
+msgstr "Impostazioni del server › Rete"
+
+msgid "Nom affiché dans la liste des serveurs"
+msgstr "Nome mostrato nell'elenco dei server"
+
+msgid "Réglages du serveur › Identité"
+msgstr "Impostazioni del server › Identità"
+
+msgid "Webhooks Discord de ce serveur"
+msgstr "Webhook Discord di questo server"
+
+msgid "Réglages du serveur › Discord"
+msgstr "Impostazioni del server › Discord"
+
+msgid "Installer ou mettre à jour le serveur de jeu"
+msgstr "Installare o aggiornare il server di gioco"
+
+msgid "Réglages du serveur › Serveur de jeu"
+msgstr "Impostazioni del server › Server di gioco"
+
+msgid "Circuit, météo, heure"
+msgstr "Circuito, meteo, ora"
+
+msgid "Configurations › Événement"
+msgstr "Configurazioni › Evento"
+
+msgid "Durées des sessions (practice, qualif, course)"
+msgstr "Durata delle sessioni (prove, qualifica, gara)"
+
+msgid "Configurations › Sessions"
+msgstr "Configurazioni › Sessioni"
+
+msgid "Voitures autorisées"
+msgstr "Auto consentite"
+
+msgid "Configurations › Véhicules"
+msgstr "Configurazioni › Veicoli"
+
+msgid "Roulement et changement par inactivité"
+msgstr "Rotazione e cambio per inattività"
+
+msgid "Démarrer, arrêter, relance automatique"
+msgstr "Avvia, arresta, riavvio automatico"
+
+msgid "Journaux du serveur de jeu"
+msgstr "Log del server di gioco"
+
+msgid "Tableau de bord › Logs"
+msgstr "Pannello › Log"
+
+msgid "Créer une soirée course"
+msgstr "Crea una serata di gara"
+
+msgid "Événements › Nouvel événement"
+msgstr "Eventi › Nuovo evento"
+
+msgid "Lancer le serveur à l'heure de l'événement"
+msgstr "Avviare il server all'ora dell'evento"
+
+msgid "Événements › Lancement automatique"
+msgstr "Eventi › Avvio automatico"
+
+msgid "Championnat et barème de points"
+msgstr "Campionato e punteggio"
+
+msgid "Valider les inscriptions de pilotes"
+msgstr "Approvare le iscrizioni dei piloti"
+
+msgid "Bannir un joueur"
+msgstr "Bannare un giocatore"
+
+msgid "Liste blanche (serveur privé)"
+msgstr "Lista bianca (server privato)"
+
+msgid "Lest et restricteur par pilote"
+msgstr "Zavorra e restrittore per pilota"
+
+msgid "Image d'une voiture"
+msgstr "Immagine di un'auto"
+
+msgid "Image d'un circuit"
+msgstr "Immagine di un circuito"
+
+msgid "Ajouter un mod de voiture"
+msgstr "Aggiungi una mod auto"
+
+msgid "Mods (barre du haut)"
+msgstr "Mod (barra in alto)"
+
+msgid "Nom, logo et bannière du panel"
+msgstr "Nome, logo e banner del pannello"
+
+msgid "Réglages généraux › Identité"
+msgstr "Impostazioni generali › Identità"
+
+msgid "Langue et fuseau horaire"
+msgstr "Lingua e fuso orario"
+
+msgid "Réglages généraux › Langue"
+msgstr "Impostazioni generali › Lingua"
+
+msgid "Adresse publique du panel"
+msgstr "Indirizzo pubblico del pannello"
+
+msgid "Sécurité de connexion"
+msgstr "Sicurezza dell'accesso"
+
+msgid "Réglages généraux › Sécurité"
+msgstr "Impostazioni generali › Sicurezza"
+
+msgid "Webhooks Discord (principal, pilotes, course)"
+msgstr "Webhook Discord (principale, piloti, gara)"
+
+msgid "Notifications › Discord"
+msgstr "Notifiche › Discord"
+
+msgid "Textes des messages Discord"
+msgstr "Testi dei messaggi Discord"
+
+msgid "Notifications › Messages Discord"
+msgstr "Notifiche › Messaggi Discord"
+
+msgid "Mention d'un rôle Discord"
+msgstr "Menzione di un ruolo Discord"
+
+msgid "Notifications › Mentions"
+msgstr "Notifiche › Menzioni"
+
+msgid "E-mails (SMTP)"
+msgstr "E-mail (SMTP)"
+
+msgid "Notifications › E-mails"
+msgstr "Notifiche › E-mail"
+
+msgid "Messages du bot en jeu"
+msgstr "Messaggi del bot in gioco"
+
+msgid "Notifications › Bot en jeu"
+msgstr "Notifiche › Bot in gioco"
+
+msgid "Comptes organisateurs"
+msgstr "Account organizzatori"
+
+msgid "Mettre à jour le panel"
+msgstr "Aggiornare il pannello"
+
+msgid "Sauvegarder ou restaurer"
+msgstr "Backup o ripristino"
+
+msgid "Journal d'audit (qui a fait quoi)"
+msgstr "Registro di audit (chi ha fatto cosa)"
+
+msgid "Santé et journal › Journal d'audit"
+msgstr "Stato e registro › Registro di audit"
+
+msgid "Ressources du serveur (CPU, mémoire, disque)"
+msgstr "Risorse del server (CPU, memoria, disco)"
+
+msgid "Mon mot de passe, double authentification"
+msgstr "La mia password, autenticazione a due fattori"
+
+msgid "tous les serveurs"
+msgstr "tutti i server"
+
+msgid "tout le panel"
+msgstr "tutto il pannello"
+
+msgid "Où régler… ?"
+msgstr "Dove impostare…?"
+
+msgid "changer"
+msgstr "cambia"
+
+#, python-format
+msgid "Aucun réglage pour « %(q)s »."
+msgstr "Nessuna impostazione per «%(q)s»."
+
+msgid "Chercher dans la documentation"
+msgstr "Cerca nella documentazione"
+
+msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
+msgstr "Dove impostare…? (webhook, password, porta, logo…)"
+
+msgid "Mots de passe"
+msgstr "Password"
+
+msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
+msgstr "Questa coda riguarda solo questo server: ogni server ha la sua."
+
+msgid "Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-dessous pour enchaîner plusieurs circuits."
+msgstr "Nessuna configurazione nella rotazione di questo server. Aggiungine qui sotto per concatenare più circuiti."
+
+msgid "Ce serveur seulement"
+msgstr "Solo questo server"
+
+msgid "Tous les serveurs"
+msgstr "Tutti i server"
+
+msgid "numéro partagé, commande impossible"
+msgstr "numero condiviso, comando impossibile"
+
+msgid "Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les voitures de route). Le jeu ne vise une voiture que par son numéro : ces pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, passez par Accès et sanctions."
+msgstr "Più piloti hanno lo stesso numero di auto (spesso 0 sulle auto stradali). Il gioco individua un'auto solo dal suo numero: questi piloti non possono ricevere comandi. Per bannarne uno, usa Accesso e sanzioni."
+
+msgid "Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni l'endroit d'un contact : ils figurent dans les résultats en fin de session."
+msgstr "Visibile solo agli admin. Il gioco non registra velocità né luogo di un contatto: compaiono nei risultati a fine sessione."
+
+msgid "Par pilote"
+msgstr "Per pilota"
+
+msgid "Tous les contacts"
+msgstr "Tutti i contatti"
+
+msgid "Fil des contacts"
+msgstr "Elenco dei contatti"
+
+msgid "T"
+msgstr "G"
+
+msgid "à surveiller"
+msgstr "da tenere d'occhio"
+
+msgid "Aucun contact pour l’instant."
+msgstr "Nessun contatto per ora."
+
+msgid "Contacts sur Discord"
+msgstr "Contatti su Discord"
+
+msgid "Envoie sur le webhook course les contacts avec dégâts, regroupés une fois par minute. Demande « Contacts en direct » (true/false, désactivé par défaut)."
+msgstr "Invia al webhook gara i contatti con danni, raggruppati una volta al minuto. Richiede «Contatti in diretta» (true/false, disattivato di default)."
+
+msgid "Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+msgstr "Contatti con danni su Discord (canale gara, raggruppati per minuto): interruttore in Impostazioni → Notifiche, disattivato di default."
+
+msgid "Nom affiché comme expéditeur des messages du bot dans le tchat du jeu. Le bot occupe alors une place de stand (aucune voiture visible en piste). Laisser vide : le jeu affiche « LoadingPlayer »."
+msgstr "Nome mostrato come mittente dei messaggi del bot nella chat di gioco. Il bot occupa allora un box (nessuna auto visibile in pista). Lasciare vuoto: il gioco mostra «LoadingPlayer»."
+
+msgid "Délai en secondes entre l'arrivée d'un joueur et les messages d'accueil, le temps qu'il sorte des menus (défaut 20)."
+msgstr "Ritardo in secondi tra l'arrivo di un giocatore e i messaggi di benvenuto, il tempo di uscire dai menu (predefinito 20)."
+
+msgid "Laisser vide : LoadingPlayer"
+msgstr "Lasciare vuoto: LoadingPlayer"
+
+msgid "Nom affiché comme expéditeur des messages du bot dans le tchat du jeu (sinon « LoadingPlayer ») : Paramètres → Notifications."
+msgstr "Nome mostrato come mittente dei messaggi del bot nella chat di gioco (altrimenti «LoadingPlayer»): Impostazioni → Notifiche."
+
+msgid "Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres → Notifications."
+msgstr "Ritardo prima dei messaggi di benvenuto del bot (20 s predefiniti): Impostazioni → Notifiche."
+
+msgid "trop de requêtes, réessaie dans une minute"
+msgstr "troppe richieste, riprova tra un minuto"
+
+msgid "Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux absents de sa liste de voitures. Pris en compte au prochain démarrage du serveur."
+msgstr "Un server richiede ai suoi giocatori tutti i mod che carica, anche quelli assenti dalla sua lista di auto. Applicato al prossimo avvio del server."
+
+msgid "Aucun"
+msgstr "Nessuno"
+
+msgid "Serveur invalide"
+msgstr "Server non valido"
+
+msgid "Serveurs qui chargent %(name)s"
+msgstr "Server che caricano %(name)s"
+
+msgid "Serveurs enregistrés : pris en compte au prochain démarrage de chaque serveur"
+msgstr "Server salvati: applicato al prossimo avvio di ogni server"
+
+msgid "Archive attendue : .zip, .7z ou .rar"
+msgstr "Archivio previsto: .zip, .7z o .rar"
+
+msgid "Mods à télécharger"
+msgstr "Mod da scaricare"
+
+msgid "Certains serveurs utilisent du contenu moddé : installe-le avant de les rejoindre, sinon le jeu refuse la connexion (« Content unavailable or version mismatch »)."
+msgstr "Alcuni server usano contenuti modificati: installali prima di entrare, altrimenti il gioco rifiuta la connessione («Content unavailable or version mismatch»)."
+
+msgid "Installation"
+msgstr "Installazione"
+
+msgid "Ferme Assetto Corsa EVO."
+msgstr "Chiudi Assetto Corsa EVO."
+
+msgid "Pack : décompresse l'archive et lance l'installeur qu'elle contient, ou suis son fichier README."
+msgstr "Pack: estrai l'archivio e avvia l'installer contenuto, oppure segui il suo README."
+
+msgid "Fichiers .kspkg seuls : copie-les dans ce dossier (crée-le s'il n'existe pas) :"
+msgstr "File .kspkg singoli: copiali in questa cartella (creala se non esiste):"
+
+msgid "Relance le jeu et rejoins le serveur depuis la liste des serveurs."
+msgstr "Riavvia il gioco ed entra nel server dalla lista dei server."
+
+msgid "Les fichiers doivent être exactement ceux du serveur : ne renomme pas et ne remplace pas un mod par une autre version."
+msgstr "I file devono essere esattamente quelli del server: non rinominarli e non sostituire un mod con un'altra versione."
+
+msgid "Pack complet"
+msgstr "Pack completo"
+
+msgid "Contient tout le nécessaire pour ce serveur (circuit et voitures) : c'est le seul téléchargement à faire."
+msgstr "Contiene tutto il necessario per questo server (circuito e auto): è l'unico download da fare."
+
+msgid "Télécharger le pack"
+msgstr "Scarica il pack"
+
+msgid "Fichiers .kspkg (%(n)d)"
+msgstr "File .kspkg (%(n)d)"
+
+msgid "déjà inclus dans le pack"
+msgstr "già inclusi nel pack"
+
+msgid "Aucun serveur ne demande de mod pour le moment : tu peux tous les rejoindre directement."
+msgstr "Al momento nessun server richiede mod: puoi entrare in tutti direttamente."
+
+msgid "Pack client par serveur"
+msgstr "Pack client per server"
+
+msgid "Un circuit moddé s'installe côté serveur avec l'installeur de son auteur. Ici, tu déposes l'archive que les joueurs doivent installer (circuit et voitures) : elle est proposée à tous sur la page publique Mods, avec les .kspkg affectés au serveur."
+msgstr "Un circuito modificato si installa sul server con l'installer del suo autore. Qui carichi l'archivio che i giocatori devono installare (circuito e auto): è offerto a tutti nella pagina pubblica Mod, insieme ai .kspkg assegnati al server."
+
+msgid "Voir la page publique"
+msgstr "Vedi la pagina pubblica"
+
+msgid "Aucun pack"
+msgstr "Nessun pack"
+
+msgid "Remplacer"
+msgstr "Sostituisci"
+
+msgid "Envoyer un pack"
+msgstr "Carica un pack"
+
+msgid "Envoi du pack…"
+msgstr "Caricamento del pack…"
+
+msgid "Pack enregistré"
+msgstr "Pack salvato"
+
+msgid "Supprimer ce pack ?"
+msgstr "Eliminare questo pack?"
+
+msgid "Mods requis : télécharger"
+msgstr "Mod richiesti: scarica"
+
+msgid "Serveur réservé aux inscrits : expulsion après %(s)d s."
+msgstr "Solo iscritti: espulsione dopo %(s)d s."
+
+msgid "Serveur ouvert à tous."
+msgstr "Server aperto a tutti."
+
+msgid "Lien invalide : adresse https:// attendue"
+msgstr "Link non valido: indirizzo https:// previsto"
+
+msgid "Proposé par son auteur sur sa propre page : télécharge-le là-bas, il contient tout le nécessaire pour ce serveur (circuit et voitures)."
+msgstr "Offerto dall'autore sulla sua pagina: scaricalo lì, contiene tutto il necessario per questo server (circuito e auto)."
+
+msgid "Télécharger chez l'auteur"
+msgstr "Scarica dall'autore"
+
+msgid "Inclus : %(cars)s"
+msgstr "Incluso: %(cars)s"
+
+msgid "Si la licence de l'auteur ne permet pas de redistribuer ses fichiers, donne plutôt le lien de sa page de téléchargement : la page publique renverra vers lui et ne servira aucun de ses fichiers."
+msgstr "Se la licenza dell'autore non consente di ridistribuire i suoi file, indica il link alla sua pagina di download: la pagina pubblica rimanderà lì e non servirà nessuno dei suoi file."
+
+msgid "Ou lien vers la page de l'auteur"
+msgstr "Oppure link alla pagina dell'autore"
+
+msgid "Lien enregistré"
+msgstr "Link salvato"
+
+msgid "Un pilote sans inscription confirmée à un événement publié de ce serveur est prévenu par le bot (en anglais), puis expulsé à la fin du délai. Le bot doit pouvoir passer admin (mot de passe admin du serveur)."
+msgstr "Un pilota senza iscrizione confermata a un evento pubblicato di questo server viene avvisato dal bot (in inglese), poi espulso allo scadere del tempo. Il bot deve poter diventare admin (password admin del server)."
+
+msgid "Réservé aux inscrits"
+msgstr "Solo iscritti"
+
+msgid "expulsion après"
+msgstr "espulsione dopo"
+
+msgid "Délai avant expulsion (secondes)"
+msgstr "Tempo prima dell'espulsione (secondi)"
+
+msgid "Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
+msgstr "Iscrizione confermata a %(n)d gara/e: puoi entrare nel server."
+
+msgid "Aucune manche ouverte pour le moment."
+msgstr "Nessuna gara aperta al momento."
+
+msgid "Connexion Steam expirée : recommence."
+msgstr "Accesso Steam scaduto: ricomincia."
+
+msgid "Cet email est déjà utilisé : connecte-toi avec ce compte puis lie ton Steam."
+msgstr "Questa email è già in uso: accedi con quell'account e collega il tuo Steam."
+
+msgid "Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
+msgstr "Benvenuto %(name)s! Iscrizione confermata a %(n)d gara/e: puoi entrare nel server."
+
+msgid "Rejoindre le championnat"
+msgstr "Partecipa al campionato"
+
+msgid "Comment ça marche"
+msgstr "Come funziona"
+
+msgid "Ce serveur est réservé aux pilotes inscrits : sans inscription, le bot te prévient puis t'expulse au bout de %(m)d min."
+msgstr "Questo server è riservato ai piloti iscritti: senza iscrizione, il bot ti avvisa e ti espelle dopo %(m)d min."
+
+msgid "Connecte-toi avec Steam (le compte avec lequel tu joues)."
+msgstr "Accedi con Steam (l'account con cui giochi)."
+
+msgid "Première fois : choisis ton pseudo et donne ton email."
+msgstr "Prima volta: scegli il tuo nickname e inserisci la tua email."
+
+msgid "Tu es inscrit tout de suite à toutes les manches à venir : rejoins le serveur."
+msgstr "Sei subito iscritto a tutte le prossime gare: entra nel server."
+
+msgid "Steam vérifié. Dernière étape : ton pseudo et ton email."
+msgstr "Steam verificato. Ultimo passo: nickname ed email."
+
+msgid "Pseudo (nom in-game)"
+msgstr "Nickname (nome in gioco)"
+
+msgid "Créer mon compte et rejoindre"
+msgstr "Crea il mio account e partecipa"
+
+msgid "Tu es inscrit à toutes les manches à venir. Rejoins le serveur depuis la liste des serveurs du jeu."
+msgstr "Sei iscritto a tutte le prossime gare. Entra nel server dalla lista dei server del gioco."
+
+msgid "Se connecter avec Steam et rejoindre"
+msgstr "Accedi con Steam e partecipa"
+
+msgid "Steam confirme seulement ton identifiant de joueur : aucun mot de passe n'est partagé avec ce site."
+msgstr "Steam conferma solo il tuo ID giocatore: nessuna password viene condivisa con questo sito."
+
+msgid "Manches à venir"
+msgstr "Prossime gare"
+
+msgid "Inscrit"
+msgstr "Iscritto"
+
+msgid "Aucune manche publiée pour le moment."
+msgstr "Nessuna gara pubblicata per ora."
+
+msgid "Choisis ta voiture."
+msgstr "Scegli la tua auto."
+
+msgid "Ta voiture pour le championnat"
+msgstr "La tua auto per il campionato"
+
+msgid "Choisir…"
+msgstr "Scegli…"
+
+msgid "Rejoins le serveur avec cette voiture : le bot te le rappelle si tu en prends une autre."
+msgstr "Entra nel server con questa auto: il bot te lo ricorda se ne scegli un'altra."
+
+msgid "Changer de voiture"
+msgstr "Cambia auto"
+
+msgid "Choisis ta voiture parmi celles du serveur."
+msgstr "Scegli la tua auto tra quelle del server."
+
+msgid "Mettre à {pits}"
+msgstr "Imposta a {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "giocatori e stato di tutti i server"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "Stato di tutti i server, giocatori connessi"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "Tutti i server di gioco, aggiornati ogni 10 secondi."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "Il pannello non risponde: le informazioni qui sotto non sono più aggiornate."
+
+msgid "Joueurs connectés :"
+msgstr "Giocatori connessi:"
+
+msgid "Joueurs connectés"
+msgstr "Giocatori connessi"
+
+msgid "Serveurs occupés :"
+msgstr "Server occupati:"
+
+msgid "Serveurs en marche"
+msgstr "Server attivi"
+
+msgid "À vérifier :"
+msgstr "Da controllare:"
+
+msgid "Aucun problème"
+msgstr "Nessun problema"
+
+msgid "À surveiller"
+msgstr "Da tenere d'occhio"
+
+msgid "Machine"
+msgstr "Macchina"
+
+msgid "Mémoire libre :"
+msgstr "Memoria libera:"
+
+msgid "Disque libre :"
+msgstr "Disco libero:"
+
+msgid "Pic 24 h :"
+msgstr "Picco 24 h:"
+
+msgid "Ensuite :"
+msgstr "Poi:"
+
+msgid "Au démarrage :"
+msgstr "All'avvio:"
+
+msgid "Liste du jeu"
+msgstr "Lista nel gioco"
+
+msgid "visible"
+msgstr "visibile"
+
+msgid "absent"
+msgstr "assente"
+
+msgid "Bot du panel"
+msgstr "Bot del pannello"
+
+msgid "connecté"
+msgstr "connesso"
+
+msgid "déconnecté"
+msgstr "disconnesso"
+
+msgid "Relance auto"
+msgstr "Riavvio automatico"
+
+msgid "Plantages 24 h"
+msgstr "Crash 24 h"
+
+msgid "Ouvrir"
+msgstr "Apri"
+
+msgid "Dernières erreurs du journal"
+msgstr "Ultimi errori del log"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Ultime righe utili del log"
+
+msgid "Le serveur tourne déjà."
+msgstr "Il server è già in esecuzione."
+
+msgid "Conteneur introuvable."
+msgstr "Container non trovato."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configurazione mancante o illeggibile."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "Impossibile avviare il server di gioco."
+
+msgid "Le serveur ne tournait pas."
+msgstr "Il server non era in esecuzione."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker non risponde: stato del server sconosciuto."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Crash continui: %(n)s crash in 10 minuti."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Scollegato da Kunos: assente dalla lista dei server nel gioco."
+
+msgid "Le jeu charge."
+msgstr "Il gioco sta caricando."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "In esecuzione, ma il gioco non risponde."
+
+msgid "Relance automatique en cours."
+msgstr "Riavvio automatico in corso."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Arrestato per mancanza di memoria."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "Si è fermato da solo (codice %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "Si è fermato da solo."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Avvio non riuscito: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Giocatori, ora per ora su 24 h"
+
+msgid "Dernière heure"
+msgstr "Ultima ora"
+
+msgid "Disque"
+msgstr "Disco"
+
+msgid "pic"
+msgstr "picco"
+
+msgid "dispo"
+msgstr "disponibile"
+
+msgid "Visible dans le jeu"
+msgstr "Visibile nel gioco"
+
+msgid "Sans relance auto"
+msgstr "Senza riavvio automatico"
+
+#: app/routes/admin.py:593
+msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
+msgstr "Numero massimo di giocatori simultanei (1–128, default 8)"
+
+#: app/templates/rp/player.html
+msgid "Jeu de rôle"
+msgstr "Gioco di ruolo"
+
+#: app/templates/rp/player.html
+msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
+msgstr "I tuoi soldi, le tue auto, le tue multe e le tue missioni su questo server."
+
+#: app/templates/rp/player.html
+msgid "Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici."
+msgstr "Il gioco di ruolo richiede un account Steam collegato: apri «Il mio account», collega Steam e torna qui."
+
+#: app/templates/rp/player.html
+msgid "Règles du jeu de rôle"
+msgstr "Regole del gioco di ruolo"
+
+#: app/templates/rp/player.html
+msgid "Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes."
+msgstr "Mentre guidi, ZCoach invia a questo pannello solo: posizione, velocità, auto, carburante, danni e accelerazioni, ogni 2 secondi."
+
+#: app/templates/rp/player.html
+msgid "Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l'infraction."
+msgstr "Il proprietario di questo server è responsabile di questi dati. Le posizioni non vengono conservate; solo le multe mantengono il luogo dell'infrazione."
+
+#: app/templates/rp/player.html
+msgid "Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende."
+msgstr "Autovelox, carburante, riparazioni e auto non acquistate vengono addebitati secondo le tariffe del server. Lo staff può annullare una multa."
+
+#: app/templates/rp/player.html
+msgid "Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page."
+msgstr "Puoi scaricare tutti i tuoi dati o eliminare il tuo account RP in qualsiasi momento, da questa pagina."
+
+#: app/templates/rp/player.html
+msgid "J'accepte ces règles"
+msgstr "Accetto queste regole"
+
+#: app/templates/rp/player.html
+msgid "Langue des messages en jeu"
+msgstr "Lingua dei messaggi in gioco"
+
+#: app/templates/rp/player.html
+msgid "Commencer"
+msgstr "Inizia"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Solde"
+msgstr "Saldo"
+
+#: app/templates/rp/player.html
+msgid "Permis"
+msgstr "Patente"
+
+#: app/templates/rp/player.html
+msgid "points"
+msgstr "punti"
+
+#: app/templates/rp/player.html
+msgid "Amendes à payer"
+msgstr "Multe da pagare"
+
+#: app/templates/rp/player.html
+msgid "Missions"
+msgstr "Missioni"
+
+#: app/templates/rp/player.html
+msgid "Disponible"
+msgstr "Disponibile"
+
+#: app/templates/rp/player.html
+msgid "Les missions arrivent dans ZCoach."
+msgstr "Le missioni appaiono in ZCoach."
+
+#: app/templates/rp/player.html
+msgid "Relevé"
+msgstr "Estratto conto"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Amendes"
+msgstr "Multe"
+
+#: app/templates/rp/player.html
+msgid "Garage et concession"
+msgstr "Garage e concessionaria"
+
+#: app/templates/rp/player.html
+msgid "Lier ZCoach"
+msgstr "Collega ZCoach"
+
+#: app/templates/rp/player.html
+msgid "Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 minutes, une seule fois)."
+msgstr "In ZCoach › RP, incolla l'indirizzo di questo pannello e il codice (valido 10 minuti, un solo utilizzo)."
+
+#: app/templates/rp/player.html
+msgid "Afficher un code"
+msgstr "Mostra un codice"
+
+#: app/templates/rp/player.html
+msgid "Discord, virements et données"
+msgstr "Discord, bonifici e dati"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Discord"
+msgstr "Discord"
+
+#: app/templates/rp/player.html
+msgid "Lier Discord"
+msgstr "Collega Discord"
+
+#: app/templates/rp/player.html
+msgid "Envoyer à (nom RP)"
+msgstr "Invia a (nome RP)"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Montant"
+msgstr "Importo"
+
+#: app/templates/rp/player.html
+msgid "Virement"
+msgstr "Bonifico"
+
+#: app/templates/rp/player.html
+msgid "Mes données"
+msgstr "I miei dati"
+
+#: app/templates/rp/player.html
+msgid "Supprimer mon compte RP : tape SUPPRIMER"
+msgstr "Elimina il mio account RP: scrivi SUPPRIMER"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Rien pour le moment."
+msgstr "Niente per ora."
+
+#: app/templates/rp/player.html
+msgid "Payer"
+msgstr "Paga"
+
+#: app/templates/rp/player.html
+msgid "payée"
+msgstr "pagata"
+
+#: app/templates/rp/player.html
+msgid "annulée"
+msgstr "annullata"
+
+#: app/templates/rp/player.html
+msgid "Acheter"
+msgstr "Acquista"
+
+#: app/templates/rp/player.html
+msgid "à toi"
+msgstr "tua"
+
+#: app/templates/rp/player.html
+msgid "vu"
+msgstr "visto"
+
+#: app/templates/rp/player.html
+msgid "jamais vu"
+msgstr "mai visto"
+
+#: app/templates/rp/player.html
+msgid "Fait."
+msgstr "Fatto."
+
+#: app/templates/rp/player.html
+msgid "Coche la case pour accepter les règles."
+msgstr "Spunta la casella per accettare le regole."
+
+#: app/templates/rp/player.html
+msgid "Solde insuffisant."
+msgstr "Saldo insufficiente."
+
+#: app/templates/rp/player.html
+msgid "Tu l'as déjà."
+msgstr "Ce l'hai già."
+
+#: app/templates/rp/player.html
+msgid "Joueur inconnu."
+msgstr "Giocatore sconosciuto."
+
+#: app/templates/rp/player.html
+msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
+msgstr "Più giocatori hanno questo nome: chiedigli di cambiare nome RP."
+
+#: app/templates/rp/player.html
+msgid "Montant invalide."
+msgstr "Importo non valido."
+
+#: app/templates/rp/player.html
+msgid "Pas à toi-même."
+msgstr "Non a te stesso."
+
+#: app/templates/rp/player.html
+msgid "Introuvable."
+msgstr "Non trovato."
+
+#: app/templates/rp/player.html
+msgid "Tape SUPPRIMER pour confirmer."
+msgstr "Scrivi SUPPRIMER per confermare."
+
+#: app/templates/rp/player.html
+msgid "Compte gelé par le staff."
+msgstr "Account congelato dallo staff."
+
+#: app/templates/rp/player.html
+msgid "Trop de demandes, attends un peu."
+msgstr "Troppe richieste, aspetta un po'."
+
+#: app/templates/rp/player.html
+msgid "Panneau injoignable, réessaie."
+msgstr "Pannello irraggiungibile, riprova."
+
+#: app/templates/rp/player.html
+msgid "Plein"
+msgstr "Pieno"
+
+#: app/templates/rp/player.html
+msgid "Réparation"
+msgstr "Riparazione"
+
+#: app/templates/rp/player.html
+msgid "Dépannage"
+msgstr "Soccorso"
+
+#: app/templates/rp/player.html
+msgid "Amende payée"
+msgstr "Multa pagata"
+
+#: app/templates/rp/player.html
+msgid "Mission"
+msgstr "Missione"
+
+#: app/templates/rp/player.html
+msgid "Achat"
+msgstr "Acquisto"
+
+#: app/templates/rp/player.html
+msgid "Staff"
+msgstr "Staff"
+
+#: app/templates/rp/player.html
+msgid "Remboursement"
+msgstr "Rimborso"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Radar"
+msgstr "Autovelox"
+
+#: app/templates/rp/player.html
+msgid "Voiture non achetée"
+msgstr "Auto non acquistata"
+
+#: app/templates/rp/player.html
+msgid "Police"
+msgstr "Polizia"
+
+#: app/services/admin_nav.py app/templates/rp/staff.html
+msgid "Jeu de rôle (RP)"
+msgstr "Gioco di ruolo (RP)"
+
+#: app/templates/rp/staff.html
+msgid "Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit)."
+msgstr "Soldi, missioni, autovelox e mappa in diretta dei giocatori RP. I giocatori inviano la loro posizione tramite ZCoach (modalità RP gratuita)."
+
+#: app/templates/rp/staff.html
+msgid "Module désactivé"
+msgstr "Modulo disattivato"
+
+#: app/templates/rp/staff.html
+msgid "Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur."
+msgstr "Per attivarlo: Impostazioni › variabili, imposta RP_ENABLED su true e riavvia il pannello. Il monitoraggio dei log (bot in gioco, ACE_BOT_STEAM_ID) serve a verificare che i giocatori siano davvero sul server."
+
+#: app/templates/rp/staff.html
+msgid "Sections RP"
+msgstr "Sezioni RP"
+
+#: app/templates/rp/staff.html
+msgid "Carte"
+msgstr "Mappa"
+
+#: app/templates/rp/staff.html
+msgid "Journal"
+msgstr "Registro"
+
+#: app/templates/rp/staff.html
+msgid "Zones"
+msgstr "Zone"
+
+#: app/templates/rp/staff.html
+msgid "Concession"
+msgstr "Concessionaria"
+
+#: app/templates/rp/staff.html
+msgid "Barèmes"
+msgstr "Tariffe"
+
+#: app/templates/rp/staff.html
+msgid "Carte en direct"
+msgstr "Mappa in diretta"
+
+#: app/templates/rp/staff.html
+msgid "Présence vérifiée par les journaux"
+msgstr "Presenza verificata dai log"
+
+#: app/templates/rp/staff.html
+msgid "Ajuster (montant + motif)"
+msgstr "Modifica (importo + motivo)"
+
+#: app/templates/rp/staff.html
+msgid "Quand"
+msgstr "Quando"
+
+#: app/templates/rp/staff.html
+msgid "Motif"
+msgstr "Motivo"
+
+#: app/templates/rp/staff.html
+msgid "Transactions"
+msgstr "Transazioni"
+
+#: app/templates/rp/staff.html
+msgid "Par"
+msgstr "Da"
+
+#: app/templates/rp/staff.html
+msgid "Nouvelle zone"
+msgstr "Nuova zona"
+
+#: app/templates/rp/staff.html
+msgid "Station-service"
+msgstr "Stazione di servizio"
+
+#: app/templates/rp/staff.html
+msgid "Garage"
+msgstr "Garage"
+
+#: app/templates/rp/staff.html
+msgid "Départ de mission"
+msgstr "Partenza missione"
+
+#: app/templates/rp/staff.html
+msgid "Arrivée de mission"
+msgstr "Arrivo missione"
+
+#: app/templates/rp/staff.html
+msgid "Lieu"
+msgstr "Luogo"
+
+#: app/templates/rp/staff.html
+msgid "Rayon (m)"
+msgstr "Raggio (m)"
+
+#: app/templates/rp/staff.html
+msgid "Limite (radar, km/h)"
+msgstr "Limite (autovelox, km/h)"
+
+#: app/templates/rp/staff.html
+msgid "Prix au litre (station)"
+msgstr "Prezzo al litro (stazione)"
+
+#: app/templates/rp/staff.html
+msgid "Position d'un joueur en ligne"
+msgstr "Posizione di un giocatore online"
+
+#: app/templates/rp/staff.html
+msgid "Créer la zone"
+msgstr "Crea la zona"
+
+#: app/templates/rp/staff.html
+msgid "Rayon"
+msgstr "Raggio"
+
+#: app/templates/rp/staff.html
+msgid "Importer un pack de zones (JSON)"
+msgstr "Importa un pacchetto di zone (JSON)"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter ou modifier une voiture"
+msgstr "Aggiungi o modifica un'auto"
+
+#: app/templates/rp/staff.html
+msgid "La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le contrôle « voiture non achetée » est coupé."
+msgstr "La chiave è il nome dell'auto inviato da ZCoach (vedi la mappa: colonna auto dei giocatori online). Finché nessuna auto è in vendita, il controllo «auto non acquistata» è disattivato."
+
+#: app/templates/rp/staff.html
+msgid "Clé"
+msgstr "Chiave"
+
+#: app/templates/rp/staff.html
+msgid "Prix"
+msgstr "Prezzo"
+
+#: app/templates/rp/staff.html
+msgid "Classe"
+msgstr "Classe"
+
+#: app/templates/rp/staff.html
+msgid "En vente"
+msgstr "In vendita"
+
+#: app/templates/rp/staff.html
+msgid "Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar)."
+msgstr "Autovelox: una riga per fascia, «eccesso max; multa; punti» (eccesso oltre la tolleranza dell'autovelox)."
+
+#: app/templates/rp/staff.html
+msgid "Bot Discord"
+msgstr "Bot Discord"
+
+#: app/templates/rp/staff.html
+msgid "présente"
+msgstr "presente"
+
+#: app/templates/rp/staff.html
+msgid "absente"
+msgstr "assente"
+
+#: app/templates/rp/staff.html
+msgid "Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :"
+msgstr "Nel portale sviluppatori di Discord, incolla in «Interactions Endpoint URL»:"
+
+#: app/templates/rp/staff.html
+msgid "Déclarer les commandes /rp"
+msgstr "Registra i comandi /rp"
+
+#: app/templates/rp/staff.html
+msgid "Enregistré."
+msgstr "Salvato."
+
+#: app/templates/rp/staff.html
+msgid "Geler"
+msgstr "Congela"
+
+#: app/templates/rp/staff.html
+msgid "Dégeler"
+msgstr "Scongela"
+
+#: app/templates/rp/staff.html
+msgid "non : bot en jeu absent"
+msgstr "no: bot in gioco assente"
+
+#: app/templates/rp/staff.html
+msgid "Refusé :"
+msgstr "Rifiutato:"
+
+#: app/templates/rp/staff.html
+msgid "Panneau injoignable."
+msgstr "Pannello irraggiungibile."
+
+#: app/templates/rp/staff.html
+msgid "Prix du litre"
+msgstr "Prezzo al litro"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : forfait"
+msgstr "Riparazione: forfait"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : par dégât"
+msgstr "Riparazione: per danno"
+
+#: app/templates/rp/staff.html
+msgid "Dépannage hors garage"
+msgstr "Soccorso fuori dal garage"
+
+msgid "Dépannage : forfait"
+msgstr "Soccorso: forfait"
+
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Autovelox: prezzo per km/h oltre il limite"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
+msgstr "Addebitare un salto senza danni (1 = sì, 0 = no)"
+
+#: app/templates/rp/staff.html
+msgid "Voiture non achetée : avertissement après (s)"
+msgstr "Auto non acquistata: avviso dopo (s)"
+
+#: app/templates/rp/staff.html
+msgid "… amende après (s)"
+msgstr "… multa dopo (s)"
+
+#: app/templates/rp/staff.html
+msgid "… montant"
+msgstr "… importo"
+
+#: app/templates/rp/staff.html
+msgid "… puis toutes les (s)"
+msgstr "… poi ogni (s)"
+
+#: app/templates/rp/staff.html
+msgid "Gains max par heure"
+msgstr "Guadagni max all'ora"
+
+#: app/templates/rp/staff.html
+msgid "Points du permis neuf"
+msgstr "Punti della patente nuova"
+
+#: app/services/admin_nav.py
+msgid "argent, missions, radars, carte en direct"
+msgstr "soldi, missioni, autovelox, mappa in diretta"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "da pagare"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Pedaggio"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Prezzo (distributore: al litro, pedaggio: per passaggio)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Valuta (max 8 caratteri, vuoto = «cr»)"

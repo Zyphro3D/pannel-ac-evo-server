@@ -190,6 +190,7 @@ def timing_state():
     from app.services.server_config import get_running_server_info
     from app.services.track_map import get_track_svg_name
     from app.services.kspkg_reader import get_car_name
+    from app.services.process_manager import _without_bot
 
     sid     = _get_public_server_id()
     state   = _live_state.build_state_cached(sid)
@@ -215,7 +216,7 @@ def timing_state():
     race_control = _race_control(state)
     resp = jsonify({
         "leaderboard":      safe_lb,
-        "player_count":     state["player_count"],
+        "player_count":     _without_bot(state["player_count"], sid),
         "started_at":       timing.get("started_at"),
         "session_length_s": timing.get("session_length_s"),
         "sess_s1_ms":       state.get("sess_s1_ms"),

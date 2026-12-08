@@ -331,6 +331,7 @@ class LapRecord(db.Model):
     sector1_ms   = db.Column(db.Integer, nullable=True)
     sector2_ms   = db.Column(db.Integer, nullable=True)
     sector3_ms   = db.Column(db.Integer, nullable=True)
+    lap_flags    = db.Column(db.Integer, nullable=True)   # drapeaux du jeu (bit 2 = valide) ; NULL = inconnu, jamais classé
     recorded_at  = db.Column(db.DateTime, default=_utcnow, index=True)
 
 

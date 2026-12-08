@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.17.0\n"
 
 #: app/routes/admin.py:318
 msgid "Type d'email inconnu."
@@ -186,12 +186,8 @@ msgid ""
 msgstr "Server name shown in the ACE EVO server list (shared across all configs)"
 
 #: app/routes/admin.py:593
-msgid ""
-"Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque "
-"configuration a son propre réglage"
-msgstr ""
-"Player slots for a new configuration (1–128, default 8); each "
-"configuration then has its own setting"
+msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Player slots for a new configuration (1–128, default 8); each configuration then has its own setting"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -3697,7 +3693,6 @@ msgstr ""
 "sent."
 
 #: app/templates/settings.html:779
-#, python-brace-format
 msgid "🏁 En ligne · {circuit}"
 msgstr "🏁 Online · {circuit}"
 
@@ -5313,1460 +5308,32 @@ msgstr ""
 msgid "Accrochages"
 msgstr "Impacts"
 
-# Installation simple (première installation, progression SteamCMD)
-msgid "Serveur ACE EVO pas encore installé"
-msgstr "ACE EVO server not installed yet"
+msgid "Derniers tours"
+msgstr "Latest laps"
 
-msgid "le panel le télécharge pour vous : il suffit de saisir votre compte Steam."
-msgstr "the panel downloads it for you: just enter your Steam account."
+msgid "Voir tous les tours →"
+msgstr "See all laps →"
 
-msgid "Installer le serveur"
-msgstr "Install the server"
+msgid "Chaque tour valide bouclé sur les serveurs, en direct"
+msgstr "Every valid lap completed on the servers, live"
 
-msgid ""
-"Le serveur ACE EVO n'est pas encore installé. Le panel le télécharge avec"
-" SteamCMD (installé automatiquement) : saisissez simplement votre compte "
-"Steam."
-msgstr ""
-"The ACE EVO server is not installed yet. The panel downloads it with "
-"SteamCMD (installed automatically): just enter your Steam account."
+msgid "Aucun tour enregistré pour le moment."
+msgstr "No laps recorded yet."
 
-msgid "Installation du serveur ACE EVO"
-msgstr "Installing the ACE EVO server"
+msgid "Pourquoi ?"
+msgstr "Why?"
 
-msgid ""
-"Le téléchargement peut prendre plusieurs minutes. Vous pouvez laisser "
-"cette fenêtre ouverte."
-msgstr "The download can take several minutes. You can leave this window open."
+msgid "Temps non officiels"
+msgstr "Unofficial times"
 
-msgid "Détails (sortie SteamCMD)"
-msgstr "Details (SteamCMD output)"
+msgid "L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés."
+msgstr "This one is on us. Before version 2.9.0, the panel saved lap times without noting whether the game counted them as valid. These times were really set on track, but we can no longer prove that no corner was cut. So they are shown here, outside the ranking. Sorry to the drivers affected."
 
-msgid "Installer le serveur ACE EVO"
-msgstr "Install the ACE EVO server"
+msgid "Valider ce temps"
+msgstr "Validate this time"
 
-msgid "Installer"
-msgstr "Install"
-
-msgid "Mise à jour du serveur ACE EVO"
-msgstr "Updating the ACE EVO server"
-
-msgid "Téléchargement du serveur..."
-msgstr "Downloading the server..."
-
-msgid "Installation de SteamCMD..."
-msgstr "Installing SteamCMD..."
-
-msgid "Préparation de SteamCMD..."
-msgstr "Preparing SteamCMD..."
-
-msgid "Connexion à Steam..."
-msgstr "Connecting to Steam..."
-
-msgid "Arrêt du serveur de jeu..."
-msgstr "Stopping the game server..."
-
-msgid "Finalisation (voitures et circuits)..."
-msgstr "Finishing (cars and tracks)..."
-
-msgid "Échec, voir les détails"
-msgstr "Failed, see details"
-
-msgid "Serveur ACE EVO installé : vous pouvez le démarrer depuis la page Serveur"
-msgstr "ACE EVO server installed: you can start it from the Server page"
-
-msgid "Aller à la page Serveur"
-msgstr "Go to the Server page"
-
-# Mise à jour du panel depuis le panel (manifeste signé)
-msgid ""
-"Agent de mise à jour absent : relancez une fois la commande "
-"d'installation sur la machine"
-msgstr "Update agent missing: run the install command once on the machine"
-
-msgid ""
-"Chaque version est signée : le panel et la machine vérifient la signature"
-" et l'empreinte avant d'installer, et reviennent à la version précédente "
-"si le panel ne redémarre pas. Réglages, base de données et fichiers du "
-"jeu sont conservés."
-msgstr ""
-"Every version is signed: the panel and the machine check the signature "
-"and the checksum before installing, and go back to the previous version "
-"if the panel does not restart. Settings, database and game files are "
-"kept."
-
-msgid "Construction de la nouvelle version (quelques minutes)..."
-msgstr "Building the new version (a few minutes)..."
-
-msgid "Demande transmise à la machine (prise en compte dans la minute)..."
-msgstr "Request sent to the machine (picked up within a minute)..."
-
-msgid "Le panel est à jour"
-msgstr "The panel is up to date"
-
-msgid "Le panel ne répondait pas : retour à la version précédente..."
-msgstr "The panel was not responding: going back to the previous version..."
-
-msgid ""
-"Le panel sera indisponible quelques instants pendant son redémarrage : "
-"laissez cette page ouverte."
-msgstr ""
-"The panel will be unavailable for a few moments while it restarts: keep "
-"this page open."
-
-msgid "Mettre à jour vers"
-msgstr "Update to"
-
-msgid "Mise à jour annulée, version précédente rétablie"
-msgstr "Update cancelled, previous version restored"
-
-msgid "Mise à jour du panel"
-msgstr "Panel update"
-
-msgid "Mise à jour du panel vers"
-msgstr "Updating the panel to"
-
-msgid "Nouvelle version disponible"
-msgstr "New version available"
-
-#, python-format
-msgid "Nouvelle version du panel : v%(v)s"
-msgstr "New panel version: v%(v)s"
-
-msgid "Panel mis à jour en"
-msgstr "Panel updated to"
-
-msgid ""
-"Pour mettre à jour depuis le panel, relancez une fois la commande "
-"d'installation sur la machine : elle installe l'agent de mise à jour."
-msgstr ""
-"To update from the panel, run the install command once on the machine: it"
-" installs the update agent."
-
-msgid "Recharger la page"
-msgstr "Reload the page"
-
-msgid "Redémarrage du panel..."
-msgstr "Restarting the panel..."
-
-msgid "Téléchargement de la nouvelle version..."
-msgstr "Downloading the new version..."
-
-msgid "Une mise à jour est déjà demandée"
-msgstr "An update has already been requested"
-
-msgid "Version installée"
-msgstr "Installed version"
-
-msgid "Voir la mise à jour"
-msgstr "See the update"
-
-msgid "Vérification de la signature et de l'empreinte..."
-msgstr "Checking the signature and the checksum..."
-
-msgid "Vérification impossible"
-msgstr "Check failed"
-
-msgid "Vérifiez d'abord les mises à jour"
-msgstr "Check for updates first"
-
-msgid "Échec de la mise à jour"
-msgstr "Update failed"
-
-#: app/templates/base.html:180
-msgid "Thème clair ou foncé"
-msgstr "Light or dark theme"
-
-msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
-msgstr "Panel restarted: log in again to check the version"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Connexion joueur. Variables : {pilot}, "
-"{name}, {num}, {car}, {steam_id}"
-msgstr ""
-"First line of the message — Player joined. Variables: {pilot}, {name}, "
-"{num}, {car}, {steam_id}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Déconnexion joueur. Variables : {pilot}, "
-"{name}, {duration}, {steam_id}"
-msgstr ""
-"First line of the message — Player left. Variables: {pilot}, {name}, "
-"{duration}, {steam_id}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Changement de véhicule. Variables : {pilot}, "
-"{name}, {num}, {old_car}, {new_car}"
-msgstr ""
-"First line of the message — Car change. Variables: {pilot}, {name}, "
-"{num}, {old_car}, {new_car}"
-
-#, python-brace-format
-msgid ""
-"Première ligne du message — Action admin. Variables : {icon}, {action}, "
-"{target}, {admin}, {detail}"
-msgstr ""
-"First line of the message — Admin action. Variables: {icon}, {action}, "
-"{target}, {admin}, {detail}"
-
-#, python-brace-format
-msgid ""
-"Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, "
-"{car}, {circuit}"
-msgstr "Embed title — Session best lap. Variables: {name}, {lap}, {car}, {circuit}"
-
-#, python-brace-format
-msgid "Titre embed — Plantage. Variables : {config}"
-msgstr "Embed title — Crash. Variables: {config}"
-
-msgid "Tableau de bord"
-msgstr "Dashboard"
-
-msgid "état, démarrer, arrêter, journaux"
-msgstr "status, start, stop, logs"
-
-msgid "circuit, météo, sessions, voitures"
-msgstr "track, weather, sessions, cars"
-
-msgid "Roulement"
-msgstr "Rotation"
-
-msgid "enchaîner les configs de ce serveur"
-msgstr "chain this server's configs"
-
-msgid "Réglages du serveur"
-msgstr "Server settings"
-
-msgid "nom, ports, mots de passe, Discord"
-msgstr "name, ports, passwords, Discord"
-
-msgid "Courses et pilotes"
-msgstr "Races and drivers"
-
-msgid "soirées, inscriptions, lancement auto"
-msgstr "race nights, sign-ups, auto launch"
-
-msgid "manches, points, classement"
-msgstr "rounds, points, standings"
-
-msgid "comptes à valider, profils"
-msgstr "accounts to approve, profiles"
-
-msgid "Accès et sanctions"
-msgstr "Access and penalties"
-
-msgid "bannis, liste blanche, lest"
-msgstr "bans, allowlist, ballast"
-
-msgid "Contenu du jeu"
-msgstr "Game content"
-
-msgid "catalogue, images"
-msgstr "catalogue, pictures"
-
-msgid "tracés, images"
-msgstr "layouts, pictures"
-
-msgid "ajouter un serveur, ports"
-msgstr "add a server, ports"
-
-msgid "Réglages généraux"
-msgstr "General settings"
-
-msgid "nom, logo, langue, sécurité"
-msgstr "name, logo, language, security"
-
-msgid "Discord, e-mails, bot en jeu"
-msgstr "Discord, e-mails, in-game bot"
-
-msgid "Comptes admin"
-msgstr "Admin accounts"
-
-msgid "organisateurs et droits"
-msgstr "organisers and rights"
-
-msgid "Mise à jour"
-msgstr "Update"
-
-msgid "version, mise à jour signée"
-msgstr "version, signed update"
-
-msgid "exporter, restaurer"
-msgstr "export, restore"
-
-msgid "Santé et journal"
-msgstr "Health and log"
-
-msgid "état du serveur, journal d'audit"
-msgstr "server health, audit log"
-
-msgid "Mot de passe du serveur (pilotes, admin)"
-msgstr "Server password (drivers, admin)"
-
-msgid "Réglages du serveur › Mots de passe"
-msgstr "Server settings › Passwords"
-
-msgid "Ports TCP / UDP / HTTP"
-msgstr "TCP / UDP / HTTP ports"
-
-msgid "Réglages du serveur › Réseau"
-msgstr "Server settings › Network"
-
-msgid "Nom affiché dans la liste des serveurs"
-msgstr "Name shown in the server list"
-
-msgid "Réglages du serveur › Identité"
-msgstr "Server settings › Identity"
-
-msgid "Webhooks Discord de ce serveur"
-msgstr "This server's Discord webhooks"
-
-msgid "Réglages du serveur › Discord"
-msgstr "Server settings › Discord"
-
-msgid "Installer ou mettre à jour le serveur de jeu"
-msgstr "Install or update the game server"
-
-msgid "Réglages du serveur › Serveur de jeu"
-msgstr "Server settings › Game server"
-
-msgid "Circuit, météo, heure"
-msgstr "Track, weather, time of day"
-
-msgid "Configurations › Événement"
-msgstr "Configurations › Event"
-
-msgid "Durées des sessions (practice, qualif, course)"
-msgstr "Session lengths (practice, qualifying, race)"
-
-msgid "Configurations › Sessions"
-msgstr "Configurations › Sessions"
-
-msgid "Voitures autorisées"
-msgstr "Allowed cars"
-
-msgid "Configurations › Véhicules"
-msgstr "Configurations › Cars"
-
-msgid "Roulement et changement par inactivité"
-msgstr "Rotation and idle switch"
-
-msgid "Démarrer, arrêter, relance automatique"
-msgstr "Start, stop, auto restart"
-
-msgid "Journaux du serveur de jeu"
-msgstr "Game server logs"
-
-msgid "Tableau de bord › Logs"
-msgstr "Dashboard › Logs"
-
-msgid "Créer une soirée course"
-msgstr "Create a race night"
-
-msgid "Événements › Nouvel événement"
-msgstr "Events › New event"
-
-msgid "Lancer le serveur à l'heure de l'événement"
-msgstr "Start the server at event time"
-
-msgid "Événements › Lancement automatique"
-msgstr "Events › Automatic launch"
-
-msgid "Championnat et barème de points"
-msgstr "Championship and points scale"
-
-msgid "Valider les inscriptions de pilotes"
-msgstr "Approve driver sign-ups"
-
-msgid "Bannir un joueur"
-msgstr "Ban a player"
-
-msgid "Liste blanche (serveur privé)"
-msgstr "Allowlist (private server)"
-
-msgid "Lest et restricteur par pilote"
-msgstr "Ballast and restrictor per driver"
-
-msgid "Image d'une voiture"
-msgstr "Car picture"
-
-msgid "Image d'un circuit"
-msgstr "Track picture"
-
-msgid "Ajouter un mod de voiture"
-msgstr "Add a car mod"
-
-msgid "Mods (barre du haut)"
-msgstr "Mods (top bar)"
-
-msgid "Nom, logo et bannière du panel"
-msgstr "Panel name, logo and banner"
-
-msgid "Réglages généraux › Identité"
-msgstr "General settings › Identity"
-
-msgid "Langue et fuseau horaire"
-msgstr "Language and time zone"
-
-msgid "Réglages généraux › Langue"
-msgstr "General settings › Language"
-
-msgid "Adresse publique du panel"
-msgstr "Panel public address"
-
-msgid "Sécurité de connexion"
-msgstr "Login security"
-
-msgid "Réglages généraux › Sécurité"
-msgstr "General settings › Security"
-
-msgid "Webhooks Discord (principal, pilotes, course)"
-msgstr "Discord webhooks (main, drivers, race)"
-
-msgid "Notifications › Discord"
-msgstr "Notifications › Discord"
-
-msgid "Textes des messages Discord"
-msgstr "Discord message texts"
-
-msgid "Notifications › Messages Discord"
-msgstr "Notifications › Discord messages"
-
-msgid "Mention d'un rôle Discord"
-msgstr "Discord role mention"
-
-msgid "Notifications › Mentions"
-msgstr "Notifications › Mentions"
-
-msgid "E-mails (SMTP)"
-msgstr "E-mails (SMTP)"
-
-msgid "Notifications › E-mails"
-msgstr "Notifications › E-mails"
-
-msgid "Messages du bot en jeu"
-msgstr "In-game bot messages"
-
-msgid "Notifications › Bot en jeu"
-msgstr "Notifications › In-game bot"
-
-msgid "Comptes organisateurs"
-msgstr "Organiser accounts"
-
-msgid "Mettre à jour le panel"
-msgstr "Update the panel"
-
-msgid "Sauvegarder ou restaurer"
-msgstr "Back up or restore"
-
-msgid "Journal d'audit (qui a fait quoi)"
-msgstr "Audit log (who did what)"
-
-msgid "Santé et journal › Journal d'audit"
-msgstr "Health and log › Audit log"
-
-msgid "Ressources du serveur (CPU, mémoire, disque)"
-msgstr "Server resources (CPU, memory, disk)"
-
-msgid "Mon mot de passe, double authentification"
-msgstr "My password, two-factor authentication"
-
-msgid "tous les serveurs"
-msgstr "all servers"
-
-msgid "tout le panel"
-msgstr "whole panel"
-
-msgid "Où régler… ?"
-msgstr "Where to set…?"
-
-msgid "changer"
-msgstr "change"
-
-#, python-format
-msgid "Aucun réglage pour « %(q)s »."
-msgstr "No setting for “%(q)s”."
-
-msgid "Chercher dans la documentation"
-msgstr "Search the documentation"
-
-msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
-msgstr "Where to set…? (webhook, password, port, logo…)"
-
-msgid "Mots de passe"
-msgstr "Passwords"
-
-msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
-msgstr "This queue only applies to this server: each server has its own."
-
-msgid ""
-"Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-"
-"dessous pour enchaîner plusieurs circuits."
-msgstr ""
-"No configuration in this server's rotation. Add some below to chain "
-"several tracks."
-
-msgid "Ce serveur seulement"
-msgstr "This server only"
-
-msgid "Tous les serveurs"
-msgstr "All servers"
-
-msgid "numéro partagé, commande impossible"
-msgstr "shared number, command not possible"
-
-msgid ""
-"Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les "
-"voitures de route). Le jeu ne vise une voiture que par son numéro : ces "
-"pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, "
-"passez par Accès et sanctions."
-msgstr ""
-"Several drivers share the same car number (often 0 on road cars). The "
-"game only targets a car by its number: these drivers cannot receive a "
-"command. To ban one of them, use Access and penalties."
-
-msgid ""
-"Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni "
-"l'endroit d'un contact : ils figurent dans les résultats en fin de "
-"session."
-msgstr ""
-"Visible to admins only. The game does not log the speed or location of a "
-"contact: they appear in the results at the end of the session."
-
-msgid "Par pilote"
-msgstr "By driver"
-
-msgid "Tous les contacts"
-msgstr "All contacts"
-
-msgid "Fil des contacts"
-msgstr "Contact feed"
-
-msgid "T"
-msgstr "L"
-
-msgid "à surveiller"
-msgstr "watch"
-
-msgid "Aucun contact pour l’instant."
-msgstr "No contact yet."
-
-msgid "Contacts sur Discord"
-msgstr "Contacts on Discord"
-
-msgid ""
-"Envoie sur le webhook course les contacts avec dégâts, regroupés une fois"
-" par minute. Demande « Contacts en direct » (true/false, désactivé par "
-"défaut)."
-msgstr ""
-"Sends contacts with damage to the race webhook, grouped once a minute. "
-"Requires \"Live contacts\" (true/false, off by default)."
-
-msgid ""
-"Contacts avec dégâts sur Discord (salon course, regroupés par minute) : "
-"interrupteur dans Paramètres → Notifications, désactivé par défaut."
-msgstr ""
-"Contacts with damage on Discord (race channel, grouped by minute): switch"
-" in Settings → Notifications, off by default."
-
-msgid ""
-"Nom affiché comme expéditeur des messages du bot dans le tchat du jeu. Le"
-" bot occupe alors une place de stand (aucune voiture visible en piste). "
-"Laisser vide : le jeu affiche « LoadingPlayer »."
-msgstr ""
-"Name shown as the sender of the bot's messages in the in-game chat. The "
-"bot then takes a pit slot (no car visible on track). Leave empty: the "
-"game shows “LoadingPlayer”."
-
-msgid ""
-"Délai en secondes entre l'arrivée d'un joueur et les messages d'accueil, "
-"le temps qu'il sorte des menus (défaut 20)."
-msgstr ""
-"Delay in seconds between a player joining and the welcome messages, so "
-"they are out of the menus (default 20)."
-
-msgid "Laisser vide : LoadingPlayer"
-msgstr "Leave empty: LoadingPlayer"
-
-msgid ""
-"Nom affiché comme expéditeur des messages du bot dans le tchat du jeu "
-"(sinon « LoadingPlayer ») : Paramètres → Notifications."
-msgstr ""
-"Name shown as the sender of the bot's messages in the in-game chat "
-"(otherwise “LoadingPlayer”): Settings → Notifications."
-
-msgid ""
-"Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres "
-"→ Notifications."
-msgstr ""
-"Delay before the bot's welcome messages (20 s by default): Settings → "
-"Notifications."
-
-msgid "trop de requêtes, réessaie dans une minute"
-msgstr "too many requests, try again in a minute"
-
-msgid ""
-"Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux "
-"absents de sa liste de voitures. Pris en compte au prochain démarrage du "
-"serveur."
-msgstr ""
-"A server requires its players to have every mod it loads, even ones "
-"missing from its car list. Applied at the server's next start."
-
-msgid "Aucun"
-msgstr "None"
-
-msgid "Serveur invalide"
-msgstr "Invalid server"
-
-#, python-format
-msgid "Serveurs qui chargent %(name)s"
-msgstr "Servers that load %(name)s"
-
-msgid ""
-"Serveurs enregistrés : pris en compte au prochain démarrage de chaque "
-"serveur"
-msgstr "Servers saved: applied at each server's next start"
-
-msgid "Archive attendue : .zip, .7z ou .rar"
-msgstr "Archive expected: .zip, .7z or .rar"
-
-msgid "Mods à télécharger"
-msgstr "Mods to download"
-
-msgid ""
-"Certains serveurs utilisent du contenu moddé : installe-le avant de les "
-"rejoindre, sinon le jeu refuse la connexion (« Content unavailable or "
-"version mismatch »)."
-msgstr ""
-"Some servers use modded content: install it before joining, otherwise the"
-" game refuses the connection (“Content unavailable or version mismatch”)."
-
-msgid "Installation"
-msgstr "Installation"
-
-msgid "Ferme Assetto Corsa EVO."
-msgstr "Close Assetto Corsa EVO."
-
-msgid ""
-"Pack : décompresse l'archive et lance l'installeur qu'elle contient, ou "
-"suis son fichier README."
-msgstr ""
-"Pack: extract the archive and run the installer inside, or follow its "
-"README file."
-
-msgid ""
-"Fichiers .kspkg seuls : copie-les dans ce dossier (crée-le s'il n'existe "
-"pas) :"
-msgstr ""
-"Single .kspkg files: copy them into this folder (create it if it does not"
-" exist):"
-
-msgid "Relance le jeu et rejoins le serveur depuis la liste des serveurs."
-msgstr "Restart the game and join the server from the server list."
-
-msgid ""
-"Les fichiers doivent être exactement ceux du serveur : ne renomme pas et "
-"ne remplace pas un mod par une autre version."
-msgstr ""
-"Files must be exactly the server's: do not rename them or replace a mod "
-"with another version."
-
-msgid "Pack complet"
-msgstr "Full pack"
-
-msgid ""
-"Contient tout le nécessaire pour ce serveur (circuit et voitures) : c'est"
-" le seul téléchargement à faire."
-msgstr ""
-"Contains everything this server needs (track and cars): it is the only "
-"download you need."
-
-msgid "Télécharger le pack"
-msgstr "Download the pack"
-
-#, python-format
-msgid "Fichiers .kspkg (%(n)d)"
-msgstr ".kspkg files (%(n)d)"
-
-msgid "déjà inclus dans le pack"
-msgstr "already included in the pack"
-
-msgid ""
-"Aucun serveur ne demande de mod pour le moment : tu peux tous les "
-"rejoindre directement."
-msgstr "No server requires a mod right now: you can join them all directly."
-
-msgid "Pack client par serveur"
-msgstr "Client pack per server"
-
-msgid ""
-"Un circuit moddé s'installe côté serveur avec l'installeur de son auteur."
-" Ici, tu déposes l'archive que les joueurs doivent installer (circuit et "
-"voitures) : elle est proposée à tous sur la page publique Mods, avec les "
-".kspkg affectés au serveur."
-msgstr ""
-"A modded track is installed on the server with its author's installer. "
-"Here you upload the archive players must install (track and cars): it is "
-"offered to everyone on the public Mods page, along with the .kspkg files "
-"assigned to the server."
-
-msgid "Voir la page publique"
-msgstr "View the public page"
-
-msgid "Aucun pack"
-msgstr "No pack"
-
-msgid "Remplacer"
-msgstr "Replace"
-
-msgid "Envoyer un pack"
-msgstr "Upload a pack"
-
-msgid "Envoi du pack…"
-msgstr "Uploading the pack…"
-
-msgid "Pack enregistré"
-msgstr "Pack saved"
-
-msgid "Supprimer ce pack ?"
-msgstr "Delete this pack?"
-
-msgid "Mods requis : télécharger"
-msgstr "Mods required: download"
-
-#, python-format
-msgid "Serveur réservé aux inscrits : expulsion après %(s)d s."
-msgstr "Registered drivers only: kicked after %(s)d s."
-
-msgid "Serveur ouvert à tous."
-msgstr "Server open to everyone."
-
-msgid "Lien invalide : adresse https:// attendue"
-msgstr "Invalid link: https:// address expected"
-
-msgid ""
-"Proposé par son auteur sur sa propre page : télécharge-le là-bas, il "
-"contient tout le nécessaire pour ce serveur (circuit et voitures)."
-msgstr ""
-"Offered by its author on their own page: download it there, it contains "
-"everything this server needs (track and cars)."
-
-msgid "Télécharger chez l'auteur"
-msgstr "Download from the author"
-
-#, python-format
-msgid "Inclus : %(cars)s"
-msgstr "Included: %(cars)s"
-
-msgid ""
-"Si la licence de l'auteur ne permet pas de redistribuer ses fichiers, "
-"donne plutôt le lien de sa page de téléchargement : la page publique "
-"renverra vers lui et ne servira aucun de ses fichiers."
-msgstr ""
-"If the author's licence does not allow redistributing their files, give "
-"the link to their download page instead: the public page will point to it"
-" and serve none of their files."
-
-msgid "Ou lien vers la page de l'auteur"
-msgstr "Or link to the author's page"
-
-msgid "Lien enregistré"
-msgstr "Link saved"
-
-msgid ""
-"Un pilote sans inscription confirmée à un événement publié de ce serveur "
-"est prévenu par le bot (en anglais), puis expulsé à la fin du délai. Le "
-"bot doit pouvoir passer admin (mot de passe admin du serveur)."
-msgstr ""
-"A driver without a confirmed registration to a published event on this "
-"server is warned by the bot (in English), then kicked when the delay "
-"ends. The bot must be able to become admin (server admin password)."
-
-msgid "Réservé aux inscrits"
-msgstr "Registered drivers only"
-
-msgid "expulsion après"
-msgstr "kick after"
-
-msgid "Délai avant expulsion (secondes)"
-msgstr "Delay before kick (seconds)"
-
-#, python-format
-msgid "Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
-msgstr "Registration confirmed for %(n)d round(s): you can join the server."
-
-msgid "Aucune manche ouverte pour le moment."
-msgstr "No round open right now."
-
-msgid "Connexion Steam expirée : recommence."
-msgstr "Steam sign-in expired: start again."
-
-msgid ""
-"Cet email est déjà utilisé : connecte-toi avec ce compte puis lie ton "
-"Steam."
-msgstr ""
-"This email is already in use: sign in with that account, then link your "
-"Steam."
-
-#, python-format
-msgid ""
-"Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux "
-"rejoindre le serveur."
-msgstr ""
-"Welcome %(name)s! Registration confirmed for %(n)d round(s): you can join"
-" the server."
-
-msgid "Rejoindre le championnat"
-msgstr "Join the championship"
-
-msgid "Comment ça marche"
-msgstr "How it works"
-
-#, python-format
-msgid ""
-"Ce serveur est réservé aux pilotes inscrits : sans inscription, le bot te"
-" prévient puis t'expulse au bout de %(m)d min."
-msgstr ""
-"This server is reserved for registered drivers: without registration, the"
-" bot warns you and then kicks you after %(m)d min."
-
-msgid "Connecte-toi avec Steam (le compte avec lequel tu joues)."
-msgstr "Sign in with Steam (the account you play with)."
-
-msgid "Première fois : choisis ton pseudo et donne ton email."
-msgstr "First time: choose your nickname and enter your email."
-
-msgid ""
-"Tu es inscrit tout de suite à toutes les manches à venir : rejoins le "
-"serveur."
-msgstr "You are registered right away for all upcoming rounds: join the server."
-
-msgid "Steam vérifié. Dernière étape : ton pseudo et ton email."
-msgstr "Steam verified. Last step: your nickname and email."
-
-msgid "Pseudo (nom in-game)"
-msgstr "Nickname (in-game name)"
-
-msgid "Créer mon compte et rejoindre"
-msgstr "Create my account and join"
-
-msgid ""
-"Tu es inscrit à toutes les manches à venir. Rejoins le serveur depuis la "
-"liste des serveurs du jeu."
-msgstr ""
-"You are registered for all upcoming rounds. Join the server from the in-"
-"game server list."
-
-msgid "Se connecter avec Steam et rejoindre"
-msgstr "Sign in with Steam and join"
-
-msgid ""
-"Steam confirme seulement ton identifiant de joueur : aucun mot de passe "
-"n'est partagé avec ce site."
-msgstr "Steam only confirms your player ID: no password is shared with this site."
-
-msgid "Manches à venir"
-msgstr "Upcoming rounds"
-
-msgid "Inscrit"
-msgstr "Registered"
-
-msgid "Aucune manche publiée pour le moment."
-msgstr "No round published yet."
-
-msgid "Choisis ta voiture."
-msgstr "Choose your car."
-
-msgid "Ta voiture pour le championnat"
-msgstr "Your car for the championship"
-
-msgid "Choisir…"
-msgstr "Choose…"
-
-msgid ""
-"Rejoins le serveur avec cette voiture : le bot te le rappelle si tu en "
-"prends une autre."
-msgstr ""
-"Join the server with this car: the bot reminds you if you pick another "
-"one."
-
-msgid "Changer de voiture"
-msgstr "Change car"
-
-msgid "Choisis ta voiture parmi celles du serveur."
-msgstr "Choose your car among the server's cars."
-
-#, python-brace-format
-msgid "Mettre à {pits}"
-msgstr "Set to {pits}"
-
-#: app/routes/admin.py:593
-msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-msgstr "Maximum number of simultaneous players (1–128, default 8)"
-
-#: app/templates/rp/player.html
-msgid "Jeu de rôle"
-msgstr "Roleplay"
-
-#: app/templates/rp/player.html
-msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
-msgstr "Your money, cars, fines and missions on this server."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie "
-"Steam, puis reviens ici."
-msgstr ""
-"Roleplay needs a linked Steam account: open \"My account\", link Steam, "
-"then come back here."
-
-#: app/templates/rp/player.html
-msgid "Règles du jeu de rôle"
-msgstr "Roleplay rules"
-
-#: app/templates/rp/player.html
-msgid ""
-"Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, "
-"vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 "
-"secondes."
-msgstr ""
-"While you drive, ZCoach sends this panel only: position, speed, car, "
-"fuel, damage and accelerations, every 2 seconds."
-
-#: app/templates/rp/player.html
-msgid ""
-"Le propriétaire de ce serveur est responsable de ces données. Les "
-"positions ne sont pas conservées ; seules les amendes gardent le lieu de "
-"l'infraction."
-msgstr ""
-"The owner of this server is responsible for this data. Positions are not "
-"stored; only fines keep the place of the offence."
-
-#: app/templates/rp/player.html
-msgid ""
-"Radars, carburant, réparations et voitures non achetées sont facturés "
-"selon les barèmes du serveur. Le staff peut annuler une amende."
-msgstr ""
-"Speed cameras, fuel, repairs and unbought cars are billed according to "
-"the server's rates. Staff can cancel a fine."
-
-#: app/templates/rp/player.html
-msgid ""
-"Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout "
-"moment, depuis cette page."
-msgstr ""
-"You can download all your data or delete your RP account at any time, "
-"from this page."
-
-#: app/templates/rp/player.html
-msgid "J'accepte ces règles"
-msgstr "I accept these rules"
-
-#: app/templates/rp/player.html
-msgid "Langue des messages en jeu"
-msgstr "In-game message language"
-
-#: app/templates/rp/player.html
-msgid "Commencer"
-msgstr "Start"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Solde"
-msgstr "Balance"
-
-#: app/templates/rp/player.html
-msgid "Permis"
-msgstr "License"
-
-#: app/templates/rp/player.html
-msgid "points"
-msgstr "points"
-
-#: app/templates/rp/player.html
-msgid "Amendes à payer"
-msgstr "Fines to pay"
-
-#: app/templates/rp/player.html
-msgid "Missions"
-msgstr "Missions"
-
-#: app/templates/rp/player.html
-msgid "Disponible"
-msgstr "Available"
-
-#: app/templates/rp/player.html
-msgid "Les missions arrivent dans ZCoach."
-msgstr "Missions show up in ZCoach."
-
-#: app/templates/rp/player.html
-msgid "Relevé"
-msgstr "Statement"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Amendes"
-msgstr "Fines"
-
-#: app/templates/rp/player.html
-msgid "Garage et concession"
-msgstr "Garage and dealership"
-
-#: app/templates/rp/player.html
-msgid "Lier ZCoach"
-msgstr "Link ZCoach"
-
-#: app/templates/rp/player.html
-msgid ""
-"Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 "
-"minutes, une seule fois)."
-msgstr ""
-"In ZCoach › RP, paste this panel's address and the code (valid for 10 "
-"minutes, one use only)."
-
-#: app/templates/rp/player.html
-msgid "Afficher un code"
-msgstr "Show a code"
-
-#: app/templates/rp/player.html
-msgid "Discord, virements et données"
-msgstr "Discord, transfers and data"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Discord"
-msgstr "Discord"
-
-#: app/templates/rp/player.html
-msgid "Lier Discord"
-msgstr "Link Discord"
-
-#: app/templates/rp/player.html
-msgid "Envoyer à (nom RP)"
-msgstr "Send to (RP name)"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Montant"
-msgstr "Amount"
-
-#: app/templates/rp/player.html
-msgid "Virement"
-msgstr "Transfer"
-
-#: app/templates/rp/player.html
-msgid "Mes données"
-msgstr "My data"
-
-#: app/templates/rp/player.html
-msgid "Supprimer mon compte RP : tape SUPPRIMER"
-msgstr "Delete my RP account: type SUPPRIMER"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Rien pour le moment."
-msgstr "Nothing for now."
-
-#: app/templates/rp/player.html
-msgid "Payer"
-msgstr "Pay"
-
-#: app/templates/rp/player.html
-msgid "payée"
-msgstr "paid"
-
-#: app/templates/rp/player.html
-msgid "annulée"
-msgstr "cancelled"
-
-#: app/templates/rp/player.html
-msgid "Acheter"
-msgstr "Buy"
-
-#: app/templates/rp/player.html
-msgid "à toi"
-msgstr "yours"
-
-#: app/templates/rp/player.html
-msgid "vu"
-msgstr "seen"
-
-#: app/templates/rp/player.html
-msgid "jamais vu"
-msgstr "never seen"
-
-#: app/templates/rp/player.html
-msgid "Fait."
-msgstr "Done."
-
-#: app/templates/rp/player.html
-msgid "Coche la case pour accepter les règles."
-msgstr "Tick the box to accept the rules."
-
-#: app/templates/rp/player.html
-msgid "Solde insuffisant."
-msgstr "Insufficient balance."
-
-#: app/templates/rp/player.html
-msgid "Tu l'as déjà."
-msgstr "You already have it."
-
-#: app/templates/rp/player.html
-msgid "Joueur inconnu."
-msgstr "Unknown player."
-
-#: app/templates/rp/player.html
-msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
-msgstr "Several players have this name: ask them to change their RP name."
-
-#: app/templates/rp/player.html
-msgid "Montant invalide."
-msgstr "Invalid amount."
-
-#: app/templates/rp/player.html
-msgid "Pas à toi-même."
-msgstr "Not to yourself."
-
-#: app/templates/rp/player.html
-msgid "Introuvable."
-msgstr "Not found."
-
-#: app/templates/rp/player.html
-msgid "Tape SUPPRIMER pour confirmer."
-msgstr "Type SUPPRIMER to confirm."
-
-#: app/templates/rp/player.html
-msgid "Compte gelé par le staff."
-msgstr "Account frozen by staff."
-
-#: app/templates/rp/player.html
-msgid "Trop de demandes, attends un peu."
-msgstr "Too many requests, wait a moment."
-
-#: app/templates/rp/player.html
-msgid "Panneau injoignable, réessaie."
-msgstr "Panel unreachable, try again."
-
-#: app/templates/rp/player.html
-msgid "Plein"
-msgstr "Fill-up"
-
-#: app/templates/rp/player.html
-msgid "Réparation"
-msgstr "Repair"
-
-#: app/templates/rp/player.html
-msgid "Dépannage"
-msgstr "Towing"
-
-#: app/templates/rp/player.html
-msgid "Amende payée"
-msgstr "Fine paid"
-
-#: app/templates/rp/player.html
-msgid "Mission"
-msgstr "Mission"
-
-#: app/templates/rp/player.html
-msgid "Achat"
-msgstr "Purchase"
-
-#: app/templates/rp/player.html
-msgid "Staff"
-msgstr "Staff"
-
-#: app/templates/rp/player.html
-msgid "Remboursement"
-msgstr "Refund"
-
-#: app/templates/rp/player.html app/templates/rp/staff.html
-msgid "Radar"
-msgstr "Speed camera"
-
-#: app/templates/rp/player.html
-msgid "Voiture non achetée"
-msgstr "Unbought car"
-
-#: app/templates/rp/player.html
-msgid "Police"
-msgstr "Police"
-
-#: app/services/admin_nav.py app/templates/rp/staff.html
-msgid "Jeu de rôle (RP)"
-msgstr "Roleplay (RP)"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Argent, missions, radars et carte en direct des joueurs RP. Les joueurs "
-"envoient leur position par ZCoach (mode RP gratuit)."
-msgstr ""
-"Money, missions, speed cameras and live map of RP players. Players send "
-"their position through ZCoach (free RP mode)."
-
-#: app/templates/rp/staff.html
-msgid "Module désactivé"
-msgstr "Module disabled"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis "
-"redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID)"
-" sert à vérifier que les joueurs sont vraiment sur le serveur."
-msgstr ""
-"To enable it: Settings › variables, set RP_ENABLED to true, then restart "
-"the panel. Log tracking (in-game bot, ACE_BOT_STEAM_ID) is used to check "
-"that players are really on the server."
-
-#: app/templates/rp/staff.html
-msgid "Sections RP"
-msgstr "RP sections"
-
-#: app/templates/rp/staff.html
-msgid "Carte"
-msgstr "Map"
-
-#: app/templates/rp/staff.html
-msgid "Journal"
-msgstr "Log"
-
-#: app/templates/rp/staff.html
-msgid "Zones"
-msgstr "Zones"
-
-#: app/templates/rp/staff.html
-msgid "Concession"
-msgstr "Dealership"
-
-#: app/templates/rp/staff.html
-msgid "Barèmes"
-msgstr "Rates"
-
-#: app/templates/rp/staff.html
-msgid "Carte en direct"
-msgstr "Live map"
-
-#: app/templates/rp/staff.html
-msgid "Présence vérifiée par les journaux"
-msgstr "Presence checked against the logs"
-
-#: app/templates/rp/staff.html
-msgid "Ajuster (montant + motif)"
-msgstr "Adjust (amount + reason)"
-
-#: app/templates/rp/staff.html
-msgid "Quand"
-msgstr "When"
-
-#: app/templates/rp/staff.html
-msgid "Motif"
-msgstr "Reason"
-
-#: app/templates/rp/staff.html
-msgid "Transactions"
-msgstr "Transactions"
-
-#: app/templates/rp/staff.html
-msgid "Par"
-msgstr "By"
-
-#: app/templates/rp/staff.html
-msgid "Nouvelle zone"
-msgstr "New zone"
-
-#: app/templates/rp/staff.html
-msgid "Station-service"
-msgstr "Gas station"
-
-#: app/templates/rp/staff.html
-msgid "Garage"
-msgstr "Garage"
-
-#: app/templates/rp/staff.html
-msgid "Départ de mission"
-msgstr "Mission start"
-
-#: app/templates/rp/staff.html
-msgid "Arrivée de mission"
-msgstr "Mission end"
-
-#: app/templates/rp/staff.html
-msgid "Lieu"
-msgstr "Place"
-
-#: app/templates/rp/staff.html
-msgid "Rayon (m)"
-msgstr "Radius (m)"
-
-#: app/templates/rp/staff.html
-msgid "Limite (radar, km/h)"
-msgstr "Limit (speed camera, km/h)"
-
-#: app/templates/rp/staff.html
-msgid "Prix au litre (station)"
-msgstr "Price per litre (station)"
-
-#: app/templates/rp/staff.html
-msgid "Position d'un joueur en ligne"
-msgstr "Position of an online player"
-
-#: app/templates/rp/staff.html
-msgid "Créer la zone"
-msgstr "Create the zone"
-
-#: app/templates/rp/staff.html
-msgid "Rayon"
-msgstr "Radius"
-
-#: app/templates/rp/staff.html
-msgid "Importer un pack de zones (JSON)"
-msgstr "Import a zone pack (JSON)"
-
-#: app/templates/rp/staff.html
-msgid "Ajouter ou modifier une voiture"
-msgstr "Add or edit a car"
-
-#: app/templates/rp/staff.html
-msgid ""
-"La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne "
-"voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le "
-"contrôle « voiture non achetée » est coupé."
-msgstr ""
-"The key is the car name sent by ZCoach (see the map: car column of online"
-" players). While no car is for sale, the \"unbought car\" check is off."
-
-#: app/templates/rp/staff.html
-msgid "Clé"
-msgstr "Key"
-
-#: app/templates/rp/staff.html
-msgid "Prix"
-msgstr "Price"
-
-#: app/templates/rp/staff.html
-msgid "Classe"
-msgstr "Class"
-
-#: app/templates/rp/staff.html
-msgid "En vente"
-msgstr "For sale"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Radars : une ligne par tranche, « dépassement max ; amende ; points » "
-"(dépassement au-delà de la tolérance du radar)."
-msgstr ""
-"Speed cameras: one line per bracket, \"max excess; fine; points\" (excess"
-" beyond the camera's tolerance)."
-
-#: app/templates/rp/staff.html
-msgid "Bot Discord"
-msgstr "Discord bot"
-
-#: app/templates/rp/staff.html
-msgid "présente"
-msgstr "present"
-
-#: app/templates/rp/staff.html
-msgid "absente"
-msgstr "absent"
-
-#: app/templates/rp/staff.html
-msgid ""
-"Dans le portail développeur Discord, coller dans « Interactions Endpoint "
-"URL » :"
-msgstr "In the Discord developer portal, paste into \"Interactions Endpoint URL\":"
-
-#: app/templates/rp/staff.html
-msgid "Déclarer les commandes /rp"
-msgstr "Register the /rp commands"
-
-#: app/templates/rp/staff.html
-msgid "Enregistré."
-msgstr "Saved."
-
-#: app/templates/rp/staff.html
-msgid "Geler"
-msgstr "Freeze"
-
-#: app/templates/rp/staff.html
-msgid "Dégeler"
-msgstr "Unfreeze"
-
-#: app/templates/rp/staff.html
-msgid "non : bot en jeu absent"
-msgstr "no: in-game bot missing"
-
-#: app/templates/rp/staff.html
-msgid "Refusé :"
-msgstr "Refused:"
-
-#: app/templates/rp/staff.html
-msgid "Panneau injoignable."
-msgstr "Panel unreachable."
-
-#: app/templates/rp/staff.html
-msgid "Prix du litre"
-msgstr "Price per litre"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : forfait"
-msgstr "Repair: flat fee"
-
-#: app/templates/rp/staff.html
-msgid "Réparation : par dégât"
-msgstr "Repair: per damage"
-
-#: app/templates/rp/staff.html
-msgid "Dépannage hors garage"
-msgstr "Towing outside a garage"
-
-msgid "Dépannage : forfait"
-msgstr "Towing: flat fee"
-
-msgid "Radar : prix par km/h de dépassement"
-msgstr "Speed camera: price per km/h over"
-
-msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
-msgstr "Charge a jump without damage (1 = yes, 0 = no)"
-
-#: app/templates/rp/staff.html
-msgid "Voiture non achetée : avertissement après (s)"
-msgstr "Unbought car: warning after (s)"
-
-#: app/templates/rp/staff.html
-msgid "… amende après (s)"
-msgstr "… fine after (s)"
-
-#: app/templates/rp/staff.html
-msgid "… montant"
-msgstr "… amount"
-
-#: app/templates/rp/staff.html
-msgid "… puis toutes les (s)"
-msgstr "… then every (s)"
-
-#: app/templates/rp/staff.html
-msgid "Gains max par heure"
-msgstr "Max earnings per hour"
-
-#: app/templates/rp/staff.html
-msgid "Points du permis neuf"
-msgstr "New license points"
-
-#: app/services/admin_nav.py
-msgid "argent, missions, radars, carte en direct"
-msgstr "money, missions, speed cameras, live map"
-
-#: app/templates/rp/staff.html
-msgid "à payer"
-msgstr "unpaid"
-
-#: app/templates/rp/staff.html
-msgid "Péage"
-msgstr "Toll"
-
-#: app/templates/rp/staff.html
-msgid "Prix (station : au litre, péage : par passage)"
-msgstr "Price (station: per litre, toll: per pass)"
+msgid "Non officiel"
+msgstr "Unofficial"
 
 #~ msgid "Administration serveur"
 #~ msgstr "Server administration"
@@ -7711,6 +6278,1389 @@ msgstr "Price (station: per litre, toll: per pass)"
 #~ msgid "Fin de session"
 #~ msgstr "Session ending"
 
+# Installation simple (première installation, progression SteamCMD)
+
+msgid "Serveur ACE EVO pas encore installé"
+msgstr "ACE EVO server not installed yet"
+
+msgid "le panel le télécharge pour vous : il suffit de saisir votre compte Steam."
+msgstr "the panel downloads it for you: just enter your Steam account."
+
+msgid "Installer le serveur"
+msgstr "Install the server"
+
+msgid "Le serveur ACE EVO n'est pas encore installé. Le panel le télécharge avec SteamCMD (installé automatiquement) : saisissez simplement votre compte Steam."
+msgstr "The ACE EVO server is not installed yet. The panel downloads it with SteamCMD (installed automatically): just enter your Steam account."
+
+msgid "Installation du serveur ACE EVO"
+msgstr "Installing the ACE EVO server"
+
+msgid "Le téléchargement peut prendre plusieurs minutes. Vous pouvez laisser cette fenêtre ouverte."
+msgstr "The download can take several minutes. You can leave this window open."
+
+msgid "Détails (sortie SteamCMD)"
+msgstr "Details (SteamCMD output)"
+
+msgid "Installer le serveur ACE EVO"
+msgstr "Install the ACE EVO server"
+
+msgid "Installer"
+msgstr "Install"
+
+msgid "Mise à jour du serveur ACE EVO"
+msgstr "Updating the ACE EVO server"
+
+msgid "Téléchargement du serveur..."
+msgstr "Downloading the server..."
+
+msgid "Installation de SteamCMD..."
+msgstr "Installing SteamCMD..."
+
+msgid "Préparation de SteamCMD..."
+msgstr "Preparing SteamCMD..."
+
+msgid "Connexion à Steam..."
+msgstr "Connecting to Steam..."
+
+msgid "Arrêt du serveur de jeu..."
+msgstr "Stopping the game server..."
+
+msgid "Finalisation (voitures et circuits)..."
+msgstr "Finishing (cars and tracks)..."
+
+msgid "Échec, voir les détails"
+msgstr "Failed, see details"
+
+msgid "Serveur ACE EVO installé : vous pouvez le démarrer depuis la page Serveur"
+msgstr "ACE EVO server installed: you can start it from the Server page"
+
+msgid "Aller à la page Serveur"
+msgstr "Go to the Server page"
+
+# Mise à jour du panel depuis le panel (manifeste signé)
+
+msgid "Agent de mise à jour absent : relancez une fois la commande d'installation sur la machine"
+msgstr "Update agent missing: run the install command once on the machine"
+
+msgid "Chaque version est signée : le panel et la machine vérifient la signature et l'empreinte avant d'installer, et reviennent à la version précédente si le panel ne redémarre pas. Réglages, base de données et fichiers du jeu sont conservés."
+msgstr "Every version is signed: the panel and the machine check the signature and the checksum before installing, and go back to the previous version if the panel does not restart. Settings, database and game files are kept."
+
+msgid "Construction de la nouvelle version (quelques minutes)..."
+msgstr "Building the new version (a few minutes)..."
+
+msgid "Demande transmise à la machine (prise en compte dans la minute)..."
+msgstr "Request sent to the machine (picked up within a minute)..."
+
+msgid "Le panel est à jour"
+msgstr "The panel is up to date"
+
+msgid "Le panel ne répondait pas : retour à la version précédente..."
+msgstr "The panel was not responding: going back to the previous version..."
+
+msgid "Le panel sera indisponible quelques instants pendant son redémarrage : laissez cette page ouverte."
+msgstr "The panel will be unavailable for a few moments while it restarts: keep this page open."
+
+msgid "Mettre à jour vers"
+msgstr "Update to"
+
+msgid "Mise à jour annulée, version précédente rétablie"
+msgstr "Update cancelled, previous version restored"
+
+msgid "Mise à jour du panel"
+msgstr "Panel update"
+
+msgid "Mise à jour du panel vers"
+msgstr "Updating the panel to"
+
+msgid "Nouvelle version disponible"
+msgstr "New version available"
+
+msgid "Nouvelle version du panel : v%(v)s"
+msgstr "New panel version: v%(v)s"
+
+msgid "Panel mis à jour en"
+msgstr "Panel updated to"
+
+msgid "Pour mettre à jour depuis le panel, relancez une fois la commande d'installation sur la machine : elle installe l'agent de mise à jour."
+msgstr "To update from the panel, run the install command once on the machine: it installs the update agent."
+
+msgid "Recharger la page"
+msgstr "Reload the page"
+
+msgid "Redémarrage du panel..."
+msgstr "Restarting the panel..."
+
+msgid "Téléchargement de la nouvelle version..."
+msgstr "Downloading the new version..."
+
+msgid "Une mise à jour est déjà demandée"
+msgstr "An update has already been requested"
+
+msgid "Version installée"
+msgstr "Installed version"
+
+msgid "Voir la mise à jour"
+msgstr "See the update"
+
+msgid "Vérification de la signature et de l'empreinte..."
+msgstr "Checking the signature and the checksum..."
+
+msgid "Vérification impossible"
+msgstr "Check failed"
+
+msgid "Vérifiez d'abord les mises à jour"
+msgstr "Check for updates first"
+
+msgid "Échec de la mise à jour"
+msgstr "Update failed"
+
+#: app/templates/base.html:180
+msgid "Thème clair ou foncé"
+msgstr "Light or dark theme"
+
+msgid "Panel redémarré : reconnectez-vous pour vérifier la version"
+msgstr "Panel restarted: log in again to check the version"
+
+msgid "Première ligne du message — Connexion joueur. Variables : {pilot}, {name}, {num}, {car}, {steam_id}"
+msgstr "First line of the message — Player joined. Variables: {pilot}, {name}, {num}, {car}, {steam_id}"
+
+msgid "Première ligne du message — Déconnexion joueur. Variables : {pilot}, {name}, {duration}, {steam_id}"
+msgstr "First line of the message — Player left. Variables: {pilot}, {name}, {duration}, {steam_id}"
+
+msgid "Première ligne du message — Changement de véhicule. Variables : {pilot}, {name}, {num}, {old_car}, {new_car}"
+msgstr "First line of the message — Car change. Variables: {pilot}, {name}, {num}, {old_car}, {new_car}"
+
+msgid "Première ligne du message — Action admin. Variables : {icon}, {action}, {target}, {admin}, {detail}"
+msgstr "First line of the message — Admin action. Variables: {icon}, {action}, {target}, {admin}, {detail}"
+
+msgid "Titre embed — Meilleur tour de la session. Variables : {name}, {lap}, {car}, {circuit}"
+msgstr "Embed title — Session best lap. Variables: {name}, {lap}, {car}, {circuit}"
+
+msgid "Titre embed — Plantage. Variables : {config}"
+msgstr "Embed title — Crash. Variables: {config}"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "état, démarrer, arrêter, journaux"
+msgstr "status, start, stop, logs"
+
+msgid "circuit, météo, sessions, voitures"
+msgstr "track, weather, sessions, cars"
+
+msgid "Roulement"
+msgstr "Rotation"
+
+msgid "enchaîner les configs de ce serveur"
+msgstr "chain this server's configs"
+
+msgid "Réglages du serveur"
+msgstr "Server settings"
+
+msgid "nom, ports, mots de passe, Discord"
+msgstr "name, ports, passwords, Discord"
+
+msgid "Courses et pilotes"
+msgstr "Races and drivers"
+
+msgid "soirées, inscriptions, lancement auto"
+msgstr "race nights, sign-ups, auto launch"
+
+msgid "manches, points, classement"
+msgstr "rounds, points, standings"
+
+msgid "comptes à valider, profils"
+msgstr "accounts to approve, profiles"
+
+msgid "Accès et sanctions"
+msgstr "Access and penalties"
+
+msgid "bannis, liste blanche, lest"
+msgstr "bans, allowlist, ballast"
+
+msgid "Contenu du jeu"
+msgstr "Game content"
+
+msgid "catalogue, images"
+msgstr "catalogue, pictures"
+
+msgid "tracés, images"
+msgstr "layouts, pictures"
+
+msgid "ajouter un serveur, ports"
+msgstr "add a server, ports"
+
+msgid "Réglages généraux"
+msgstr "General settings"
+
+msgid "nom, logo, langue, sécurité"
+msgstr "name, logo, language, security"
+
+msgid "Discord, e-mails, bot en jeu"
+msgstr "Discord, e-mails, in-game bot"
+
+msgid "Comptes admin"
+msgstr "Admin accounts"
+
+msgid "organisateurs et droits"
+msgstr "organisers and rights"
+
+msgid "Mise à jour"
+msgstr "Update"
+
+msgid "version, mise à jour signée"
+msgstr "version, signed update"
+
+msgid "exporter, restaurer"
+msgstr "export, restore"
+
+msgid "Santé et journal"
+msgstr "Health and log"
+
+msgid "état du serveur, journal d'audit"
+msgstr "server health, audit log"
+
+msgid "Mot de passe du serveur (pilotes, admin)"
+msgstr "Server password (drivers, admin)"
+
+msgid "Réglages du serveur › Mots de passe"
+msgstr "Server settings › Passwords"
+
+msgid "Ports TCP / UDP / HTTP"
+msgstr "TCP / UDP / HTTP ports"
+
+msgid "Réglages du serveur › Réseau"
+msgstr "Server settings › Network"
+
+msgid "Nom affiché dans la liste des serveurs"
+msgstr "Name shown in the server list"
+
+msgid "Réglages du serveur › Identité"
+msgstr "Server settings › Identity"
+
+msgid "Webhooks Discord de ce serveur"
+msgstr "This server's Discord webhooks"
+
+msgid "Réglages du serveur › Discord"
+msgstr "Server settings › Discord"
+
+msgid "Installer ou mettre à jour le serveur de jeu"
+msgstr "Install or update the game server"
+
+msgid "Réglages du serveur › Serveur de jeu"
+msgstr "Server settings › Game server"
+
+msgid "Circuit, météo, heure"
+msgstr "Track, weather, time of day"
+
+msgid "Configurations › Événement"
+msgstr "Configurations › Event"
+
+msgid "Durées des sessions (practice, qualif, course)"
+msgstr "Session lengths (practice, qualifying, race)"
+
+msgid "Configurations › Sessions"
+msgstr "Configurations › Sessions"
+
+msgid "Voitures autorisées"
+msgstr "Allowed cars"
+
+msgid "Configurations › Véhicules"
+msgstr "Configurations › Cars"
+
+msgid "Roulement et changement par inactivité"
+msgstr "Rotation and idle switch"
+
+msgid "Démarrer, arrêter, relance automatique"
+msgstr "Start, stop, auto restart"
+
+msgid "Journaux du serveur de jeu"
+msgstr "Game server logs"
+
+msgid "Tableau de bord › Logs"
+msgstr "Dashboard › Logs"
+
+msgid "Créer une soirée course"
+msgstr "Create a race night"
+
+msgid "Événements › Nouvel événement"
+msgstr "Events › New event"
+
+msgid "Lancer le serveur à l'heure de l'événement"
+msgstr "Start the server at event time"
+
+msgid "Événements › Lancement automatique"
+msgstr "Events › Automatic launch"
+
+msgid "Championnat et barème de points"
+msgstr "Championship and points scale"
+
+msgid "Valider les inscriptions de pilotes"
+msgstr "Approve driver sign-ups"
+
+msgid "Bannir un joueur"
+msgstr "Ban a player"
+
+msgid "Liste blanche (serveur privé)"
+msgstr "Allowlist (private server)"
+
+msgid "Lest et restricteur par pilote"
+msgstr "Ballast and restrictor per driver"
+
+msgid "Image d'une voiture"
+msgstr "Car picture"
+
+msgid "Image d'un circuit"
+msgstr "Track picture"
+
+msgid "Ajouter un mod de voiture"
+msgstr "Add a car mod"
+
+msgid "Mods (barre du haut)"
+msgstr "Mods (top bar)"
+
+msgid "Nom, logo et bannière du panel"
+msgstr "Panel name, logo and banner"
+
+msgid "Réglages généraux › Identité"
+msgstr "General settings › Identity"
+
+msgid "Langue et fuseau horaire"
+msgstr "Language and time zone"
+
+msgid "Réglages généraux › Langue"
+msgstr "General settings › Language"
+
+msgid "Adresse publique du panel"
+msgstr "Panel public address"
+
+msgid "Sécurité de connexion"
+msgstr "Login security"
+
+msgid "Réglages généraux › Sécurité"
+msgstr "General settings › Security"
+
+msgid "Webhooks Discord (principal, pilotes, course)"
+msgstr "Discord webhooks (main, drivers, race)"
+
+msgid "Notifications › Discord"
+msgstr "Notifications › Discord"
+
+msgid "Textes des messages Discord"
+msgstr "Discord message texts"
+
+msgid "Notifications › Messages Discord"
+msgstr "Notifications › Discord messages"
+
+msgid "Mention d'un rôle Discord"
+msgstr "Discord role mention"
+
+msgid "Notifications › Mentions"
+msgstr "Notifications › Mentions"
+
+msgid "E-mails (SMTP)"
+msgstr "E-mails (SMTP)"
+
+msgid "Notifications › E-mails"
+msgstr "Notifications › E-mails"
+
+msgid "Messages du bot en jeu"
+msgstr "In-game bot messages"
+
+msgid "Notifications › Bot en jeu"
+msgstr "Notifications › In-game bot"
+
+msgid "Comptes organisateurs"
+msgstr "Organiser accounts"
+
+msgid "Mettre à jour le panel"
+msgstr "Update the panel"
+
+msgid "Sauvegarder ou restaurer"
+msgstr "Back up or restore"
+
+msgid "Journal d'audit (qui a fait quoi)"
+msgstr "Audit log (who did what)"
+
+msgid "Santé et journal › Journal d'audit"
+msgstr "Health and log › Audit log"
+
+msgid "Ressources du serveur (CPU, mémoire, disque)"
+msgstr "Server resources (CPU, memory, disk)"
+
+msgid "Mon mot de passe, double authentification"
+msgstr "My password, two-factor authentication"
+
+msgid "tous les serveurs"
+msgstr "all servers"
+
+msgid "tout le panel"
+msgstr "whole panel"
+
+msgid "Où régler… ?"
+msgstr "Where to set…?"
+
+msgid "changer"
+msgstr "change"
+
+#, python-format
+msgid "Aucun réglage pour « %(q)s »."
+msgstr "No setting for “%(q)s”."
+
+msgid "Chercher dans la documentation"
+msgstr "Search the documentation"
+
+msgid "Où régler… ? (webhook, mot de passe, port, logo…)"
+msgstr "Where to set…? (webhook, password, port, logo…)"
+
+msgid "Mots de passe"
+msgstr "Passwords"
+
+msgid "Cette file ne concerne que ce serveur : chaque serveur a la sienne."
+msgstr "This queue only applies to this server: each server has its own."
+
+msgid "Aucune configuration dans le roulement de ce serveur. Ajoutez-en ci-dessous pour enchaîner plusieurs circuits."
+msgstr "No configuration in this server's rotation. Add some below to chain several tracks."
+
+msgid "Ce serveur seulement"
+msgstr "This server only"
+
+msgid "Tous les serveurs"
+msgstr "All servers"
+
+msgid "numéro partagé, commande impossible"
+msgstr "shared number, command not possible"
+
+msgid "Plusieurs pilotes ont le même numéro de voiture (souvent 0 sur les voitures de route). Le jeu ne vise une voiture que par son numéro : ces pilotes ne peuvent pas recevoir de commande. Pour bannir l'un d'eux, passez par Accès et sanctions."
+msgstr "Several drivers share the same car number (often 0 on road cars). The game only targets a car by its number: these drivers cannot receive a command. To ban one of them, use Access and penalties."
+
+msgid "Visible par les admins seulement. Le jeu ne journalise ni la vitesse ni l'endroit d'un contact : ils figurent dans les résultats en fin de session."
+msgstr "Visible to admins only. The game does not log the speed or location of a contact: they appear in the results at the end of the session."
+
+msgid "Par pilote"
+msgstr "By driver"
+
+msgid "Tous les contacts"
+msgstr "All contacts"
+
+msgid "Fil des contacts"
+msgstr "Contact feed"
+
+msgid "T"
+msgstr "L"
+
+msgid "à surveiller"
+msgstr "watch"
+
+msgid "Aucun contact pour l’instant."
+msgstr "No contact yet."
+
+msgid "Contacts sur Discord"
+msgstr "Contacts on Discord"
+
+msgid "Envoie sur le webhook course les contacts avec dégâts, regroupés une fois par minute. Demande « Contacts en direct » (true/false, désactivé par défaut)."
+msgstr "Sends contacts with damage to the race webhook, grouped once a minute. Requires \"Live contacts\" (true/false, off by default)."
+
+msgid "Contacts avec dégâts sur Discord (salon course, regroupés par minute) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+msgstr "Contacts with damage on Discord (race channel, grouped by minute): switch in Settings → Notifications, off by default."
+
+msgid "Nom affiché comme expéditeur des messages du bot dans le tchat du jeu. Le bot occupe alors une place de stand (aucune voiture visible en piste). Laisser vide : le jeu affiche « LoadingPlayer »."
+msgstr "Name shown as the sender of the bot's messages in the in-game chat. The bot then takes a pit slot (no car visible on track). Leave empty: the game shows “LoadingPlayer”."
+
+msgid "Délai en secondes entre l'arrivée d'un joueur et les messages d'accueil, le temps qu'il sorte des menus (défaut 20)."
+msgstr "Delay in seconds between a player joining and the welcome messages, so they are out of the menus (default 20)."
+
+msgid "Laisser vide : LoadingPlayer"
+msgstr "Leave empty: LoadingPlayer"
+
+msgid "Nom affiché comme expéditeur des messages du bot dans le tchat du jeu (sinon « LoadingPlayer ») : Paramètres → Notifications."
+msgstr "Name shown as the sender of the bot's messages in the in-game chat (otherwise “LoadingPlayer”): Settings → Notifications."
+
+msgid "Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres → Notifications."
+msgstr "Delay before the bot's welcome messages (20 s by default): Settings → Notifications."
+
+msgid "trop de requêtes, réessaie dans une minute"
+msgstr "too many requests, try again in a minute"
+
+msgid "Un serveur exige de ses joueurs tous les mods qu'il charge, même ceux absents de sa liste de voitures. Pris en compte au prochain démarrage du serveur."
+msgstr "A server requires its players to have every mod it loads, even ones missing from its car list. Applied at the server's next start."
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Serveur invalide"
+msgstr "Invalid server"
+
+msgid "Serveurs qui chargent %(name)s"
+msgstr "Servers that load %(name)s"
+
+msgid "Serveurs enregistrés : pris en compte au prochain démarrage de chaque serveur"
+msgstr "Servers saved: applied at each server's next start"
+
+msgid "Archive attendue : .zip, .7z ou .rar"
+msgstr "Archive expected: .zip, .7z or .rar"
+
+msgid "Mods à télécharger"
+msgstr "Mods to download"
+
+msgid "Certains serveurs utilisent du contenu moddé : installe-le avant de les rejoindre, sinon le jeu refuse la connexion (« Content unavailable or version mismatch »)."
+msgstr "Some servers use modded content: install it before joining, otherwise the game refuses the connection (“Content unavailable or version mismatch”)."
+
+msgid "Installation"
+msgstr "Installation"
+
+msgid "Ferme Assetto Corsa EVO."
+msgstr "Close Assetto Corsa EVO."
+
+msgid "Pack : décompresse l'archive et lance l'installeur qu'elle contient, ou suis son fichier README."
+msgstr "Pack: extract the archive and run the installer inside, or follow its README file."
+
+msgid "Fichiers .kspkg seuls : copie-les dans ce dossier (crée-le s'il n'existe pas) :"
+msgstr "Single .kspkg files: copy them into this folder (create it if it does not exist):"
+
+msgid "Relance le jeu et rejoins le serveur depuis la liste des serveurs."
+msgstr "Restart the game and join the server from the server list."
+
+msgid "Les fichiers doivent être exactement ceux du serveur : ne renomme pas et ne remplace pas un mod par une autre version."
+msgstr "Files must be exactly the server's: do not rename them or replace a mod with another version."
+
+msgid "Pack complet"
+msgstr "Full pack"
+
+msgid "Contient tout le nécessaire pour ce serveur (circuit et voitures) : c'est le seul téléchargement à faire."
+msgstr "Contains everything this server needs (track and cars): it is the only download you need."
+
+msgid "Télécharger le pack"
+msgstr "Download the pack"
+
+msgid "Fichiers .kspkg (%(n)d)"
+msgstr ".kspkg files (%(n)d)"
+
+msgid "déjà inclus dans le pack"
+msgstr "already included in the pack"
+
+msgid "Aucun serveur ne demande de mod pour le moment : tu peux tous les rejoindre directement."
+msgstr "No server requires a mod right now: you can join them all directly."
+
+msgid "Pack client par serveur"
+msgstr "Client pack per server"
+
+msgid "Un circuit moddé s'installe côté serveur avec l'installeur de son auteur. Ici, tu déposes l'archive que les joueurs doivent installer (circuit et voitures) : elle est proposée à tous sur la page publique Mods, avec les .kspkg affectés au serveur."
+msgstr "A modded track is installed on the server with its author's installer. Here you upload the archive players must install (track and cars): it is offered to everyone on the public Mods page, along with the .kspkg files assigned to the server."
+
+msgid "Voir la page publique"
+msgstr "View the public page"
+
+msgid "Aucun pack"
+msgstr "No pack"
+
+msgid "Remplacer"
+msgstr "Replace"
+
+msgid "Envoyer un pack"
+msgstr "Upload a pack"
+
+msgid "Envoi du pack…"
+msgstr "Uploading the pack…"
+
+msgid "Pack enregistré"
+msgstr "Pack saved"
+
+msgid "Supprimer ce pack ?"
+msgstr "Delete this pack?"
+
+msgid "Mods requis : télécharger"
+msgstr "Mods required: download"
+
+msgid "Serveur réservé aux inscrits : expulsion après %(s)d s."
+msgstr "Registered drivers only: kicked after %(s)d s."
+
+msgid "Serveur ouvert à tous."
+msgstr "Server open to everyone."
+
+msgid "Lien invalide : adresse https:// attendue"
+msgstr "Invalid link: https:// address expected"
+
+msgid "Proposé par son auteur sur sa propre page : télécharge-le là-bas, il contient tout le nécessaire pour ce serveur (circuit et voitures)."
+msgstr "Offered by its author on their own page: download it there, it contains everything this server needs (track and cars)."
+
+msgid "Télécharger chez l'auteur"
+msgstr "Download from the author"
+
+msgid "Inclus : %(cars)s"
+msgstr "Included: %(cars)s"
+
+msgid "Si la licence de l'auteur ne permet pas de redistribuer ses fichiers, donne plutôt le lien de sa page de téléchargement : la page publique renverra vers lui et ne servira aucun de ses fichiers."
+msgstr "If the author's licence does not allow redistributing their files, give the link to their download page instead: the public page will point to it and serve none of their files."
+
+msgid "Ou lien vers la page de l'auteur"
+msgstr "Or link to the author's page"
+
+msgid "Lien enregistré"
+msgstr "Link saved"
+
+msgid "Un pilote sans inscription confirmée à un événement publié de ce serveur est prévenu par le bot (en anglais), puis expulsé à la fin du délai. Le bot doit pouvoir passer admin (mot de passe admin du serveur)."
+msgstr "A driver without a confirmed registration to a published event on this server is warned by the bot (in English), then kicked when the delay ends. The bot must be able to become admin (server admin password)."
+
+msgid "Réservé aux inscrits"
+msgstr "Registered drivers only"
+
+msgid "expulsion après"
+msgstr "kick after"
+
+msgid "Délai avant expulsion (secondes)"
+msgstr "Delay before kick (seconds)"
+
+msgid "Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
+msgstr "Registration confirmed for %(n)d round(s): you can join the server."
+
+msgid "Aucune manche ouverte pour le moment."
+msgstr "No round open right now."
+
+msgid "Connexion Steam expirée : recommence."
+msgstr "Steam sign-in expired: start again."
+
+msgid "Cet email est déjà utilisé : connecte-toi avec ce compte puis lie ton Steam."
+msgstr "This email is already in use: sign in with that account, then link your Steam."
+
+msgid "Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur."
+msgstr "Welcome %(name)s! Registration confirmed for %(n)d round(s): you can join the server."
+
+msgid "Rejoindre le championnat"
+msgstr "Join the championship"
+
+msgid "Comment ça marche"
+msgstr "How it works"
+
+msgid "Ce serveur est réservé aux pilotes inscrits : sans inscription, le bot te prévient puis t'expulse au bout de %(m)d min."
+msgstr "This server is reserved for registered drivers: without registration, the bot warns you and then kicks you after %(m)d min."
+
+msgid "Connecte-toi avec Steam (le compte avec lequel tu joues)."
+msgstr "Sign in with Steam (the account you play with)."
+
+msgid "Première fois : choisis ton pseudo et donne ton email."
+msgstr "First time: choose your nickname and enter your email."
+
+msgid "Tu es inscrit tout de suite à toutes les manches à venir : rejoins le serveur."
+msgstr "You are registered right away for all upcoming rounds: join the server."
+
+msgid "Steam vérifié. Dernière étape : ton pseudo et ton email."
+msgstr "Steam verified. Last step: your nickname and email."
+
+msgid "Pseudo (nom in-game)"
+msgstr "Nickname (in-game name)"
+
+msgid "Créer mon compte et rejoindre"
+msgstr "Create my account and join"
+
+msgid "Tu es inscrit à toutes les manches à venir. Rejoins le serveur depuis la liste des serveurs du jeu."
+msgstr "You are registered for all upcoming rounds. Join the server from the in-game server list."
+
+msgid "Se connecter avec Steam et rejoindre"
+msgstr "Sign in with Steam and join"
+
+msgid "Steam confirme seulement ton identifiant de joueur : aucun mot de passe n'est partagé avec ce site."
+msgstr "Steam only confirms your player ID: no password is shared with this site."
+
+msgid "Manches à venir"
+msgstr "Upcoming rounds"
+
+msgid "Inscrit"
+msgstr "Registered"
+
+msgid "Aucune manche publiée pour le moment."
+msgstr "No round published yet."
+
+msgid "Choisis ta voiture."
+msgstr "Choose your car."
+
+msgid "Ta voiture pour le championnat"
+msgstr "Your car for the championship"
+
+msgid "Choisir…"
+msgstr "Choose…"
+
+msgid "Rejoins le serveur avec cette voiture : le bot te le rappelle si tu en prends une autre."
+msgstr "Join the server with this car: the bot reminds you if you pick another one."
+
+msgid "Changer de voiture"
+msgstr "Change car"
+
+msgid "Choisis ta voiture parmi celles du serveur."
+msgstr "Choose your car among the server's cars."
+
+msgid "Mettre à {pits}"
+msgstr "Set to {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "players and status of every server"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "Status of all servers, connected players"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "All game servers, refreshed every 10 seconds."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "The panel is not responding: the information below is out of date."
+
+msgid "Joueurs connectés :"
+msgstr "Connected players:"
+
+msgid "Joueurs connectés"
+msgstr "Connected players"
+
+msgid "Serveurs occupés :"
+msgstr "Servers in use:"
+
+msgid "Serveurs en marche"
+msgstr "Servers running"
+
+msgid "À vérifier :"
+msgstr "To check:"
+
+msgid "Aucun problème"
+msgstr "No problems"
+
+msgid "À surveiller"
+msgstr "Needs attention"
+
+msgid "Machine"
+msgstr "Machine"
+
+msgid "Mémoire libre :"
+msgstr "Free memory:"
+
+msgid "Disque libre :"
+msgstr "Free disk:"
+
+msgid "Pic 24 h :"
+msgstr "24 h peak:"
+
+msgid "Ensuite :"
+msgstr "Next:"
+
+msgid "Au démarrage :"
+msgstr "On start:"
+
+msgid "Liste du jeu"
+msgstr "In-game list"
+
+msgid "visible"
+msgstr "visible"
+
+msgid "absent"
+msgstr "missing"
+
+msgid "Bot du panel"
+msgstr "Panel bot"
+
+msgid "connecté"
+msgstr "connected"
+
+msgid "déconnecté"
+msgstr "disconnected"
+
+msgid "Relance auto"
+msgstr "Auto restart"
+
+msgid "Plantages 24 h"
+msgstr "Crashes 24 h"
+
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Dernières erreurs du journal"
+msgstr "Latest log errors"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Latest relevant log lines"
+
+msgid "Le serveur tourne déjà."
+msgstr "The server is already running."
+
+msgid "Conteneur introuvable."
+msgstr "Container not found."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configuration missing or unreadable."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "The game server could not be launched."
+
+msgid "Le serveur ne tournait pas."
+msgstr "The server was not running."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker is not responding: server status unknown."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Crash loop: %(n)s crashes in 10 minutes."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Cut off from Kunos: missing from the in-game server list."
+
+msgid "Le jeu charge."
+msgstr "The game is loading."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "Running, but the game is not responding."
+
+msgid "Relance automatique en cours."
+msgstr "Automatic restart in progress."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Stopped: out of memory."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "Stopped on its own (code %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "Stopped on its own."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Start failed: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Players, hour by hour over 24 h"
+
+msgid "Dernière heure"
+msgstr "Last hour"
+
+msgid "Disque"
+msgstr "Disk"
+
+msgid "pic"
+msgstr "peak"
+
+msgid "dispo"
+msgstr "uptime"
+
+msgid "Visible dans le jeu"
+msgstr "Visible in game"
+
+msgid "Sans relance auto"
+msgstr "No auto restart"
+
+#: app/routes/admin.py:593
+msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
+msgstr "Maximum number of simultaneous players (1–128, default 8)"
+
+#: app/templates/rp/player.html
+msgid "Jeu de rôle"
+msgstr "Roleplay"
+
+#: app/templates/rp/player.html
+msgid "Ton argent, tes voitures, tes amendes et tes missions sur ce serveur."
+msgstr "Your money, cars, fines and missions on this server."
+
+#: app/templates/rp/player.html
+msgid "Le jeu de rôle demande un compte Steam lié : ouvre « Mon compte » et lie Steam, puis reviens ici."
+msgstr "Roleplay needs a linked Steam account: open \"My account\", link Steam, then come back here."
+
+#: app/templates/rp/player.html
+msgid "Règles du jeu de rôle"
+msgstr "Roleplay rules"
+
+#: app/templates/rp/player.html
+msgid "Pendant que tu roules, ZCoach envoie à ce panneau seulement : position, vitesse, voiture, carburant, dégâts et accélérations, toutes les 2 secondes."
+msgstr "While you drive, ZCoach sends this panel only: position, speed, car, fuel, damage and accelerations, every 2 seconds."
+
+#: app/templates/rp/player.html
+msgid "Le propriétaire de ce serveur est responsable de ces données. Les positions ne sont pas conservées ; seules les amendes gardent le lieu de l'infraction."
+msgstr "The owner of this server is responsible for this data. Positions are not stored; only fines keep the place of the offence."
+
+#: app/templates/rp/player.html
+msgid "Radars, carburant, réparations et voitures non achetées sont facturés selon les barèmes du serveur. Le staff peut annuler une amende."
+msgstr "Speed cameras, fuel, repairs and unbought cars are billed according to the server's rates. Staff can cancel a fine."
+
+#: app/templates/rp/player.html
+msgid "Tu peux télécharger toutes tes données ou supprimer ton compte RP à tout moment, depuis cette page."
+msgstr "You can download all your data or delete your RP account at any time, from this page."
+
+#: app/templates/rp/player.html
+msgid "J'accepte ces règles"
+msgstr "I accept these rules"
+
+#: app/templates/rp/player.html
+msgid "Langue des messages en jeu"
+msgstr "In-game message language"
+
+#: app/templates/rp/player.html
+msgid "Commencer"
+msgstr "Start"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Solde"
+msgstr "Balance"
+
+#: app/templates/rp/player.html
+msgid "Permis"
+msgstr "License"
+
+#: app/templates/rp/player.html
+msgid "points"
+msgstr "points"
+
+#: app/templates/rp/player.html
+msgid "Amendes à payer"
+msgstr "Fines to pay"
+
+#: app/templates/rp/player.html
+msgid "Missions"
+msgstr "Missions"
+
+#: app/templates/rp/player.html
+msgid "Disponible"
+msgstr "Available"
+
+#: app/templates/rp/player.html
+msgid "Les missions arrivent dans ZCoach."
+msgstr "Missions show up in ZCoach."
+
+#: app/templates/rp/player.html
+msgid "Relevé"
+msgstr "Statement"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Amendes"
+msgstr "Fines"
+
+#: app/templates/rp/player.html
+msgid "Garage et concession"
+msgstr "Garage and dealership"
+
+#: app/templates/rp/player.html
+msgid "Lier ZCoach"
+msgstr "Link ZCoach"
+
+#: app/templates/rp/player.html
+msgid "Dans ZCoach › RP, colle l'adresse de ce panneau et le code (valable 10 minutes, une seule fois)."
+msgstr "In ZCoach › RP, paste this panel's address and the code (valid for 10 minutes, one use only)."
+
+#: app/templates/rp/player.html
+msgid "Afficher un code"
+msgstr "Show a code"
+
+#: app/templates/rp/player.html
+msgid "Discord, virements et données"
+msgstr "Discord, transfers and data"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Discord"
+msgstr "Discord"
+
+#: app/templates/rp/player.html
+msgid "Lier Discord"
+msgstr "Link Discord"
+
+#: app/templates/rp/player.html
+msgid "Envoyer à (nom RP)"
+msgstr "Send to (RP name)"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Montant"
+msgstr "Amount"
+
+#: app/templates/rp/player.html
+msgid "Virement"
+msgstr "Transfer"
+
+#: app/templates/rp/player.html
+msgid "Mes données"
+msgstr "My data"
+
+#: app/templates/rp/player.html
+msgid "Supprimer mon compte RP : tape SUPPRIMER"
+msgstr "Delete my RP account: type SUPPRIMER"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Rien pour le moment."
+msgstr "Nothing for now."
+
+#: app/templates/rp/player.html
+msgid "Payer"
+msgstr "Pay"
+
+#: app/templates/rp/player.html
+msgid "payée"
+msgstr "paid"
+
+#: app/templates/rp/player.html
+msgid "annulée"
+msgstr "cancelled"
+
+#: app/templates/rp/player.html
+msgid "Acheter"
+msgstr "Buy"
+
+#: app/templates/rp/player.html
+msgid "à toi"
+msgstr "yours"
+
+#: app/templates/rp/player.html
+msgid "vu"
+msgstr "seen"
+
+#: app/templates/rp/player.html
+msgid "jamais vu"
+msgstr "never seen"
+
+#: app/templates/rp/player.html
+msgid "Fait."
+msgstr "Done."
+
+#: app/templates/rp/player.html
+msgid "Coche la case pour accepter les règles."
+msgstr "Tick the box to accept the rules."
+
+#: app/templates/rp/player.html
+msgid "Solde insuffisant."
+msgstr "Insufficient balance."
+
+#: app/templates/rp/player.html
+msgid "Tu l'as déjà."
+msgstr "You already have it."
+
+#: app/templates/rp/player.html
+msgid "Joueur inconnu."
+msgstr "Unknown player."
+
+#: app/templates/rp/player.html
+msgid "Plusieurs joueurs portent ce nom : demande-lui de changer de nom RP."
+msgstr "Several players have this name: ask them to change their RP name."
+
+#: app/templates/rp/player.html
+msgid "Montant invalide."
+msgstr "Invalid amount."
+
+#: app/templates/rp/player.html
+msgid "Pas à toi-même."
+msgstr "Not to yourself."
+
+#: app/templates/rp/player.html
+msgid "Introuvable."
+msgstr "Not found."
+
+#: app/templates/rp/player.html
+msgid "Tape SUPPRIMER pour confirmer."
+msgstr "Type SUPPRIMER to confirm."
+
+#: app/templates/rp/player.html
+msgid "Compte gelé par le staff."
+msgstr "Account frozen by staff."
+
+#: app/templates/rp/player.html
+msgid "Trop de demandes, attends un peu."
+msgstr "Too many requests, wait a moment."
+
+#: app/templates/rp/player.html
+msgid "Panneau injoignable, réessaie."
+msgstr "Panel unreachable, try again."
+
+#: app/templates/rp/player.html
+msgid "Plein"
+msgstr "Fill-up"
+
+#: app/templates/rp/player.html
+msgid "Réparation"
+msgstr "Repair"
+
+#: app/templates/rp/player.html
+msgid "Dépannage"
+msgstr "Towing"
+
+#: app/templates/rp/player.html
+msgid "Amende payée"
+msgstr "Fine paid"
+
+#: app/templates/rp/player.html
+msgid "Mission"
+msgstr "Mission"
+
+#: app/templates/rp/player.html
+msgid "Achat"
+msgstr "Purchase"
+
+#: app/templates/rp/player.html
+msgid "Staff"
+msgstr "Staff"
+
+#: app/templates/rp/player.html
+msgid "Remboursement"
+msgstr "Refund"
+
+#: app/templates/rp/player.html app/templates/rp/staff.html
+msgid "Radar"
+msgstr "Speed camera"
+
+#: app/templates/rp/player.html
+msgid "Voiture non achetée"
+msgstr "Unbought car"
+
+#: app/templates/rp/player.html
+msgid "Police"
+msgstr "Police"
+
+#: app/services/admin_nav.py app/templates/rp/staff.html
+msgid "Jeu de rôle (RP)"
+msgstr "Roleplay (RP)"
+
+#: app/templates/rp/staff.html
+msgid "Argent, missions, radars et carte en direct des joueurs RP. Les joueurs envoient leur position par ZCoach (mode RP gratuit)."
+msgstr "Money, missions, speed cameras and live map of RP players. Players send their position through ZCoach (free RP mode)."
+
+#: app/templates/rp/staff.html
+msgid "Module désactivé"
+msgstr "Module disabled"
+
+#: app/templates/rp/staff.html
+msgid "Pour l'activer : Réglages › variables, mettre RP_ENABLED à true puis redémarrer le panel. Le suivi des journaux (bot en jeu, ACE_BOT_STEAM_ID) sert à vérifier que les joueurs sont vraiment sur le serveur."
+msgstr "To enable it: Settings › variables, set RP_ENABLED to true, then restart the panel. Log tracking (in-game bot, ACE_BOT_STEAM_ID) is used to check that players are really on the server."
+
+#: app/templates/rp/staff.html
+msgid "Sections RP"
+msgstr "RP sections"
+
+#: app/templates/rp/staff.html
+msgid "Carte"
+msgstr "Map"
+
+#: app/templates/rp/staff.html
+msgid "Journal"
+msgstr "Log"
+
+#: app/templates/rp/staff.html
+msgid "Zones"
+msgstr "Zones"
+
+#: app/templates/rp/staff.html
+msgid "Concession"
+msgstr "Dealership"
+
+#: app/templates/rp/staff.html
+msgid "Barèmes"
+msgstr "Rates"
+
+#: app/templates/rp/staff.html
+msgid "Carte en direct"
+msgstr "Live map"
+
+#: app/templates/rp/staff.html
+msgid "Présence vérifiée par les journaux"
+msgstr "Presence checked against the logs"
+
+#: app/templates/rp/staff.html
+msgid "Ajuster (montant + motif)"
+msgstr "Adjust (amount + reason)"
+
+#: app/templates/rp/staff.html
+msgid "Quand"
+msgstr "When"
+
+#: app/templates/rp/staff.html
+msgid "Motif"
+msgstr "Reason"
+
+#: app/templates/rp/staff.html
+msgid "Transactions"
+msgstr "Transactions"
+
+#: app/templates/rp/staff.html
+msgid "Par"
+msgstr "By"
+
+#: app/templates/rp/staff.html
+msgid "Nouvelle zone"
+msgstr "New zone"
+
+#: app/templates/rp/staff.html
+msgid "Station-service"
+msgstr "Gas station"
+
+#: app/templates/rp/staff.html
+msgid "Garage"
+msgstr "Garage"
+
+#: app/templates/rp/staff.html
+msgid "Départ de mission"
+msgstr "Mission start"
+
+#: app/templates/rp/staff.html
+msgid "Arrivée de mission"
+msgstr "Mission end"
+
+#: app/templates/rp/staff.html
+msgid "Lieu"
+msgstr "Place"
+
+#: app/templates/rp/staff.html
+msgid "Rayon (m)"
+msgstr "Radius (m)"
+
+#: app/templates/rp/staff.html
+msgid "Limite (radar, km/h)"
+msgstr "Limit (speed camera, km/h)"
+
+#: app/templates/rp/staff.html
+msgid "Prix au litre (station)"
+msgstr "Price per litre (station)"
+
+#: app/templates/rp/staff.html
+msgid "Position d'un joueur en ligne"
+msgstr "Position of an online player"
+
+#: app/templates/rp/staff.html
+msgid "Créer la zone"
+msgstr "Create the zone"
+
+#: app/templates/rp/staff.html
+msgid "Rayon"
+msgstr "Radius"
+
+#: app/templates/rp/staff.html
+msgid "Importer un pack de zones (JSON)"
+msgstr "Import a zone pack (JSON)"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter ou modifier une voiture"
+msgstr "Add or edit a car"
+
+#: app/templates/rp/staff.html
+msgid "La clé est le nom de voiture envoyé par ZCoach (voir la carte : colonne voiture des joueurs en ligne). Tant qu'aucune voiture n'est en vente, le contrôle « voiture non achetée » est coupé."
+msgstr "The key is the car name sent by ZCoach (see the map: car column of online players). While no car is for sale, the \"unbought car\" check is off."
+
+#: app/templates/rp/staff.html
+msgid "Clé"
+msgstr "Key"
+
+#: app/templates/rp/staff.html
+msgid "Prix"
+msgstr "Price"
+
+#: app/templates/rp/staff.html
+msgid "Classe"
+msgstr "Class"
+
+#: app/templates/rp/staff.html
+msgid "En vente"
+msgstr "For sale"
+
+#: app/templates/rp/staff.html
+msgid "Radars : une ligne par tranche, « dépassement max ; amende ; points » (dépassement au-delà de la tolérance du radar)."
+msgstr "Speed cameras: one line per bracket, \"max excess; fine; points\" (excess beyond the camera's tolerance)."
+
+#: app/templates/rp/staff.html
+msgid "Bot Discord"
+msgstr "Discord bot"
+
+#: app/templates/rp/staff.html
+msgid "présente"
+msgstr "present"
+
+#: app/templates/rp/staff.html
+msgid "absente"
+msgstr "absent"
+
+#: app/templates/rp/staff.html
+msgid "Dans le portail développeur Discord, coller dans « Interactions Endpoint URL » :"
+msgstr "In the Discord developer portal, paste into \"Interactions Endpoint URL\":"
+
+#: app/templates/rp/staff.html
+msgid "Déclarer les commandes /rp"
+msgstr "Register the /rp commands"
+
+#: app/templates/rp/staff.html
+msgid "Enregistré."
+msgstr "Saved."
+
+#: app/templates/rp/staff.html
+msgid "Geler"
+msgstr "Freeze"
+
+#: app/templates/rp/staff.html
+msgid "Dégeler"
+msgstr "Unfreeze"
+
+#: app/templates/rp/staff.html
+msgid "non : bot en jeu absent"
+msgstr "no: in-game bot missing"
+
+#: app/templates/rp/staff.html
+msgid "Refusé :"
+msgstr "Refused:"
+
+#: app/templates/rp/staff.html
+msgid "Panneau injoignable."
+msgstr "Panel unreachable."
+
+#: app/templates/rp/staff.html
+msgid "Prix du litre"
+msgstr "Price per litre"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : forfait"
+msgstr "Repair: flat fee"
+
+#: app/templates/rp/staff.html
+msgid "Réparation : par dégât"
+msgstr "Repair: per damage"
+
+#: app/templates/rp/staff.html
+msgid "Dépannage hors garage"
+msgstr "Towing outside a garage"
+
+msgid "Dépannage : forfait"
+msgstr "Towing: flat fee"
+
+msgid "Radar : prix par km/h de dépassement"
+msgstr "Speed camera: price per km/h over"
+
+msgid "Saut sans dégâts facturé (1 = oui, 0 = non)"
+msgstr "Charge a jump without damage (1 = yes, 0 = no)"
+
+#: app/templates/rp/staff.html
+msgid "Voiture non achetée : avertissement après (s)"
+msgstr "Unbought car: warning after (s)"
+
+#: app/templates/rp/staff.html
+msgid "… amende après (s)"
+msgstr "… fine after (s)"
+
+#: app/templates/rp/staff.html
+msgid "… montant"
+msgstr "… amount"
+
+#: app/templates/rp/staff.html
+msgid "… puis toutes les (s)"
+msgstr "… then every (s)"
+
+#: app/templates/rp/staff.html
+msgid "Gains max par heure"
+msgstr "Max earnings per hour"
+
+#: app/templates/rp/staff.html
+msgid "Points du permis neuf"
+msgstr "New license points"
+
+#: app/services/admin_nav.py
+msgid "argent, missions, radars, carte en direct"
+msgstr "money, missions, speed cameras, live map"
+
+#: app/templates/rp/staff.html
+msgid "à payer"
+msgstr "unpaid"
+
+#: app/templates/rp/staff.html
+msgid "Péage"
+msgstr "Toll"
+
+#: app/templates/rp/staff.html
+msgid "Prix (station : au litre, péage : par passage)"
+msgstr "Price (station: per litre, toll: per pass)"
 
 msgid "Monnaie (8 caractères max, vide = « cr »)"
 msgstr "Currency (8 characters max, empty = “cr”)"

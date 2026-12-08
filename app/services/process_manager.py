@@ -101,6 +101,9 @@ def _get_server(server_id: int) -> dict:
                 "container_stats_hist": collections.deque(maxlen=20),  # for sparklines
                 "container_name":      "",    # populated by init_watchdog
                 "http_host":           "",    # hostname used for HTTP player-count API
+                # shortcut: plantages gardés en mémoire, remis à zéro quand le panel redémarre ; passer en
+                # base si on veut un historique
+                "crash_times":         collections.deque(maxlen=100),
                 "last_active_ts":      None,  # monotonic time last seen with players>0 (rotation idle timeout)
             }
         return _servers[server_id]
@@ -669,7 +672,13 @@ def _check_idle_rotation(server_id: int):
 
 # ── Watchdog ─────────────────────────────────────────────────────────────────
 
+def get_crash_times(server_id: int = 1) -> list[float]:
+    """Heures des plantages vus par le watchdog depuis le démarrage du panel."""
+    return list(_get_server(server_id)["crash_times"])
+
+
 def _watchdog_notify_crash(config_name: str, restarting: bool, server_id: int):
+    _get_server(server_id)["crash_times"].append(time.time())
     try:
         from app.services import discord_notifier
         from app.models import Server as _Server
@@ -824,6 +833,14 @@ def stop_watchdog(server_id: int):
             return
         srv = _servers[server_id]
     srv["watchdog_stop"].set()
+
+
+def stop_all_watchdogs():
+    """Arrête tous les watchdogs (arrêt du panel) : à l'extinction, les serveurs de jeu s'arrêtent en
+    même temps que lui, et un watchdog encore actif y verrait des plantages à relancer.
+    Appelée depuis un gestionnaire de signal : ne prend aucun verrou."""
+    for srv in list(_servers.values()):
+        srv["watchdog_stop"].set()
 
 
 def _check_docker_restart_policy(server_id: int) -> None:
@@ -1002,6 +1019,13 @@ def is_running(server_id: int = 1) -> bool:
     return result
 
 
+def _without_bot(clients: int, server_id: int) -> int:
+    """Le bot du panel reste connecté en permanence (canal UDP, v2.7.0) et le jeu le compte comme un
+    joueur : un serveur vide en annonçait 1, et le roulement par inactivité ne partait jamais."""
+    from app.services import ace_tcp_client
+    return max(0, clients - 1) if ace_tcp_client.is_connected(server_id) else clients
+
+
 def get_player_count(server_id: int = 1) -> int | None:
     now = time.monotonic()
     cached = _player_count_cache.get(server_id)
@@ -1009,7 +1033,9 @@ def get_player_count(server_id: int = 1) -> int | None:
         return cached[1]
     state = _read_state(server_id)
     if _DEPLOY_MODE == "docker_split":
-        port      = state.get("http_port", 8081)
+        # Serveurs ajoutés : http_port est le port publié sur la machine ; dans son conteneur, le jeu
+        # écoute toujours sur 8081 (server_docker). Le serveur 1 publie le port sur lequel il écoute.
+        port      = state.get("http_port", 8081) if server_id == 1 else 8081
         http_host = _get_server(server_id)["http_host"] or _ACESERVER_HOST
         url       = f"http://{http_host}:{port}/"
     else:
@@ -1018,7 +1044,7 @@ def get_player_count(server_id: int = 1) -> int | None:
     try:
         with urllib.request.urlopen(url, timeout=1) as r:
             data = json.loads(r.read())
-            result = data.get("clients", 0)
+            result = _without_bot(data.get("clients", 0), server_id)
     except Exception:
         result = None
     _player_count_cache[server_id] = (now, result)

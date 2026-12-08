@@ -67,6 +67,7 @@
            x-transition:leave="transition ease-in duration-75"
            x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
            class="nav-dropdown-menu w-52" style="display:none">
+        <a href="{{ url_for('tools.overview_page') }}" class="nav-dropdown-item {% if request.endpoint == 'tools.overview_page' %}active{% endif %}">{{ _("Vue d'ensemble") }}</a>
         {% for srv in servers %}
         <form method="POST" action="{{ url_for('admin.select_server', server_id=srv.id) }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -275,6 +276,7 @@
         <summary><span class="w-2 h-2 rounded-full shrink-0 {% if current_server_id in server_running_ids %}bg-emerald-400{% else %}bg-muted{% endif %}"></span>
           {{ (servers | selectattr('id', 'equalto', current_server_id) | list | first | default(servers[0])).name }}
           <small>{{ _('changer') }}</small></summary>
+        <a href="{{ url_for('tools.overview_page') }}" class="nav-dropdown-item {% if request.endpoint == 'tools.overview_page' %}active{% endif %}">{{ _("Vue d'ensemble") }}</a>
         {% for srv in servers %}
         <form method="POST" action="{{ url_for('admin.select_server', server_id=srv.id) }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -455,7 +457,7 @@
 {# ── Modal de confirmation générique ─────────────────────────────────── #}
 <div id="confirm-modal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
   <div class="modal-box" style="max-width:420px">
-    <p id="confirm-modal-msg" style="margin:0 0 1.5rem;line-height:1.6"></p>
+    <p id="confirm-modal-msg" style="margin:0 0 1.5rem;line-height:1.6;white-space:pre-line"></p>
     <div style="display:flex;gap:.75rem;justify-content:flex-end">
       <button id="confirm-cancel" class="btn" style="background:var(--surface2);color:var(--text)">{{ _('Annuler') }}</button>
       <button id="confirm-ok" class="btn btn-danger">{{ _('Confirmer') }}</button>

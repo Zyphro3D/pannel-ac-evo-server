@@ -112,6 +112,12 @@ def _lap_is_clean(flags: int) -> bool:
     return flags == 2
 
 
+def lap_is_valid(flags: int | None) -> bool:
+    """Tour valide pour un meilleur temps : bit 2 (is_valid_for_best_lap), sans coupe (bit 1) ni formation
+    (bit 128). Inconnu = non valide."""
+    return bool(flags) and bool(flags & 2) and not flags & (1 | 128)
+
+
 def _lap_is_invalid(flags: int) -> bool:
     """Tour invalide (out-lap, crash, hors-piste sévère)."""
     return flags >= 64

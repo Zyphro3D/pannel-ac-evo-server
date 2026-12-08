@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Vue d'ensemble") }} — {{ panel_title }}{% endblock %}
+
+{% block content %}
+<div class="page-shell page-shell-wide">
+  <h1 class="text-2xl font-bold text-txt mb-1">{{ _("Vue d'ensemble") }}</h1>
+  <p class="text-sm text-dim mb-5">{{ _('Tous les serveurs de jeu, mis à jour toutes les 10 secondes.') }}</p>
+  <p id="ov-stale" class="ov-alert" role="alert" hidden>{{ _('Le panel ne répond plus : les informations ci-dessous ne sont plus à jour.') }}</p>
+  <div id="overview" data-url="{{ url_for('tools.overview_page', partial=1) }}"
+       data-confirm-players="{{ _('Joueurs connectés :') }}">
+    {% include "_partials/overview.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/overview.js', v=static_version) }}"></script>
+{% endblock %}

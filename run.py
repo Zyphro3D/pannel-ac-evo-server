@@ -1,5 +1,6 @@
 import logging
 import os
+import signal
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -21,6 +22,26 @@ _version = (Path(__file__).parent / "VERSION").read_text().strip()
 from app import create_app
 
 app = create_app()
+
+
+def _on_sigterm(then):
+    """Arrêt demandé (docker stop, extinction) : watchdogs coupés, puis arrêt normal du serveur web.
+    Sans gestionnaire, Python en PID 1 ignore SIGTERM et Docker finit par le tuer."""
+    from app.services.process_manager import stop_all_watchdogs
+
+    def handler(signum, frame):
+        stop_all_watchdogs()
+        then(signum, frame)
+    signal.signal(signal.SIGTERM, handler)
+
+
+def _exit(signum, frame):
+    raise SystemExit(0)     # Waitress l'intercepte : requêtes en cours terminées (5 s au plus)
+
+
+# Importé par un worker gunicorn (HTTPS) : son propre gestionnaire est déjà en place, on le garde
+if __name__ != "__main__" and callable(signal.getsignal(signal.SIGTERM)):
+    _on_sigterm(signal.getsignal(signal.SIGTERM))
 
 if __name__ == "__main__":
     import socket
@@ -50,6 +71,7 @@ if __name__ == "__main__":
             "--bind",    f"{host}:{port}",
             "--workers", "1",   # single process — global state + background threads require it
             "--threads", "8",
+            "--graceful-timeout", "5",   # sous les 10 s de Docker (défaut gunicorn : 30 s)
             "--certfile", ssl_cert,
             "--keyfile",  ssl_key,
             "--access-logfile", "-",
@@ -57,6 +79,7 @@ if __name__ == "__main__":
         ])
     else:
         from waitress import serve
+        _on_sigterm(_exit)
         # Le défaut Waitress (1 Go) est sous le plafond de 3 Go que la route
         # d'upload de mods vérifie elle-même (admin.py:mods_upload) — sans ça,
         # tout mod entre 1 et 3 Go se fait rejeter par Waitress avant même

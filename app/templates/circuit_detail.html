@@ -41,7 +41,7 @@
   {# ── Filtres ── #}
   <form class="flex flex-wrap items-center gap-2 mb-5"
         hx-get="{{ url_for('leaderboard.circuit_detail', track_id=track.id) }}"
-        hx-trigger="change"
+        hx-trigger="change, every 30s"
         hx-target="#circuit-results"
         hx-swap="innerHTML">
     <div class="w-44">
@@ -79,6 +79,38 @@
       {% include "_partials/circuit_results_table.html" %}
     </div>
   </div>
+
+  {% if unverified %}
+  {# ── Tours dont le jeu n'a pas transmis la validité : visibles, hors classement ── #}
+  <div class="card mt-6 overflow-x-auto">
+    <h2 class="text-lg font-bold text-txt">{{ _('Temps non officiels') }}</h2>
+    <details class="text-sm text-dim mb-3">
+      <summary class="cursor-pointer inline-flex items-center gap-2 py-2"><span class="badge badge-info">?</span> {{ _('Pourquoi ?') }}</summary>
+      <p class="card p-4 mt-1 max-w-[75ch]">{{ _("L'erreur vient de nous. Avant la version 2.9.0, le panel enregistrait les temps sans noter si le jeu les comptait comme valides. Ces temps ont bien été faits en piste, mais nous ne pouvons plus prouver qu'aucun virage n'a été coupé. Ils sont donc affichés ici, hors classement. Désolés pour les pilotes concernés.") }}</p>
+    </details>
+    <table class="lb-table">
+      <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Pilote') }}</th><th>{{ _('Véhicule') }}</th>
+        <th>{{ _('Secteur 1') }}</th><th>{{ _('Secteur 2') }}</th><th>{{ _('Secteur 3') }}</th><th>{{ _('Temps') }}</th>
+        {% if current_user.is_authenticated and current_user.is_superadmin %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for lap in unverified %}
+        <tr>
+          <td class="lb-splits">{{ lap.recorded_at | local_dt_short }}</td>
+          <td class="lb-driver">{{ lap.driver }}</td>
+          <td class="lb-car-name">{{ lap.car }}</td>
+          {% for s in lap.sectors %}<td class="lb-splits">{{ s }}</td>{% endfor %}
+          <td class="lb-time">{{ lap.time }}</td>
+          {% if current_user.is_authenticated and current_user.is_superadmin %}
+          <td><form method="post" action="{{ url_for('leaderboard.validate_lap', lap_id=lap.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-secondary btn-sm">{{ _('Valider ce temps') }}</button></form></td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 
 </div>
 {% endblock %}

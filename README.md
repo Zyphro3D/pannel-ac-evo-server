@@ -149,6 +149,7 @@ Public ⊂ Driver ⊂ Admin ⊂ Superadmin.
 - **Race options**: race by number of laps, mandatory pit stop (tires / refueling), custom penalties — all disabled by default
 - **Access page**: whitelist of approved drivers, ban by SteamID, ballast and restrictor per player, refusal based on ELO level (option)
 - **Capacity warning**: if the number of players exceeds the number of pit boxes of the chosen track
+- **Overview**: every game server on one page, with total players, circuit, state, errors and start / restart / stop buttons
 - **Server health**: running or not, players, CPU, memory, restarts, 24 h availability and charts, disk space, last backup
 - **Championships**: creation, choice of rounds among the races played, scoring and bonuses
 - CSV exports: all results, drivers

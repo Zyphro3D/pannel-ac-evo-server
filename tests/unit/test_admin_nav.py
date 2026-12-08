@@ -38,7 +38,7 @@ def test_admin_simple_ne_voit_pas_les_reglages_superadmin(admin_client):
         groups = {g["id"]: [i["label"] for i in g["items"]] for g in admin_nav.admin_menu(False, "GT3")}
         labels = [e["label"] for e in admin_nav.settings_index(False)]
     assert "Réglages du serveur" not in groups["server"] and "Serveurs" not in groups["panel"]
-    assert groups["panel"] == ["Santé et journal"]
+    assert groups["panel"] == ["Vue d'ensemble", "Santé et journal"]
     assert not any("Webhooks" in label for label in labels)
 
 
