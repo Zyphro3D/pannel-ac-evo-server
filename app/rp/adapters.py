@@ -14,6 +14,18 @@ def car_key(raw: str | None) -> str:
     return _CAR_RE.sub("", (raw or "").strip().lower())[:64]
 
 
+MODDED = "moddedcar"   # le jeu publie toutes les voitures de mods sous le nom « Modded Car »
+
+
+def real_car(steam_id: str, key: str) -> str:
+    """voiture de mod : le vrai modèle est lu dans le journal du serveur (« connected on car hdc_bmw_e46_01 ») ; sinon la clé inchangée."""
+    srv = server_of(steam_id) if key == MODDED else None
+    if srv is None:
+        return key
+    from app.services import ace_tcp_client as tcp
+    return car_key((tcp._get_client(srv).get("sid_car_raw") or {}).get(steam_id)) or key
+
+
 def connected_steam_ids(servers) -> set[str]:
     """Steam ID présents sur l'un de ces serveurs d'après le suivi des journaux (thread du bot : exige ACE_BOT_STEAM_ID)."""
     from app.services import ace_tcp_client as tcp

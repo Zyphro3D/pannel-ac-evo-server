@@ -8072,5 +8072,5 @@ msgid "Missions : prime, en pourcentage du barème"
 msgstr "Missioni: premio, in percentuale della tariffa"
 
 #: app/templates/rp/staff.html
-msgid "Ajouter les voitures de route du jeu"
-msgstr "Aggiungi le auto stradali del gioco"
+msgid "Ajouter les voitures de route du jeu et les mods installés"
+msgstr "Aggiungi le auto stradali del gioco e le mod installate"

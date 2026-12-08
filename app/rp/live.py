@@ -128,7 +128,7 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         sess.track.set_zones([z for z in zones() if z.params.get("_server") in (None, srv)])
         events: list[dict] = []
         for s in rebase(samples, time.monotonic(), sess.srv_t):
-            s = dict(s, car=adapters.car_key(s.get("car")))
+            s = dict(s, car=adapters.real_car(steam_id, adapters.car_key(s.get("car"))))
             events += sess.track.feed(s)
             sess.srv_t = s["t"]
         last = sess.track.last

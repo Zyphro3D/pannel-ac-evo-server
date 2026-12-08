@@ -174,3 +174,21 @@ def test_budget_de_depart_et_voitures_de_base(admin_client, monkeypatch):
             assert economy.buy_car(new, car.id) == "ok" and economy.owned_keys(new) == {car.key}
         finally:
             db.session.rollback()
+
+
+def test_voiture_de_mod_reconnue_par_le_journal_du_serveur(g, tmp_path):
+    import json
+    from app.rp import adapters, catalogue
+    from app.services import mod_scanner
+    assert adapters.real_car(SID, "moddedcar") == "moddedcar"          # modèle pas encore lu
+    g.c["sid_car_raw"][SID] = "hdc_bmw_e46_01"
+    assert adapters.real_car(SID, "moddedcar") == "hdc_bmw_e46_01"
+    assert adapters.real_car(SID, "toyotagr86") == "toyotagr86" and adapters.real_car(SID2, "moddedcar") == "moddedcar"
+    (tmp_path / "a.kspkg").write_bytes(b"")
+    (tmp_path / "a.json").write_text(json.dumps({"cars": [{"name": "preset_hdc_e46_mech_1", "display_name": "HDC - BMW M3 CSL"}]}))
+    (tmp_path / "b.kspkg").write_bytes(b"")
+    g.mp.setattr(mod_scanner, "preset_car_map", lambda p: {"preset_hdc_e46_mech_1": "hdc_bmw_e46_01"} if p.stem == "a" else {"x": "hdc_rx7_fd_01"})
+    from flask import current_app
+    g.mp.setitem(current_app.config, "MODS_DIR", str(tmp_path))
+    cars = dict(catalogue.mod_cars())
+    assert cars["hdc_bmw_e46_01"] == "HDC - BMW M3 CSL" and cars["hdc_rx7_fd_01"]

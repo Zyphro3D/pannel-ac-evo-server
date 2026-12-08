@@ -26,18 +26,38 @@ CARS = [
                    ("Lamborghini Huracán STO", 90000), ("Dallara Stradale", 95000), ("Ferrari 288 GTO", 110000),
                    ("Ferrari Daytona SP3", 120000)]),
 ]
+MOD_PRICE = 25000   # voiture de mod ajoutée d'office : le staff ajuste ensuite
+
+
+def mod_cars() -> list[tuple[str, str]]:
+    """(modèle, nom affiché) des voitures de mods de la bibliothèque : modèle lu dans le .kspkg, nom dans le .json voisin."""
+    import json
+    from pathlib import Path
+    from flask import current_app
+    from app.services.mod_scanner import preset_car_map, prettify_name
+    out = {}
+    for k in sorted(Path(current_app.config["MODS_DIR"]).glob("*.kspkg")):
+        try:
+            cars = json.loads(k.with_suffix(".json").read_text(encoding="utf-8"))["cars"]
+            names = {c["name"]: str(c["display_name"]) for c in cars}
+        except (OSError, ValueError, KeyError, TypeError):
+            names = {}
+        for preset, model in preset_car_map(k).items():
+            out.setdefault(model, names.get(preset) or prettify_name(model))
+    return list(out.items())
 
 
 def fill() -> int:
-    """ajoute les voitures qui manquent ; celles déjà en place gardent le prix choisi par le staff. Renvoie le nombre d'ajouts."""
+    """ajoute les voitures qui manquent (jeu, puis mods) ; celles déjà en place gardent le prix choisi par le staff. Renvoie le nombre d'ajouts."""
     from app.services.database import db
     from . import adapters
     from .models import RpCar
+    rows = [(adapters.car_key(label), label, price, klass) for klass, cars in CARS for label, price in cars]
+    rows += [(adapters.car_key(model), label, MOD_PRICE, "Mod") for model, label in mod_cars()]
     have, n = {k for (k,) in db.session.query(RpCar.key).all()}, 0
-    for klass, cars in CARS:
-        for label, price in cars:
-            key = adapters.car_key(label)
-            if key not in have:
-                db.session.add(RpCar(key=key, label=label, price=price, klass=klass))
-                n += 1
+    for key, label, price, klass in rows:
+        if key not in have:
+            have.add(key)
+            db.session.add(RpCar(key=key, label=label[:80], price=price, klass=klass))
+            n += 1
     return n
