@@ -48,3 +48,12 @@ def test_serveurs_de_jeu_sans_le_env_du_panel(monkeypatch):
     client = SimpleNamespace(containers=SimpleNamespace(get=lambda name: ref))
     monkeypatch.setattr(server_docker, "_get_docker_client", lambda: client)
     assert server_docker._inspect_reference_container()["env_vars"] == {}
+
+
+def test_serveurs_de_jeu_avec_init():
+    # Wine en PID 1 ignore SIGTERM (arrêt de 10 s puis SIGKILL) : même réglage pour le serveur 1 et les autres
+    from pathlib import Path
+    compose = (Path(server_docker.__file__).parents[2] / "docker-compose.yml").read_text(encoding="utf-8")
+    aceserver = compose.split("\n  aceserver:\n", 1)[1].split("\nvolumes:", 1)[0]
+    assert "\n    init: true" in aceserver
+    assert "\n    init: true\n" in server_docker._compose_override_yaml([_srv(2)], "img")

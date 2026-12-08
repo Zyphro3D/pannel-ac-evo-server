@@ -107,6 +107,7 @@ services:
     # exposé aux joueurs.
     security_opt:
       - seccomp:unconfined   # Wine a besoin de personality() syscall (PER_LINUX32) pour WoW64
+    init: true               # Wine en PID 1 ignore SIGTERM : sans init, chaque arrêt attend 10 s puis SIGKILL
     restart: "no"            # Cycle de vie géré par le panel (watchdog interne)
 
 volumes:
