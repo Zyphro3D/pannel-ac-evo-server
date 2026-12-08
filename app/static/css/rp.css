@@ -47,3 +47,4 @@
 .rp-msg.err{color:var(--red)} .rp-msg.ok{color:var(--green)}
 .rp-rules{font-size:14px;line-height:1.6;max-width:72ch;padding-left:20px;margin:0}
 .rp-rules li{margin:4px 0}
+.rp-zc{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:13px;color:var(--text-muted,#9aa3ad)}.rp-zc::before{content:'';width:10px;height:10px;border-radius:50%;background:#6b7280;flex:none}.rp-zc.on{color:inherit;font-weight:600}.rp-zc.on::before{background:#22c55e;box-shadow:0 0 8px #22c55e}

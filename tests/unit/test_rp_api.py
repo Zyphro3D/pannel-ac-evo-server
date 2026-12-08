@@ -598,3 +598,32 @@ def test_role_police_donne_par_le_staff_et_carte_joueur(rp):
     assert 'id="rp-police"' in page and "Verbaliser" in page
     assert c.post(f"/admin/rp/api/players/{SID}/role", json={"role": None}).get_json()["role"] is None
     assert c.get("/rp/api/me").get_json()["police"] is None
+
+
+def test_zcoach_agit_sur_le_compte_et_temoin(rp):
+    """demande du 08/12/2026 : acheter, louer, s'assurer… depuis ZCoach (jeton de l'appareil), et témoin « ZCoach connecté » sur la page RP."""
+    c = rp
+    h = _pair(c)
+    assert c.post("/api/rp/v1/me", headers={"Authorization": "Bearer faux"}).status_code == 401
+    me = c.post("/api/rp/v1/me", headers=h).get_json()
+    assert me["consented"] and "devices" not in me and "transactions" not in me and "shop" in me
+    assert any(d["online"] for d in c.get("/rp/api/me").get_json()["devices"])          # ZCoach vient de parler : témoin vert
+    car = c.post("/admin/rp/api/cars", json={"key": "car_zc", "label": "Voiture ZC", "price": 400, "on_sale": True}).get_json()["id"]
+    from app.rp.models import RpPlayer
+    from app.services.database import db
+    with c.application.app_context():
+        db.session.get(RpPlayer, SID).balance = 1000
+        db.session.commit()
+    act = lambda **b: c.post("/api/rp/v1/act", json=b, headers=h).get_json()
+    assert act(action="pirater")["error"] == "action"
+    assert act(action="buy")["error"] == "fields"
+    assert act(action="buy", id=car)["ok"] and act(action="buy", id=car)["error"] == "owned"
+    assert act(action="available", on=True)["ok"] and c.get("/rp/api/me").get_json()["available"]
+    assert act(action="repay", amount="tout")["error"] == "amount"
+    assert c.post("/api/rp/v1/act", json={"action": "buy", "id": car}).status_code == 401           # sans jeton : refusé
+    assert c.post("/admin/rp/api/cars", json={"key": "car_zc", "label": "Voiture ZC", "price": 400, "on_sale": False}).get_json()["ok"]
+
+
+def test_lien_jeu_de_role_dans_le_menu(rp):
+    html = rp.get("/rp").get_data(as_text=True)
+    assert 'href="/rp"' in html and 'id="rp-zc"' in html

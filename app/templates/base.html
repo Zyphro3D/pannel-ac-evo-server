@@ -108,6 +108,9 @@
       {% if current_user.is_authenticated and current_user.is_pilot %}
         {{ navlink('public.pilot_dashboard', _('Mes inscriptions')) }}
       {% endif %}
+      {% if rp_enabled and current_user.is_authenticated and current_user.steam_id %}
+        {{ navlink('rp_pages.player_page', _('Jeu de rôle')) }}
+      {% endif %}
     </div>
 
     {# ── Right side ── #}
@@ -264,6 +267,9 @@
       {% endif %}
       {% if current_user.is_pilot %}
         <a href="{{ url_for('public.pilot_dashboard') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Mes inscriptions') }}</a>
+      {% endif %}
+      {% if rp_enabled and current_user.steam_id %}
+        <a href="{{ url_for('rp_pages.player_page') }}" class="nav-dropdown-item rounded-lg py-3 text-base">{{ _('Jeu de rôle') }}</a>
       {% endif %}
     {% endif %}
     {% if current_user.is_authenticated and current_user.is_admin and admin_menu %}

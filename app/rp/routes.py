@@ -54,6 +54,7 @@ def staff_page():
                                         token=bool(os.environ.get("RP_DISCORD_BOT_TOKEN"))))
 
 MAX_SAMPLES = 64
+ONLINE_S = 45  # témoin « ZCoach connecté » : appareil vu il y a moins de 45 s (télémétrie toutes les 2 s, sinon battement de ZCoach)
 CODE_TTL = timedelta(minutes=10)
 
 
@@ -212,6 +213,75 @@ def telemetry():
     if not samples:
         return _err("samples")
     return jsonify(live.ingest(dev.steam_id, samples))
+
+
+ACTIONS = ("available", "pay_fine", "buy", "rent", "credit", "repay", "insurance")
+
+
+def _act(sid: str, action: str, body: dict) -> str:
+    """une action du joueur, partagée par sa page RP et par ZCoach ; renvoie 'ok' ou le code d'erreur."""
+    def num(k):
+        v = body.get(k)
+        return v if isinstance(v, int) and not isinstance(v, bool) else None
+    if action == "available":
+        economy.player(sid).available = body.get("on") is True
+        return "ok"
+    if action == "insurance":
+        return economy.buy_insurance(sid)
+    if action == "repay":
+        if body.get("amount") is not None and num("amount") is None:
+            return "amount"
+        return economy.repay_loan(sid, num("amount"))
+    if num("id") is None:
+        return "fields"
+    if action == "pay_fine":
+        return economy.pay_fine(sid, num("id"))
+    return {"buy": economy.buy_car, "rent": economy.rent_car, "credit": economy.buy_car_credit}[action](sid, num("id"))
+
+
+def _device_player(f):
+    """routes de ZCoach : jeton d'appareil valide et règles acceptées ; l'appareil est vu (témoin de la page RP)."""
+    @wraps(f)
+    def w(*a, **k):
+        dev = _device()
+        if dev is None:
+            return _err("token", 401)
+        p = economy.player(dev.steam_id)
+        if p is None or not p.consented():
+            return _err("consent", 403)
+        dev.last_seen = _utcnow()
+        db.session.commit()
+        return f(dev.steam_id, *a, **k)
+    return w
+
+
+@rp_api_bp.route("/me", methods=["POST"])
+@limiter.limit("60 per minute", key_func=_token_key)
+@_require_enabled
+@_device_player
+def device_me(sid):
+    """compte RP vu depuis ZCoach (même contenu que la page RP, sans les appareils ni l'historique long)."""
+    d = _me_payload(sid)
+    for k in ("devices", "transactions", "missions"):
+        d.pop(k, None)
+    return jsonify(d)
+
+
+@rp_api_bp.route("/act", methods=["POST"])
+@limiter.limit("30 per minute", key_func=_token_key)
+@_require_enabled
+@_device_player
+def device_act(sid):
+    """action depuis ZCoach : {action, id?, amount?, on?}."""
+    body = _json()
+    action = body.get("action")
+    if action not in ACTIONS:
+        return _err("action")
+    res = _act(sid, action, body)
+    db.session.commit()
+    if action in ("buy", "rent", "credit", "repay"):
+        live.session(sid).owned_at = 0.0  # la voiture compte (ou se dégage) tout de suite
+    return jsonify(ok=res == "ok", error=None if res == "ok" else res)
 
 
 @rp_api_bp.route("/discord", methods=["POST"])
@@ -476,6 +546,12 @@ def me(sid):
     p = economy.player(sid)
     if p is None or not p.consented():
         return jsonify(ok=True, consented=False, consent_version=CONSENT_VERSION)
+    return jsonify(_me_payload(sid))
+
+
+def _me_payload(sid: str) -> dict:
+    """état complet du joueur (règles acceptées) : page RP et ZCoach."""
+    p = economy.player(sid)
     import re as _re
     steam_like = _re.compile(r"^7656119\d{10}$")
     from .models import RpMission, RpOwnership, RpTransaction
@@ -483,7 +559,7 @@ def me(sid):
     cfg, rented = economy.load_config(), economy.rentals(sid)
     cars = (db.session.query(RpCar).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == sid).all())
-    return jsonify(
+    return dict(
         ok=True, consented=True, name=p.name, balance=p.balance, currency=economy.currency(), points=p.points, xp=p.xp,
         available=p.available, frozen=p.frozen, role=p.role,
         police=_police(cfg) if p.role == "police" else None,
@@ -498,7 +574,8 @@ def me(sid):
                       for t in RpTransaction.query.filter_by(steam_id=sid).order_by(RpTransaction.id.desc()).limit(50)],
         missions=[dict(kind=m.kind, state=m.state, reward=m.reward, paid=m.paid, at=m.created_at.isoformat())
                   for m in RpMission.query.filter_by(steam_id=sid).order_by(RpMission.id.desc()).limit(20)],
-        devices=[dict(id=d.id, label=d.label, last_seen=d.last_seen.isoformat() if d.last_seen else None)
+        devices=[dict(id=d.id, label=d.label, last_seen=d.last_seen.isoformat() if d.last_seen else None,
+                      online=bool(d.last_seen and (_utcnow() - d.last_seen).total_seconds() < ONLINE_S))
                  for d in RpDevice.query.filter_by(steam_id=sid, revoked=False)],
         loan=_loan(sid),
         season=seasons.summary(sid),

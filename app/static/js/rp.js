@@ -166,10 +166,22 @@
       c.rent ? act(c, 'rent', (c.rented ? T.rent_more : T.rent).replace('{h}', d.rental_hours).replace('{p}', fmt(c.rent) + ' ' + T.cur), 'btn-ghost') : '')));
     if (!shop.children.length) shop.append(el('p', { class: 'rp-empty' }, T.none));
 
+    devices(d);
+  }
+
+  // témoin de ZCoach : vert dès qu'un appareil relié a parlé au panneau il y a moins de 45 s ; revu toutes les 10 s
+  function devices(d) {
+    const on = d.devices.some((v) => v.online), z = $('rp-zc');
+    if (z) { z.textContent = on ? T.zc_on : d.devices.length ? T.zc_off : T.zc_none; z.className = 'rp-zc' + (on ? ' on' : ''); }
     const dv = $('rp-devices'); dv.replaceChildren();
     d.devices.forEach((v) => dv.append(row(el('span', {}, v.label + ' · ' + (v.last_seen ? T.seen + ' ' + new Date(v.last_seen + 'Z').toLocaleString() : T.never)),
       el('button', { type: 'button', class: 'btn btn-ghost', onclick: async () => { await post('/rp/api/devices/' + v.id + '/revoke'); load(); } }, T.remove))));
   }
+
+  setInterval(async () => {
+    if (document.hidden || !$('rp-zc')) return;
+    try { const d = await (await fetch('/rp/api/me', { headers: { Accept: 'application/json' } })).json(); if (d.consented) devices(d); } catch (e) { /* prochain essai */ }
+  }, 10000);
 
   async function load() {
     try {

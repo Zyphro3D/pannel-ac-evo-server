@@ -7666,3 +7666,15 @@ msgstr "Nommer policier"
 
 msgid "Retirer le rôle police"
 msgstr "Retirer le rôle police"
+
+#: app/templates/rp/player.html
+msgid "ZCoach connecté"
+msgstr ""
+
+#: app/templates/rp/player.html
+msgid "ZCoach pas connecté : lance ZCoach avec le mode RP actif."
+msgstr ""
+
+#: app/templates/rp/player.html
+msgid "Aucun ZCoach relié à ce compte."
+msgstr ""

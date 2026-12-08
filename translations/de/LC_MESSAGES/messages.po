@@ -7996,3 +7996,15 @@ msgstr "Zum Polizisten ernennen"
 
 msgid "Retirer le rôle police"
 msgstr "Polizeirolle entziehen"
+
+#: app/templates/rp/player.html
+msgid "ZCoach connecté"
+msgstr "ZCoach verbunden"
+
+#: app/templates/rp/player.html
+msgid "ZCoach pas connecté : lance ZCoach avec le mode RP actif."
+msgstr "ZCoach nicht verbunden: starte ZCoach mit aktivem RP-Modus."
+
+#: app/templates/rp/player.html
+msgid "Aucun ZCoach relié à ce compte."
+msgstr "Kein ZCoach mit diesem Konto verknüpft."

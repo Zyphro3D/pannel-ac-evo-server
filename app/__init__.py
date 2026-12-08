@@ -556,6 +556,11 @@ def _register_request_hooks(app):
         return response
 
     @app.context_processor
+    def _inject_rp():
+        from app.rp import enabled as _rp_enabled
+        return {"rp_enabled": _rp_enabled()}  # lien « Jeu de rôle » du menu
+
+    @app.context_processor
     def _inject_status_constants():
         from app.models import EventStatus, DriverStatus, RegStatus
         return {"EventStatus": EventStatus, "DriverStatus": DriverStatus, "RegStatus": RegStatus}

@@ -89,6 +89,7 @@
         <p class="rp-empty">{{ _('Dans ZCoach › RP, colle l\'adresse de ce panneau et le code (valable 10 minutes, une seule fois).') }}</p>
         <div><button type="button" class="btn btn-secondary" id="rp-code-btn">{{ _('Afficher un code') }}</button></div>
         <div class="rp-code" id="rp-code" hidden></div>
+        <p class="rp-zc" id="rp-zc" role="status"></p>
         <div id="rp-devices"></div>
       </section>
       <section class="card rp-card"><h2>{{ _('Discord, virements et données') }}</h2>
@@ -112,6 +113,7 @@
 <script type="application/json" id="rp-t">{{ {
   'cur': currency, 'none': _('Rien pour le moment.'), 'pay': _('Payer'), 'paid': _('payée'), 'cancelled': _('annulée'),
   'buy': _('Acheter'), 'yours': _('à toi'), 'remove': _('Retirer'), 'seen': _('vu'), 'never': _('jamais vu'),
+  'zc_on': _('ZCoach connecté'), 'zc_off': _('ZCoach pas connecté : lance ZCoach avec le mode RP actif.'), 'zc_none': _('Aucun ZCoach relié à ce compte.'),
   'police_note': _('Amende de %(max)s maximum, à moins de %(r)s m du joueur. Poursuite à lancer à moins de %(c)s m.', max='{max}', r='{r}', c='{c}'),
   'points': _('pts'), 'done': _('Fait.'), 'accept_first': _('Coche la case pour accepter les règles.'),
   'err': {'balance': _('Solde insuffisant.'), 'owned': _('Tu l\'as déjà.'), 'unknown': _('Joueur inconnu.'),
