@@ -11,12 +11,12 @@ def test_port_texte_converti():
 def test_port_ssl_utilise_smtp_ssl(monkeypatch):
     used = []
     class Fake:
-        def __init__(self, host, port, timeout=0): used.append((type(self).__name__, port))
+        def __init__(self, host, port, timeout=0, context=None): used.append((type(self).__name__, port))
         def __enter__(self): return self
         def __exit__(self, *a): return False
         def login(self, *a): pass
         def sendmail(self, *a): pass
-        def starttls(self): used.append("starttls")
+        def starttls(self, context=None): used.append("starttls")
     monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", type("SMTP_SSL", (Fake,), {}))
     monkeypatch.setattr(mailer.smtplib, "SMTP", type("SMTP", (Fake,), {}))
     mailer.init({"MAIL_SERVER": "smtp.example", "MAIL_PORT": "465", "MAIL_USERNAME": "u", "MAIL_FROM": "a@example.org"})

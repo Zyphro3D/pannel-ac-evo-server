@@ -345,10 +345,13 @@ _BIG_BODY_ENDPOINTS = {
 
 
 def _register_extensions(app):
+    from flask_login import current_user
+
     @app.before_request
     def _big_body_limit():
         limit = _BIG_BODY_ENDPOINTS.get(request.endpoint)
-        if limit:
+        # Réservé aux admins : un anonyme garde MAX_CONTENT_LENGTH et ne remplit pas le disque.
+        if limit and current_user.is_authenticated and current_user.is_admin:
             request.max_content_length = limit
 
     babel.init_app(app, locale_selector=get_locale, default_translation_directories=_TRANSLATIONS_DIR)

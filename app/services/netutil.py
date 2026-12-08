@@ -13,6 +13,7 @@ import hashlib
 import hmac
 import ipaddress
 import os
+from urllib.parse import urlsplit
 
 from flask import current_app, request
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -88,6 +89,19 @@ def host_is_internal() -> bool:
     if _parse(host) is not None:
         return True
     return "." not in host
+
+
+def is_panel_host(host: str) -> bool:
+    """True si ``host`` (sans port) est celui de PANEL_URL ou une adresse du réseau local, qu'un site
+    public ne peut pas porter : IP privée, nom sans point, suffixe réservé au local."""
+    host = host.lower().rstrip(".")
+    url = str(current_app.config.get("PANEL_URL") or "").strip()
+    if host and host == (urlsplit(url if "://" in url else "//" + url).hostname or ""):
+        return True
+    ip = _parse(host)
+    if ip:
+        return ip.is_private
+    return bool(host) and ("." not in host or host.endswith((".lan", ".local", ".internal", ".home.arpa")))
 
 
 def ingest_token(server_id: int) -> str:

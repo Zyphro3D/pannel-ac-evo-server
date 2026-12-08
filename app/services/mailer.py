@@ -1,5 +1,6 @@
 import html as _html
 import smtplib
+import ssl
 import socket
 import threading
 import logging
@@ -33,6 +34,7 @@ def init(config):
         # échouait et le panel parlait SMTP en clair sur le port SSL → délai dépassé (25/11).
         "port":        _int(config.get("MAIL_PORT"), 587),
         "use_tls":     str(config.get("MAIL_USE_TLS", True)).lower() == "true",
+        "tls_verify":  str(config.get("MAIL_TLS_VERIFY", True)).lower() == "true",
         "username":    config.get("MAIL_USERNAME", ""),
         "password":    config.get("MAIL_PASSWORD", ""),
         "from":        config.get("MAIL_FROM",     ""),
@@ -187,16 +189,25 @@ def _html_to_plain(html: str) -> str:
     return txt.strip()
 
 
+def _tls_context() -> ssl.SSLContext:
+    """Certificat du serveur mail vérifié, sauf MAIL_TLS_VERIFY=false (relais local auto-signé)."""
+    ctx = ssl.create_default_context()
+    if not _cfg["tls_verify"]:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
 def _smtp_send(msg: MIMEMultipart, to: str):
     port = _cfg["port"]
     if port == 465:
-        with smtplib.SMTP_SSL(_cfg["server"], port, timeout=20) as smtp:
+        with smtplib.SMTP_SSL(_cfg["server"], port, timeout=20, context=_tls_context()) as smtp:
             smtp.login(_cfg["username"], _cfg["password"])
             smtp.sendmail(msg["From"], [to], msg.as_string())
     else:
         with smtplib.SMTP(_cfg["server"], port, timeout=20) as smtp:
             if _cfg.get("use_tls"):
-                smtp.starttls()
+                smtp.starttls(context=_tls_context())
             smtp.login(_cfg["username"], _cfg["password"])
             smtp.sendmail(msg["From"], [to], msg.as_string())
 

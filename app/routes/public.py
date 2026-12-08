@@ -612,6 +612,8 @@ def _join_register(driver, server_id, car: str = "") -> int:
                 continue
             reg = EventRegistration(event_id=ev.id, driver_id=driver.id)
             db.session.add(reg)
+        elif reg.status == RegStatus.REJECTED:
+            continue      # refusé par un admin : lui seul peut revenir dessus
         reg.status = RegStatus.CONFIRMED
         if car in cars:
             reg.assigned_car, reg.car_display = car, cars[car]
@@ -653,6 +655,9 @@ def join_confirm(server_id):
     if _join_cars(server_id) and car not in {c["name"] for c in _join_cars(server_id)}:
         flash(_("Choisis ta voiture."), "error")
         return redirect(url_for("public.join", server_id=server_id))
+    if _require_email_confirmation() and not current_user.is_email_confirmed:
+        flash(_("Confirmez votre email avant de vous inscrire à un événement."), "error")
+        return redirect(url_for("public.pilot_dashboard"))    # bouton « renvoyer le lien »
     n = _join_register(current_user, server_id, car)
     flash(_("Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur.", n=n) if n
           else _("Aucune manche ouverte pour le moment."), "success" if n else "warning")
@@ -740,6 +745,9 @@ def join_finish(server_id):
     mailer.send_registration_approved(driver)     # compte créé et validé d'office
     if _require_email_confirmation():
         _send_confirmation_email(driver)
+        _login(driver)
+        flash(_("Confirmez votre email avant de vous inscrire à un événement."), "warning")
+        return redirect(url_for("public.pilot_dashboard"))
     _login(driver)
     n = _join_register(driver, server_id, car)
     flash(_("Bienvenue %(name)s ! Inscription confirmée à %(n)d manche(s) : tu peux rejoindre le serveur.",

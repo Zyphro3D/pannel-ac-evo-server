@@ -79,6 +79,8 @@ if __name__ == "__main__":
         ])
     else:
         from waitress import serve
+        from app.services.upload_guard import install
+        install(app)      # corps au-delà de MAX_CONTENT_LENGTH : admins connectés seulement
         _on_sigterm(_exit)
         # Le défaut Waitress (1 Go) est sous le plafond de 3 Go que la route
         # d'upload de mods vérifie elle-même (admin.py:mods_upload) — sans ça,
