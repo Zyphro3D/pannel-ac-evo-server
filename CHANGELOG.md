@@ -1,5 +1,11 @@
 # Changelog
 
+### v2.10.1 — 08/12/2026
+
+**Corrections**
+
+- Avec plusieurs serveurs, la Vue d'ensemble affichait « le jeu ne répond pas » pour tous les serveurs sauf le premier, alors qu'ils tournaient. Le panel les interrogeait sur le mauvais port ; leur nombre de joueurs, toujours vide ou à 0 sur le panel et l'accueil, s'affiche maintenant.
+
 ### v2.10.0 — 08/12/2026
 
 **Nouveautés**

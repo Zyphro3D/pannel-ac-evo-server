@@ -139,7 +139,7 @@ def test_lecture_docker(monkeypatch):
         return types.SimpleNamespace(status=nom, attrs={"State": etat})
     monkeypatch.setattr(pm, "_DEPLOY_MODE", "docker_split")
     monkeypatch.setattr(pm, "_get_docker_client", lambda: types.SimpleNamespace(containers=types.SimpleNamespace(get=get)))
-    lire = lambda nom: overview._container_facts(types.SimpleNamespace(id=1, container_name=nom))
+    lire = lambda nom: overview._container_facts(types.SimpleNamespace(id=2, container_name=nom))
     assert lire("running")["running"] and lire("running")["uptime_s"] is not None and lire("running")["exit_code"] is None
     assert lire("exited")["oom"] and lire("exited")["exit_code"] == 137 and lire("exited")["down_s"] is not None
     assert lire("absent")["exists"] is False and lire("absent")["docker"] is True
@@ -169,3 +169,18 @@ def test_prefixe_commun_retire_des_noms():
     from app.services.overview import short_names
     assert short_names(["Z | GT3 | Spa", "Z | Test", "Autre"]) == ["GT3 | Spa", "Test", "Autre"]
     assert short_names(["Z | GT3"]) == ["Z | GT3"]
+
+
+@pytest.mark.parametrize("sid, port", [(1, 8095), (993, 8081)])
+def test_port_interroge_dans_le_conteneur(monkeypatch, sid, port):
+    """Un serveur ajouté publie 8083 sur la machine mais écoute sur 8081 dans son conteneur : interrogé
+    sur 8083, il paraissait muet (« le jeu ne répond pas ») et son nombre de joueurs restait inconnu."""
+    from app.services import process_manager as pm
+    vus = []
+    monkeypatch.setattr(pm, "_DEPLOY_MODE", "docker_split")
+    monkeypatch.setattr(pm, "_read_state", lambda s: {"http_port": 8095})
+    monkeypatch.setattr(pm.urllib.request, "urlopen", lambda url, **k: vus.append(url) or io.BytesIO(b'{"clients": 0}'))
+    pm._player_count_cache.pop(sid, None)
+    assert pm.get_player_count(sid) == 0
+    pm._player_count_cache.pop(sid, None)
+    assert vus[0].endswith(f":{port}/")

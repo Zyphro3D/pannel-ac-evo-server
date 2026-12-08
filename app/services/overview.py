@@ -88,7 +88,7 @@ def _container_facts(srv) -> dict:
         return facts
     import docker
     try:
-        c = pm._get_docker_client().containers.get(srv.container_name or pm._DOCKER_CONTAINER_NAME)
+        c = pm._get_docker_client().containers.get(pm._DOCKER_CONTAINER_NAME if srv.id == 1 else srv.container_name)
     except docker.errors.NotFound:
         return {**facts, "exists": False}
     except Exception as e:

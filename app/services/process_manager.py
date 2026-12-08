@@ -1033,7 +1033,9 @@ def get_player_count(server_id: int = 1) -> int | None:
         return cached[1]
     state = _read_state(server_id)
     if _DEPLOY_MODE == "docker_split":
-        port      = state.get("http_port", 8081)
+        # Serveurs ajoutés : http_port est le port publié sur la machine ; dans son conteneur, le jeu
+        # écoute toujours sur 8081 (server_docker). Le serveur 1 publie le port sur lequel il écoute.
+        port      = state.get("http_port", 8081) if server_id == 1 else 8081
         http_host = _get_server(server_id)["http_host"] or _ACESERVER_HOST
         url       = f"http://{http_host}:{port}/"
     else:
