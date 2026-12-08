@@ -539,6 +539,8 @@ def test_colis_lourd_lest_pose_puis_retire_et_repli_si_refuse(rp, monkeypatch):
     monkeypatch.setattr(adapters, "car_number", lambda sid: (1, 7))
     monkeypatch.setattr(tcp, "send_admin_command", lambda cmd, server: (sent.append((cmd, server)) or ok[0], None))
     monkeypatch.setattr(live.random, "random", lambda: 0.0)               # toujours tiré en colis lourd
+    plan = live.missions.plan                                            # base partagée : les zones des autres tests ne sont pas tirées
+    monkeypatch.setattr(live.missions, "plan", lambda kind, zones, *a, **k: plan(kind, [z for z in zones if z.name in ("Entrepôt", "Chantier")], *a, **k))
     c.post("/admin/rp/api/cars", json={"key": "car_a", "label": "Voiture A", "price": 1000, "on_sale": False})
     for kind, name, x in (("pickup", "Entrepôt", 3000), ("dropoff", "Chantier", 5000)):
         c.post("/admin/rp/api/zones", json={"kind": kind, "name": name, "x": x, "z": 0, "r": 25, "params": {"jobs": ["delivery"]}})
