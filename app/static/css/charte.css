@@ -304,10 +304,12 @@ footer nav a { white-space: nowrap; }
 .ov-slots { display: flex; gap: 2px; margin-top: 10px; }
 .ov-slots i { flex: 1; height: 6px; border-radius: 2px; background: rgb(var(--fg-rgb) / .13); }
 .ov-slots i.on { background: var(--accent); }
-.ov-names { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.ov-names { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-why { padding: 10px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--c) 11%, transparent); }
 .ov-why p { margin: 0; font-weight: 600; }
-.ov-why summary { cursor: pointer; padding-top: 4px; color: var(--dim); }
+.ov-why summary { cursor: pointer; margin-top: 4px; color: var(--dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ov-why summary code { font-size: 11px; overflow-wrap: anywhere; }
+.ov-why details[open] summary { -webkit-line-clamp: 1; }
 .ov-why pre { margin: 6px 0 0; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ov-facts { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: auto; font-size: 13px; color: var(--dim); }
 .ov-facts .off { color: var(--st-amber); font-weight: 600; }

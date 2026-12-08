@@ -52,6 +52,8 @@
       {% if s.track.svg %}<span class="ov-trace" aria-hidden="true" style="--trace:url('{{ url_for('static', filename='img/tracks/' ~ s.track.svg ~ '.svg') }}')"></span>{% endif %}
     </header>
     <div class="ov-body">
+      {# En panne : l'explication prend la place du compteur #}
+      {% if s.players is not none or not s.reason %}
       <div class="ov-duo">
         <div>
           <span class="ov-count">{{ s.players if s.players is not none else '—' }}{% if s.info %}<small> / {{ s.info.max_players }}</small>{% endif %}</span>
@@ -66,13 +68,14 @@
         </div>
         {% endif %}
       </div>
-      {% if s.names %}<p class="ov-names">{{ s.names|join(', ') }}</p>{% endif %}
+      {% endif %}
+      {% if s.names %}<p class="ov-names" title="{{ s.names|join(', ') }}">{{ s.names|join(', ') }}</p>{% endif %}
       {% if s.reason or s.errors %}
       <div class="ov-why">
         {% if s.reason %}<p>{{ s.reason }}</p>{% endif %}
         {% if s.errors %}
-        <details id="ov-log-{{ s.id }}" {% if s.status == 'error' %}open{% endif %}>
-          <summary>{{ _('Dernières erreurs du journal') if s.status != 'error' else _('Dernières lignes utiles du journal') }}</summary>
+        <details id="ov-log-{{ s.id }}">
+          <summary title="{{ _('Dernières erreurs du journal') if s.status != 'error' else _('Dernières lignes utiles du journal') }}"><code>{{ s.errors[-1] }}</code></summary>
           <pre>{{ s.errors|join('\n') }}</pre>
         </details>
         {% endif %}
@@ -81,7 +84,7 @@
       <div class="ov-facts">
         <span>{{ _('Port') }} {{ s.port }}</span>
         {% if s.up and s.stats.mem_mb is number %}<span>{{ _('CPU') }} {{ s.stats.cpu }} %</span><span>{{ s.stats.mem_mb }} Mo</span>{% endif %}
-        {% if s.stats.availability is number %}<span title="{{ _('Disponibilité 24 h') }}">{{ _('dispo') }} {{ s.stats.availability }} %</span>{% endif %}
+        {% if s.stats.availability is number %}<span title="{{ _('Disponibilité 24 h') }}">{{ _('dispo') }} {{ '%g' % s.stats.availability }} %</span>{% endif %}
         {% if s.up %}
         {% if s.listed %}<span>{{ _('Visible dans le jeu') }}</span>{% endif %}
         {% if s.next_config %}<span>{{ _('Ensuite :') }} {{ s.next_config|replace('.json', '') }}</span>{% endif %}
