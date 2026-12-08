@@ -8045,3 +8045,63 @@ msgstr "ZCoach no conectado: abre ZCoach con el modo RP activado."
 #: app/templates/rp/player.html
 msgid "Aucun ZCoach relié à ce compte."
 msgstr "Ningún ZCoach vinculado a esta cuenta."
+
+#: app/templates/rp/staff.html
+msgid "Serveurs RP"
+msgstr "Servidores RP"
+
+#: app/templates/rp/staff.html
+msgid "Le RP ne compte que sur les serveurs cochés. Un joueur qui n'y est pas en règle est prévenu dans le tchat, puis expulsé. Les autres serveurs ne sont jamais touchés."
+msgstr "El RP solo cuenta en los servidores marcados. Quien no cumpla las reglas recibe un aviso en el chat y luego es expulsado. Los demás servidores nunca se ven afectados."
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint, RP coupé ou règles non acceptées"
+msgstr "ZCoach cerrado, RP desactivado o reglas no aceptadas"
+
+#: app/templates/rp/staff.html
+msgid "Voiture qui n'est pas au joueur"
+msgstr "Coche que no es del jugador"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu (plus de points)"
+msgstr "Carné suspendido (sin puntos)"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé par le staff"
+msgstr "Cuenta congelada por el staff"
+
+#: app/templates/rp/staff.html
+msgid "Contrôler aussi les admins du panel (pour les essais)"
+msgstr "Controlar también a los admins del panel (para pruebas)"
+
+#: app/templates/rp/staff.html
+msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
+msgstr "Ningún coche a precio 0 en venta: quien aún no ha comprado nada no es expulsado por su coche."
+
+#: app/templates/rp/staff.html
+msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
+msgstr "Bot del juego ausente: presencia no verificable, no se puede expulsar."
+
+#: app/templates/rp/staff.html
+msgid "Délai avant expulsion (s, 60 à 1800)"
+msgstr "Plazo antes de expulsar (s, 60 a 1800)"
+
+#: app/templates/rp/staff.html
+msgid "Dernières expulsions"
+msgstr "Últimas expulsiones"
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint"
+msgstr "ZCoach apagado"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu"
+msgstr "Carné suspendido"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé"
+msgstr "Cuenta congelada"
+
+#: app/templates/rp/staff.html
+msgid "commande non envoyée"
+msgstr "comando no enviado"

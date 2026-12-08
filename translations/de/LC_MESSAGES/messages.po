@@ -8008,3 +8008,63 @@ msgstr "ZCoach nicht verbunden: starte ZCoach mit aktivem RP-Modus."
 #: app/templates/rp/player.html
 msgid "Aucun ZCoach relié à ce compte."
 msgstr "Kein ZCoach mit diesem Konto verknüpft."
+
+#: app/templates/rp/staff.html
+msgid "Serveurs RP"
+msgstr "RP-Server"
+
+#: app/templates/rp/staff.html
+msgid "Le RP ne compte que sur les serveurs cochés. Un joueur qui n'y est pas en règle est prévenu dans le tchat, puis expulsé. Les autres serveurs ne sont jamais touchés."
+msgstr "RP zählt nur auf den angekreuzten Servern. Wer dort die Regeln nicht erfüllt, wird im Chat gewarnt und dann gekickt. Andere Server sind nie betroffen."
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint, RP coupé ou règles non acceptées"
+msgstr "ZCoach aus, RP aus oder Regeln nicht akzeptiert"
+
+#: app/templates/rp/staff.html
+msgid "Voiture qui n'est pas au joueur"
+msgstr "Auto gehört dem Spieler nicht"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu (plus de points)"
+msgstr "Führerschein entzogen (keine Punkte mehr)"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé par le staff"
+msgstr "Konto vom Staff gesperrt"
+
+#: app/templates/rp/staff.html
+msgid "Contrôler aussi les admins du panel (pour les essais)"
+msgstr "Auch Panel-Admins prüfen (zum Testen)"
+
+#: app/templates/rp/staff.html
+msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
+msgstr "Kein Auto zum Preis 0 im Verkauf: Wer noch nichts gekauft hat, wird nicht wegen des Autos gekickt."
+
+#: app/templates/rp/staff.html
+msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
+msgstr "Bot im Spiel fehlt: Anwesenheit nicht prüfbar, kein Kick möglich."
+
+#: app/templates/rp/staff.html
+msgid "Délai avant expulsion (s, 60 à 1800)"
+msgstr "Frist bis zum Kick (s, 60 bis 1800)"
+
+#: app/templates/rp/staff.html
+msgid "Dernières expulsions"
+msgstr "Letzte Kicks"
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint"
+msgstr "ZCoach aus"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu"
+msgstr "Führerschein entzogen"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé"
+msgstr "Konto gesperrt"
+
+#: app/templates/rp/staff.html
+msgid "commande non envoyée"
+msgstr "Befehl nicht gesendet"

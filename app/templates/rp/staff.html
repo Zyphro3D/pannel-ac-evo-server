@@ -16,7 +16,7 @@
   </div>
   {% else %}
   <div class="rp-tabs" role="tablist" aria-label="{{ _('Sections RP') }}">
-    {% for k, label in [('map', _('Carte')), ('players', _('Joueurs')), ('log', _('Journal')), ('zones', _('Zones')), ('cars', _('Concession')), ('config', _('Barèmes')), ('discord', _('Discord'))] %}
+    {% for k, label in [('map', _('Carte')), ('players', _('Joueurs')), ('log', _('Journal')), ('zones', _('Zones')), ('cars', _('Concession')), ('config', _('Barèmes')), ('access', _('Accès')), ('discord', _('Discord'))] %}
     <button type="button" role="tab" id="rp-tab-{{ k }}" data-tab="{{ k }}" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="rp-pane-{{ k }}">{{ label }}</button>
     {% endfor %}
   </div>
@@ -92,6 +92,22 @@
       <p class="rp-msg" id="rp-season-msg" role="status"></p></div>
   </section>
 
+  <section id="rp-pane-access" role="tabpanel" class="mt-3" hidden>
+    <div class="card rp-card"><h2>{{ _('Serveurs RP') }}</h2>
+      <p class="rp-rules">{{ _('Le RP ne compte que sur les serveurs cochés. Un joueur qui n\'y est pas en règle est prévenu dans le tchat, puis expulsé. Les autres serveurs ne sont jamais touchés.') }}</p>
+      <div id="ra-servers" class="flex flex-col gap-2"></div>
+      <h2>{{ _('Expulser') }}</h2>
+      {% for k, label in [('zcoach', _('ZCoach éteint, RP coupé ou règles non acceptées')), ('car', _('Voiture qui n\'est pas au joueur')), ('licence', _('Permis suspendu (plus de points)')), ('frozen', _('Compte gelé par le staff')), ('staff', _('Contrôler aussi les admins du panel (pour les essais)'))] %}
+      <label class="rp-switch" for="ra-{{ k }}"><input type="checkbox" id="ra-{{ k }}"> {{ label }}</label>
+      {% endfor %}
+      <p class="rp-empty" id="ra-free" hidden>{{ _('Aucune voiture à prix 0 en vente : un joueur qui n\'a encore rien acheté n\'est pas expulsé pour sa voiture.') }}</p>
+      <p class="rp-msg err" id="ra-bot" hidden>{{ _('Bot en jeu absent : présence invérifiable, aucune expulsion possible.') }}</p>
+      <div class="rp-form"><label for="ra-grace">{{ _('Délai avant expulsion (s, 60 à 1800)') }}<input id="ra-grace" class="form-control" type="number" min="60" max="1800" step="1"></label></div>
+      <div><button type="button" class="btn btn-primary" id="ra-save">{{ _('Enregistrer') }}</button></div>
+      <p class="rp-msg" id="ra-msg" role="status"></p></div>
+    <div class="card rp-card mt-3"><h2>{{ _('Dernières expulsions') }}</h2><div id="ra-kicks"></div></div>
+  </section>
+
   <section id="rp-pane-discord" role="tabpanel" class="mt-3" hidden>
     <div class="card rp-card"><h2>{{ _('Bot Discord') }}</h2>
       <div class="rp-row"><span>RP_DISCORD_PUBLIC_KEY</span><span class="rp-pill {{ 'ok' if discord.key else 'bad' }}">{{ _('présente') if discord.key else _('absente') }}</span></div>
@@ -114,6 +130,7 @@
   'states': {'unpaid': _('à payer'), 'paid': _('payée'), 'cancelled': _('annulée')},
   'adjust': _('Valider'), 'amount': _('Montant'), 'reason': _('Motif'), 'freeze': _('Geler'), 'unfreeze': _('Dégeler'), 'police_on': _('Nommer policier'), 'police_off': _('Retirer le rôle police'), 'yes': _('oui'), 'no': _('non'),
   'presence_on': _('oui'), 'presence_off': _('non : bot en jeu absent'), 'err': _('Refusé :'), 'net': _('Panneau injoignable.'),
+  'kickWhy': {'zcoach': _('ZCoach éteint'), 'car': _('Voiture non achetée'), 'licence': _('Permis suspendu'), 'frozen': _('Compte gelé')}, 'kickFail': _('commande non envoyée'),
   'curLabel': _('Monnaie (8 caractères max, vide = « cr »)'),
   'season_info': _('Ouverte le %(s)s, close le %(e)s. Classement sur l\'argent gagné (missions, passeport).', s='{s}', e='{e}'),
   'season_off': _('Saisons coupées (durée 0 dans les barèmes).'),

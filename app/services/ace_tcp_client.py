@@ -1571,6 +1571,8 @@ def start_for_server(srv, cfg: dict):
         container_name = srv.container_name,
         server_id      = srv.id,
     )
+    from app.rp import guard
+    guard.start()
 
 
 def apply_bot_settings(cfg) -> None:

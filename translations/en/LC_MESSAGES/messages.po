@@ -7943,3 +7943,63 @@ msgstr "ZCoach not connected: start ZCoach with RP mode on."
 #: app/templates/rp/player.html
 msgid "Aucun ZCoach relié à ce compte."
 msgstr "No ZCoach linked to this account."
+
+#: app/templates/rp/staff.html
+msgid "Serveurs RP"
+msgstr "RP servers"
+
+#: app/templates/rp/staff.html
+msgid "Le RP ne compte que sur les serveurs cochés. Un joueur qui n'y est pas en règle est prévenu dans le tchat, puis expulsé. Les autres serveurs ne sont jamais touchés."
+msgstr "RP only counts on the ticked servers. A player who breaks the rules there is warned in the chat, then kicked. Other servers are never affected."
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint, RP coupé ou règles non acceptées"
+msgstr "ZCoach closed, RP off or rules not accepted"
+
+#: app/templates/rp/staff.html
+msgid "Voiture qui n'est pas au joueur"
+msgstr "Car the player does not own"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu (plus de points)"
+msgstr "Licence suspended (no points left)"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé par le staff"
+msgstr "Account frozen by the staff"
+
+#: app/templates/rp/staff.html
+msgid "Contrôler aussi les admins du panel (pour les essais)"
+msgstr "Check panel admins too (for testing)"
+
+#: app/templates/rp/staff.html
+msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
+msgstr "No car on sale at price 0: a player who has not bought anything yet is not kicked for their car."
+
+#: app/templates/rp/staff.html
+msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
+msgstr "In-game bot missing: presence cannot be checked, no kick possible."
+
+#: app/templates/rp/staff.html
+msgid "Délai avant expulsion (s, 60 à 1800)"
+msgstr "Delay before kick (s, 60 to 1800)"
+
+#: app/templates/rp/staff.html
+msgid "Dernières expulsions"
+msgstr "Latest kicks"
+
+#: app/templates/rp/staff.html
+msgid "ZCoach éteint"
+msgstr "ZCoach off"
+
+#: app/templates/rp/staff.html
+msgid "Permis suspendu"
+msgstr "Licence suspended"
+
+#: app/templates/rp/staff.html
+msgid "Compte gelé"
+msgstr "Account frozen"
+
+#: app/templates/rp/staff.html
+msgid "commande non envoyée"
+msgstr "command not sent"

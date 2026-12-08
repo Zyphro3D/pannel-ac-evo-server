@@ -386,6 +386,11 @@ def enforce_ownership() -> bool:
     return db.session.query(RpCar.id).filter_by(on_sale=True).first() is not None
 
 
+def free_car_on_sale() -> bool:
+    """une voiture à prix 0 permet à un débutant sans argent de rouler en règle."""
+    return db.session.query(RpCar.id).filter_by(on_sale=True, price=0).first() is not None
+
+
 def delete_player(steam_id: str) -> None:
     """droit à l'effacement : toutes les lignes du joueur disparaissent (le grand livre compris). Seule reste une trace minimale
     sous empreinte non réversible (points de permis, dette, gel) pour qu'effacer puis recréer le compte n'efface pas une sanction

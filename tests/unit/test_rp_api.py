@@ -183,16 +183,15 @@ def test_remise_a_neuf_au_garage_facturee_sur_les_degats_reels_du_jeu(rp):
     assert clean_sample({"t": 1, "x": 0, "z": 0, "dmg": [-5, 900, 0, 0, 0]})["dmg"][:2] == [0, 2]
 
 
-def test_presence_exigee_quand_les_journaux_sont_suivis(rp, monkeypatch):
+def test_presence_exigee(rp, monkeypatch):
     c = rp
     h = _pair(c)
     monkeypatch.setenv("RP_REQUIRE_CONNECTED", "true")
     from app.rp import adapters
-    monkeypatch.setattr(adapters, "log_tracking_active", lambda: True)
-    monkeypatch.setattr(adapters, "connected_steam_ids", lambda: set())
+    monkeypatch.setattr(adapters, "connected_steam_ids", lambda servers: set())
     r = c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 1, "x": 0, "z": 0}]}, headers=h)
     assert r.status_code == 409 and r.get_json()["error"] == "not_connected"
-    monkeypatch.setattr(adapters, "connected_steam_ids", lambda: {SID})
+    monkeypatch.setattr(adapters, "connected_steam_ids", lambda servers: {SID})
     assert c.post("/api/rp/v1/telemetry", json={"samples": [{"t": 1, "x": 0, "z": 0}]}, headers=h).status_code == 200
 
 

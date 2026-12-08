@@ -27,7 +27,7 @@
   const tabs = [...root.querySelectorAll('[role=tab]')];
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((x) => { x.setAttribute('aria-selected', x === b); $('rp-pane-' + x.dataset.tab).hidden = x !== b; });
-    ({ players: loadPlayers, log: loadLog, zones: loadZones, cars: loadCars, config: loadConfig }[b.dataset.tab] || (() => {}))();
+    ({ players: loadPlayers, log: loadLog, zones: loadZones, cars: loadCars, config: loadConfig, access: loadAccess }[b.dataset.tab] || (() => {}))();
   }));
 
   // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le bas : dans le repère du jeu, z vers le haut donnerait une carte en miroir)
@@ -179,6 +179,30 @@
     const r = await api('/admin/rp/api/config', 'POST', body);
     if (r.ok) { $('rp-config-cur').textContent = r.currency; $('rcfg-currency').value = r.currency; }
     say('rp-config-msg', r.ok ? T.done : T.err, r.ok);
+  });
+
+  const ACCESS = ['zcoach', 'car', 'licence', 'frozen', 'staff'];
+  function showAccess(d) {
+    const box = $('ra-servers'); box.replaceChildren();
+    d.servers.forEach((s) => {
+      const i = el('input', { type: 'checkbox', id: 'ra-s' + s.id, value: s.id }); i.checked = d.access.servers.includes(s.id);
+      box.append(el('label', { class: 'rp-switch', for: 'ra-s' + s.id }, i, s.name));
+    });
+    ACCESS.forEach((k) => { $('ra-' + k).checked = d.access[k]; });
+    $('ra-grace').value = d.access.grace_s; $('ra-free').hidden = d.free_car; $('ra-bot').hidden = d.bot;
+    const k = $('ra-kicks'); k.replaceChildren();
+    d.kicks.forEach((x) => k.append(el('div', { class: 'rp-row' }, el('span', {}, x.name + ' · ' + T.kickWhy[x.reason] + (x.sent ? '' : ' · ' + T.kickFail)),
+      el('span', { class: 'rp-num' }, new Date(x.at * 1000).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })))));
+    if (!d.kicks.length) k.append(el('p', { class: 'rp-empty' }, T.none));
+  }
+  async function loadAccess() { const d = await api('/admin/rp/api/access'); if (d.ok) showAccess(d); else say('ra-msg', T.net, false); }
+  $('ra-save').addEventListener('click', async () => {
+    const body = { servers: [...$('ra-servers').querySelectorAll('input:checked')].map((i) => parseInt(i.value, 10)) };
+    ACCESS.forEach((k) => { body[k] = $('ra-' + k).checked; });
+    const g = parseInt($('ra-grace').value, 10); if (Number.isFinite(g)) body.grace_s = g;
+    const r = await api('/admin/rp/api/access', 'POST', body);
+    if (r.ok) showAccess(r);
+    say('ra-msg', r.ok ? T.done : T.err, r.ok);
   });
 
   $('rp-endpoint').textContent = location.origin + '/api/rp/v1/discord';

@@ -24,6 +24,7 @@ OFFER_EVERY_S = 20.0
 
 _lock = threading.Lock()
 _sessions: dict[str, "Session"] = {}
+_alive: dict[str, float] = {}   # dernier signe de vie de ZCoach, mode RP actif
 _zones_cache: dict = {"at": 0.0, "zones": []}
 
 
@@ -65,6 +66,23 @@ def session(steam_id: str) -> Session:
 def drop(steam_id: str) -> None:
     with _lock:
         _sessions.pop(steam_id, None)
+        _alive.pop(steam_id, None)
+
+
+def mark_alive(steam_id: str) -> None:
+    """ZCoach vient de se signaler avec le mode RP actif (télémétrie, ou simple signe de vie à l'arrêt)."""
+    _alive[steam_id] = time.monotonic()
+
+
+def is_alive(steam_id: str, within: float) -> bool:
+    at = _alive.get(steam_id)
+    return at is not None and time.monotonic() - at <= within
+
+
+def current_car(steam_id: str, within: float) -> str | None:
+    """voiture conduite d'après une télémétrie récente, sinon None."""
+    s = _sessions.get(steam_id)
+    return s.track.car if s is not None and time.monotonic() - s.seen <= within else None
 
 
 def _mission_from_db(row: RpMission, now: float) -> missions.Mission | None:

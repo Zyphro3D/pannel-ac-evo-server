@@ -21,7 +21,7 @@ from app import limiter
 from app.services.database import db
 from app.utils import admin_required_json
 
-from . import adapters, economy, enabled, live, seasons
+from . import adapters, economy, enabled, guard, live, seasons
 from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPlayer, RpStamp, RpZone, _utcnow, token_hash)
 
 rp_api_bp = Blueprint("rp_api", __name__, url_prefix="/api/rp/v1")
@@ -201,7 +201,7 @@ def telemetry():
         return _err("consent", 403)
     import os
     if os.environ.get("RP_REQUIRE_CONNECTED", "true").strip().lower() not in ("0", "false", "no", "off") \
-            and adapters.log_tracking_active() and dev.steam_id not in adapters.connected_steam_ids():
+            and dev.steam_id not in adapters.connected_steam_ids(guard.settings()["servers"]):  # présence invérifiable = refusée
         return _err("not_connected", 409)
     raw = _json().get("samples")
     if not isinstance(raw, list) or not raw:
@@ -212,6 +212,7 @@ def telemetry():
     seasons.tick()  # saison échue : podium payé avant les gains de cette séance
     if not samples:
         return _err("samples")
+    live.mark_alive(dev.steam_id)
     return jsonify(live.ingest(dev.steam_id, samples))
 
 
@@ -261,6 +262,8 @@ def _device_player(f):
 @_device_player
 def device_me(sid):
     """compte RP vu depuis ZCoach (même contenu que la page RP, sans les appareils ni l'historique long)."""
+    if _json().get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
+        live.mark_alive(sid)
     d = _me_payload(sid)
     for k in ("devices", "transactions", "missions"):
         d.pop(k, None)
@@ -797,6 +800,19 @@ def staff_config():
         cur = economy.save_currency(body["currency"]) if "currency" in body else economy.currency()
         return jsonify(ok=True, config=cfg, currency=cur)
     return jsonify(ok=True, config=economy.load_config(), currency=economy.currency())
+
+
+@rp_staff_bp.route("/access", methods=["GET", "POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_access():
+    """serveurs RP et règles d'expulsion (guard.py)."""
+    from app.models import Server
+    cfg = guard.save(_json()) if request.method == "POST" else guard.settings()
+    rows = Server.query.order_by(Server.sort_order, Server.id).all()
+    return jsonify(ok=True, access=cfg, servers=[dict(id=s.id, name=s.name) for s in rows], kicks=list(guard.history),
+                   free_car=economy.free_car_on_sale(), bot=adapters.log_tracking_active())
 
 
 @rp_staff_bp.route("/players", methods=["GET"])

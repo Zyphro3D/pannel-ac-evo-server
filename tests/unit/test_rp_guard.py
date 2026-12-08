@@ -1,0 +1,140 @@
+"""Accès aux serveurs RP : avertissement puis expulsion (guard.py), présence limitée aux serveurs cochés."""
+import types
+
+import pytest
+
+SID, SID2, BOT = "76561190000000201", "76561190000000202", "76561190000000299"
+
+
+@pytest.fixture
+def g(admin_client, monkeypatch):
+    from app.models import AdminAccount
+    from app.rp import economy, guard, live
+    from app.rp.models import CONSENT_VERSION, RpCar, RpOwnership, RpPlayer
+    from app.services import ace_tcp_client as bot
+    from app.services.database import db
+    clock = types.SimpleNamespace(t=3e6)
+    fake = types.SimpleNamespace(monotonic=lambda: clock.t, time=lambda: clock.t)
+    monkeypatch.setattr(guard, "time", fake)
+    monkeypatch.setattr(live, "time", fake)
+    monkeypatch.setenv("RP_ENABLED", "1")
+    monkeypatch.setattr(bot, "_clients", {})
+    chat, cmds = [], []
+    monkeypatch.setattr(bot, "send_chat", lambda text, server_id=1, queue=True: chat.append(text) or True)
+    monkeypatch.setattr(bot, "send_admin_command", lambda text, server_id=1: cmds.append((server_id, text)) or (True, None))
+    guard._watch.clear(), guard.history.clear(), live._alive.clear()
+    with admin_client.app.app_context():
+        for sid in (SID, SID2):
+            if db.session.get(RpPlayer, sid) is None:
+                db.session.add(RpPlayer(steam_id=sid, name="P", consent_version=CONSENT_VERSION, lang="en", points=12))
+        RpOwnership.query.filter(RpOwnership.steam_id.in_((SID, SID2))).delete()
+        db.session.commit()
+        c = bot._get_client(7)
+        c["steam_id"] = BOT
+
+        def join(sid, num):
+            c["join_times"][sid] = clock.t
+            c["leaderboard"][sid] = dict(steam_id=sid, name="Driver" + num, num=num)
+            c["num_to_sid"][num] = sid
+        join(SID, "12")
+        c["join_times"][BOT] = clock.t
+        cfg = dict(guard.DEFAULTS, servers=[7])
+
+        def run(seconds, alive=()):
+            for _ in range(int(seconds / 10)):
+                clock.t += 10
+                for s in alive:
+                    live.mark_alive(s)
+                guard.check_server(7, cfg)
+        yield types.SimpleNamespace(run=run, chat=chat, cmds=cmds, cfg=cfg, c=c, join=join, guard=guard, economy=economy, live=live,
+                                    db=db, RpCar=RpCar, RpOwnership=RpOwnership, AdminAccount=AdminAccount, mp=monkeypatch)
+
+
+def test_sans_zcoach_prevenu_puis_expulse(g):
+    g.run(20)
+    assert g.chat == []                                  # pas pendant l'arrivée
+    g.run(10)
+    assert len(g.chat) == 1 and "ZCoach" in g.chat[0] and g.chat[0].isascii()
+    g.run(170)
+    assert g.cmds == []
+    g.run(20)
+    assert g.cmds == [(7, "\\kick 12")] and g.guard.history[0]["reason"] == "zcoach"
+    g.run(900)
+    assert len(g.cmds) == g.guard.KICK_TRIES             # kick sans effet : on n'insiste pas sans fin
+
+
+def test_zcoach_allume_a_temps(g):
+    g.run(100)
+    g.run(600, alive=[SID])
+    assert len(g.chat) == 1 and g.cmds == []
+
+
+def test_numero_repris_par_un_autre_jamais_expulse(g):
+    g.c["num_to_sid"]["12"] = SID2
+    g.run(900)
+    assert g.cmds == []
+
+
+def test_panneau_coupe_personne_expulse(g):
+    g.join(SID2, "13")
+    g.run(60, alive=[SID, SID2])
+    g.run(900)
+    assert g.cmds == []
+
+
+def test_un_seul_coupe_zcoach(g):
+    g.join(SID2, "13")
+    g.run(60, alive=[SID, SID2])
+    g.run(400, alive=[SID2])
+    assert {c for _, c in g.cmds} == {"\\kick 12"}
+
+
+def test_voiture_pas_au_joueur(g):
+    g.mp.setattr(g.economy, "enforce_ownership", lambda: True)
+    g.mp.setattr(g.live, "current_car", lambda s, w: "car_x")
+    free = [False]
+    g.mp.setattr(g.economy, "free_car_on_sale", lambda: free[0])
+    owned = set()
+    g.mp.setattr(g.economy, "owned_keys", lambda s: owned)
+    g.run(400, alive=[SID])
+    assert g.cmds == []                                  # débutant sans voiture accessible
+    owned.add("car_y")
+    g.run(40, alive=[SID])
+    assert "not yours" in g.chat[-1]
+    g.mp.setattr(g.live, "current_car", lambda s, w: None)   # se mettre en pause n'arrête pas le compte à rebours
+    g.run(160, alive=[SID])
+    assert g.cmds == [(7, "\\kick 12")]
+    owned.add("car_x")
+    g.mp.setattr(g.live, "current_car", lambda s, w: "car_x")
+    g.run(300, alive=[SID])
+    assert len(g.cmds) == 1
+
+
+def test_admin_exempte_sauf_essai(g):
+    a = g.AdminAccount.query.first()
+    old, a.steam_id = a.steam_id, SID
+    g.db.session.commit()
+    try:
+        g.run(400)
+        assert g.cmds == []
+        g.cfg["staff"] = True
+        g.run(200)
+        assert g.cmds == [(7, "\\kick 12")]
+    finally:
+        a.steam_id = old
+        g.db.session.commit()
+
+
+def test_reglages_et_presence_par_serveur(admin_client, monkeypatch):
+    from app.models import Server
+    from app.rp import adapters
+    from app.services import ace_tcp_client as bot
+    monkeypatch.setenv("RP_ENABLED", "1")
+    c = admin_client
+    with c.app.app_context():
+        sid = Server.query.first().id
+    d = c.post("/admin/rp/api/access", json={"servers": [sid, 9999, "x"], "car": False, "grace_s": 5}).get_json()
+    assert d["access"]["servers"] == [sid] and d["access"]["car"] is False and d["access"]["grace_s"] == 60 and d["access"]["zcoach"] is True
+    assert c.post("/admin/rp/api/access", json={"servers": [], "car": True, "grace_s": 180}).get_json()["access"]["servers"] == []
+    monkeypatch.setattr(bot, "_clients", {1: {"join_times": {SID: 1}}, 2: {"join_times": {SID2: 1}}})
+    assert adapters.connected_steam_ids([1]) == {SID} and adapters.connected_steam_ids([]) == set()

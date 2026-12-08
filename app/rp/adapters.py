@@ -14,12 +14,12 @@ def car_key(raw: str | None) -> str:
     return _CAR_RE.sub("", (raw or "").strip().lower())[:64]
 
 
-def connected_steam_ids() -> set[str]:
-    """Steam ID présents sur un serveur d'après le suivi des journaux (thread du bot : exige ACE_BOT_STEAM_ID)."""
+def connected_steam_ids(servers) -> set[str]:
+    """Steam ID présents sur l'un de ces serveurs d'après le suivi des journaux (thread du bot : exige ACE_BOT_STEAM_ID)."""
     from app.services import ace_tcp_client as tcp
     out: set[str] = set()
     with tcp._clients_lock:
-        clients = list(tcp._clients.values())
+        clients = [c for i, c in tcp._clients.items() if i in servers]
     for c in clients:
         out.update(str(s) for s in (c.get("join_times") or {}))
     return out
