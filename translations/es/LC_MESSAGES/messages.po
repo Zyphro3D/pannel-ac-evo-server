@@ -8074,9 +8074,6 @@ msgstr "Cuenta congelada por el staff"
 msgid "Contrôler aussi les admins du panel (pour les essais)"
 msgstr "Controlar también a los admins del panel (para pruebas)"
 
-#: app/templates/rp/staff.html
-msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
-msgstr "Ningún coche a precio 0 en venta: quien aún no ha comprado nada no es expulsado por su coche."
 
 #: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
@@ -8105,3 +8102,15 @@ msgstr "Cuenta congelada"
 #: app/templates/rp/staff.html
 msgid "commande non envoyée"
 msgstr "comando no enviado"
+
+#: app/templates/rp/staff.html
+msgid "Budget de départ"
+msgstr "Presupuesto inicial"
+
+#: app/templates/rp/staff.html
+msgid "Missions : prime, en pourcentage du barème"
+msgstr "Misiones: prima, en porcentaje del baremo"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter les voitures de route du jeu"
+msgstr "Añadir los coches de calle del juego"

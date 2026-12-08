@@ -75,7 +75,8 @@
         <label for="rc-class">{{ _('Classe') }}<input id="rc-class" class="form-control" maxlength="20"></label>
         <label class="rp-switch" for="rc-sale"><input type="checkbox" id="rc-sale" checked> {{ _('En vente') }}</label>
         <button type="submit" class="btn btn-primary">{{ _('Enregistrer') }}</button>
-      </form><p class="rp-msg" id="rp-car-msg" role="status"></p></div>
+      </form>
+      <div><button type="button" class="btn btn-secondary" id="rp-cars-fill">{{ _('Ajouter les voitures de route du jeu') }}</button></div><p class="rp-msg" id="rp-car-msg" role="status"></p></div>
     <div class="card rp-card rp-table"><table><thead><tr><th>{{ _('Clé') }}</th><th>{{ _('Nom') }}</th><th>{{ _('Prix') }}</th><th>{{ _('Classe') }}</th><th>{{ _('En vente') }}</th></tr></thead><tbody id="rp-cars"></tbody></table></div>
   </section>
 
@@ -100,7 +101,6 @@
       {% for k, label in [('zcoach', _('ZCoach éteint, RP coupé ou règles non acceptées')), ('car', _('Voiture qui n\'est pas au joueur')), ('licence', _('Permis suspendu (plus de points)')), ('frozen', _('Compte gelé par le staff')), ('staff', _('Contrôler aussi les admins du panel (pour les essais)'))] %}
       <label class="rp-switch" for="ra-{{ k }}"><input type="checkbox" id="ra-{{ k }}"> {{ label }}</label>
       {% endfor %}
-      <p class="rp-empty" id="ra-free" hidden>{{ _('Aucune voiture à prix 0 en vente : un joueur qui n\'a encore rien acheté n\'est pas expulsé pour sa voiture.') }}</p>
       <p class="rp-msg err" id="ra-bot" hidden>{{ _('Bot en jeu absent : présence invérifiable, aucune expulsion possible.') }}</p>
       <div class="rp-form"><label for="ra-grace">{{ _('Délai avant expulsion (s, 60 à 1800)') }}<input id="ra-grace" class="form-control" type="number" min="60" max="1800" step="1"></label></div>
       <div><button type="button" class="btn btn-primary" id="ra-save">{{ _('Enregistrer') }}</button></div>
@@ -123,7 +123,7 @@
 <script type="application/json" id="rp-t">{{ {
   'cur': currency, 'none': _('Rien pour le moment.'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
-            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement')},
+            'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'), 'start': _('Budget de départ')},
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
   'zkinds': {'radar': _('Radar'), 'station': _('Station-service'), 'garage': _('Garage'), 'dealer': _('Concession'),
              'pickup': _('Départ de mission'), 'dropoff': _('Arrivée de mission'), 'landmark': _('Lieu'), 'toll': _('Péage')},
@@ -136,7 +136,7 @@
   'season_off': _('Saisons coupées (durée 0 dans les barèmes).'),
   'season_confirm': _('Clore la saison maintenant ? Les primes du podium sont versées et une nouvelle saison commence.'),
   'season_empty': _('Personne au classement pour l\'instant.'),
-  'cfg': {'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
+  'cfg': {'start_budget': _('Budget de départ'), 'mission_pct': _('Missions : prime, en pourcentage du barème'), 'fuel_price': _('Prix du litre'), 'repair_base': _('Réparation : forfait'), 'repair_per_damage': _('Réparation : par dégât'),
           'speeding_per_kmh': _('Radar : prix par km/h de dépassement'),
           'toll_price': _("Péage : prix par défaut (si la zone n'a pas le sien)"), 'stamp_reward': _("Passeport : prime par nouveau tampon"), 'passport_bonus': _("Passeport : bonus quand tous les lieux sont tamponnés"), 'police_fine_max': _("Police : amende maximale"), 'police_range_m': _("Police : distance maximale pour verbaliser (m)"), 'police_arrest_fine': _("Police : amende d'arrestation"), 'police_flee_fine': _("Police : amende pour délit de fuite (saut pendant une poursuite)"), 'police_flee_points': _("Police : points retirés pour délit de fuite"), 'insurance_premium': _("Assurance : prime (0 = pas d'assurance)"), 'insurance_days': _('Assurance : durée couverte par la prime (jours, 365 max)'), 'insurance_cover_pct': _('Assurance : part payée des réparations et dépannages, en pourcentage'), 'rental_pct': _('Location : prix en pourcentage du prix de vente (0 = pas de location)'), 'rental_hours': _('Location : durée (heures)'), 'credit_days': _('Crédit : délai pour rembourser (jours, 0 = pas de crédit)'), 'credit_down_pct': _("Crédit : apport, en pourcentage du prix"), 'credit_rate_pct': _('Crédit : coût, en pourcentage du reste dû'), 'credit_share_pct': _('Crédit : part des gains de missions prélevée, en pourcentage'), 'season_days': _('Saisons : durée (jours, 0 = pas de saisons)'), 'season_prize_1': _('Saisons : prime du 1er'), 'season_prize_2': _('Saisons : prime du 2e'), 'season_prize_3': _('Saisons : prime du 3e'), 'season_reset_points': _('Saisons : permis rendu à tous au début (1 = oui, 0 = non)'), 'cargo_ballast_kg': _('Colis lourd : lest ajouté (kg, 100 max, 0 = pas de colis lourd)'), 'cargo_share_pct': _('Colis lourd : part des livraisons proposées en colis lourd, en pourcentage'), 'cargo_bonus_pct': _('Colis lourd : prime en plus, en pourcentage'), 'cargo_ballast_add': _('Colis lourd : le jeu ajoute le lest au lieu de le fixer (1 = oui, 0 = non)'), 'tow_fee': _('Dépannage : forfait'), 'tow_jump': _('Saut sans dégâts facturé (1 = oui, 0 = non)'), 'unowned_grace_s': _('Voiture non achetée : avertissement après (s)'),
           'unowned_fine_s': _('… amende après (s)'), 'unowned_fine': _('… montant'), 'unowned_repeat_s': _('… puis toutes les (s)'),

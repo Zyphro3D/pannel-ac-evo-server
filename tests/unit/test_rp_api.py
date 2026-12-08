@@ -25,6 +25,8 @@ def rp(admin_client, monkeypatch):
     monkeypatch.setattr(live, "time", types.SimpleNamespace(monotonic=CLOCK.monotonic))
     monkeypatch.setenv("RP_ENABLED", "1")
     monkeypatch.setenv("RP_REQUIRE_CONNECTED", "false")
+    from app.rp import rules
+    monkeypatch.setitem(rules.DEFAULTS, "start_budget", 0)   # soldes comptés à partir de zéro (budget testé dans test_rp_guard)
     from app.models import AdminAccount
     from app.services.database import db
     with admin_client.app.app_context():

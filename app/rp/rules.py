@@ -18,11 +18,13 @@ DEFAULTS = {
     "unowned_fine_s": 600,           # … puis amende après…
     "unowned_fine": 500,
     "unowned_repeat_s": 3600,        # … et de nouveau toutes les heures
-    "earn_cap_hour": 5000,           # gains plafonnés par heure glissante (anti-abus)
+    "start_budget": 10000,           # versé une fois à l'ouverture du compte : de quoi acheter une voiture de base (catalogue.py)
+    "mission_pct": 100,              # prime des missions, en pourcentage du barème de missions.py
+    "earn_cap_hour": 20000,          # gains plafonnés par heure glissante (anti-abus)
     "licence_points": 12,
     "toll_price": 25,                # péage (zone « toll ») si la zone ne fixe pas son prix
-    "stamp_reward": 50,              # passeport Eifel : prime par nouveau tampon…
-    "passport_bonus": 1000,          # … et bonus quand tous les lieux sont tamponnés
+    "stamp_reward": 200,             # passeport Eifel : prime par nouveau tampon…
+    "passport_bonus": 5000,          # … et bonus quand tous les lieux sont tamponnés
     "police_fine_max": 1000,         # amende maximale qu'un policier peut donner
     "police_range_m": 50,            # le policier doit être à moins de… du joueur
     "police_arrest_fine": 500,       # poursuite terminée par une arrestation
@@ -38,9 +40,9 @@ DEFAULTS = {
     "credit_rate_pct": 10,           # … coût du crédit, ajouté une fois au reste dû…
     "credit_share_pct": 30,          # … et part des gains de mission prélevée jusqu'au solde
     "season_days": 30,               # saisons : durée (0 = pas de saisons) ; classement sur l'argent gagné (missions, passeport)…
-    "season_prize_1": 3000,          # … primes du podium à la clôture…
-    "season_prize_2": 1500,
-    "season_prize_3": 750,
+    "season_prize_1": 15000,         # … primes du podium à la clôture…
+    "season_prize_2": 8000,
+    "season_prize_3": 4000,
     "season_reset_points": 1,        # … et 1 = permis rendu à tous au début de la saison suivante, 0 = non
     "cargo_ballast_kg": 0,           # colis lourd : lest posé par la console pendant la livraison (0 = coupé ; à régler après essai réel)…
     "cargo_share_pct": 30,           # … part des livraisons proposées en colis lourd…

@@ -802,6 +802,17 @@ def staff_config():
     return jsonify(ok=True, config=economy.load_config(), currency=economy.currency())
 
 
+@rp_staff_bp.route("/cars/fill", methods=["POST"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_cars_fill():
+    from . import catalogue
+    n = catalogue.fill()
+    db.session.commit()
+    return jsonify(ok=True, added=n)
+
+
 @rp_staff_bp.route("/access", methods=["GET", "POST"])
 @_require_enabled
 @login_required
@@ -812,7 +823,7 @@ def staff_access():
     cfg = guard.save(_json()) if request.method == "POST" else guard.settings()
     rows = Server.query.order_by(Server.sort_order, Server.id).all()
     return jsonify(ok=True, access=cfg, servers=[dict(id=s.id, name=s.name) for s in rows], kicks=list(guard.history),
-                   free_car=economy.free_car_on_sale(), bot=adapters.log_tracking_active())
+                   bot=adapters.log_tracking_active())
 
 
 @rp_staff_bp.route("/players", methods=["GET"])

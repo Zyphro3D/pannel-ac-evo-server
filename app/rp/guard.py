@@ -95,7 +95,9 @@ def _fault(sid: str, cfg: dict, previous: str | None) -> str | None:
         if not car:
             return "car" if previous == "car" else None   # en pause : le compte à rebours déjà lancé continue
         owned = economy.owned_keys(sid)
-        if car not in owned and (owned or economy.free_car_on_sale()):   # un débutant doit pouvoir se mettre en règle
+        # une voiture absente de la concession (mod, nom changé par une mise à jour du jeu) n'expulse personne ;
+        # un joueur sans voiture doit avoir de quoi en prendre une
+        if car not in owned and economy.on_catalogue(car) and (owned or economy.can_get_car(sid)):
             return "car"
     return None
 

@@ -77,7 +77,23 @@ def player(steam_id: str, name: str | None = None, create: bool = False) -> RpPl
                      balance=min(0, tomb.balance) if tomb else 0, frozen=bool(tomb and tomb.frozen))
         db.session.add(p)
         db.session.flush()
+        budget = int(load_config()["start_budget"])
+        if budget > 0:
+            post(steam_id, budget, "start")
     return p
+
+
+def transferable(steam_id: str) -> int:
+    """ce que le joueur peut donner : l'argent gagné ou reçu, jamais le budget de départ (sinon on recrée des comptes pour le verser à un ami)."""
+    from sqlalchemy import func as f
+    p = db.session.get(RpPlayer, steam_id)
+    start = db.session.query(f.coalesce(f.sum(RpTransaction.amount), 0)).filter_by(steam_id=steam_id, kind="start").scalar()
+    if not start:
+        return p.balance if p else 0
+    net = db.session.query(f.coalesce(f.sum(RpTransaction.amount), 0)).filter(
+        RpTransaction.steam_id == steam_id,
+        (RpTransaction.kind == "transfer") | (RpTransaction.kind.in_(("mission", "stamp", "season", "staff")))).scalar()
+    return max(0, int(net or 0))
 
 
 def room_to_earn(steam_id: str, amount: int, cap: int) -> int:
@@ -195,6 +211,8 @@ def transfer(src: str, dst: str, amount: int, note: str = "") -> str:
     sender0 = db.session.get(RpPlayer, src)
     if target.frozen or (sender0 is not None and sender0.frozen):
         return "frozen"  # rien n'entre sur un compte gelé (sinon on vide un compte gelé vers un second compte, et inversement)
+    if int(amount) > transferable(src):
+        return "balance"
     if not spend(src, amount, "transfer", ref=target.name, note=note, actor="joueur"):  # jamais le Steam ID de l'autre
         return "balance"
     sender = db.session.get(RpPlayer, src)
@@ -386,9 +404,16 @@ def enforce_ownership() -> bool:
     return db.session.query(RpCar.id).filter_by(on_sale=True).first() is not None
 
 
-def free_car_on_sale() -> bool:
-    """une voiture à prix 0 permet à un débutant sans argent de rouler en règle."""
-    return db.session.query(RpCar.id).filter_by(on_sale=True, price=0).first() is not None
+def on_catalogue(key: str) -> bool:
+    return db.session.query(RpCar.id).filter_by(key=key).first() is not None
+
+
+def can_get_car(steam_id: str) -> bool:
+    """le joueur a de quoi acheter ou louer au moins une voiture."""
+    p, cfg = db.session.get(RpPlayer, steam_id), load_config()
+    if p is None or p.frozen:
+        return False
+    return any(p.balance >= (rental_price(c, cfg) or c.price) for c in RpCar.query.filter_by(on_sale=True))
 
 
 def delete_player(steam_id: str) -> None:

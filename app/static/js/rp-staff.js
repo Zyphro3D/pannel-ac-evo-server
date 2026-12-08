@@ -144,6 +144,11 @@
     if (r.ok) { e.target.reset(); $('rc-sale').checked = true; loadCars(); }
   });
 
+  $('rp-cars-fill').addEventListener('click', async () => {
+    const r = await api('/admin/rp/api/cars/fill', 'POST');
+    say('rp-car-msg', r.ok ? T.done + ' (+' + r.added + ')' : T.err, r.ok); if (r.ok) loadCars();
+  });
+
   async function loadSeason() {
     const d = await api('/admin/rp/api/season'); const s = d.season;
     $('rp-season-n').textContent = s ? s.number : '';
@@ -189,7 +194,7 @@
       box.append(el('label', { class: 'rp-switch', for: 'ra-s' + s.id }, i, s.name));
     });
     ACCESS.forEach((k) => { $('ra-' + k).checked = d.access[k]; });
-    $('ra-grace').value = d.access.grace_s; $('ra-free').hidden = d.free_car; $('ra-bot').hidden = d.bot;
+    $('ra-grace').value = d.access.grace_s; $('ra-bot').hidden = d.bot;
     const k = $('ra-kicks'); k.replaceChildren();
     d.kicks.forEach((x) => k.append(el('div', { class: 'rp-row' }, el('span', {}, x.name + ' · ' + T.kickWhy[x.reason] + (x.sent ? '' : ' · ' + T.kickFail)),
       el('span', { class: 'rp-num' }, new Date(x.at * 1000).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })))));

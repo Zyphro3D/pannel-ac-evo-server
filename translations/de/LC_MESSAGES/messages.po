@@ -8037,9 +8037,6 @@ msgstr "Konto vom Staff gesperrt"
 msgid "Contrôler aussi les admins du panel (pour les essais)"
 msgstr "Auch Panel-Admins prüfen (zum Testen)"
 
-#: app/templates/rp/staff.html
-msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
-msgstr "Kein Auto zum Preis 0 im Verkauf: Wer noch nichts gekauft hat, wird nicht wegen des Autos gekickt."
 
 #: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
@@ -8068,3 +8065,15 @@ msgstr "Konto gesperrt"
 #: app/templates/rp/staff.html
 msgid "commande non envoyée"
 msgstr "Befehl nicht gesendet"
+
+#: app/templates/rp/staff.html
+msgid "Budget de départ"
+msgstr "Startguthaben"
+
+#: app/templates/rp/staff.html
+msgid "Missions : prime, en pourcentage du barème"
+msgstr "Aufträge: Lohn in Prozent des Tarifs"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter les voitures de route du jeu"
+msgstr "Straßenautos des Spiels hinzufügen"

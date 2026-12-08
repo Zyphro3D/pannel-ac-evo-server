@@ -92,13 +92,18 @@ def test_un_seul_coupe_zcoach(g):
 def test_voiture_pas_au_joueur(g):
     g.mp.setattr(g.economy, "enforce_ownership", lambda: True)
     g.mp.setattr(g.live, "current_car", lambda s, w: "car_x")
-    free = [False]
-    g.mp.setattr(g.economy, "free_car_on_sale", lambda: free[0])
+    known = [True]
+    g.mp.setattr(g.economy, "on_catalogue", lambda k: known[0])
+    g.mp.setattr(g.economy, "can_get_car", lambda s: False)
     owned = set()
     g.mp.setattr(g.economy, "owned_keys", lambda s: owned)
     g.run(400, alive=[SID])
     assert g.cmds == []                                  # débutant sans voiture accessible
     owned.add("car_y")
+    known[0] = False
+    g.run(400, alive=[SID])
+    assert g.chat == []                                  # voiture absente de la concession (mod) : personne n'est expulsé
+    known[0] = True
     g.run(40, alive=[SID])
     assert "not yours" in g.chat[-1]
     g.mp.setattr(g.live, "current_car", lambda s, w: None)   # se mettre en pause n'arrête pas le compte à rebours
@@ -138,3 +143,34 @@ def test_reglages_et_presence_par_serveur(admin_client, monkeypatch):
     assert c.post("/admin/rp/api/access", json={"servers": [], "car": True, "grace_s": 180}).get_json()["access"]["servers"] == []
     monkeypatch.setattr(bot, "_clients", {1: {"join_times": {SID: 1}}, 2: {"join_times": {SID2: 1}}})
     assert adapters.connected_steam_ids([1]) == {SID} and adapters.connected_steam_ids([]) == set()
+
+
+def test_budget_de_depart_et_voitures_de_base(admin_client, monkeypatch):
+    from app.rp import adapters, catalogue, economy, rules
+    from app.rp.models import CONSENT_VERSION, RpCar
+    from app.services.database import db
+    with admin_client.app.app_context():
+        try:
+            monkeypatch.setattr(economy, "load_config", rules.config)
+            budget = rules.DEFAULTS["start_budget"]
+            base = dict(catalogue.CARS)[catalogue.BASE]
+            assert len(base) == 5 and all(price <= budget for _, price in base)
+            assert all(price > budget for klass, cars in catalogue.CARS if klass != catalogue.BASE for _, price in cars)
+            keys = [adapters.car_key(label) for _, cars in catalogue.CARS for label, _ in cars]
+            assert len(set(keys)) == len(keys) and "hyundaii30nhatchback" in keys
+            catalogue.fill()
+            db.session.flush()
+            assert catalogue.fill() == 0
+            new, pal = "76561190000000301", "76561190000000302"
+            for s in (new, pal):
+                economy.player(s, name="N", create=True).consent_version = CONSENT_VERSION
+            db.session.flush()
+            db.session.refresh(economy.player(new))
+            assert economy.player(new).balance == budget and economy.can_get_car(new)
+            assert economy.transfer(new, pal, 1) == "balance"          # le budget de départ ne se donne pas
+            economy.post(new, 500, "mission")
+            assert economy.transfer(new, pal, 501) == "balance" and economy.transfer(new, pal, 500) == "ok"
+            car = RpCar.query.filter_by(key=adapters.car_key(base[0][0])).one()
+            assert economy.buy_car(new, car.id) == "ok" and economy.owned_keys(new) == {car.key}
+        finally:
+            db.session.rollback()

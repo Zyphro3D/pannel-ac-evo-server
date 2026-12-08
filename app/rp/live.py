@@ -272,6 +272,7 @@ def _offer(sess: Session, p: RpPlayer, now: float) -> None:
         return
     a, b, reward, deadline = planned
     cfg = economy.load_config()
+    reward = round(reward * cfg["mission_pct"] / 100)
     kg = min(100, int(cfg["cargo_ballast_kg"]))
     if kind == "delivery" and kg > 0 and random.random() * 100 < int(cfg["cargo_share_pct"]) \
             and adapters.car_number(sess.steam_id) is not None:

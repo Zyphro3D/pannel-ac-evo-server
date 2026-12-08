@@ -1,0 +1,43 @@
+"""Concession prête à l'emploi : voitures de route du jeu (noms relevés en 0.9.x, sans la variante) et leur prix.
+
+Échelle : budget de départ 10 000, une heure de missions rapporte environ 10 000. Cinq voitures de base rentrent dans le budget,
+la deuxième voiture se paie en une à deux heures, les plus rares en une dizaine d'heures. Les voitures de course n'y sont pas :
+le staff les ajoute s'il en veut.
+"""
+
+BASE = "Base"
+CARS = [
+    (BASE, [("Volkswagen Golf GTI Mk1", 7000), ("Renault 5 GT Turbo", 8000), ("Mazda MX-5 NA", 8500), ("Mini John Cooper S", 9000),
+            ("Abarth 695 Biposto", 9500)]),
+    ("Populaire", [("Toyota Sprinter Trueno 1600GT-Apex (AE86)", 13000), ("Alfa Romeo Junior", 14000), ("Alpine A290 Beta", 14000),
+                   ("Hyundai i30 N Hatchback", 15000), ("Toyota GR86", 16000), ("Volkswagen Golf 8 GTI", 17000), ("Honda S2000 AP1", 18000),
+                   ("Datsun 240Z (S30)", 18000), ("Caterham Academy", 18000), ("Alfa Romeo 75 Turbo Evoluzione", 19000),
+                   ("Volkswagen Golf 8 R", 20000)]),
+    ("Sport", [("Ford Escort RS Cosworth", 24000), ("Mazda RX-7 FD Spirit R", 26000), ("Lancia Delta HF integrale Evoluzione II", 28000),
+               ("Audi RS 3 Sportback", 28000), ("Toyota Supra MKIV", 30000), ("BMW M2 Coupe", 30000), ("Alfa Romeo Giulia Sprint GTA", 30000),
+               ("Alpine A110 S", 32000), ("Caterham 485 CSR", 32000), ("Mercedes-Benz 190E 2.5-16 Evo II", 34000),
+               ("BMW M3 E30 Sport Evo (Evolution III)", 34000), ("Chevrolet Camaro ZL1", 36000), ("Lotus Emira", 38000),
+               ("BMW M3 E46 CSL", 40000)]),
+    ("Grand tourisme", [("Audi RS 6 Avant", 45000), ("BMW M8 Competition", 48000), ("Lotus Exige V6 Cup", 48000), ("BMW M4 CSL", 50000),
+                        ("Honda NSX-R 92R", 52000), ("Porsche 911 Turbo 3.6 (964)", 55000), ("Alfa Romeo Giulia GTAm", 55000),
+                        ("Porsche 718 Cayman GT4 RS", 60000), ("Audi Sport quattro", 60000), ("Audi R8 V10 performance quattro", 65000),
+                        ("Peugeot 205 T16", 65000)]),
+    ("Exception", [("Lamborghini Countach LP5000 QV", 80000), ("Porsche 911 GT3 RS (992)", 80000), ("Ferrari 296 GTB", 85000),
+                   ("Lamborghini Huracán STO", 90000), ("Dallara Stradale", 95000), ("Ferrari 288 GTO", 110000),
+                   ("Ferrari Daytona SP3", 120000)]),
+]
+
+
+def fill() -> int:
+    """ajoute les voitures qui manquent ; celles déjà en place gardent le prix choisi par le staff. Renvoie le nombre d'ajouts."""
+    from app.services.database import db
+    from . import adapters
+    from .models import RpCar
+    have, n = {k for (k,) in db.session.query(RpCar.key).all()}, 0
+    for klass, cars in CARS:
+        for label, price in cars:
+            key = adapters.car_key(label)
+            if key not in have:
+                db.session.add(RpCar(key=key, label=label, price=price, klass=klass))
+                n += 1
+    return n

@@ -134,7 +134,7 @@ def test_plafond_de_gains():
 
 def test_livraison_complete_avec_choc():
     a, b, reward, deadline = missions.plan("delivery", ZONES, random.Random(1))
-    assert (a.id, b.id) == (4, 5) and reward == 150 + round(120 * 2.0)
+    assert (a.id, b.id) == (4, 5) and reward == 600 + round(300 * 2.0)
     m = missions.Mission(1, "delivery", a, b, reward, deadline, offered_at=0)
     tr = PlayerTrack(ZONES)
     evs = drive(tr, straight(2900, 3000, 30) + [(3000, 0)] * 16)

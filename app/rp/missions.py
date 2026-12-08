@@ -16,8 +16,8 @@ from .engine import Zone
 KINDS = ("delivery", "taxi")
 HEAVY = "heavy"  # livraison avec lest (colis lourd) : mêmes zones et mêmes barèmes que « delivery »
 DEFAULTS = {
-    "base": {"delivery": 150, "taxi": 100},
-    "per_km": {"delivery": 120, "taxi": 160},
+    "base": {"delivery": 600, "taxi": 500},
+    "per_km": {"delivery": 300, "taxi": 350},
     "avg_kmh": 55.0,          # vitesse moyenne attendue pour fixer le délai
     "slack": 1.6,             # marge sur ce délai
     "min_km": 0.5,            # trajet minimal entre départ et arrivée

@@ -7972,9 +7972,6 @@ msgstr "Account frozen by the staff"
 msgid "Contrôler aussi les admins du panel (pour les essais)"
 msgstr "Check panel admins too (for testing)"
 
-#: app/templates/rp/staff.html
-msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
-msgstr "No car on sale at price 0: a player who has not bought anything yet is not kicked for their car."
 
 #: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
@@ -8003,3 +8000,15 @@ msgstr "Account frozen"
 #: app/templates/rp/staff.html
 msgid "commande non envoyée"
 msgstr "command not sent"
+
+#: app/templates/rp/staff.html
+msgid "Budget de départ"
+msgstr "Starting budget"
+
+#: app/templates/rp/staff.html
+msgid "Missions : prime, en pourcentage du barème"
+msgstr "Jobs: pay, as a percentage of the scale"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter les voitures de route du jeu"
+msgstr "Add the game's road cars"

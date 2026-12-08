@@ -7707,9 +7707,6 @@ msgstr "Compte gelé par le staff"
 msgid "Contrôler aussi les admins du panel (pour les essais)"
 msgstr "Contrôler aussi les admins du panel (pour les essais)"
 
-#: app/templates/rp/staff.html
-msgid "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
-msgstr "Aucune voiture à prix 0 en vente : un joueur qui n'a encore rien acheté n'est pas expulsé pour sa voiture."
 
 #: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
@@ -7738,3 +7735,15 @@ msgstr "Compte gelé"
 #: app/templates/rp/staff.html
 msgid "commande non envoyée"
 msgstr "commande non envoyée"
+
+#: app/templates/rp/staff.html
+msgid "Budget de départ"
+msgstr "Budget de départ"
+
+#: app/templates/rp/staff.html
+msgid "Missions : prime, en pourcentage du barème"
+msgstr "Missions : prime, en pourcentage du barème"
+
+#: app/templates/rp/staff.html
+msgid "Ajouter les voitures de route du jeu"
+msgstr "Ajouter les voitures de route du jeu"
