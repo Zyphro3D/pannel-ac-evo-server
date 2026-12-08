@@ -566,7 +566,7 @@ def _me_payload(sid: str) -> dict:
         stamps=_passport(sid),
         toll=_toll_week(sid),
         insurance=_insurance(sid),
-        cars=[dict(id=c.id, label=c.label, klass=c.klass) for c in cars],
+        cars=[dict(id=c.id, key=c.key, label=c.label, klass=c.klass) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],
         transactions=[dict(amount=t.amount, kind=t.kind, ref=None if steam_like.match(t.ref or "") else t.ref, note=t.note,
@@ -579,7 +579,7 @@ def _me_payload(sid: str) -> dict:
                  for d in RpDevice.query.filter_by(steam_id=sid, revoked=False)],
         loan=_loan(sid),
         season=seasons.summary(sid),
-        shop=[dict(id=c.id, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
+        shop=[dict(id=c.id, key=c.key, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
                    credit=economy.credit_terms(c, cfg),
                    rented=rented[c.id].isoformat() if c.id in rented else None)
               for c in RpCar.query.filter_by(on_sale=True)],
