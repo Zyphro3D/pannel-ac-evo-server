@@ -6726,3 +6726,135 @@ msgstr ""
 
 msgid "Mettre à {pits}"
 msgstr "Mettre à {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "joueurs et état de tous les serveurs"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "État de tous les serveurs, joueurs connectés"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+
+msgid "Joueurs connectés :"
+msgstr "Joueurs connectés :"
+
+msgid "Joueurs connectés"
+msgstr "Joueurs connectés"
+
+msgid "Serveurs occupés :"
+msgstr "Serveurs occupés :"
+
+msgid "Serveurs en marche"
+msgstr "Serveurs en marche"
+
+msgid "À vérifier :"
+msgstr "À vérifier :"
+
+msgid "Aucun problème"
+msgstr "Aucun problème"
+
+msgid "À surveiller"
+msgstr "À surveiller"
+
+msgid "Machine"
+msgstr "Machine"
+
+msgid "Mémoire libre :"
+msgstr "Mémoire libre :"
+
+msgid "Disque libre :"
+msgstr "Disque libre :"
+
+msgid "Pic 24 h :"
+msgstr "Pic 24 h :"
+
+msgid "Ensuite :"
+msgstr "Ensuite :"
+
+msgid "Au démarrage :"
+msgstr "Au démarrage :"
+
+msgid "Liste du jeu"
+msgstr "Liste du jeu"
+
+msgid "visible"
+msgstr "visible"
+
+msgid "absent"
+msgstr "absent"
+
+msgid "Bot du panel"
+msgstr "Bot du panel"
+
+msgid "connecté"
+msgstr "connecté"
+
+msgid "déconnecté"
+msgstr "déconnecté"
+
+msgid "Relance auto"
+msgstr "Relance auto"
+
+msgid "Plantages 24 h"
+msgstr "Plantages 24 h"
+
+msgid "Ouvrir"
+msgstr "Ouvrir"
+
+msgid "Dernières erreurs du journal"
+msgstr "Dernières erreurs du journal"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Dernières lignes utiles du journal"
+
+msgid "Le serveur tourne déjà."
+msgstr "Le serveur tourne déjà."
+
+msgid "Conteneur introuvable."
+msgstr "Conteneur introuvable."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configuration introuvable ou illisible."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "Le serveur de jeu n'a pas pu être lancé."
+
+msgid "Le serveur ne tournait pas."
+msgstr "Le serveur ne tournait pas."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker ne répond pas : état du serveur inconnu."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Plante en boucle : %(n)s plantages en 10 minutes."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+
+msgid "Le jeu charge."
+msgstr "Le jeu charge."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "En marche, mais le jeu ne répond pas."
+
+msgid "Relance automatique en cours."
+msgstr "Relance automatique en cours."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Arrêté par manque de mémoire."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "S'est arrêté tout seul (code %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "S'est arrêté tout seul."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Démarrage refusé : %(err)s"

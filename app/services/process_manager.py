@@ -101,6 +101,9 @@ def _get_server(server_id: int) -> dict:
                 "container_stats_hist": collections.deque(maxlen=20),  # for sparklines
                 "container_name":      "",    # populated by init_watchdog
                 "http_host":           "",    # hostname used for HTTP player-count API
+                # shortcut: plantages gardés en mémoire, remis à zéro quand le panel redémarre ; passer en
+                # base si on veut un historique
+                "crash_times":         collections.deque(maxlen=100),
                 "last_active_ts":      None,  # monotonic time last seen with players>0 (rotation idle timeout)
             }
         return _servers[server_id]
@@ -669,7 +672,13 @@ def _check_idle_rotation(server_id: int):
 
 # ── Watchdog ─────────────────────────────────────────────────────────────────
 
+def get_crash_times(server_id: int = 1) -> list[float]:
+    """Heures des plantages vus par le watchdog depuis le démarrage du panel."""
+    return list(_get_server(server_id)["crash_times"])
+
+
 def _watchdog_notify_crash(config_name: str, restarting: bool, server_id: int):
+    _get_server(server_id)["crash_times"].append(time.time())
     try:
         from app.services import discord_notifier
         from app.models import Server as _Server
@@ -1002,6 +1011,13 @@ def is_running(server_id: int = 1) -> bool:
     return result
 
 
+def _without_bot(clients: int, server_id: int) -> int:
+    """Le bot du panel reste connecté en permanence (canal UDP, v2.7.0) et le jeu le compte comme un
+    joueur : un serveur vide en annonçait 1, et le roulement par inactivité ne partait jamais."""
+    from app.services import ace_tcp_client
+    return max(0, clients - 1) if ace_tcp_client.is_connected(server_id) else clients
+
+
 def get_player_count(server_id: int = 1) -> int | None:
     now = time.monotonic()
     cached = _player_count_cache.get(server_id)
@@ -1018,7 +1034,7 @@ def get_player_count(server_id: int = 1) -> int | None:
     try:
         with urllib.request.urlopen(url, timeout=1) as r:
             data = json.loads(r.read())
-            result = data.get("clients", 0)
+            result = _without_bot(data.get("clients", 0), server_id)
     except Exception:
         result = None
     _player_count_cache[server_id] = (now, result)

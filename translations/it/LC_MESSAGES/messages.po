@@ -7053,3 +7053,135 @@ msgstr "Scegli la tua auto tra quelle del server."
 
 msgid "Mettre à {pits}"
 msgstr "Imposta a {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "giocatori e stato di tutti i server"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "Stato di tutti i server, giocatori connessi"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "Tutti i server di gioco, aggiornati ogni 10 secondi."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "Il pannello non risponde: le informazioni qui sotto non sono più aggiornate."
+
+msgid "Joueurs connectés :"
+msgstr "Giocatori connessi:"
+
+msgid "Joueurs connectés"
+msgstr "Giocatori connessi"
+
+msgid "Serveurs occupés :"
+msgstr "Server occupati:"
+
+msgid "Serveurs en marche"
+msgstr "Server attivi"
+
+msgid "À vérifier :"
+msgstr "Da controllare:"
+
+msgid "Aucun problème"
+msgstr "Nessun problema"
+
+msgid "À surveiller"
+msgstr "Da tenere d'occhio"
+
+msgid "Machine"
+msgstr "Macchina"
+
+msgid "Mémoire libre :"
+msgstr "Memoria libera:"
+
+msgid "Disque libre :"
+msgstr "Disco libero:"
+
+msgid "Pic 24 h :"
+msgstr "Picco 24 h:"
+
+msgid "Ensuite :"
+msgstr "Poi:"
+
+msgid "Au démarrage :"
+msgstr "All'avvio:"
+
+msgid "Liste du jeu"
+msgstr "Lista nel gioco"
+
+msgid "visible"
+msgstr "visibile"
+
+msgid "absent"
+msgstr "assente"
+
+msgid "Bot du panel"
+msgstr "Bot del pannello"
+
+msgid "connecté"
+msgstr "connesso"
+
+msgid "déconnecté"
+msgstr "disconnesso"
+
+msgid "Relance auto"
+msgstr "Riavvio automatico"
+
+msgid "Plantages 24 h"
+msgstr "Crash 24 h"
+
+msgid "Ouvrir"
+msgstr "Apri"
+
+msgid "Dernières erreurs du journal"
+msgstr "Ultimi errori del log"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Ultime righe utili del log"
+
+msgid "Le serveur tourne déjà."
+msgstr "Il server è già in esecuzione."
+
+msgid "Conteneur introuvable."
+msgstr "Container non trovato."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configurazione mancante o illeggibile."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "Impossibile avviare il server di gioco."
+
+msgid "Le serveur ne tournait pas."
+msgstr "Il server non era in esecuzione."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker non risponde: stato del server sconosciuto."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Crash continui: %(n)s crash in 10 minuti."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Scollegato da Kunos: assente dalla lista dei server nel gioco."
+
+msgid "Le jeu charge."
+msgstr "Il gioco sta caricando."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "In esecuzione, ma il gioco non risponde."
+
+msgid "Relance automatique en cours."
+msgstr "Riavvio automatico in corso."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Arrestato per mancanza di memoria."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "Si è fermato da solo (codice %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "Si è fermato da solo."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Avvio non riuscito: %(err)s"

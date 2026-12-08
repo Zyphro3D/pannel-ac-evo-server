@@ -1,0 +1,90 @@
+{% macro duration(s) -%}
+  {%- if s is none -%}—{%- else -%}
+    {%- set d = s // 86400 -%}{%- set h = (s % 86400) // 3600 -%}{%- set m = (s % 3600) // 60 -%}
+    {%- if d %}{{ d }} j {% endif %}{{ h }} h {{ '%02d' % m }}
+  {%- endif -%}
+{%- endmacro %}
+{% set labels = {'ok': _('En marche'), 'warning': _('À surveiller'), 'starting': _('Démarrage…'),
+                 'stopped': _('Arrêté'), 'error': _('Erreur')} %}
+{% set badges = {'ok': 'badge-success', 'warning': 'badge-warning', 'starting': 'badge-info',
+                 'stopped': 'badge-neutral', 'error': 'badge-error'} %}
+
+<div class="ov-tiles">
+  <div class="card ov-tile">
+    <span class="ov-k">{{ _('Joueurs connectés') }}</span>
+    <strong class="ov-big">{{ snap.players }}</strong>
+    <span class="ov-k">{{ _('Serveurs occupés :') }} {{ snap.busy }}</span>
+  </div>
+  <div class="card ov-tile {% if snap.problems %}ov-bad{% endif %}">
+    <span class="ov-k">{{ _('Serveurs en marche') }}</span>
+    <strong class="ov-big">{{ snap.up }}<em> / {{ snap.servers|length }}</em></strong>
+    <span class="ov-k">{% if snap.problems %}{{ _('À vérifier :') }} {{ snap.problems|map(attribute='name')|join(', ') }}{% else %}{{ _('Aucun problème') }}{% endif %}</span>
+  </div>
+  <div class="card ov-tile">
+    <span class="ov-k">{{ _('Machine') }}</span>
+    <strong class="ov-mid">{{ _('CPU') }} {{ snap.machine.cpu }} % · {{ _('Mémoire') }} {{ snap.machine.mem_pct }} %</strong>
+    <span class="ov-k">{{ _('Mémoire libre :') }} {{ snap.machine.mem_free_gb }} Go{% if snap.machine.disk %} · {{ _('Disque libre :') }} {{ snap.machine.disk.free_gb }} Go{% endif %}</span>
+  </div>
+</div>
+
+<div class="ov-list">
+  {% for s in snap.servers %}
+  <section class="card ov-row ov-{{ s.status }}" aria-labelledby="ov-n{{ s.id }}">
+    <div class="ov-main">
+      <span class="badge {{ badges[s.status] }}">{{ labels[s.status] }}</span>
+      <h2 id="ov-n{{ s.id }}">{{ s.name }}</h2>
+      <span class="ov-k">{{ _('Port') }} {{ s.port }}{% if s.uptime_s is not none and s.uptime_s is defined %} · {{ _('En ligne depuis') }} {{ duration(s.uptime_s) }}{% endif %}</span>
+    </div>
+    <div class="ov-cell">
+      <span class="ov-k">{{ _('Joueurs') }}{% if s.stats %} · {{ _('Pic 24 h :') }} {{ s.stats.peak }}{% endif %}</span>
+      <strong class="ov-mid">{{ s.players if s.players is not none else '—' }}{% if s.info %}<em> / {{ s.info.max_players }}</em>{% endif %}</strong>
+      {% if s.names %}<span class="ov-names">{{ s.names|join(', ') }}</span>{% endif %}
+    </div>
+    <div class="ov-cell">
+      {% if s.info %}
+      <span class="ov-k">{{ s.info.mode }} · {{ s.info.weather }}</span>
+      <strong class="ov-txt">{{ s.info.circuit }}</strong>
+      {% if s.next_config %}<span class="ov-k">{{ _('Ensuite :') }} {{ s.next_config|replace('.json', '') }}</span>{% endif %}
+      {% elif s.config %}
+      <span class="ov-k">{{ _('Au démarrage :') }}</span>
+      <strong class="ov-txt">{{ s.config|replace('.json', '') }}</strong>
+      {% endif %}
+    </div>
+    <div class="ov-facts">
+      {% if s.up %}
+      <span>{{ _('Liste du jeu') }} <b>{{ _('visible') if s.listed else (_('absent') if s.listed == false else '—') }}</b></span>
+      <span>{{ _('Bot du panel') }} <b>{{ _('connecté') if s.bot else _('déconnecté') }}</b></span>
+      <span>{{ _('Relance auto') }} <b>{{ _('oui') if s.auto_restart else _('non') }}</b></span>
+      {% if s.stats and s.stats.mem_mb is not none %}<span>{{ _('CPU') }} <b>{{ s.stats.cpu }} %</b> · <b>{{ s.stats.mem_mb }} Mo</b></span>{% endif %}
+      {% endif %}
+      {% if s.stats %}<span>{{ _('Disponibilité 24 h') }} <b>{{ s.stats.availability }} %</b></span>{% endif %}
+      {% if s.crashes_24h %}<span class="ov-crash">{{ _('Plantages 24 h') }} <b>{{ s.crashes_24h }}</b></span>{% endif %}
+    </div>
+    <div class="ov-actions">
+      {% macro action(name, label, cls) %}
+      <button type="button" id="ov-{{ name }}-{{ s.id }}" class="{{ cls }} btn-sm" data-on="click:overviewAction:el"
+              data-id="{{ s.id }}" data-action="{{ name }}" data-name="{{ s.name }}" data-players="{{ s.players or 0 }}"
+              aria-label="{{ label }} {{ s.name }}">{{ label }}</button>
+      {% endmacro %}
+      {% if s.can_start %}{{ action('start', _('Démarrer'), 'btn-primary') }}{% endif %}
+      {% if s.up %}{{ action('restart', _('Redémarrer'), 'btn-secondary') }}{% endif %}
+      {% if s.up or s.status in ('error', 'starting') %}{{ action('stop', _('Arrêter'), 'btn-danger') }}{% endif %}
+      <form method="POST" action="{{ url_for('admin.select_server', server_id=s.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" id="ov-open-{{ s.id }}" class="btn-ghost btn-sm" aria-label="{{ _('Ouvrir') }} {{ s.name }}">{{ _('Ouvrir') }}</button>
+      </form>
+    </div>
+    {% if s.reason or s.errors %}
+    <div class="ov-why">
+      {% if s.reason %}<p>{{ s.reason }}</p>{% endif %}
+      {% if s.errors %}
+      <details id="ov-log-{{ s.id }}" {% if s.status == 'error' %}open{% endif %}>
+        <summary>{{ _('Dernières erreurs du journal') if s.status != 'error' else _('Dernières lignes utiles du journal') }}</summary>
+        <pre>{{ s.errors|join('\n') }}</pre>
+      </details>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>

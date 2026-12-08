@@ -6991,3 +6991,135 @@ msgstr "Choose your car among the server's cars."
 
 msgid "Mettre à {pits}"
 msgstr "Set to {pits}"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "players and status of every server"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "Status of all servers, connected players"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "All game servers, refreshed every 10 seconds."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "The panel is not responding: the information below is out of date."
+
+msgid "Joueurs connectés :"
+msgstr "Connected players:"
+
+msgid "Joueurs connectés"
+msgstr "Connected players"
+
+msgid "Serveurs occupés :"
+msgstr "Servers in use:"
+
+msgid "Serveurs en marche"
+msgstr "Servers running"
+
+msgid "À vérifier :"
+msgstr "To check:"
+
+msgid "Aucun problème"
+msgstr "No problems"
+
+msgid "À surveiller"
+msgstr "Needs attention"
+
+msgid "Machine"
+msgstr "Machine"
+
+msgid "Mémoire libre :"
+msgstr "Free memory:"
+
+msgid "Disque libre :"
+msgstr "Free disk:"
+
+msgid "Pic 24 h :"
+msgstr "24 h peak:"
+
+msgid "Ensuite :"
+msgstr "Next:"
+
+msgid "Au démarrage :"
+msgstr "On start:"
+
+msgid "Liste du jeu"
+msgstr "In-game list"
+
+msgid "visible"
+msgstr "visible"
+
+msgid "absent"
+msgstr "missing"
+
+msgid "Bot du panel"
+msgstr "Panel bot"
+
+msgid "connecté"
+msgstr "connected"
+
+msgid "déconnecté"
+msgstr "disconnected"
+
+msgid "Relance auto"
+msgstr "Auto restart"
+
+msgid "Plantages 24 h"
+msgstr "Crashes 24 h"
+
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Dernières erreurs du journal"
+msgstr "Latest log errors"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Latest relevant log lines"
+
+msgid "Le serveur tourne déjà."
+msgstr "The server is already running."
+
+msgid "Conteneur introuvable."
+msgstr "Container not found."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Configuration missing or unreadable."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "The game server could not be launched."
+
+msgid "Le serveur ne tournait pas."
+msgstr "The server was not running."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker is not responding: server status unknown."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Crash loop: %(n)s crashes in 10 minutes."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Cut off from Kunos: missing from the in-game server list."
+
+msgid "Le jeu charge."
+msgstr "The game is loading."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "Running, but the game is not responding."
+
+msgid "Relance automatique en cours."
+msgstr "Automatic restart in progress."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Stopped: out of memory."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "Stopped on its own (code %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "Stopped on its own."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Start failed: %(err)s"

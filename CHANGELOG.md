@@ -1,5 +1,17 @@
 # Changelog
 
+### À venir
+
+**Nouveautés**
+
+- Page « Vue d'ensemble » (menu Admin → Panel, ou menu de choix du serveur) : le total des joueurs connectés, puis chaque serveur avec ses joueurs, son circuit, son état et ses boutons Démarrer, Redémarrer, Arrêter. Mise à jour toutes les 10 secondes.
+- L'état d'un serveur ne se limite plus à « en marche » : la page signale un jeu qui ne répond pas, un arrêt inattendu, des plantages en boucle, un manque de mémoire, et un serveur coupé de Kunos, donc absent de la liste dans le jeu. Les dernières erreurs du journal s'affichent sous le serveur.
+- Depuis cette page, un redémarrage garde la configuration en cours.
+
+**Corrections**
+
+- Le bot du panel n'est plus compté comme un joueur : un serveur vide affichait 1 joueur, et le roulement par inactivité ne se déclenchait plus.
+
 ### v2.9.3 — 07/12/2026
 
 **Corrections**

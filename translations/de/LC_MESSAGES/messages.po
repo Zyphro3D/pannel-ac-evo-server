@@ -7056,3 +7056,135 @@ msgstr "Wähle dein Auto aus denen des Servers."
 
 msgid "Mettre à {pits}"
 msgstr "Auf {pits} setzen"
+
+msgid "joueurs et état de tous les serveurs"
+msgstr "Spieler und Status aller Server"
+
+msgid "État de tous les serveurs, joueurs connectés"
+msgstr "Status aller Server, verbundene Spieler"
+
+msgid "Tous les serveurs de jeu, mis à jour toutes les 10 secondes."
+msgstr "Alle Spielserver, alle 10 Sekunden aktualisiert."
+
+msgid "Le panel ne répond plus : les informations ci-dessous ne sont plus à jour."
+msgstr "Das Panel antwortet nicht: Die Angaben unten sind nicht mehr aktuell."
+
+msgid "Joueurs connectés :"
+msgstr "Verbundene Spieler:"
+
+msgid "Joueurs connectés"
+msgstr "Verbundene Spieler"
+
+msgid "Serveurs occupés :"
+msgstr "Belegte Server:"
+
+msgid "Serveurs en marche"
+msgstr "Laufende Server"
+
+msgid "À vérifier :"
+msgstr "Zu prüfen:"
+
+msgid "Aucun problème"
+msgstr "Keine Probleme"
+
+msgid "À surveiller"
+msgstr "Zu beobachten"
+
+msgid "Machine"
+msgstr "Rechner"
+
+msgid "Mémoire libre :"
+msgstr "Freier Speicher:"
+
+msgid "Disque libre :"
+msgstr "Freier Festplattenplatz:"
+
+msgid "Pic 24 h :"
+msgstr "Höchstwert 24 h:"
+
+msgid "Ensuite :"
+msgstr "Danach:"
+
+msgid "Au démarrage :"
+msgstr "Beim Start:"
+
+msgid "Liste du jeu"
+msgstr "Serverliste im Spiel"
+
+msgid "visible"
+msgstr "sichtbar"
+
+msgid "absent"
+msgstr "fehlt"
+
+msgid "Bot du panel"
+msgstr "Panel-Bot"
+
+msgid "connecté"
+msgstr "verbunden"
+
+msgid "déconnecté"
+msgstr "getrennt"
+
+msgid "Relance auto"
+msgstr "Autom. Neustart"
+
+msgid "Plantages 24 h"
+msgstr "Abstürze 24 h"
+
+msgid "Ouvrir"
+msgstr "Öffnen"
+
+msgid "Dernières erreurs du journal"
+msgstr "Letzte Fehler im Protokoll"
+
+msgid "Dernières lignes utiles du journal"
+msgstr "Letzte relevante Protokollzeilen"
+
+msgid "Le serveur tourne déjà."
+msgstr "Der Server läuft bereits."
+
+msgid "Conteneur introuvable."
+msgstr "Container nicht gefunden."
+
+msgid "Configuration introuvable ou illisible."
+msgstr "Konfiguration fehlt oder ist nicht lesbar."
+
+msgid "Le serveur de jeu n'a pas pu être lancé."
+msgstr "Der Spielserver konnte nicht gestartet werden."
+
+msgid "Le serveur ne tournait pas."
+msgstr "Der Server lief nicht."
+
+msgid "Docker ne répond pas : état du serveur inconnu."
+msgstr "Docker antwortet nicht: Serverstatus unbekannt."
+
+#, python-format
+msgid "Plante en boucle : %(n)s plantages en 10 minutes."
+msgstr "Absturzschleife: %(n)s Abstürze in 10 Minuten."
+
+msgid "Coupé de Kunos : absent de la liste des serveurs dans le jeu."
+msgstr "Keine Verbindung zu Kunos: fehlt in der Serverliste im Spiel."
+
+msgid "Le jeu charge."
+msgstr "Das Spiel lädt."
+
+msgid "En marche, mais le jeu ne répond pas."
+msgstr "Läuft, aber das Spiel antwortet nicht."
+
+msgid "Relance automatique en cours."
+msgstr "Automatischer Neustart läuft."
+
+msgid "Arrêté par manque de mémoire."
+msgstr "Wegen Speichermangel beendet."
+
+#, python-format
+msgid "S'est arrêté tout seul (code %(code)s)."
+msgstr "Von selbst beendet (Code %(code)s)."
+
+msgid "S'est arrêté tout seul."
+msgstr "Von selbst beendet."
+
+#, python-format
+msgid "Démarrage refusé : %(err)s"
+msgstr "Start fehlgeschlagen: %(err)s"

@@ -294,6 +294,16 @@ def _spark(points, key, width=300, height=48, ceil=None):
     return " ".join(f"{i * step:.1f},{height - (min(v, top) / top) * (height - 4) - 2:.1f}" for i, v in enumerate(vals))
 
 
+@tools_bp.route("/admin/overview")
+@admin_required
+def overview_page():
+    """Vue d'ensemble des serveurs ; ``?partial=1`` : le seul contenu rafraîchi par la page."""
+    from app.services import overview
+    partial = request.args.get("partial") == "1"
+    return render_template("_partials/overview.html" if partial else "overview.html",
+                           snap=overview.snapshot(current_app.config))
+
+
 @tools_bp.route("/admin/health")
 @admin_required
 def health_page():

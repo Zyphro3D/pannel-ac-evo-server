@@ -800,6 +800,14 @@ def is_connected(server_id: int = 1) -> bool:
         return c["connected"]
 
 
+def online_names(server_id: int = 1) -> list[str]:
+    """Noms des pilotes en piste (arrivée vue dans le journal, départ pas encore vu), sans le bot."""
+    c = _get_client(server_id)
+    with c["lb_lock"]:
+        return [c["leaderboard"].get(sid, {}).get("name") or "?"
+                for sid in c["join_times"] if sid != c.get("steam_id")]
+
+
 def update_server_name(server_id: int, name: str) -> None:
     """Met à jour le nom affiché dans les notifications Discord d'un serveur déjà
     en cours d'exécution, sans attendre son prochain redémarrage (c["server_name"]

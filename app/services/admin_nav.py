@@ -37,6 +37,8 @@ _GROUPS = (
          "admin.tracks", {}, ("admin.track_upload_image",), False),
     )),
     ("panel", _l("Panel"), (
+        ("🛰️", _l("Vue d'ensemble"), _l("joueurs et état de tous les serveurs"),
+         "tools.overview_page", {}, (), False),
         ("🖥️", _l("Serveurs"), _l("ajouter un serveur, ports"),
          "admin.servers_list", {}, ("admin.server_create", "admin.server_toggle", "admin.server_delete"), True),
         ("🎨", _l("Réglages généraux"), _l("nom, logo, langue, sécurité"),
@@ -99,6 +101,9 @@ _INDEX = (
      "image circuit tracé photo track picture layout", "admin.tracks", {}, False),
     ("📦", _l("Ajouter un mod de voiture"), "content", _l("Mods (barre du haut)"),
      "mod kspkg ajouter voiture add car", "admin.mods", {}, False),
+    ("🛰️", _l("État de tous les serveurs, joueurs connectés"), "panel", _l("Vue d'ensemble"),
+     "vue ensemble récap tous serveurs joueurs total état erreur redémarrer overview all servers players status restart error",
+     "tools.overview_page", {}, False),
     ("🖥️", _l("Ajouter un serveur"), "panel", _l("Serveurs"),
      "ajouter serveur multi second add server multi", "admin.servers_list", {}, True),
     ("🎨", _l("Nom, logo et bannière du panel"), "panel", _l("Réglages généraux › Identité"),
