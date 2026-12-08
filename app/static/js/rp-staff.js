@@ -30,7 +30,7 @@
     ({ players: loadPlayers, log: loadLog, zones: loadZones, cars: loadCars, config: loadConfig }[b.dataset.tab] || (() => {}))();
   }));
 
-  // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le haut)
+  // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le bas : dans le repère du jeu, z vers le haut donnerait une carte en miroir)
   function drawMap() {
     const svg = $('rp-map'); svg.replaceChildren();
     const pts = live.zones.map((z) => [z.x, z.z, z.r]).concat(live.players.map((p) => [p.x, p.z, 30]));
@@ -39,7 +39,7 @@
     let z0 = Math.min(...pts.map((p) => p[1] - p[2])), z1 = Math.max(...pts.map((p) => p[1] + p[2]));
     const pad = Math.max(x1 - x0, z1 - z0, 200) * 0.08; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
     const k = Math.min(800 / (x1 - x0), 420 / (z1 - z0));
-    const X = (x) => (x - x0) * k + (800 - (x1 - x0) * k) / 2, Y = (z) => 420 - ((z - z0) * k + (420 - (z1 - z0) * k) / 2);
+    const X = (x) => (x - x0) * k + (800 - (x1 - x0) * k) / 2, Y = (z) => (z - z0) * k + (420 - (z1 - z0) * k) / 2;
     live.zones.forEach((z) => {
       svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
       const zy = Y(z.z) - Math.max(5, z.r * k) - 5;
