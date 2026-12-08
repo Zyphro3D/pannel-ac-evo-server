@@ -27,6 +27,7 @@ _RE_NOISE = re.compile(r"doesn't implement message handler|Couldn't create lap f
 _RE_BACKEND_OK = re.compile(r"Outbound msg to backend: .*\(Success: true\)")
 _RE_BACKEND_KO = re.compile(r"VSERVER (?:Error|Disconnected)|Outbound msg to backend: .*\(Success: false\)")
 
+_samples_cache: tuple[float, dict] = (float("-inf"), {})
 _log_cache: dict[int, tuple[float, dict]] = {}
 _action_errors: dict[int, str] = {}     # dernier démarrage refusé, par serveur (affiché tant qu'il est arrêté)
 
@@ -135,18 +136,61 @@ def classify(facts: dict, wanted: bool, auto_restart: bool, responds: bool, cras
 
 
 def _samples_24h() -> dict[int, dict]:
-    """Par serveur : pic de joueurs, disponibilité, et CPU / mémoire de la dernière mesure (une par minute)."""
+    """Par serveur : pic de joueurs et pic de chaque heure, disponibilité, CPU / mémoire de la dernière
+    mesure (une par minute). La clé 0 porte le pic horaire de tous les serveurs réunis."""
     from sqlalchemy import Integer, cast, func
     from app.models import HealthSample, _utcnow
     from app.services.database import db
     H, now = HealthSample, _utcnow()
-    out = {sid: {"peak": peak or 0, "availability": round((up or 0) / n * 100, 1), "cpu": None, "mem_mb": None}
-           for sid, peak, up, n in db.session.query(
-               H.server_id, func.max(H.players), func.sum(cast(H.running, Integer)), func.count(H.id))
-           .filter(H.ts >= now - timedelta(hours=24)).group_by(H.server_id)}
+    since = now - timedelta(hours=24)
+    # tranche 0 = il y a 24 h, 23 = l'heure qui vient de s'écouler
+    slot = cast((func.julianday(H.ts) - func.julianday(since)) * 24, Integer)
+    out = {0: {"hours": [0] * 24}}
+    for sid, h, peak, up, n in (db.session.query(H.server_id, slot, func.max(H.players), func.sum(cast(H.running, Integer)),
+                                                 func.count(H.id)).filter(H.ts >= since).group_by(H.server_id, slot)):
+        d = out.setdefault(sid, {"hours": [0] * 24, "up": 0, "n": 0, "cpu": None, "mem_mb": None})
+        h = min(max(h, 0), 23)
+        d["hours"][h] = max(d["hours"][h], peak or 0)
+        d["up"] += up or 0
+        d["n"] += n
+    for sid, d in out.items():
+        d["peak"] = max(d["hours"])
+        if sid:
+            d["availability"] = round(d.pop("up") / d.pop("n") * 100, 1)
+    minute = func.strftime("%Y-%m-%d %H:%M", H.ts)
+    for h, total in db.session.query(func.min(slot), func.sum(H.players)).filter(H.ts >= since).group_by(minute):
+        h = min(max(h, 0), 23)
+        out[0]["hours"][h] = max(out[0]["hours"][h], total or 0)
+    out[0]["peak"] = max(out[0]["hours"])
     for r in H.query.filter(H.ts >= now - timedelta(minutes=3), H.running.is_(True)).order_by(H.ts):
         out[r.server_id].update(cpu=round(r.cpu), mem_mb=round(r.mem_mb))
     return out
+
+
+def _samples_cached() -> dict[int, dict]:
+    global _samples_cache
+    if time.monotonic() - _samples_cache[0] > _LOG_TTL:
+        _samples_cache = (time.monotonic(), _samples_24h())
+    return _samples_cache[1]
+
+
+def _track(config_name: str) -> dict:
+    """Circuit d'une configuration, avec sa photo (media/circuits) et son tracé s'ils existent."""
+    from pathlib import Path
+    from app.services.server_config import load_config_by_name
+    from app.services.track_map import get_track_svg_name
+    cfg = load_config_by_name(config_name) if config_name else None
+    parts = ((cfg or {}).get("Event", {}).get("SelectedTrackValue") or "").split("|")
+    name, layout = parts[0], parts[1] if len(parts) > 1 else ""
+    photo = f"circuits/{name.lower().replace(' ', '_')}.webp"
+    has_photo = bool(name) and (Path(__file__).parents[2] / "media" / photo).exists()
+    return {"name": name, "layout": layout, "photo": photo if has_photo else "", "svg": get_track_svg_name(name, layout)}
+
+
+def short_names(names: list[str]) -> list[str]:
+    """Retire le préfixe « Marque | » partagé par au moins la moitié des serveurs (deux au minimum)."""
+    heads = [n.split(" | ", 1)[0] if " | " in n else None for n in names]
+    return [n.split(" | ", 1)[1] if h and heads.count(h) >= max(2, len(names) / 2) else n for n, h in zip(names, heads)]
 
 
 def _machine(app_config) -> dict:
@@ -162,6 +206,7 @@ def _server_row(srv, samples: dict) -> dict:
     from app.services.rotation_manager import get_next_config
     from app.services.server_config import get_active_config_name, get_running_server_info
     facts, state = _container_facts(srv), pm.get_server_raw_state(srv.id)
+    config = state.get("config") or get_active_config_name(srv.id)
     up = facts["running"] and bool(state)
     players = pm.get_player_count(srv.id) if up else None
     logs = _log_facts(srv.id) if state and facts["docker"] and facts["exists"] else scan_log("")
@@ -177,7 +222,7 @@ def _server_row(srv, samples: dict) -> dict:
         "up": up, "can_start": facts["docker"] and facts["exists"] and not up,
         "players": players, "names": ace_tcp_client.online_names(srv.id) if players else [],
         "info": get_running_server_info(srv.id) if up else None,
-        "config": state.get("config") or get_active_config_name(srv.id),
+        "config": config, "track": _track(config),
         "next_config": get_next_config(state.get("config", ""), srv.id) if up else None,
         "auto_restart": state.get("auto_restart", False), "uptime_s": facts["uptime_s"],
         "bot": ace_tcp_client.is_connected(srv.id), "listed": logs["listed"], "errors": errors,
@@ -188,7 +233,7 @@ def _server_row(srv, samples: dict) -> dict:
 
 def snapshot(app_config) -> dict:
     from app.models import Server
-    samples = _samples_24h()
+    samples = _samples_cached()
     rows = []
     for srv in Server.query.filter_by(is_enabled=True).order_by(Server.sort_order, Server.id).all():
         try:
@@ -197,8 +242,11 @@ def snapshot(app_config) -> dict:
             log.exception("vue d'ensemble : serveur %s illisible", srv.id)
             rows.append({"id": srv.id, "name": srv.name, "port": srv.tcp_port, "status": "error",
                          "reason": str(e), "up": False, "can_start": False, "players": None, "names": [],
-                         "errors": [], "stats": {}})
+                         "errors": [], "stats": {}, "track": {}})
+    for r, short in zip(rows, short_names([r["name"] for r in rows])):
+        r["short"] = short
     return {
+        "hours": samples[0]["hours"], "peak": samples[0]["peak"],
         "servers": rows, "machine": _machine(app_config),
         "players": sum(r["players"] or 0 for r in rows),
         "busy": sum(1 for r in rows if r["players"]),

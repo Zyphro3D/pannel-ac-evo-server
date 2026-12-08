@@ -12,6 +12,21 @@ function _ovApplyBusy() {
   });
 }
 
+// Ne remplace que les blocs qui ont changé : les photos ne clignotent pas, la sélection de texte reste.
+const _ovSource = new Map();
+function _ovSwap(html) {
+  const next = document.createElement('template');
+  next.innerHTML = html;
+  const ids = (root) => [...root.querySelectorAll('.ov-top, .ov-card')].map((b) => b.id);
+  if (ids(next.content).join() !== ids(_ovBox).join()) { _ovSource.clear(); _ovBox.innerHTML = html; return; }
+  next.content.querySelectorAll('.ov-top, .ov-card').forEach((b) => {
+    const src = b.outerHTML.replace(/name="csrf_token" value="[^"]*"/g, '');   // le jeton change à chaque réponse
+    if (_ovSource.get(b.id) === src) return;
+    _ovSource.set(b.id, src);
+    document.getElementById(b.id).replaceWith(b);
+  });
+}
+
 async function refreshOverview() {
   const seq = ++_ovSeq;
   const stale = document.getElementById('ov-stale');
@@ -23,7 +38,7 @@ async function refreshOverview() {
     if (seq !== _ovSeq) return;                               // une réponse plus récente est attendue
     const focus = _ovBox.contains(document.activeElement) ? document.activeElement.id : '';
     const details = new Map([..._ovBox.querySelectorAll('details')].map((d) => [d.id, d.open]));
-    _ovBox.innerHTML = html;
+    _ovSwap(html);
     details.forEach((open, id) => { const d = document.getElementById(id); if (d) d.open = open; });
     _ovApplyBusy();
     if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -53,6 +68,7 @@ async function overviewAction(el) {
     showToast(name + ' : ' + I18N.networkError, 'error');
   }
   _ovBusy.delete(id);
+  _ovSource.delete('ov-card-' + id);
   refreshOverview();
 }
 

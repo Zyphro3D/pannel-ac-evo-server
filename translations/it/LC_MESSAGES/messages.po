@@ -7185,3 +7185,24 @@ msgstr "Si è fermato da solo."
 #, python-format
 msgid "Démarrage refusé : %(err)s"
 msgstr "Avvio non riuscito: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Giocatori, ora per ora su 24 h"
+
+msgid "Dernière heure"
+msgstr "Ultima ora"
+
+msgid "Disque"
+msgstr "Disco"
+
+msgid "pic"
+msgstr "picco"
+
+msgid "dispo"
+msgstr "disponibile"
+
+msgid "Visible dans le jeu"
+msgstr "Visibile nel gioco"
+
+msgid "Sans relance auto"
+msgstr "Senza riavvio automatico"

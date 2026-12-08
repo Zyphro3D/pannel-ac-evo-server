@@ -7123,3 +7123,24 @@ msgstr "Stopped on its own."
 #, python-format
 msgid "Démarrage refusé : %(err)s"
 msgstr "Start failed: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Players, hour by hour over 24 h"
+
+msgid "Dernière heure"
+msgstr "Last hour"
+
+msgid "Disque"
+msgstr "Disk"
+
+msgid "pic"
+msgstr "peak"
+
+msgid "dispo"
+msgstr "uptime"
+
+msgid "Visible dans le jeu"
+msgstr "Visible in game"
+
+msgid "Sans relance auto"
+msgstr "No auto restart"

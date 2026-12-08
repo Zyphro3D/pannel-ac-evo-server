@@ -6858,3 +6858,24 @@ msgstr "S'est arrêté tout seul."
 #, python-format
 msgid "Démarrage refusé : %(err)s"
 msgstr "Démarrage refusé : %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Joueurs, heure par heure sur 24 h"
+
+msgid "Dernière heure"
+msgstr "Dernière heure"
+
+msgid "Disque"
+msgstr "Disque"
+
+msgid "pic"
+msgstr "pic"
+
+msgid "dispo"
+msgstr "dispo"
+
+msgid "Visible dans le jeu"
+msgstr "Visible dans le jeu"
+
+msgid "Sans relance auto"
+msgstr "Sans relance auto"

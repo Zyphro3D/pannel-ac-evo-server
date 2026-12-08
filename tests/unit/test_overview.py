@@ -156,6 +156,16 @@ def test_statistiques_24h(admin_client):
             db.session.add(HealthSample(server_id=992, ts=_utcnow() - timedelta(minutes=minutes), players=joueurs,
                                         running=marche, cpu=cpu, mem_mb=300))
         db.session.commit()
-        assert overview._samples_24h()[992] == {"peak": 9, "availability": 75.0, "cpu": 8, "mem_mb": 300}
+        stats = overview._samples_24h()
+        heures = stats[992].pop("hours")
+        assert stats[992] == {"peak": 9, "availability": 75.0, "cpu": 8, "mem_mb": 300}
+        assert len(heures) == 24 and max(heures[21:23]) == 9 and heures[23] == 2
+        assert stats[0]["peak"] >= 9
         HealthSample.query.filter_by(server_id=992).delete()
         db.session.commit()
+
+
+def test_prefixe_commun_retire_des_noms():
+    from app.services.overview import short_names
+    assert short_names(["Z | GT3 | Spa", "Z | Test", "Autre"]) == ["GT3 | Spa", "Test", "Autre"]
+    assert short_names(["Z | GT3"]) == ["Z | GT3"]

@@ -1,90 +1,105 @@
 {% macro duration(s) -%}
-  {%- if s is none -%}—{%- else -%}
-    {%- set d = s // 86400 -%}{%- set h = (s % 86400) // 3600 -%}{%- set m = (s % 3600) // 60 -%}
-    {%- if d %}{{ d }} j {% endif %}{{ h }} h {{ '%02d' % m }}
-  {%- endif -%}
+  {%- set d = s // 86400 -%}{%- set h = (s % 86400) // 3600 -%}{%- set m = (s % 3600) // 60 -%}
+  {%- if d %}{{ d }} j {% endif %}{{ h }} h {{ '%02d' % m }}
 {%- endmacro %}
+{# Pic de joueurs de chaque heure, sur 24 h #}
+{% macro bars(hours, label) -%}
+  {%- set top = [hours|max, 4]|max -%}
+  <div class="ov-bars" role="img" aria-label="{{ label }}">
+    {%- for v in hours %}<i style="--v:{{ '%.3f' % (v / top) }}" title="{% if loop.last %}{{ _('Dernière heure') }}{% else %}−{{ 24 - loop.index0 }} h{% endif %} : {{ v }}"></i>{% endfor -%}
+  </div>
+{%- endmacro %}
+{% macro action(s, name, label, cls) %}
+<button type="button" id="ov-{{ name }}-{{ s.id }}" class="{{ cls }} btn-sm" data-on="click:overviewAction:el"
+        data-id="{{ s.id }}" data-action="{{ name }}" data-name="{{ s.name }}" data-players="{{ s.players or 0 }}"
+        aria-label="{{ label }} {{ s.name }}">{{ label }}</button>
+{% endmacro %}
 {% set labels = {'ok': _('En marche'), 'warning': _('À surveiller'), 'starting': _('Démarrage…'),
                  'stopped': _('Arrêté'), 'error': _('Erreur')} %}
-{% set badges = {'ok': 'badge-success', 'warning': 'badge-warning', 'starting': 'badge-info',
-                 'stopped': 'badge-neutral', 'error': 'badge-error'} %}
 
-<div class="ov-tiles">
-  <div class="card ov-tile">
-    <span class="ov-k">{{ _('Joueurs connectés') }}</span>
+<section class="ov-top" id="ov-top">
+  <div class="ov-hero">
     <strong class="ov-big">{{ snap.players }}</strong>
-    <span class="ov-k">{{ _('Serveurs occupés :') }} {{ snap.busy }}</span>
+    <span class="ov-k">{{ _('Joueurs connectés') }}</span>
   </div>
-  <div class="card ov-tile {% if snap.problems %}ov-bad{% endif %}">
-    <span class="ov-k">{{ _('Serveurs en marche') }}</span>
-    <strong class="ov-big">{{ snap.up }}<em> / {{ snap.servers|length }}</em></strong>
-    <span class="ov-k">{% if snap.problems %}{{ _('À vérifier :') }} {{ snap.problems|map(attribute='name')|join(', ') }}{% else %}{{ _('Aucun problème') }}{% endif %}</span>
+  <div>
+    <div class="ov-cap ov-k"><span>{{ _('Joueurs, heure par heure sur 24 h') }}</span><span>{{ _('Pic 24 h :') }} <b>{{ snap.peak }}</b></span></div>
+    {{ bars(snap.hours, _('Pic 24 h :') ~ ' ' ~ snap.peak) }}
   </div>
-  <div class="card ov-tile">
-    <span class="ov-k">{{ _('Machine') }}</span>
-    <strong class="ov-mid">{{ _('CPU') }} {{ snap.machine.cpu }} % · {{ _('Mémoire') }} {{ snap.machine.mem_pct }} %</strong>
-    <span class="ov-k">{{ _('Mémoire libre :') }} {{ snap.machine.mem_free_gb }} Go{% if snap.machine.disk %} · {{ _('Disque libre :') }} {{ snap.machine.disk.free_gb }} Go{% endif %}</span>
+  <div>
+    <div class="ov-cap ov-k"><span>{{ _('Serveurs en marche') }} <b>{{ snap.up }} / {{ snap.servers|length }}</b></span>
+      <span>{% if snap.problems %}{{ _('À vérifier :') }} <b>{{ snap.problems|length }}</b>{% else %}{{ _('Aucun problème') }}{% endif %}</span></div>
+    <div class="ov-states">
+      {% for s in snap.servers %}<a class="ov-{{ s.status }}" href="#ov-card-{{ s.id }}" title="{{ s.short }} : {{ labels[s.status] }}" aria-label="{{ s.short }} : {{ labels[s.status] }}"></a>{% endfor %}
+    </div>
+    <div class="ov-gauges ov-k">
+      <label>{{ _('CPU') }} {{ snap.machine.cpu }} %<meter max="100" high="85" optimum="0" value="{{ snap.machine.cpu }}"></meter></label>
+      <label>{{ _('Mémoire') }} {{ snap.machine.mem_pct }} %<meter max="100" high="85" optimum="0" value="{{ snap.machine.mem_pct }}"></meter></label>
+      {% if snap.machine.disk %}<label>{{ _('Disque') }} {{ snap.machine.disk.used_pct|round|int }} %<meter max="100" high="85" optimum="0" value="{{ snap.machine.disk.used_pct }}"></meter></label>{% endif %}
+    </div>
   </div>
-</div>
+</section>
 
 <div class="ov-list">
   {% for s in snap.servers %}
-  <section class="card ov-row ov-{{ s.status }}" aria-labelledby="ov-n{{ s.id }}">
-    <div class="ov-main">
-      <span class="badge {{ badges[s.status] }}">{{ labels[s.status] }}</span>
-      <h2 id="ov-n{{ s.id }}">{{ s.name }}</h2>
-      <span class="ov-k">{{ _('Port') }} {{ s.port }}{% if s.uptime_s is not none and s.uptime_s is defined %} · {{ _('En ligne depuis') }} {{ duration(s.uptime_s) }}{% endif %}</span>
-    </div>
-    <div class="ov-cell">
-      <span class="ov-k">{{ _('Joueurs') }}{% if s.stats %} · {{ _('Pic 24 h :') }} {{ s.stats.peak }}{% endif %}</span>
-      <strong class="ov-mid">{{ s.players if s.players is not none else '—' }}{% if s.info %}<em> / {{ s.info.max_players }}</em>{% endif %}</strong>
-      {% if s.names %}<span class="ov-names">{{ s.names|join(', ') }}</span>{% endif %}
-    </div>
-    <div class="ov-cell">
-      {% if s.info %}
-      <span class="ov-k">{{ s.info.mode }} · {{ s.info.weather }}</span>
-      <strong class="ov-txt">{{ s.info.circuit }}</strong>
-      {% if s.next_config %}<span class="ov-k">{{ _('Ensuite :') }} {{ s.next_config|replace('.json', '') }}</span>{% endif %}
-      {% elif s.config %}
-      <span class="ov-k">{{ _('Au démarrage :') }}</span>
-      <strong class="ov-txt">{{ s.config|replace('.json', '') }}</strong>
+  <article class="ov-card ov-{{ s.status }}" id="ov-card-{{ s.id }}" aria-labelledby="ov-n{{ s.id }}">
+    <header class="ov-photo on-photo" {% if s.track.photo %}style="--photo:url('{{ url_for('serve_media', filename=s.track.photo) }}')"{% endif %}>
+      <div class="ov-line"><span class="ov-pill">{{ labels[s.status] }}</span>{% if s.uptime_s is number %}<span title="{{ _('En ligne depuis') }}">{{ duration(s.uptime_s) }}</span>{% endif %}</div>
+      <div>
+        <h2 id="ov-n{{ s.id }}" title="{{ s.name }}">{{ s.short }}</h2>
+        {% if s.track.name %}<p>{{ s.track.name }} {{ s.track.layout }}{% if s.info %} · {{ s.info.mode }}{% endif %}</p>{% endif %}
+      </div>
+      {% if s.track.svg %}<span class="ov-trace" aria-hidden="true" style="--trace:url('{{ url_for('static', filename='img/tracks/' ~ s.track.svg ~ '.svg') }}')"></span>{% endif %}
+    </header>
+    <div class="ov-body">
+      <div class="ov-duo">
+        <div>
+          <span class="ov-count">{{ s.players if s.players is not none else '—' }}{% if s.info %}<small> / {{ s.info.max_players }}</small>{% endif %}</span>
+          <span class="ov-k">{{ _('Joueurs')|lower }}</span>
+          {% set places = s.info.max_players if s.info and s.info.max_players is number else 0 %}
+          <div class="ov-slots" aria-hidden="true">{% for i in range([places, 40]|min or 16) %}<i{% if i < (s.players or 0) %} class="on"{% endif %}></i>{% endfor %}</div>
+        </div>
+        {% if s.stats.hours %}
+        <div>
+          <div class="ov-cap ov-k"><span>24 h</span><span>{{ _('pic') }} <b>{{ s.stats.peak }}</b></span></div>
+          {{ bars(s.stats.hours, _('Pic 24 h :') ~ ' ' ~ s.stats.peak) }}
+        </div>
+        {% endif %}
+      </div>
+      {% if s.names %}<p class="ov-names">{{ s.names|join(', ') }}</p>{% endif %}
+      {% if s.reason or s.errors %}
+      <div class="ov-why">
+        {% if s.reason %}<p>{{ s.reason }}</p>{% endif %}
+        {% if s.errors %}
+        <details id="ov-log-{{ s.id }}" {% if s.status == 'error' %}open{% endif %}>
+          <summary>{{ _('Dernières erreurs du journal') if s.status != 'error' else _('Dernières lignes utiles du journal') }}</summary>
+          <pre>{{ s.errors|join('\n') }}</pre>
+        </details>
+        {% endif %}
+      </div>
       {% endif %}
+      <div class="ov-facts">
+        <span>{{ _('Port') }} {{ s.port }}</span>
+        {% if s.up and s.stats.mem_mb is number %}<span>{{ _('CPU') }} {{ s.stats.cpu }} %</span><span>{{ s.stats.mem_mb }} Mo</span>{% endif %}
+        {% if s.stats.availability is number %}<span title="{{ _('Disponibilité 24 h') }}">{{ _('dispo') }} {{ s.stats.availability }} %</span>{% endif %}
+        {% if s.up %}
+        {% if s.listed %}<span>{{ _('Visible dans le jeu') }}</span>{% endif %}
+        {% if s.next_config %}<span>{{ _('Ensuite :') }} {{ s.next_config|replace('.json', '') }}</span>{% endif %}
+        {% if not s.bot and s.status == 'ok' %}<span class="off">{{ _('Bot du panel') }} {{ _('déconnecté') }}</span>{% endif %}
+        {% if not s.auto_restart %}<span class="off">{{ _('Sans relance auto') }}</span>{% endif %}
+        {% elif s.config %}<span>{{ _('Au démarrage :') }} {{ s.config|replace('.json', '') }}</span>{% endif %}
+        {% if s.crashes_24h %}<span class="ov-crash">{{ _('Plantages 24 h') }} {{ s.crashes_24h }}</span>{% endif %}
+      </div>
+      <div class="ov-actions">
+        {% if s.can_start %}{{ action(s, 'start', _('Démarrer'), 'btn-primary') }}{% endif %}
+        {% if s.up %}{{ action(s, 'restart', _('Redémarrer'), 'btn-secondary') }}{% endif %}
+        {% if s.up or s.status in ('error', 'starting') %}{{ action(s, 'stop', _('Arrêter'), 'btn-secondary') }}{% endif %}
+        <form method="POST" action="{{ url_for('admin.select_server', server_id=s.id) }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" id="ov-open-{{ s.id }}" class="btn-ghost btn-sm" aria-label="{{ _('Ouvrir') }} {{ s.name }}">{{ _('Ouvrir') }}</button>
+        </form>
+      </div>
     </div>
-    <div class="ov-facts">
-      {% if s.up %}
-      <span>{{ _('Liste du jeu') }} <b>{{ _('visible') if s.listed else (_('absent') if s.listed == false else '—') }}</b></span>
-      <span>{{ _('Bot du panel') }} <b>{{ _('connecté') if s.bot else _('déconnecté') }}</b></span>
-      <span>{{ _('Relance auto') }} <b>{{ _('oui') if s.auto_restart else _('non') }}</b></span>
-      {% if s.stats and s.stats.mem_mb is not none %}<span>{{ _('CPU') }} <b>{{ s.stats.cpu }} %</b> · <b>{{ s.stats.mem_mb }} Mo</b></span>{% endif %}
-      {% endif %}
-      {% if s.stats %}<span>{{ _('Disponibilité 24 h') }} <b>{{ s.stats.availability }} %</b></span>{% endif %}
-      {% if s.crashes_24h %}<span class="ov-crash">{{ _('Plantages 24 h') }} <b>{{ s.crashes_24h }}</b></span>{% endif %}
-    </div>
-    <div class="ov-actions">
-      {% macro action(name, label, cls) %}
-      <button type="button" id="ov-{{ name }}-{{ s.id }}" class="{{ cls }} btn-sm" data-on="click:overviewAction:el"
-              data-id="{{ s.id }}" data-action="{{ name }}" data-name="{{ s.name }}" data-players="{{ s.players or 0 }}"
-              aria-label="{{ label }} {{ s.name }}">{{ label }}</button>
-      {% endmacro %}
-      {% if s.can_start %}{{ action('start', _('Démarrer'), 'btn-primary') }}{% endif %}
-      {% if s.up %}{{ action('restart', _('Redémarrer'), 'btn-secondary') }}{% endif %}
-      {% if s.up or s.status in ('error', 'starting') %}{{ action('stop', _('Arrêter'), 'btn-danger') }}{% endif %}
-      <form method="POST" action="{{ url_for('admin.select_server', server_id=s.id) }}" class="m-0">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" id="ov-open-{{ s.id }}" class="btn-ghost btn-sm" aria-label="{{ _('Ouvrir') }} {{ s.name }}">{{ _('Ouvrir') }}</button>
-      </form>
-    </div>
-    {% if s.reason or s.errors %}
-    <div class="ov-why">
-      {% if s.reason %}<p>{{ s.reason }}</p>{% endif %}
-      {% if s.errors %}
-      <details id="ov-log-{{ s.id }}" {% if s.status == 'error' %}open{% endif %}>
-        <summary>{{ _('Dernières erreurs du journal') if s.status != 'error' else _('Dernières lignes utiles du journal') }}</summary>
-        <pre>{{ s.errors|join('\n') }}</pre>
-      </details>
-      {% endif %}
-    </div>
-    {% endif %}
-  </section>
+  </article>
   {% endfor %}
 </div>

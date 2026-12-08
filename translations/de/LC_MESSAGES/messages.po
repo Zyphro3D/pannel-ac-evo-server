@@ -7188,3 +7188,24 @@ msgstr "Von selbst beendet."
 #, python-format
 msgid "Démarrage refusé : %(err)s"
 msgstr "Start fehlgeschlagen: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Spieler, stündlich über 24 h"
+
+msgid "Dernière heure"
+msgstr "Letzte Stunde"
+
+msgid "Disque"
+msgstr "Festplatte"
+
+msgid "pic"
+msgstr "Höchstwert"
+
+msgid "dispo"
+msgstr "verfügbar"
+
+msgid "Visible dans le jeu"
+msgstr "Im Spiel sichtbar"
+
+msgid "Sans relance auto"
+msgstr "Kein autom. Neustart"

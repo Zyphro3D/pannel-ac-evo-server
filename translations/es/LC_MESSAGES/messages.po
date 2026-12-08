@@ -7225,3 +7225,24 @@ msgstr "Se detuvo solo."
 #, python-format
 msgid "Démarrage refusé : %(err)s"
 msgstr "Inicio fallido: %(err)s"
+
+msgid "Joueurs, heure par heure sur 24 h"
+msgstr "Jugadores, hora a hora en 24 h"
+
+msgid "Dernière heure"
+msgstr "Última hora"
+
+msgid "Disque"
+msgstr "Disco"
+
+msgid "pic"
+msgstr "pico"
+
+msgid "dispo"
+msgstr "disponible"
+
+msgid "Visible dans le jeu"
+msgstr "Visible en el juego"
+
+msgid "Sans relance auto"
+msgstr "Sin reinicio automático"
