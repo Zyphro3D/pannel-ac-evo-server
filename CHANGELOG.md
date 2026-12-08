@@ -1,16 +1,22 @@
 # Changelog
 
-### À venir
+### v2.10.0 — 08/12/2026
 
 **Nouveautés**
 
 - Page « Vue d'ensemble » (menu Admin → Panel, ou menu de choix du serveur) : le total des joueurs connectés, puis chaque serveur avec ses joueurs, son circuit, son état et ses boutons Démarrer, Redémarrer, Arrêter. Mise à jour toutes les 10 secondes.
+- Chaque serveur a sa carte, avec la photo et le tracé du circuit, les places occupées et la fréquentation des dernières 24 h.
 - L'état d'un serveur ne se limite plus à « en marche » : la page signale un jeu qui ne répond pas, un arrêt inattendu, des plantages en boucle, un manque de mémoire, et un serveur coupé de Kunos, donc absent de la liste dans le jeu. Les dernières erreurs du journal s'affichent sous le serveur.
 - Depuis cette page, un redémarrage garde la configuration en cours.
 
 **Corrections**
 
 - Le bot du panel n'est plus compté comme un joueur : un serveur vide affichait 1 joueur, et le roulement par inactivité ne se déclenchait plus.
+- Le panel et les serveurs de jeu s'arrêtent proprement quand Docker ou la machine s'éteint.
+
+**À savoir**
+
+- Cette mise à jour recrée les serveurs de jeu : les joueurs connectés sont déconnectés. À faire quand les serveurs sont vides.
 
 ### v2.9.3 — 07/12/2026
 

@@ -149,6 +149,7 @@ Public ⊂ Pilote ⊂ Admin ⊂ Superadmin.
 - **Options de course** : course au nombre de tours, arrêt aux stands obligatoire (pneus / ravitaillement), sanctions personnalisées — toutes désactivées par défaut
 - **Page Accès** : liste blanche des pilotes approuvés, bannissement par SteamID, lest et restricteur par joueur, refus selon le niveau ELO (option)
 - **Avertissement de capacité** : si le nombre de joueurs dépasse celui des stands du circuit choisi
+- **Vue d'ensemble** : tous les serveurs de jeu sur une page, avec le total des joueurs, le circuit, l'état, les erreurs et les boutons démarrer / redémarrer / arrêter
 - **Santé du serveur** : en marche ou non, joueurs, CPU, mémoire, redémarrages, disponibilité sur 24 h et courbes, espace disque, dernière sauvegarde
 - **Championnats** : création, choix des manches parmi les courses jouées, barème et bonus
 - Exports CSV : tous les résultats, pilotes
