@@ -71,3 +71,16 @@ def test_journal_detaille_une_seule_liste(monkeypatch):
     monkeypatch.setenv("LIVE_COLLISIONS", "false")
     monkeypatch.setenv("SERVER_LOG_DEBUG", "others")
     assert pm._extra_server_flags() == ["-log_debug", "others"]
+
+
+def test_fichier_de_lancement_porte_les_options(monkeypatch, tmp_path):
+    """Démarrage et roulement écrivent le même fichier : extra_args dès le premier démarrage."""
+    import json
+    from app.services import process_manager as pm
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    monkeypatch.setenv("LIVE_COLLISIONS", "true")
+    monkeypatch.delenv("SERVER_LOG_DEBUG", raising=False)
+    lcp = pm._write_launch_config(2, "SC", "SD")
+    assert lcp == tmp_path / ".launch_config_2.json"
+    assert json.loads(lcp.read_text()) == {"serverconfig": "SC", "seasondefinition": "SD",
+                                           "extra_args": ["-log_debug", "gameplay"]}

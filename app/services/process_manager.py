@@ -384,6 +384,16 @@ def _extra_server_flags() -> list[str]:
     return ["-log_debug", ",".join(cats)] if cats else []
 
 
+def _write_launch_config(server_id: int, sc_b64: str, sd_b64: str) -> Path:
+    """Fichier lu par l'entrypoint du container aceserver (docker_split). Un seul endroit pour
+    l'écrire : le démarrage oubliait extra_args (journal debug, LIVE_COLLISIONS sans effet
+    avant le premier passage au roulement)."""
+    lcp = _launch_config_path(server_id)
+    lcp.write_text(json.dumps({"serverconfig": sc_b64, "seasondefinition": sd_b64,
+                               "extra_args": _extra_server_flags()}))
+    return lcp
+
+
 def _launch(exe: Path, sc_b64: str, sd_b64: str, server_id: int) -> "subprocess.Popen | None":
     try:
         log_f = open(_log_file(server_id), "a", encoding="utf-8", errors="replace")
@@ -499,10 +509,8 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
         return
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
 
-    lcp = _launch_config_path(server_id)
     try:
-        lcp.write_text(json.dumps({"serverconfig": sc_b64, "seasondefinition": sd_b64,
-                                   "extra_args": _extra_server_flags()}))
+        _write_launch_config(server_id, sc_b64, sd_b64)
         container.reload()
         if container.status == "running":
             container.restart(timeout=10)
@@ -515,7 +523,7 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
         _rotation_notify_discord(from_cfg, next_cfg, cfg_data, server_id)
     except Exception as e:
         log.error("Rotation: failed to start container for %r: %s", next_cfg, e)
-        lcp.unlink(missing_ok=True)
+        _launch_config_path(server_id).unlink(missing_ok=True)
 
 
 def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
@@ -1076,11 +1084,7 @@ def start_server(serverconfig_b64: str, seasondefinition_b64: str,
                 mod_assign.sync_server_mods(server_id, mod_assign.enabled_server_ids())
             except Exception as e:
                 log.error("start_server: mods du serveur %d non synchronisés : %s", server_id, e)
-            lcp = _launch_config_path(server_id)
-            lcp.write_text(json.dumps({
-                "serverconfig":    serverconfig_b64,
-                "seasondefinition": seasondefinition_b64,
-            }))
+            lcp = _write_launch_config(server_id, serverconfig_b64, seasondefinition_b64)
             try:
                 container = _get_aceserver_container(server_id)
                 if not container:
