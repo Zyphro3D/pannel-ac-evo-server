@@ -202,8 +202,12 @@ def _wrap(name: str, payload: bytes) -> bytes:
 
 
 def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
+    # Serveur privé : sans le mot de passe pilote (champ 2) le serveur refuse le bot
+    # en boucle (« Wrong Driver Password: <attendu> != »), donc aucun message d'accueil.
+    driver_pwd = ((cfg or {}).get("Server") or {}).get("DriverPassword", "")
     payload = (
-        _field_varint(1, 1) +
+        _field_varint(1, 1) +                              # password_type = Driver
+        (_field_str(2, driver_pwd) if driver_pwd else b"") +
         _field_varint(5, c.get("protocol_version", 8)) +   # protocol version — inchangé depuis le build 23658359
         _field_varint(6, c.get("server_version", 6)) +     # server version — toujours 6 avec le build ACE EVO Server
                                  # 24991735 (0.9.0) : testé en le passant à 7, le serveur a

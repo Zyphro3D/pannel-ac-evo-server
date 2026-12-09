@@ -169,3 +169,12 @@ def test_server_09_join_still_decided_by_connect_line(bot):
     calls.clear(); seen.clear()
     tcp._process_log_line(LINES["driver"], seen, sid)
     assert calls == [] and seen == set()
+
+
+def test_connexion_bot_envoie_le_mot_de_passe_pilote():
+    """Serveur privé : le bot était refusé en boucle (« Wrong Driver Password: x != »)."""
+    cfg = {"Server": {"DriverPassword": "zyphro010"}}
+    payload = tcp._build_connection_request({"steam_id": STEAM, "car_model": "preset_x"}, cfg)
+    assert bytes([0x08, 1, 0x12, 9]) + b"zyphro010" in payload   # champ 1 = Driver, champ 2 = mot de passe
+    sans = tcp._build_connection_request({"steam_id": STEAM, "car_model": "preset_x"}, {})
+    assert b"\x12" + bytes([9]) + b"zyphro010" not in sans and sans.find(b"\x08\x01\x28") > 0
