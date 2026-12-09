@@ -7207,3 +7207,15 @@ msgstr "Im Spiel sichtbar"
 
 msgid "Sans relance auto"
 msgstr "Kein autom. Neustart"
+
+msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
+msgstr "Startet den Server außerhalb der öffentlichen Kunos-Liste: Spieler verbinden sich direkt (IP und Port), was ein Fahrerpasswort erfordert. Wirksam beim nächsten Start."
+
+msgid "Serveur local"
+msgstr "Lokaler Server"
+
+msgid "Serveur local : hors liste publique au prochain démarrage (connexion directe seulement)."
+msgstr "Lokaler Server: beim nächsten Start nicht in der öffentlichen Liste (nur Direktverbindung)."
+
+msgid "Serveur visible dans la liste publique au prochain démarrage."
+msgstr "Server beim nächsten Start in der öffentlichen Liste sichtbar."
