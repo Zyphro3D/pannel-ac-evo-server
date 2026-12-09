@@ -721,8 +721,11 @@ def scan_and_import(aceserver_dir: str, config_name: str | None = None,
     known_hashes = {h for (h,) in SessionResult.query.with_entities(SessionResult.raw_json_hash).all()}
     imported = 0
     for f in sorted(base.rglob("result*.json")):
+        sid = server_id
+        if sid is None and f.parent.name.startswith("server-") and f.parent.name[7:].isdigit():
+            sid = int(f.parent.name[7:])        # results/server-<id> (config_builder._results_dir_for)
         if import_result_file(f, source="file", config_name=config_name,
-                              run_id=run_id, server_id=server_id,
+                              run_id=run_id, server_id=sid,
                               known_hashes=known_hashes):
             imported += 1
     if imported:

@@ -3122,8 +3122,8 @@ msgid "Arrêt aux stands obligatoire"
 msgstr "Mandatory pit stop"
 
 #: app/templates/server.html:530
-msgid "Course au temps uniquement : fenêtre centrée au milieu de la course."
-msgstr "Timed races only: window centred on the middle of the race."
+msgid "Course au temps d’au moins 20 minutes (1200 s) uniquement : fenêtre centrée au milieu de la course."
+msgstr "Timed races of at least 20 minutes (1200 s) only: window centred on the middle of the race."
 
 #: app/templates/server.html:536
 msgid "Changement de pneus exigé"

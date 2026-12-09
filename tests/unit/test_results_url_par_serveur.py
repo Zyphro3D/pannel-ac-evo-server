@@ -21,3 +21,24 @@ def test_sans_server_id_l_url_de_la_config_est_gardee():
     cfg = copy.deepcopy(_default_config())
     cfg["Server"]["ResultsPostUrl"] = "http://panel:4300/api/results/ingest?server_id=1"
     assert _url(cfg) == "http://panel:4300/api/results/ingest?server_id=1"
+
+
+def _path(cfg, **kw):
+    return decode_config(cb.build_launch_args(cfg, **kw)[0])["results_path"]
+
+
+def test_results_path_par_serveur_sous_wine(monkeypatch, tmp_path):
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    monkeypatch.setenv("DEPLOY_MODE", "docker_split")
+    cfg = copy.deepcopy(_default_config())
+    cfg["Server"]["ResultsPath"] = ""
+    chemin = _path(cfg, server_id=2)
+    assert chemin == "Z:" + str(tmp_path / "results" / "server-2").replace("/", "\\")
+    assert (tmp_path / "results" / "server-2").is_dir()
+
+
+def test_results_path_explicite_garde(monkeypatch, tmp_path):
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    cfg = copy.deepcopy(_default_config())
+    cfg["Server"]["ResultsPath"] = "D:\\resultats"
+    assert _path(cfg, server_id=2) == "D:\\resultats"

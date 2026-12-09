@@ -1,5 +1,13 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Compatible avec le serveur AC EVO 0.10 : arrivées, départs, message de bienvenue, contrôle d'inscription et notifications Discord fonctionnent de nouveau. Le serveur 0.10 n'écrit plus la voiture du joueur à la connexion : elle s'affiche « ? » dans l'annonce d'arrivée.
+- Quand le dernier pilote quitte un serveur 0.10, la séance repart à zéro comme avant.
+- L'arrêt aux stands obligatoire n'est envoyé au serveur que pour une course au temps d'au moins 20 minutes (1200 s), comme dans le lanceur officiel.
+
 ### v2.10.1 — 08/12/2026
 
 **Corrections**

@@ -19,6 +19,10 @@ LINES = {
     "connect": TS + f"[gameplay] [info] {STEAM} connected (true) on car ks_bmw_m4_gt3, with new carId {CAR}",
     "driver": TS + f"[server] [info] Car [{CAR}] #1 for driver Jean Testeur [{STEAM}]",
     "players": TS + "[server] [info] Server updated: 2 players",
+    # Serveur 0.10 (27201407, lignes réelles anonymisées) : plus de « connected … on car … » ni de « Server updated »
+    "driver_010": TS + f"[server] [info] Car [{CAR}] #1 for driver Jean Testeur [{STEAM}]",
+    "creating_010": TS + f"[server] [info] [C:8|G:0] [ServerVehicleSystem][{CAR}] Creating Car (Jean Testeur\t{STEAM})",
+    "bot_010": TS + "[server] [info] Car [0000000000000000-0000000000000000] #0 for driver Zyphro - Admin  []",
     "disconn_car": TS + f"[gameplay] [info] Disconnected carId {CAR}",
     "newlap": TS + f"[gameplay] [info] New lap carId {CAR}: 02:08.232",
     "sector": TS + f"[gameplay] [info] [TimelineMessage] Split completed for car {CAR}: (41234 ms, splitindex 1) lap:3",
@@ -40,6 +44,8 @@ LINES = {
 PAIRS = [
     (live_state._RE_CONNECT, tcp._RE_CONNECT_LOG, "connect"),
     (live_state._RE_PLAYERS, tcp._RE_PLAYERS_LOG, "players"),
+    (live_state._RE_DRIVER, tcp._RE_DRIVER_LOG, "driver"),
+    (live_state._RE_DRIVER, tcp._RE_DRIVER_LOG, "driver_010"),
     (live_state._RE_DISCONN_CAR, tcp._RE_DISCONN_CAR_LOG, "disconn_car"),
     (live_state._RE_NEWLAP, tcp._RE_NEWLAP_LOG, "newlap"),
     (live_state._RE_SECTORC, tcp._RE_SECTOR_LOG, "sector"),
@@ -62,7 +68,7 @@ def test_driver_line():
     m = live_state._RE_DRIVER.search(LINES["driver"])
     assert m.groups() == (CAR, "1", "Jean Testeur", STEAM)
     mt = tcp._RE_DRIVER_LOG.search(LINES["driver"])
-    assert mt.groups() == ("1", "Jean Testeur", STEAM)
+    assert mt.groups() == (CAR, "1", "Jean Testeur", STEAM)
     assert collisions.RE_CAR.search(LINES["driver"])
 
 
@@ -115,3 +121,60 @@ def test_server_commands_stay_out_of_public_chat_history():
         line = TS + f"[server] [info] Chat from Jean [{STEAM}]: {text}"
         tcp._on_chat_log(tcp._RE_CHAT_LOG.search(line), line, c)
     assert [m["text"] for m in c["chat_buffer"]] == ["salut"]
+
+
+@pytest.fixture
+def bot(monkeypatch):
+    """Client du bot isolé ; bienvenue, contrôle d'inscription et Discord remplacés par un relevé."""
+    sid = 990
+    monkeypatch.setattr(tcp, "_flask_app", None)
+    tcp._clients.pop(sid, None)
+    c = tcp._get_client(sid)
+    calls = []
+    monkeypatch.setattr(tcp, "_send_welcome", lambda name, server_id: calls.append(("welcome", name)))
+    from app.services import discord_notifier, registration_guard
+    monkeypatch.setattr(registration_guard, "start", lambda *a, **k: calls.append(("guard", a[1])))
+    monkeypatch.setattr(discord_notifier, "safe_notify", lambda fn, *a, **k: calls.append((fn.__name__, a[0])))
+
+    class NowThread:
+        def __init__(self, target, args=(), daemon=None):
+            self.t, self.a = target, args
+        def start(self):
+            self.t(*self.a)
+    monkeypatch.setattr(tcp.threading, "Thread", NowThread)
+    yield sid, c, calls
+    tcp._clients.pop(sid, None)
+
+
+def test_server_010_join_and_leave_without_connect_line(bot):
+    """0.10 : l'arrivée vient de « for driver », le départ de « Disconnected carId », le serveur vide remet à zéro."""
+    sid, c, calls = bot
+    seen = set()
+    tcp._process_log_line(LINES["bot_010"], seen, sid)
+    tcp._process_log_line(LINES["creating_010"], seen, sid)
+    tcp._process_log_line(LINES["driver_010"], seen, sid)
+    assert seen == {STEAM}
+    assert ("welcome", "Jean Testeur") in calls and ("notify_player_join", "Jean Testeur") in calls
+    assert c["car_id_to_sid"][CAR] == STEAM
+    tcp._process_log_line(LINES["disconn_car"], seen, sid)
+    assert ("notify_player_disconnect", "Jean Testeur") in calls
+    assert seen == set() and c["car_id_to_sid"] == {}
+
+
+def test_server_09_join_still_decided_by_connect_line(bot):
+    """0.9 : une fois « connected » vu, « for driver » ne déclenche plus l'arrivée (elle garde sa voiture)."""
+    sid, c, calls = bot
+    seen = set()
+    tcp._process_log_line(LINES["connect"], seen, sid)
+    calls.clear(); seen.clear()
+    tcp._process_log_line(LINES["driver"], seen, sid)
+    assert calls == [] and seen == set()
+
+
+def test_connexion_bot_envoie_le_mot_de_passe_pilote():
+    """Serveur privé : le bot était refusé en boucle (« Wrong Driver Password: x != »)."""
+    cfg = {"Server": {"DriverPassword": "zyphro010"}}
+    payload = tcp._build_connection_request({"steam_id": STEAM, "car_model": "preset_x"}, cfg)
+    assert bytes([0x08, 1, 0x12, 9]) + b"zyphro010" in payload   # champ 1 = Driver, champ 2 = mot de passe
+    sans = tcp._build_connection_request({"steam_id": STEAM, "car_model": "preset_x"}, {})
+    assert b"\x12" + bytes([9]) + b"zyphro010" not in sans and sans.find(b"\x08\x01\x28") > 0

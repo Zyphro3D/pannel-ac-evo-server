@@ -45,7 +45,7 @@ def race_rules(race: dict) -> dict:
 
     Chacun a été vérifié sur un vrai serveur de jeu en lisant la session qu'il construit :
       - course au nombre de tours : ``race_duration`` = tours + ``race_duration_type`` LAPS ;
-      - arrêt obligatoire : fenêtre de ``pit_window`` secondes centrée au milieu de la course ;
+      - arrêt obligatoire (course au temps d'au moins 1200 s) : fenêtre de ``pit_window`` secondes centrée au milieu de la course ;
       - pénalités personnalisées : roues dehors pour une coupure, avertissements avant sanction,
         durée de la sanction.
     Retourne les clés à ajouter à ``game_config`` (vide si rien n'est activé)."""
@@ -57,7 +57,8 @@ def race_rules(race: dict) -> dict:
     # Arrêt obligatoire : réservé aux courses au temps. Vérifié : en course au tour le serveur
     # calcule la fenêtre à partir du nombre de tours lu comme des secondes (ex. 8 tours : de
     # −146 s à +154 s), donc une fenêtre fausse dès le départ.
-    if race.get("MandatoryPitStop") and not by_laps:
+    # Le lanceur de Kunos ne le propose qu'à partir de 20 minutes (1200 s) : même règle ici.
+    if race.get("MandatoryPitStop") and not by_laps and _clamp(race.get("Length"), 0, 10**6, 300) >= 1200:
         out["mandatory_pit_stop"] = True
         out["requires_tyre_change"] = bool(race.get("PitStopTyreChange"))
         out["requires_refuelling"] = bool(race.get("PitStopRefuel"))
@@ -80,6 +81,23 @@ def custom_penalties(race: dict) -> dict:
 def _results_url_for(server_id: int) -> str:
     from app.services.server_config import _results_post_url   # import local : évite une boucle
     return _results_post_url(server_id)
+
+
+def _results_dir_for(server_id: int) -> str:
+    """Dossier où le serveur de jeu écrit ses fichiers de résultats : un par serveur
+    (results/server-<id> dans le dossier de jeu, partagé avec le panel), vu par le jeu.
+    Sans results_path le serveur n'écrit aucun fichier (le lanceur Kunos le renseigne
+    toujours) : tout reposait sur le seul POST de fin de séance."""
+    import os
+    base = os.environ.get("ACESERVER_DIR", "/aceserver")
+    local = os.path.join(base, "results", f"server-{server_id}")
+    try:
+        os.makedirs(local, exist_ok=True)
+    except OSError:
+        pass        # dossier absent (tests) : le serveur de jeu le crée ou n'écrit pas
+    if os.environ.get("DEPLOY_MODE", "native") == "native":
+        return local                                    # serveur Windows : chemin tel quel
+    return "Z:" + local.replace("/", "\\")              # Wine : / est le lecteur Z:
 
 
 def build_launch_args(config: dict,
@@ -138,7 +156,7 @@ def build_launch_args(config: dict,
         "type": server.get("SelectedServerTypeValue", "MultiplayerServerListSessionType_RANKED"),
         "tuning_type": server.get("SelectedTuningTypeValue", "TuningAllowed"),
         "entry_list_path": entry_list_path,
-        "results_path": server.get("ResultsPath", ""),
+        "results_path": server.get("ResultsPath") or (_results_dir_for(server_id) if server_id else ""),
         "results_post_url": _results_url_for(server_id) if server_id else server.get("ResultsPostUrl", ""),
     }
 
