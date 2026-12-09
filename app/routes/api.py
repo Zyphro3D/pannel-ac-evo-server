@@ -459,6 +459,11 @@ def results_ingest():
     else:
         log.info("results/ingest: body vide, scan du dossier aceserver (run=%r)", current_run_id)
         aceserver_dir = current_app.config.get("ACESERVER_DIR", "/aceserver")
+        if sid:     # dossier propre au serveur s'il existe : pas de fichier d'un autre serveur rattaché à celui-ci
+            from pathlib import Path as _Path
+            propre = _Path(aceserver_dir) / "results" / f"server-{sid}"
+            if propre.is_dir():
+                aceserver_dir = str(propre)
         imported = scan_and_import(aceserver_dir, config_name=current_config,
                                    run_id=current_run_id, server_id=sid)
         if not imported:

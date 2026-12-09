@@ -83,6 +83,23 @@ def _results_url_for(server_id: int) -> str:
     return _results_post_url(server_id)
 
 
+def _results_dir_for(server_id: int) -> str:
+    """Dossier où le serveur de jeu écrit ses fichiers de résultats : un par serveur
+    (results/server-<id> dans le dossier de jeu, partagé avec le panel), vu par le jeu.
+    Sans results_path le serveur n'écrit aucun fichier (le lanceur Kunos le renseigne
+    toujours) : tout reposait sur le seul POST de fin de séance."""
+    import os
+    base = os.environ.get("ACESERVER_DIR", "/aceserver")
+    local = os.path.join(base, "results", f"server-{server_id}")
+    try:
+        os.makedirs(local, exist_ok=True)
+    except OSError:
+        pass        # dossier absent (tests) : le serveur de jeu le crée ou n'écrit pas
+    if os.environ.get("DEPLOY_MODE", "native") == "native":
+        return local                                    # serveur Windows : chemin tel quel
+    return "Z:" + local.replace("/", "\\")              # Wine : / est le lecteur Z:
+
+
 def build_launch_args(config: dict,
                       tcp_listener: int | None = None,
                       udp_listener: int | None = None,
@@ -139,7 +156,7 @@ def build_launch_args(config: dict,
         "type": server.get("SelectedServerTypeValue", "MultiplayerServerListSessionType_RANKED"),
         "tuning_type": server.get("SelectedTuningTypeValue", "TuningAllowed"),
         "entry_list_path": entry_list_path,
-        "results_path": server.get("ResultsPath", ""),
+        "results_path": server.get("ResultsPath") or (_results_dir_for(server_id) if server_id else ""),
         "results_post_url": _results_url_for(server_id) if server_id else server.get("ResultsPostUrl", ""),
     }
 
