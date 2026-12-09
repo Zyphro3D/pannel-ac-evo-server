@@ -202,10 +202,8 @@ msgid ""
 msgstr "Game server UDP port (default 9700) — usually identical to the TCP port"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
-msgstr "Server access password for drivers. Leave empty = open access"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
+msgstr "Server access password for drivers. Leave empty = open access from the in-game server list; joining directly by IP and port requires a password."
 
 #: app/routes/admin.py:597
 msgid ""

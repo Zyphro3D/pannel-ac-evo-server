@@ -54,6 +54,16 @@
         s
       </label>
     </form>
+    <form hx-post="{{ url_for('admin.server_local', server_id=srv.id) }}"
+          hx-target="#srv-row-{{ srv.id }}" hx-swap="outerHTML" hx-trigger="change"
+          class="flex items-center gap-2 text-xs text-dim whitespace-nowrap mt-1"
+          title="{{ _('Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port). Pris en compte au prochain démarrage.') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="flex items-center gap-1.5">
+        <input type="checkbox" class="zy-check" name="local" value="1" {% if srv.local_server %}checked{% endif %}>
+        {{ _('Serveur local') }}
+      </label>
+    </form>
   </td>
   <td>
     <div class="flex items-center gap-1.5 justify-end">

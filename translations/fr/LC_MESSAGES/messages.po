@@ -209,12 +209,8 @@ msgstr ""
 " TCP"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
 msgstr ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
 
 #: app/routes/admin.py:597
 msgid ""

@@ -207,10 +207,8 @@ msgstr ""
 "dem TCP-Port"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
-msgstr "Serverzugangspasswort für Fahrer. Leer lassen = freier Zugang"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
+msgstr "Serverzugangspasswort für Fahrer. Leer lassen = freier Zugang über die Serverliste im Spiel; eine direkte Verbindung per IP und Port erfordert ein Passwort."
 
 #: app/routes/admin.py:597
 msgid ""
