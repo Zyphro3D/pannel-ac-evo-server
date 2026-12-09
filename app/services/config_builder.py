@@ -19,6 +19,34 @@ def _tod(sess: dict) -> dict:
     }
 
 
+# Lanceur Kunos 0.10 (Utils.cs, 27201407) : départ lancé et aides imposées par serveur.
+RACE_START_MODES = ("Standing_Grid", "RollingStart_Short", "RollingStart_Full")
+ASSIST_KEYS = ("automatic_gearbox", "automatic_clutch", "manual_ignition", "automatic_clutch_on_start",
+               "automatic_pit_limiter", "automatic_blip", "automatic_lights", "automatic_wipers",
+               "ideal_line", "standing_start_assist")
+ASSIST_VALUES = ("RacingSetting_ON", "RacingSetting_OFF", "RacingSetting_FREE")
+
+
+def assist_preset(event: dict) -> dict | None:
+    """Aides imposées (clé serveur « asssist_preset », sic), lues dans Event.Assists :
+    {aide: RacingSetting_ON|OFF|FREE}, Event.StabilityControl (0-100, absent = libre), Event.DamageRate (0-100).
+    None si rien n'est imposé : la clé n'est alors pas envoyée et le serveur garde son comportement d'avant.
+    « manual_ignition » est envoyé tel quel (l'écran parle d'allumage automatique : inverser à la saisie)."""
+    raw = event.get("Assists") if isinstance(event.get("Assists"), dict) else {}
+    vals = {k: raw.get(k) if raw.get(k) in ASSIST_VALUES else "RacingSetting_FREE" for k in ASSIST_KEYS}
+    stab = event.get("StabilityControl")
+    stab = None if stab in (None, "") else _clamp(stab, 0, 100, 0)
+    damage = _clamp(event.get("DamageRate"), 0, 100, 100)
+    if all(v == "RacingSetting_FREE" for v in vals.values()) and stab is None and damage == 100:
+        return None
+    out = {"type": "AssistPresetListType_CUSTOM", **vals,
+           "stability_control_min": 0.0, "stability_control_max": 1.0, "stability_control": 0.0,
+           "damage_rate": (damage - 100) * 0.01}
+    if stab is not None:
+        out["stability_control_min"] = out["stability_control_max"] = out["stability_control"] = stab * 0.01
+    return out
+
+
 # Types de session pour lesquels le serveur de jeu attend la configuration complète (practice +
 # qualification + warmup + course), comme pour un week-end de course. Vérifié sur banc d'essai
 # (serveur 0.9.x) : course instantanée, tour lancé, rallye, A vers B et test drive. Seule la course
@@ -201,6 +229,9 @@ def build_launch_args(config: dict,
             # warmup et les modes à durée fixe gardent les règles d'usine du jeu)
             game_config.update(race_rules(race))
             game_config.update(custom_penalties(race))
+            # départ lancé : le lanceur l'envoie toujours, arrêté par défaut
+            game_config["race_start_mode"] = (race.get("StartMode") if race.get("StartMode") in RACE_START_MODES
+                                              else "Standing_Grid")
     else:
         # Practice ou Qualify : session unique
         _prefix_map = {
@@ -230,6 +261,9 @@ def build_launch_args(config: dict,
         "weather_behaviour": event.get("SelectedWeatherBehaviorValue", "GameModeSelectionWeatherBehaviour_STATIC"),
         "initial_grip":     event.get("SelectedInitialGripValue", "InitialGrip_GREEN"),
     }
+    assists = assist_preset(event)
+    if assists:
+        season_dict["asssist_preset"] = assists
 
     sc_b64 = encode_serverconfig(server_dict)
     sd_b64 = encode_seasondefinition(season_dict)

@@ -393,6 +393,8 @@ class Server(db.Model):
     # Réservé aux inscrits (registration_guard) : non-inscrit prévenu puis expulsé après le délai
     registration_required = db.Column(db.Boolean, default=False)
     registration_grace_s  = db.Column(db.Integer, default=180)
+    # « Local Server » du lanceur Kunos 0.10 : lancé avec -no_lobby, hors liste publique (connexion directe)
+    local_server          = db.Column(db.Boolean, default=False)
 
 
 # ── CarMeta (métadonnées enrichies des véhicules) ─────────────────────────────

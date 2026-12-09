@@ -207,10 +207,8 @@ msgstr ""
 "dem TCP-Port"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
-msgstr "Serverzugangspasswort für Fahrer. Leer lassen = freier Zugang"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
+msgstr "Serverzugangspasswort für Fahrer. Leer lassen = freier Zugang über die Serverliste im Spiel; eine direkte Verbindung per IP und Port erfordert ein Passwort."
 
 #: app/routes/admin.py:597
 msgid ""
@@ -8122,3 +8120,74 @@ msgstr "Rollenspiel auf Freeroam-Servern (0.10): Schalter unter Einstellungen �
 msgid "Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications."
 msgstr "Rollenspiel-Discord-Bot (/rp-Befehle), optional: Einstellungen → Benachrichtigungen."
 
+msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
+msgstr "Startet den Server außerhalb der öffentlichen Kunos-Liste: Spieler verbinden sich direkt (IP und Port), was ein Fahrerpasswort erfordert. Wirksam beim nächsten Start."
+
+msgid "Serveur local"
+msgstr "Lokaler Server"
+
+msgid "Serveur local : hors liste publique au prochain démarrage (connexion directe seulement)."
+msgstr "Lokaler Server: beim nächsten Start nicht in der öffentlichen Liste (nur Direktverbindung)."
+
+msgid "Serveur visible dans la liste publique au prochain démarrage."
+msgstr "Server beim nächsten Start in der öffentlichen Liste sichtbar."
+
+msgid "Aides"
+msgstr "Fahrhilfen"
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr "Frei = jeder Spieler wählt. Vorgeschrieben = für alle an. Verboten = für alle aus. Wirksam beim nächsten Serverstart."
+
+msgid "Boîte automatique"
+msgstr "Automatikgetriebe"
+
+msgid "Embrayage automatique"
+msgstr "Automatische Kupplung"
+
+msgid "Embrayage auto au départ"
+msgstr "Auto-Kupplung beim Start"
+
+msgid "Allumage automatique"
+msgstr "Automatische Zündung"
+
+msgid "Limiteur de stand auto"
+msgstr "Auto-Boxenbegrenzer"
+
+msgid "Talon-pointe auto"
+msgstr "Auto-Zwischengas"
+
+msgid "Phares auto"
+msgstr "Auto-Licht"
+
+msgid "Essuie-glaces auto"
+msgstr "Auto-Scheibenwischer"
+
+msgid "Trajectoire idéale"
+msgstr "Ideallinie"
+
+msgid "Aide au départ arrêté"
+msgstr "Hilfe beim stehenden Start"
+
+msgid "Imposée"
+msgstr "Vorgeschrieben"
+
+msgid "Interdite"
+msgstr "Verboten"
+
+msgid "Contrôle de stabilité"
+msgstr "Stabilitätskontrolle"
+
+msgid "Libre au joueur"
+msgstr "Spielerwahl"
+
+msgid "Taux de dégâts"
+msgstr "Schadensrate"
+
+msgid "Arrêté sur la grille"
+msgstr "Stehender Start"
+
+msgid "Lancé court"
+msgstr "Kurzer fliegender Start"
+
+msgid "Lancé complet"
+msgstr "Voller fliegender Start"
