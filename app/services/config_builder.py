@@ -19,6 +19,35 @@ def _tod(sess: dict) -> dict:
     }
 
 
+# Freeroam (serveur 0.10) : clés relevées dans ServerLauncher 27201407 (Utils.cs)
+FREEROAM_TYPE = "GameModeType_FREEROAM"
+FREEROAM_TRACK_VALUE = "Eifel|Freeroam|Freeroam|0"   # seule carte freeroam livrée (events_freeroam.json)
+FREEROAM_TRAFFIC_MODES = ("FreeRoamTrafficMode_Standard", "FreeRoamTrafficMode_Realistic")
+FREEROAM_TRAFFIC_QUANTITIES = ("FreeRoamTrafficQuantity_Off", "FreeRoamTrafficQuantity_Low",
+                               "FreeRoamTrafficQuantity_Medium", "FreeRoamTrafficQuantity_High")
+FREEROAM_DEFAULTS = {"Hour": 14, "Minute": 0, "TimeMultiplier": 1,
+                     "TrafficMode": FREEROAM_TRAFFIC_MODES[0], "TrafficQuantity": FREEROAM_TRAFFIC_QUANTITIES[2],
+                     "EnableTrafficCollisions": True, "SpawnPark": 0}
+
+
+def freeroam_settings(raw: dict | None) -> dict:
+    """Réglages freeroam complétés et bornés (valeurs inconnues → défaut ; le serveur plante sur une
+    valeur d'énumération qu'il ne connaît pas)."""
+    raw = raw if isinstance(raw, dict) else {}
+    out = dict(FREEROAM_DEFAULTS)
+    out["Hour"] = _clamp(raw.get("Hour"), 0, 23, out["Hour"])
+    out["Minute"] = _clamp(raw.get("Minute"), 0, 59, out["Minute"])
+    out["TimeMultiplier"] = _clamp(raw.get("TimeMultiplier"), 1, 48, out["TimeMultiplier"])
+    if raw.get("TrafficMode") in FREEROAM_TRAFFIC_MODES:
+        out["TrafficMode"] = raw["TrafficMode"]
+    if raw.get("TrafficQuantity") in FREEROAM_TRAFFIC_QUANTITIES:
+        out["TrafficQuantity"] = raw["TrafficQuantity"]
+    if "EnableTrafficCollisions" in raw:
+        out["EnableTrafficCollisions"] = raw["EnableTrafficCollisions"] in (True, 1, "1", "true", "on")
+    out["SpawnPark"] = _clamp(raw.get("SpawnPark"), 0, 63, 0)   # index dans spawns ; borne large, liste du jeu
+    return out
+
+
 # Types de session pour lesquels le serveur de jeu attend la configuration complète (practice +
 # qualification + warmup + course), comme pour un week-end de course. Vérifié sur banc d'essai
 # (serveur 0.9.x) : course instantanée, tour lancé, rallye, A vers B et test drive. Seule la course
@@ -161,14 +190,16 @@ def build_launch_args(config: dict,
     }
 
     # ── seasondefinition ─────────────────────────────────────────────────────
+    game_type = event.get("SelectedSessionTypeValue", "GameModeType_PRACTICE")
     track_value  = event.get("SelectedTrackValue", "")
+    if game_type == FREEROAM_TYPE:
+        track_value = FREEROAM_TRACK_VALUE   # la liste des circuits de l'écran ne vaut pas en freeroam
     parts        = track_value.split("|")
     track        = parts[0] if len(parts) > 0 else ""
     layout       = parts[1] if len(parts) > 1 else ""
     event_name   = parts[2] if len(parts) > 2 else ""
     track_length = parts[3] if len(parts) > 3 else "0"
 
-    game_type = event.get("SelectedSessionTypeValue", "GameModeType_PRACTICE")
 
     if game_type in FULL_CONFIG_TYPES:
         practice = sessions.get("PracticeSession", {})
@@ -201,16 +232,14 @@ def build_launch_args(config: dict,
             # warmup et les modes à durée fixe gardent les règles d'usine du jeu)
             game_config.update(race_rules(race))
             game_config.update(custom_penalties(race))
-    elif game_type == "GameModeType_FREEROAM":
-        # Freeroam 0.10 (clés relevées dans ServerLauncher 27201407, Utils.cs) — shortcut: réglages lus
-        # dans Sessions.FreeroamSession sans écran dédié ; à remplacer par l'écran Freeroam du panneau.
-        fr = sessions.get("FreeroamSession", {})
+    elif game_type == FREEROAM_TYPE:
+        fr = freeroam_settings(sessions.get("FreeroamSession", {}))
         game_config = {
             "freeroam_time_of_day":               _tod(fr),
-            "freeroam_traffic_mode":              fr.get("TrafficMode", "FreeRoamTrafficMode_Standard"),
-            "freeroam_traffic_quantity":          fr.get("TrafficQuantity", "FreeRoamTrafficQuantity_Medium"),
-            "freeroam_enable_traffic_collisions": bool(fr.get("EnableTrafficCollisions", True)),
-            "freeroam_spawn_park":                int(fr.get("SpawnPark", 0)),
+            "freeroam_traffic_mode":              fr["TrafficMode"],
+            "freeroam_traffic_quantity":          fr["TrafficQuantity"],
+            "freeroam_enable_traffic_collisions": fr["EnableTrafficCollisions"],
+            "freeroam_spawn_park":                fr["SpawnPark"],
         }
     else:
         # Practice ou Qualify : session unique

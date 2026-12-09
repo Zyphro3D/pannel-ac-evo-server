@@ -133,7 +133,8 @@ def _cars_path() -> Path:
     return Path(current_app.config["CARS_JSON_PATH"])
 
 def _events_path(mode: str = "practice") -> Path:
-    key = "EVENTS_PRACTICE_JSON_PATH" if mode == "practice" else "EVENTS_RACE_JSON_PATH"
+    key = {"practice": "EVENTS_PRACTICE_JSON_PATH",
+           "freeroam": "EVENTS_FREEROAM_JSON_PATH"}.get(mode, "EVENTS_RACE_JSON_PATH")
     return Path(current_app.config[key])
 
 def _mods_dir() -> Path:
@@ -692,6 +693,11 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
                                 except (TypeError, ValueError):
                                     filtered[k] = dflt
                     config["Sessions"][sess_key].update(filtered)
+                elif sess_key == "FreeroamSession" and isinstance(sess_val, dict):
+                    # Session à part (pas dans les configs d'avant la 0.10) : valeurs contrôlées
+                    from app.services.config_builder import freeroam_settings
+                    config["Sessions"]["FreeroamSession"] = freeroam_settings(
+                        {**config["Sessions"].get("FreeroamSession", {}), **sess_val})
 
     save_config(config)
     return config

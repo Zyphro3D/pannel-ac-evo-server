@@ -465,6 +465,11 @@ def server():
     cars            = load_cars(sid)
     events_practice = load_events("practice")
     events_race     = load_events("race")
+    # Freeroam (0.10+) : proposé seulement si le serveur installé livre la carte
+    from app.services.config_builder import freeroam_settings
+    _fr_events      = load_events("freeroam")
+    freeroam_spawns = (_fr_events[0].get("spawns") or []) if _fr_events else []
+    freeroam        = freeroam_settings((config.get("Sessions") or {}).get("FreeroamSession"))
     status          = get_status(sid)
 
     car_categories, pi_min, pi_max = annotate_cars(cars)
@@ -550,6 +555,9 @@ def server():
         cars=cars,
         events_practice=events_practice,
         events_race=events_race,
+        freeroam_available=bool(_fr_events),
+        freeroam_spawns=freeroam_spawns,
+        freeroam=freeroam,
         status=status,
         configs=configs,
         active_config=active_config,

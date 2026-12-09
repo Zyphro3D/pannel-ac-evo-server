@@ -53,6 +53,11 @@ class Config:
         "EVENTS_RACE_JSON_PATH",
         os.path.join(ACESERVER_DIR, "events_race_weekend.json"),
     )
+    # Freeroam (serveur 0.10+) : carte Eifel et ses points d'apparition
+    EVENTS_FREEROAM_JSON_PATH = os.environ.get(
+        "EVENTS_FREEROAM_JSON_PATH",
+        os.path.join(ACESERVER_DIR, "events_freeroam.json"),
+    )
 
     # Bibliothèque de mods partagée entre le panel et tous les serveurs de jeu
     # (montée dans chaque container ace-server-* sur le dossier Wine

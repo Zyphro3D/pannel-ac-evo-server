@@ -7206,3 +7206,47 @@ msgstr "Visibile nel gioco"
 
 msgid "Sans relance auto"
 msgstr "Senza riavvio automatico"
+
+#: app/templates/server.html
+msgid "Freeroam"
+msgstr "Freeroam"
+
+#: app/templates/server.html
+msgid "Carte : Eifel (Nürburgring), imposée en freeroam."
+msgstr "Mappa: Eifel (Nürburgring), fissa in freeroam."
+
+#: app/templates/server.html
+msgid "Comportement du trafic"
+msgstr "Comportamento del traffico"
+
+#: app/templates/server.html
+msgid "Standard"
+msgstr "Standard"
+
+#: app/templates/server.html
+msgid "Réaliste"
+msgstr "Realistico"
+
+#: app/templates/server.html
+msgid "Quantité de trafic"
+msgstr "Quantità di traffico"
+
+#: app/templates/server.html
+msgid "Faible"
+msgstr "Bassa"
+
+#: app/templates/server.html
+msgid "Moyen"
+msgstr "Media"
+
+#: app/templates/server.html
+msgid "Élevé"
+msgstr "Alta"
+
+#: app/templates/server.html
+msgid "Collisions avec le trafic"
+msgstr "Collisioni con il traffico"
+
+#: app/templates/server.html
+msgid "Point d'apparition"
+msgstr "Punto di partenza"
