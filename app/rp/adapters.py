@@ -2,6 +2,7 @@
 
 À vérifier à la 0.10 (freeroam) : format du nom de voiture lu par l'agent, présence des joueurs dans les journaux,
 commandes console qui marchent en freeroam (elles visent le NUMÉRO de voiture, pas le Steam ID).
+Vu le 09/12 sur le serveur 0.10 : « Car [carId] #n for driver Nom [steamid] » existe toujours → présence et numéro OK.
 """
 
 import re
@@ -18,7 +19,9 @@ MODDED = "moddedcar"   # le jeu publie toutes les voitures de mods sous le nom �
 
 
 def real_car(steam_id: str, key: str) -> str:
-    """voiture de mod : le vrai modèle est lu dans le journal du serveur (« connected on car hdc_bmw_e46_01 ») ; sinon la clé inchangée."""
+    """voiture de mod : le vrai modèle est lu dans le journal du serveur (« connected on car hdc_bmw_e46_01 ») ; sinon la clé inchangée.
+    0.10 (09/12/2026) : cette ligne n'existe plus, aucune ligne du journal ne donne la voiture → une voiture de mod reste « moddedcar ».
+    Piste : le fichier de résultats (results_path) relie carId et voiture en fin de séance (essais T3/T4)."""
     srv = server_of(steam_id) if key == MODDED else None
     if srv is None:
         return key
