@@ -6887,3 +6887,63 @@ msgstr ""
 
 msgid "Serveur visible dans la liste publique au prochain démarrage."
 msgstr ""
+
+msgid "Aides"
+msgstr ""
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr ""
+
+msgid "Boîte automatique"
+msgstr ""
+
+msgid "Embrayage automatique"
+msgstr ""
+
+msgid "Embrayage auto au départ"
+msgstr ""
+
+msgid "Allumage automatique"
+msgstr ""
+
+msgid "Limiteur de stand auto"
+msgstr ""
+
+msgid "Talon-pointe auto"
+msgstr ""
+
+msgid "Phares auto"
+msgstr ""
+
+msgid "Essuie-glaces auto"
+msgstr ""
+
+msgid "Trajectoire idéale"
+msgstr ""
+
+msgid "Aide au départ arrêté"
+msgstr ""
+
+msgid "Imposée"
+msgstr ""
+
+msgid "Interdite"
+msgstr ""
+
+msgid "Contrôle de stabilité"
+msgstr ""
+
+msgid "Libre au joueur"
+msgstr ""
+
+msgid "Taux de dégâts"
+msgstr ""
+
+msgid "Arrêté sur la grille"
+msgstr ""
+
+msgid "Lancé court"
+msgstr ""
+
+msgid "Lancé complet"
+msgstr ""

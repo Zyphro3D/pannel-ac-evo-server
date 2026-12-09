@@ -57,3 +57,32 @@ def test_serveur_local_ajoute_no_lobby(admin_client):
         with app.app_context():
             db.session.get(Server, sid).local_server = False
             db.session.commit()
+
+
+def test_formulaire_aides_et_depart_enregistres(monkeypatch):
+    """Ce que saveAll() envoie (radios Assist_*, curseurs, RaceSession[StartMode]) arrive dans la config."""
+    from app.services import server_config as sc
+    saved = {}
+    monkeypatch.setattr(sc, "load_config", lambda: copy.deepcopy(_default_config()))
+    monkeypatch.setattr(sc, "save_config", lambda c: saved.update(c))
+    sc.apply_server_patch({"Assist_ideal_line": "RacingSetting_OFF", "Assist_manual_ignition": "RacingSetting_OFF",
+                           "Assist_inconnue": "RacingSetting_ON", "Assist_automatic_blip": "<script>",
+                           "StabilityControl": "30", "StabilityFree": False, "DamageRate": 250,
+                           "Sessions": {"RaceSession": {"StartMode": "RollingStart_Short"}}})
+    ev = saved["Event"]
+    assert ev["Assists"] == {"ideal_line": "RacingSetting_OFF", "manual_ignition": "RacingSetting_OFF"}
+    assert ev["StabilityControl"] == 30 and ev["DamageRate"] == 100
+    assert saved["Sessions"]["RaceSession"]["StartMode"] == "RollingStart_Short"
+    saved.clear()
+    sc.apply_server_patch({"StabilityControl": 40, "StabilityFree": True,
+                           "Sessions": {"RaceSession": {"StartMode": "RollingStart_Green"}}})
+    assert saved["Event"]["StabilityControl"] is None
+    assert "StartMode" not in saved["Sessions"]["RaceSession"]
+
+
+def test_ecran_evenement_affiche_les_aides(admin_client):
+    admin_client.get("/server")           # 1re visite : renvoi unique vers l'installation du serveur de jeu
+    html = admin_client.get("/server?view=config_edit").get_data(as_text=True)
+    assert html.count('name="Assist_') == 30
+    assert 'name="RaceSession[StartMode]"' in html
+    assert 'data-on="change:toggleStabilityFree:checked"' in html

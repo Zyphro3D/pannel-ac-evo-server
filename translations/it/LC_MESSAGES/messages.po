@@ -7214,3 +7214,63 @@ msgstr "Server locale: fuori dalla lista pubblica al prossimo avvio (solo connes
 
 msgid "Serveur visible dans la liste publique au prochain démarrage."
 msgstr "Server visibile nella lista pubblica al prossimo avvio."
+
+msgid "Aides"
+msgstr "Aiuti"
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr "Libero = ogni giocatore sceglie. Imposto = attivo per tutti. Vietato = disattivato per tutti. Applicato al prossimo avvio del server."
+
+msgid "Boîte automatique"
+msgstr "Cambio automatico"
+
+msgid "Embrayage automatique"
+msgstr "Frizione automatica"
+
+msgid "Embrayage auto au départ"
+msgstr "Frizione auto alla partenza"
+
+msgid "Allumage automatique"
+msgstr "Accensione automatica"
+
+msgid "Limiteur de stand auto"
+msgstr "Limitatore pit auto"
+
+msgid "Talon-pointe auto"
+msgstr "Punta-tacco auto"
+
+msgid "Phares auto"
+msgstr "Fari auto"
+
+msgid "Essuie-glaces auto"
+msgstr "Tergicristalli auto"
+
+msgid "Trajectoire idéale"
+msgstr "Traiettoria ideale"
+
+msgid "Aide au départ arrêté"
+msgstr "Aiuto partenza da fermo"
+
+msgid "Imposée"
+msgstr "Imposto"
+
+msgid "Interdite"
+msgstr "Vietato"
+
+msgid "Contrôle de stabilité"
+msgstr "Controllo di stabilità"
+
+msgid "Libre au joueur"
+msgstr "Scelta del giocatore"
+
+msgid "Taux de dégâts"
+msgstr "Livello danni"
+
+msgid "Arrêté sur la grille"
+msgstr "Partenza da fermo"
+
+msgid "Lancé court"
+msgstr "Partenza lanciata corta"
+
+msgid "Lancé complet"
+msgstr "Partenza lanciata completa"

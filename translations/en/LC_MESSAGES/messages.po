@@ -7154,3 +7154,63 @@ msgstr "Local server: off the public list at the next start (direct connection o
 
 msgid "Serveur visible dans la liste publique au prochain démarrage."
 msgstr "Server visible in the public list at the next start."
+
+msgid "Aides"
+msgstr "Assists"
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr "Free = each player chooses. Forced = on for everyone. Banned = off for everyone. Applied at the next server start."
+
+msgid "Boîte automatique"
+msgstr "Automatic gearbox"
+
+msgid "Embrayage automatique"
+msgstr "Automatic clutch"
+
+msgid "Embrayage auto au départ"
+msgstr "Auto clutch at start"
+
+msgid "Allumage automatique"
+msgstr "Automatic ignition"
+
+msgid "Limiteur de stand auto"
+msgstr "Auto pit limiter"
+
+msgid "Talon-pointe auto"
+msgstr "Auto blip"
+
+msgid "Phares auto"
+msgstr "Auto lights"
+
+msgid "Essuie-glaces auto"
+msgstr "Auto wipers"
+
+msgid "Trajectoire idéale"
+msgstr "Racing line"
+
+msgid "Aide au départ arrêté"
+msgstr "Standing start assist"
+
+msgid "Imposée"
+msgstr "Forced"
+
+msgid "Interdite"
+msgstr "Banned"
+
+msgid "Contrôle de stabilité"
+msgstr "Stability control"
+
+msgid "Libre au joueur"
+msgstr "Player's choice"
+
+msgid "Taux de dégâts"
+msgstr "Damage rate"
+
+msgid "Arrêté sur la grille"
+msgstr "Standing start"
+
+msgid "Lancé court"
+msgstr "Short rolling start"
+
+msgid "Lancé complet"
+msgstr "Full rolling start"
