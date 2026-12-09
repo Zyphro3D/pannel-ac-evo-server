@@ -7747,3 +7747,48 @@ msgstr "Missions : prime, en pourcentage du barème"
 #: app/templates/rp/staff.html
 msgid "Ajouter les voitures de route du jeu et les mods installés"
 msgstr "Ajouter les voitures de route du jeu et les mods installés"
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Défini : laisser vide pour le garder"
+msgstr "Défini : laisser vide pour le garder"
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."
+msgstr "Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Nom de la monnaie du jeu de rôle (« cr » par défaut)."
+msgstr "Nom de la monnaie du jeu de rôle (« cr » par défaut)."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."
+msgstr "Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."
+msgstr "Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Clé publique de l'application Discord (vérification des commandes reçues)."
+msgstr "Clé publique de l'application Discord (vérification des commandes reçues)."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."
+msgstr "Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Jeu de rôle sur les serveurs freeroam (0.10) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+msgstr "Jeu de rôle sur les serveurs freeroam (0.10) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
+
+
+#: app/routes/admin.py app/templates/settings.html
+msgid "Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications."
+msgstr "Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications."
+

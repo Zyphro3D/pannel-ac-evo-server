@@ -1060,6 +1060,44 @@
           <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
         </form>
 
+        <form method="post"
+              hx-post="{{ url_for('admin.settings', tab='notifications') }}"
+              hx-target="#toast-zone" hx-swap="afterbegin"
+              class="settings-card settings-card-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="_tab" value="notifications">
+          <div class="settings-card-head settings-anchor" id="rp"><h2>{{ _('Jeu de rôle (RP)') }}</h2></div>
+          <div class="settings-fields">
+            {% for k, defaut in [('RP_ENABLED', 'false'), ('RP_REQUIRE_CONNECTED', 'true')] %}
+            <label class="settings-field">
+              <span>
+                <strong>{{ k }}</strong>
+                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
+              </span>
+              <div>
+                <input type="hidden" name="{{ k }}" value="false">
+                <input type="checkbox" name="{{ k }}" value="true" class="switch"
+                       {% if env_values.get(k, defaut) == 'true' %}checked{% endif %}>
+              </div>
+            </label>
+            {% endfor %}
+            {% for k in ['RP_CURRENCY', 'RP_DISCORD_APP_ID', 'RP_DISCORD_PUBLIC_KEY', 'RP_DISCORD_BOT_TOKEN'] %}
+            <label class="settings-field">
+              <span>
+                <strong>{{ k }}</strong>
+                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
+              </span>
+              {% if k in sensitive %}
+              <input class="form-control" type="password" name="{{ k }}" value="" autocomplete="new-password" placeholder="{{ _('Défini : laisser vide pour le garder') if env_values.get(k) else _('Non défini') }}">
+              {% else %}
+              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}" placeholder="{{ _('Valeur par défaut') }}">
+              {% endif %}
+            </label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
+        </form>
+
         <div class="settings-card">
           <div class="settings-card-head"><h2>{{ _('Mail — Test et aperçu') }}</h2></div>
           <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm mb-5">

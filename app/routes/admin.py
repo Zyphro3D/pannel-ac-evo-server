@@ -601,6 +601,8 @@ _ENV_SECTIONS = [
         "DISCORD_MSG_BEST_LAP", "DISCORD_MSG_ADMIN_ACTION", "DISCORD_MSG_SESSION_SUMMARY",
         "MAIL_SERVER", "MAIL_PORT", "MAIL_USE_TLS", "MAIL_USERNAME",
         "MAIL_PASSWORD", "MAIL_FROM", "MAIL_ADMIN",
+        "RP_ENABLED", "RP_CURRENCY", "RP_REQUIRE_CONNECTED",
+        "RP_DISCORD_APP_ID", "RP_DISCORD_PUBLIC_KEY", "RP_DISCORD_BOT_TOKEN",
     ]),
 ]
 _ENV_DESCS = {
@@ -663,15 +665,22 @@ _ENV_DESCS = {
     "MAIL_FROM":        _l("Adresse expéditeur"),
     "MAIL_ADMIN":       _l("Adresse(s) admin pour les notifications (séparées par virgule)"),
     "DEFAULT_LOCALE":   _l("Langue par défaut : fr, en, es, de, it"),
+    "RP_ENABLED":       _l("Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."),
+    "RP_CURRENCY":      _l("Nom de la monnaie du jeu de rôle (« cr » par défaut)."),
+    "RP_REQUIRE_CONNECTED": _l("Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."),
+    "RP_DISCORD_APP_ID":     _l("Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."),
+    "RP_DISCORD_PUBLIC_KEY": _l("Clé publique de l'application Discord (vérification des commandes reçues)."),
+    "RP_DISCORD_BOT_TOKEN":  _l("Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."),
 }
 _SENSITIVE = {"SECRET_KEY", "MAIL_PASSWORD", "MAIL_USERNAME",
               "DISCORD_WEBHOOK_URL", "DISCORD_PILOTS_WEBHOOK_URL", "DISCORD_RACE_WEBHOOK_URL",
               "DISCORD_MENTION_MAIN", "DISCORD_MENTION_PILOTS", "DISCORD_MENTION_RACE",
               "RESULTS_INGEST_SECRET",
-              "SERVER_DRIVER_PASSWORD", "SERVER_ADMIN_PASSWORD"}
-_SKIP_IF_EMPTY = {"MAIL_PASSWORD"}
+              "SERVER_DRIVER_PASSWORD", "SERVER_ADMIN_PASSWORD", "RP_DISCORD_BOT_TOKEN"}
+_SKIP_IF_EMPTY = {"MAIL_PASSWORD", "RP_DISCORD_BOT_TOKEN"}
 _CHECKBOXES = {"ACE_BOT_IS_ADMIN", "SESSION_COOKIE_SECURE", "MAIL_USE_TLS", "REQUIRE_EMAIL_CONFIRMATION",
-               "DISCORD_NOTIFY_SESSION_SUMMARY", "LIVE_COLLISIONS", "DISCORD_NOTIFY_CONTACTS"}
+               "DISCORD_NOTIFY_SESSION_SUMMARY", "LIVE_COLLISIONS", "DISCORD_NOTIFY_CONTACTS",
+               "RP_ENABLED", "RP_REQUIRE_CONNECTED"}
 
 
 from app import _SETTINGS_PATH, _SETTINGS_SKIP_KEYS, _SETTINGS_BOOL_KEYS, _APPCONFIG_RESERVED_KEYS, _APP_VERSION
@@ -714,6 +723,11 @@ def _write_env_file(new_values: dict):
 # optionnelle — c'est ce qui alimente le bandeau affiché aux admins tant qu'ils
 # ne l'ont pas explicitement fermé (cf. dismiss_env_notice ci-dessous).
 NEW_ENV_VARS_BY_VERSION: dict[str, list[tuple[str, str]]] = {
+    # shortcut: numéro supposé de la version qui livrera le RP, à corriger à la publication si elle en porte un autre
+    "2.11.0": [
+        ("RP_ENABLED", _l("Jeu de rôle sur les serveurs freeroam (0.10) : interrupteur dans Paramètres → Notifications, désactivé par défaut.")),
+        ("RP_DISCORD_APP_ID", _l("Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications.")),
+    ],
     "2.7.0": [
         ("ACE_BOT_NAME", _l("Nom affiché comme expéditeur des messages du bot dans le tchat du jeu (sinon « LoadingPlayer ») : Paramètres → Notifications.")),
         ("ACE_BOT_WELCOME_DELAY", _l("Délai avant les messages d'accueil du bot (20 s par défaut) : Paramètres → Notifications.")),
