@@ -42,6 +42,16 @@ def run_daily_tasks() -> None:
             audit.record("backup.auto", ok=False, detail=str(e)[:200], actor="système", role="system")
 
 
+def _scan_results(app) -> None:
+    """Chaque minute : fichiers de résultats écrits par les serveurs (results/server-<id>) que le POST
+    de fin de séance n'a pas apportés. Une erreur ici ne bloque pas le reste de la maintenance."""
+    try:
+        from app.services.results_parser import scan_results_dirs
+        scan_results_dirs(app.config.get("ACESERVER_DIR", "/aceserver"))
+    except Exception as e:
+        log.warning("maintenance: rattrapage des résultats ignoré : %s", e)
+
+
 def init(app) -> None:
     global _started
     if os.environ.get("PANEL_DISABLE_MAINTENANCE") == "1" or app.config.get("TESTING"):
@@ -59,6 +69,7 @@ def init(app) -> None:
             try:
                 with app.app_context():
                     health.sample_once()
+                    _scan_results(app)
                     if time.time() - last_daily > 3600:     # tâches « quotidiennes » vérifiées chaque heure
                         run_daily_tasks()
                         last_daily = time.time()

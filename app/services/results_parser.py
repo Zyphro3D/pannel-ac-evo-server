@@ -615,6 +615,70 @@ def parse_result_file(data: dict) -> dict:
     }
 
 
+_DUPLICATE_FILES: set[str] = set()     # fichiers reconnus comme doublons d'un POST (empreinte des octets)
+
+
+def _canon(data) -> str:
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def same_session_exists(data: dict, parsed: dict, server_id: int | None) -> bool:
+    """Vrai si la même séance est déjà en base, reçue sous une autre forme (POST réécrit / fichier).
+    Le format n'a ni identifiant ni horodatage de séance : on compare le JSON normalisé des
+    derniers résultats du même serveur, même circuit et même type de séance."""
+    from app.models import SessionResult
+    canon = _canon(data)
+    rows = (SessionResult.query
+            .filter_by(server_id=server_id, track=parsed["track"][:200], session_type=parsed["session_type"][:60])
+            .order_by(SessionResult.id.desc()).limit(30).all())
+    for r in rows:
+        try:
+            if _canon(json.loads(r.raw_json)) == canon:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def scan_results_dirs(aceserver_dir: str) -> int:
+    """Rattrapage périodique : importe les fichiers de results/server-<id> (results_path écrit par le
+    panel) que le POST de fin de séance n'a pas apportés (envoi raté, panel redémarré, URL figée).
+    Rattaché à la config et au lancement en cours seulement si le fichier est postérieur à ce lancement."""
+    from app.services.process_manager import get_server_raw_state
+    base = Path(aceserver_dir) / "results"
+    if not base.is_dir():
+        return 0
+    total = 0
+    for d in sorted(base.glob("server-*")):
+        if not (d.is_dir() and d.name[7:].isdigit()):
+            continue
+        sid = int(d.name[7:])
+        st = get_server_raw_state(sid) or {}
+        files = sorted(d.glob("result*.json"))
+        if not files:
+            continue
+        started = float(st.get("started_at") or 0)
+        fresh = [f for f in files if started and f.stat().st_mtime >= started]
+        old = [f for f in files if f not in fresh]
+        for group, cfg, run in ((old, None, None), (fresh, st.get("config"), st.get("run_id"))):
+            if group:
+                total += _import_files(group, cfg, run, sid)
+    return total
+
+
+def _import_files(files, config_name, run_id, server_id) -> int:
+    from app.models import SessionResult
+    known = {h for (h,) in SessionResult.query.with_entities(SessionResult.raw_json_hash).all()}
+    n = 0
+    for f in files:
+        if import_result_file(f, source="file", config_name=config_name, run_id=run_id,
+                              server_id=server_id, known_hashes=known):
+            n += 1
+    if n:
+        log.info("rattrapage des résultats : %d fichier(s) importé(s) (serveur %d)", n, server_id)
+    return n
+
+
 def import_result_file(path: Path, source: str = "file",
                        config_name: str | None = None,
                        run_id: str | None = None,
@@ -638,6 +702,8 @@ def import_result_file(path: Path, source: str = "file",
 
     raw_hash = hashlib.sha256(raw.encode()).hexdigest()
 
+    if raw_hash in _DUPLICATE_FILES:
+        return False
     if known_hashes is not None:
         if raw_hash in known_hashes:
             return False
@@ -654,6 +720,13 @@ def import_result_file(path: Path, source: str = "file",
         log.error("Résultat %s ignoré : champ %s au mauvais type", path, bad_field)
         return False
     parsed = parse_result_file(data)
+    if same_session_exists(data, parsed, server_id):
+        # même séance déjà reçue par le POST de fin de séance (octets différents : le webhook
+        # réécrit le JSON) : on retient l'empreinte du fichier pour ne plus le relire
+        _DUPLICATE_FILES.add(raw_hash)
+        if known_hashes is not None:
+            known_hashes.add(raw_hash)
+        return False
 
     result = SessionResult(
         raw_json=raw,

@@ -638,6 +638,24 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
         "SelectedTrackValue", "ShowOnlySelected", "ShowOnlyOfficial",
     }
 
+    # Aides imposées (lanceur 0.10) : Assist_<aide>, StabilityControl + StabilityFree, DamageRate
+    from app.services.config_builder import ASSIST_KEYS, ASSIST_VALUES, RACE_START_MODES
+    assists = {k[7:]: v for k, v in patch.items()
+               if k.startswith("Assist_") and k[7:] in ASSIST_KEYS and v in ASSIST_VALUES}
+    if assists:
+        config["Event"]["Assists"] = {**(config["Event"].get("Assists") or {}), **assists}
+    if "StabilityFree" in patch or "StabilityControl" in patch:
+        try:
+            stab = max(0, min(100, int(patch.get("StabilityControl"))))
+        except (TypeError, ValueError):
+            stab = None
+        config["Event"]["StabilityControl"] = None if patch.get("StabilityFree") else stab
+    if "DamageRate" in patch:
+        try:
+            config["Event"]["DamageRate"] = max(0, min(100, int(patch["DamageRate"])))
+        except (TypeError, ValueError):
+            pass
+
     for key, value in patch.items():
         if key in _global_json_keys:
             continue  # ignoré : géré globalement via les paramètres
@@ -683,6 +701,8 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
                 if sess_key in config["Sessions"] and isinstance(sess_val, dict):
                     filtered = {k: v for k, v in sess_val.items() if k in _session_fields}
                     if sess_key == "RaceSession":
+                        if sess_val.get("StartMode") in RACE_START_MODES:
+                            filtered["StartMode"] = sess_val["StartMode"]
                         for k in _race_bools:
                             if k in sess_val:
                                 filtered[k] = bool(sess_val[k])

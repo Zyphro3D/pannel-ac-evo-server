@@ -202,10 +202,8 @@ msgid ""
 msgstr "Game server UDP port (default 9700) — usually identical to the TCP port"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
-msgstr "Server access password for drivers. Leave empty = open access"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
+msgstr "Server access password for drivers. Leave empty = open access from the in-game server list; joining directly by IP and port requires a password."
 
 #: app/routes/admin.py:597
 msgid ""
@@ -7196,3 +7194,74 @@ msgstr "Driving experience"
 #: app/templates/server.html
 msgid "Facile"
 msgstr "Easy"
+msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
+msgstr "Starts the server outside the public Kunos list: players join by direct connection (IP and port), which requires a driver password. Applied at the next start."
+
+msgid "Serveur local"
+msgstr "Local server"
+
+msgid "Serveur local : hors liste publique au prochain démarrage (connexion directe seulement)."
+msgstr "Local server: off the public list at the next start (direct connection only)."
+
+msgid "Serveur visible dans la liste publique au prochain démarrage."
+msgstr "Server visible in the public list at the next start."
+
+msgid "Aides"
+msgstr "Assists"
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr "Free = each player chooses. Forced = on for everyone. Banned = off for everyone. Applied at the next server start."
+
+msgid "Boîte automatique"
+msgstr "Automatic gearbox"
+
+msgid "Embrayage automatique"
+msgstr "Automatic clutch"
+
+msgid "Embrayage auto au départ"
+msgstr "Auto clutch at start"
+
+msgid "Allumage automatique"
+msgstr "Automatic ignition"
+
+msgid "Limiteur de stand auto"
+msgstr "Auto pit limiter"
+
+msgid "Talon-pointe auto"
+msgstr "Auto blip"
+
+msgid "Phares auto"
+msgstr "Auto lights"
+
+msgid "Essuie-glaces auto"
+msgstr "Auto wipers"
+
+msgid "Trajectoire idéale"
+msgstr "Racing line"
+
+msgid "Aide au départ arrêté"
+msgstr "Standing start assist"
+
+msgid "Imposée"
+msgstr "Forced"
+
+msgid "Interdite"
+msgstr "Banned"
+
+msgid "Contrôle de stabilité"
+msgstr "Stability control"
+
+msgid "Libre au joueur"
+msgstr "Player's choice"
+
+msgid "Taux de dégâts"
+msgstr "Damage rate"
+
+msgid "Arrêté sur la grille"
+msgstr "Standing start"
+
+msgid "Lancé court"
+msgstr "Short rolling start"
+
+msgid "Lancé complet"
+msgstr "Full rolling start"

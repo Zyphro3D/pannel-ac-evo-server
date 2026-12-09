@@ -209,12 +209,8 @@ msgstr ""
 " TCP"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
 msgstr ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
 
 #: app/routes/admin.py:597
 msgid ""
@@ -6931,3 +6927,74 @@ msgstr "Expérience de conduite"
 #: app/templates/server.html
 msgid "Facile"
 msgstr "Facile"
+msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
+msgstr ""
+
+msgid "Serveur local"
+msgstr ""
+
+msgid "Serveur local : hors liste publique au prochain démarrage (connexion directe seulement)."
+msgstr ""
+
+msgid "Serveur visible dans la liste publique au prochain démarrage."
+msgstr ""
+
+msgid "Aides"
+msgstr ""
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr ""
+
+msgid "Boîte automatique"
+msgstr ""
+
+msgid "Embrayage automatique"
+msgstr ""
+
+msgid "Embrayage auto au départ"
+msgstr ""
+
+msgid "Allumage automatique"
+msgstr ""
+
+msgid "Limiteur de stand auto"
+msgstr ""
+
+msgid "Talon-pointe auto"
+msgstr ""
+
+msgid "Phares auto"
+msgstr ""
+
+msgid "Essuie-glaces auto"
+msgstr ""
+
+msgid "Trajectoire idéale"
+msgstr ""
+
+msgid "Aide au départ arrêté"
+msgstr ""
+
+msgid "Imposée"
+msgstr ""
+
+msgid "Interdite"
+msgstr ""
+
+msgid "Contrôle de stabilité"
+msgstr ""
+
+msgid "Libre au joueur"
+msgstr ""
+
+msgid "Taux de dégâts"
+msgstr ""
+
+msgid "Arrêté sur la grille"
+msgstr ""
+
+msgid "Lancé court"
+msgstr ""
+
+msgid "Lancé complet"
+msgstr ""

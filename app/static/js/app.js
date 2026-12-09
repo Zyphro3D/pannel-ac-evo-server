@@ -455,6 +455,7 @@ async function saveAll() {
   if (formEvent) {
     for (const el of formEvent.elements) {
       if (!el.name) continue;
+      if (el.type === 'radio' && !el.checked) continue;   // aides : seule la valeur choisie
       data[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
     }
   }
@@ -580,6 +581,17 @@ function onSessionTypeChange(val) {
 }
 
 /* ── Avertissement : moins de stands que de joueurs ── */
+// Curseurs « Aides » (server.html) : valeur affichée dans <output id="<id du curseur>-out">
+function showRangeValue(el) {
+  const out = document.getElementById(el.id + '-out');
+  if (out) out.value = el.value;
+}
+// « Libre au joueur » coché : le curseur de stabilité n'est pas envoyé (aide libre)
+function toggleStabilityFree(checked) {
+  const r = document.getElementById('stab-range');
+  if (r) r.disabled = checked;
+}
+
 function updatePitWarning() {
   const sel = document.getElementById('track-select');
   const warn = document.getElementById('pit-warning');

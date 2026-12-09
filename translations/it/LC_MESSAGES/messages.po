@@ -210,12 +210,8 @@ msgstr ""
 "porta TCP"
 
 #: app/routes/admin.py:596
-msgid ""
-"Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès "
-"libre"
-msgstr ""
-"Password di accesso al server per i piloti. Lasciare vuoto = accesso "
-"libero"
+msgid "Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."
+msgstr "Password di accesso al server per i piloti. Vuoto = accesso libero dalla lista dei server del gioco; la connessione diretta tramite IP e porta richiede una password."
 
 #: app/routes/admin.py:597
 msgid ""
@@ -7258,3 +7254,74 @@ msgstr "Esperienza di guida"
 #: app/templates/server.html
 msgid "Facile"
 msgstr "Facile"
+msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
+msgstr "Avvia il server fuori dalla lista pubblica Kunos: i giocatori entrano con connessione diretta (IP e porta), che richiede una password pilota. Applicato al prossimo avvio."
+
+msgid "Serveur local"
+msgstr "Server locale"
+
+msgid "Serveur local : hors liste publique au prochain démarrage (connexion directe seulement)."
+msgstr "Server locale: fuori dalla lista pubblica al prossimo avvio (solo connessione diretta)."
+
+msgid "Serveur visible dans la liste publique au prochain démarrage."
+msgstr "Server visibile nella lista pubblica al prossimo avvio."
+
+msgid "Aides"
+msgstr "Aiuti"
+
+msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
+msgstr "Libero = ogni giocatore sceglie. Imposto = attivo per tutti. Vietato = disattivato per tutti. Applicato al prossimo avvio del server."
+
+msgid "Boîte automatique"
+msgstr "Cambio automatico"
+
+msgid "Embrayage automatique"
+msgstr "Frizione automatica"
+
+msgid "Embrayage auto au départ"
+msgstr "Frizione auto alla partenza"
+
+msgid "Allumage automatique"
+msgstr "Accensione automatica"
+
+msgid "Limiteur de stand auto"
+msgstr "Limitatore pit auto"
+
+msgid "Talon-pointe auto"
+msgstr "Punta-tacco auto"
+
+msgid "Phares auto"
+msgstr "Fari auto"
+
+msgid "Essuie-glaces auto"
+msgstr "Tergicristalli auto"
+
+msgid "Trajectoire idéale"
+msgstr "Traiettoria ideale"
+
+msgid "Aide au départ arrêté"
+msgstr "Aiuto partenza da fermo"
+
+msgid "Imposée"
+msgstr "Imposto"
+
+msgid "Interdite"
+msgstr "Vietato"
+
+msgid "Contrôle de stabilité"
+msgstr "Controllo di stabilità"
+
+msgid "Libre au joueur"
+msgstr "Scelta del giocatore"
+
+msgid "Taux de dégâts"
+msgstr "Livello danni"
+
+msgid "Arrêté sur la grille"
+msgstr "Partenza da fermo"
+
+msgid "Lancé court"
+msgstr "Partenza lanciata corta"
+
+msgid "Lancé complet"
+msgstr "Partenza lanciata completa"

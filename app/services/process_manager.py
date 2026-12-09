@@ -390,8 +390,21 @@ def _write_launch_config(server_id: int, sc_b64: str, sd_b64: str) -> Path:
     avant le premier passage au roulement)."""
     lcp = _launch_config_path(server_id)
     lcp.write_text(json.dumps({"serverconfig": sc_b64, "seasondefinition": sd_b64,
-                               "extra_args": _extra_server_flags()}))
+                               "extra_args": _extra_server_flags() + _server_flags(server_id)}))
     return lcp
+
+
+def _server_flags(server_id: int) -> list[str]:
+    """Options propres au serveur (base) : -no_lobby si « Serveur local » est coché."""
+    try:
+        from app.models import Server
+        from app.services.database import db
+        with _db_context():
+            srv = db.session.get(Server, server_id)
+            return ["-no_lobby"] if srv is not None and srv.local_server else []
+    except Exception as e:      # base illisible : on lance comme avant plutôt que de bloquer
+        log.warning("options du serveur %d illisibles : %s", server_id, e)
+        return []
 
 
 def _launch(exe: Path, sc_b64: str, sd_b64: str, server_id: int) -> "subprocess.Popen | None":

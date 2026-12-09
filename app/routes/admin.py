@@ -131,6 +131,7 @@ def _migrate_server_discord(db):
         ("discord_webhook_race",   "TEXT DEFAULT ''"),
         ("registration_required",  "BOOLEAN DEFAULT 0"),
         ("registration_grace_s",   "INTEGER DEFAULT 180"),
+        ("local_server",           "BOOLEAN DEFAULT 0"),
     ]
     with db.engine.connect() as conn:
         existing = [r[1] for r in conn.execute(sa.text("PRAGMA table_info(server)"))]
@@ -631,7 +632,7 @@ _ENV_DESCS = {
     "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
     "SERVER_TCP_PORT":        _l("Port TCP du serveur de jeu (défaut 9700) — doit correspondre aux règles firewall"),
     "SERVER_UDP_PORT":        _l("Port UDP du serveur de jeu (défaut 9700) — généralement identique au port TCP"),
-    "SERVER_DRIVER_PASSWORD": _l("Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre"),
+    "SERVER_DRIVER_PASSWORD": _l("Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."),
     "SERVER_ADMIN_PASSWORD":  _l("Mot de passe admin serveur (commandes /kick, /next, etc.) — utilisé aussi par le bot TCP"),
     "SERVER_ENTRY_LIST_PATH": _l("Chemin vers le fichier entry_list.ini (laisser vide si non utilisé)"),
     "SERVER_RESULTS_PATH":    _l("Dossier de sortie des résultats de session (laisser vide = dossier par défaut)"),
@@ -1491,6 +1492,29 @@ def server_toggle(server_id):
     srv.is_enabled = not srv.is_enabled
     db.session.commit()
     msg = _("Serveur '%(name)s' activé.", name=srv.name) if srv.is_enabled else _("Serveur '%(name)s' désactivé.", name=srv.name)
+    if is_htmx():
+        try:
+            st = get_status(srv.id)
+        except Exception:
+            st = {"running": False}
+        return render_template("_partials/server_row.html", srv=srv, st=st,
+                               toast_msg=msg, toast_type="success")
+    flash(msg, "success")
+    return redirect(url_for("admin.servers_list"))
+
+
+@admin_bp.route("/servers/<int:server_id>/local", methods=["POST"])
+@_admin_required
+@_superadmin_required
+def server_local(server_id):
+    """Serveur local (lanceur Kunos 0.10) : -no_lobby au prochain démarrage, hors liste publique."""
+    srv = db.session.get(Server, server_id)
+    if not srv:
+        return flash_or_toast("error", _("Serveur introuvable."), "admin.servers_list")
+    srv.local_server = request.form.get("local") == "1"
+    db.session.commit()
+    msg = (_("Serveur local : hors liste publique au prochain démarrage (connexion directe seulement).")
+           if srv.local_server else _("Serveur visible dans la liste publique au prochain démarrage."))
     if is_htmx():
         try:
             st = get_status(srv.id)
