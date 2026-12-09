@@ -3157,8 +3157,8 @@ msgid "Arrêt aux stands obligatoire"
 msgstr "Sosta ai box obbligatoria"
 
 #: app/templates/server.html:530
-msgid "Course au temps uniquement : fenêtre centrée au milieu de la course."
-msgstr "Solo gare a tempo: finestra centrata a metà gara."
+msgid "Course au temps d’au moins 20 minutes (1200 s) uniquement : fenêtre centrée au milieu de la course."
+msgstr "Solo gare a tempo di almeno 20 minuti (1200 s): finestra centrata a metà gara."
 
 #: app/templates/server.html:536
 msgid "Changement de pneus exigé"

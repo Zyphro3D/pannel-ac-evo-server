@@ -3146,8 +3146,8 @@ msgid "Arrêt aux stands obligatoire"
 msgstr "Pflichtboxenstopp"
 
 #: app/templates/server.html:530
-msgid "Course au temps uniquement : fenêtre centrée au milieu de la course."
-msgstr "Nur bei Zeitrennen: Fenster in der Rennmitte."
+msgid "Course au temps d’au moins 20 minutes (1200 s) uniquement : fenêtre centrée au milieu de la course."
+msgstr "Nur bei Zeitrennen ab 20 Minuten (1200 s): Fenster in der Rennmitte."
 
 #: app/templates/server.html:536
 msgid "Changement de pneus exigé"

@@ -3159,8 +3159,8 @@ msgid "Arrêt aux stands obligatoire"
 msgstr "Arrêt aux stands obligatoire"
 
 #: app/templates/server.html:530
-msgid "Course au temps uniquement : fenêtre centrée au milieu de la course."
-msgstr "Course au temps uniquement : fenêtre centrée au milieu de la course."
+msgid "Course au temps d’au moins 20 minutes (1200 s) uniquement : fenêtre centrée au milieu de la course."
+msgstr "Course au temps d’au moins 20 minutes (1200 s) uniquement : fenêtre centrée au milieu de la course."
 
 #: app/templates/server.html:536
 msgid "Changement de pneus exigé"
