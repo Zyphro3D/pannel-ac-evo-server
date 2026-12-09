@@ -838,7 +838,7 @@ def update_driver_info(steam_id: str, name: str | None = None,
 # ── Message de bienvenue automatique ─────────────────────────────────────────
 
 _RE_DRIVER_LOG = re.compile(
-    r'^\[[^\]]*\] \[server\] \[info\] Car \[[^\]]+\] #(\d+) for driver (.+?) \[(\d+)\]'
+    r'^\[[^\]]*\] \[server\] \[info\] Car \[([^\]]+)\] #(\d+) for driver (.+?) \[(\d+)\]'
 )
 _RE_CONNECT_LOG = re.compile(
     r'^\[[^\]]*\] \[gameplay\] \[info\] (\d+) connected \([^)]+\) on car ([^,\s]+)'
@@ -978,10 +978,18 @@ def _on_connect_log(m, c, seen, server_id):
     rescan large des logs — aucun repli ne peut trouver une donnée qui n'a pas
     encore été écrite."""
     sid, car_raw, car_id = m.group(1), m.group(2), m.group(3) or ""
+    c["connect_line_seen"] = True
+    _join(sid, car_raw, car_id, c, seen, server_id)
+
+
+def _join(sid, car_raw, car_id, c, seen, server_id):
+    """Arrivée d'un pilote : bienvenue, contrôle d'inscription, notification Discord.
+    car_raw vide = voiture inconnue (serveur 0.10 : plus aucune ligne ne la donne)."""
     now = time.time()
     with c["lb_lock"]:
-        c["join_times"][sid]  = now
-        c["sid_car_raw"][sid] = car_raw
+        c["join_times"][sid] = now
+        if car_raw:
+            c["sid_car_raw"][sid] = car_raw
         if car_id:
             c["car_id_to_sid"][car_id] = sid
         name = c["leaderboard"].get(sid, {}).get("name", sid)
@@ -1043,12 +1051,18 @@ def _on_driver_log(m, c, seen, server_id):
     """Alimente uniquement le nom/numéro du pilote (leaderboard, num_to_sid) —
     les notifications Discord se décident dans _on_connect_log, seul endroit
     qui a la voiture de façon fiable (voir sa docstring)."""
-    num, name, sid = m.group(1), m.group(2), m.group(3)
+    car_id, num, name, sid = m.group(1), m.group(2), m.group(3), m.group(4)
     with c["lb_lock"]:
         c["num_to_sid"][num] = sid
+        c["car_id_to_sid"][car_id] = sid
         entry = c["leaderboard"].setdefault(sid, {"steam_id": sid})
         entry["name"] = name
         entry["num"]  = num
+    # Serveur 0.10 : la ligne « connected … on car … » n'existe plus, cette ligne-ci
+    # est la seule trace de l'arrivée. Sur un serveur qui écrit encore « connected »
+    # (0.9), l'arrivée reste décidée là-bas, avec la voiture.
+    if not c.get("connect_line_seen") and sid not in seen:
+        _join(sid, "", car_id, c, seen, server_id)
 
 
 def _disconnect_sid(sid, c, seen, server_id):
@@ -1086,6 +1100,12 @@ def _on_disconn_car_log(m, c, seen, server_id):
         sid = c["car_id_to_sid"].get(car_id, "")
     if sid:
         _disconnect_sid(sid, c, seen, server_id)
+        # Serveur 0.10 : plus de « Server updated: 0 players » ; le dernier pilote parti
+        # déclenche la même remise à zéro (une seconde fois en 0.9 : sans effet).
+        if not seen:
+            _flush_contacts(c, server_id, force=True)
+            c["contacts"] = None
+            _on_session_reset(c, seen)
 
 
 def _on_sector_log(m, c):
