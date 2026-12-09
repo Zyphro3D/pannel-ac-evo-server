@@ -7253,3 +7253,11 @@ msgstr "Kollisionen mit dem Verkehr"
 #: app/templates/server.html
 msgid "Point d'apparition"
 msgstr "Startpunkt"
+
+#: app/templates/server.html
+msgid "Expérience de conduite"
+msgstr "Fahrerlebnis"
+
+#: app/templates/server.html
+msgid "Facile"
+msgstr "Einfach"

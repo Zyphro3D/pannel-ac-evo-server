@@ -23,6 +23,7 @@ def test_config_sans_session_freeroam_prend_les_defauts():
     assert gc["freeroam_traffic_quantity"] == "FreeRoamTrafficQuantity_Medium"
     assert gc["freeroam_enable_traffic_collisions"] is True
     assert gc["freeroam_spawn_park"] == 0
+    assert gc["freeroam_experience"] == "FreeRoamExperience_Easy"
     assert gc["freeroam_time_of_day"]["hour"] == 14
     assert not any(k.startswith(("practice_", "race_")) for k in gc)
 
@@ -34,7 +35,9 @@ def test_carte_eifel_imposee_quel_que_soit_le_circuit_choisi():
 
 def test_reglages_transmis():
     gc = _season({"TrafficMode": "FreeRoamTrafficMode_Realistic", "TrafficQuantity": "FreeRoamTrafficQuantity_High",
-                  "EnableTrafficCollisions": False, "SpawnPark": 7, "Hour": 21, "TimeMultiplier": 6})["game_config"]
+                  "EnableTrafficCollisions": False, "SpawnPark": 7, "Hour": 21, "TimeMultiplier": 6,
+                  "Experience": "FreeRoamExperience_Realistic"})["game_config"]
+    assert gc["freeroam_experience"] == "FreeRoamExperience_Realistic"
     assert gc["freeroam_traffic_mode"] == "FreeRoamTrafficMode_Realistic"
     assert gc["freeroam_traffic_quantity"] == "FreeRoamTrafficQuantity_High"
     assert gc["freeroam_enable_traffic_collisions"] is False
@@ -43,9 +46,10 @@ def test_reglages_transmis():
 
 
 def test_valeurs_inconnues_ou_hors_bornes_ramenees():
-    fr = cb.freeroam_settings({"TrafficMode": "X", "TrafficQuantity": "<script>", "Hour": 99,
+    fr = cb.freeroam_settings({"Experience": "FreeRoamExperience_Hardcore", "TrafficMode": "X", "TrafficQuantity": "<script>", "Hour": 99,
                                "SpawnPark": -3, "TimeMultiplier": "abc", "EnableTrafficCollisions": "off"})
     assert fr["TrafficMode"] == "FreeRoamTrafficMode_Standard"
+    assert fr["Experience"] == "FreeRoamExperience_Easy"
     assert fr["TrafficQuantity"] == "FreeRoamTrafficQuantity_Medium"
     assert fr["Hour"] == 23 and fr["SpawnPark"] == 0 and fr["TimeMultiplier"] == 1
     assert fr["EnableTrafficCollisions"] is False

@@ -7188,3 +7188,11 @@ msgstr "Traffic collisions"
 #: app/templates/server.html
 msgid "Point d'apparition"
 msgstr "Spawn point"
+
+#: app/templates/server.html
+msgid "Expérience de conduite"
+msgstr "Driving experience"
+
+#: app/templates/server.html
+msgid "Facile"
+msgstr "Easy"

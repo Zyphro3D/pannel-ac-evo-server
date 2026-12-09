@@ -25,7 +25,9 @@ FREEROAM_TRACK_VALUE = "Eifel|Freeroam|Freeroam|0"   # seule carte freeroam livr
 FREEROAM_TRAFFIC_MODES = ("FreeRoamTrafficMode_Standard", "FreeRoamTrafficMode_Realistic")
 FREEROAM_TRAFFIC_QUANTITIES = ("FreeRoamTrafficQuantity_Off", "FreeRoamTrafficQuantity_Low",
                                "FreeRoamTrafficQuantity_Medium", "FreeRoamTrafficQuantity_High")
-FREEROAM_DEFAULTS = {"Hour": 14, "Minute": 0, "TimeMultiplier": 1,
+# Expérience : clé « freeroam_experience » du serveur (absente du lanceur Kunos, défaut serveur Easy)
+FREEROAM_EXPERIENCES = ("FreeRoamExperience_Easy", "FreeRoamExperience_Realistic")
+FREEROAM_DEFAULTS = {"Hour": 14, "Minute": 0, "TimeMultiplier": 1, "Experience": FREEROAM_EXPERIENCES[0],
                      "TrafficMode": FREEROAM_TRAFFIC_MODES[0], "TrafficQuantity": FREEROAM_TRAFFIC_QUANTITIES[2],
                      "EnableTrafficCollisions": True, "SpawnPark": 0}
 
@@ -38,6 +40,8 @@ def freeroam_settings(raw: dict | None) -> dict:
     out["Hour"] = _clamp(raw.get("Hour"), 0, 23, out["Hour"])
     out["Minute"] = _clamp(raw.get("Minute"), 0, 59, out["Minute"])
     out["TimeMultiplier"] = _clamp(raw.get("TimeMultiplier"), 1, 48, out["TimeMultiplier"])
+    if raw.get("Experience") in FREEROAM_EXPERIENCES:
+        out["Experience"] = raw["Experience"]
     if raw.get("TrafficMode") in FREEROAM_TRAFFIC_MODES:
         out["TrafficMode"] = raw["TrafficMode"]
     if raw.get("TrafficQuantity") in FREEROAM_TRAFFIC_QUANTITIES:
@@ -236,6 +240,7 @@ def build_launch_args(config: dict,
         fr = freeroam_settings(sessions.get("FreeroamSession", {}))
         game_config = {
             "freeroam_time_of_day":               _tod(fr),
+            "freeroam_experience":                fr["Experience"],
             "freeroam_traffic_mode":              fr["TrafficMode"],
             "freeroam_traffic_quantity":          fr["TrafficQuantity"],
             "freeroam_enable_traffic_collisions": fr["EnableTrafficCollisions"],

@@ -604,6 +604,13 @@
             <p class="hint">{{ _('Carte : Eifel (Nürburgring), imposée en freeroam.') }}</p>
             <div class="form-row">
               <div class="form-group">
+                <label for="fr-experience">{{ _('Expérience de conduite') }}</label>
+                <select name="FreeroamSession[Experience]" id="fr-experience">
+                  <option value="FreeRoamExperience_Easy"      {% if freeroam.Experience == 'FreeRoamExperience_Easy'      %}selected{% endif %}>{{ _('Facile') }}</option>
+                  <option value="FreeRoamExperience_Realistic" {% if freeroam.Experience == 'FreeRoamExperience_Realistic' %}selected{% endif %}>{{ _('Réaliste') }}</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label for="fr-traffic-mode">{{ _('Comportement du trafic') }}</label>
                 <select name="FreeroamSession[TrafficMode]" id="fr-traffic-mode">
                   <option value="FreeRoamTrafficMode_Standard"  {% if freeroam.TrafficMode == 'FreeRoamTrafficMode_Standard'  %}selected{% endif %}>{{ _('Standard') }}</option>

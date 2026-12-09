@@ -6923,3 +6923,11 @@ msgstr ""
 #: app/templates/server.html
 msgid "Point d'apparition"
 msgstr ""
+
+#: app/templates/server.html
+msgid "Expérience de conduite"
+msgstr "Expérience de conduite"
+
+#: app/templates/server.html
+msgid "Facile"
+msgstr "Facile"
