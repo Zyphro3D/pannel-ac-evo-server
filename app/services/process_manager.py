@@ -373,10 +373,15 @@ def _wait_for_wineboot(timeout: int = 90):
 
 def _extra_server_flags() -> list[str]:
     """Options facultatives du serveur de jeu. LIVE_COLLISIONS : journal ``gameplay`` en « debug »
-    (une douzaine de lignes par session), qui fait écrire chaque contact au serveur."""
+    (une douzaine de lignes par session), qui fait écrire chaque contact au serveur.
+    SERVER_LOG_DEBUG (essais, sans écran : settings.json) : catégories en plus, séparées par des
+    virgules (gameplay, server, network, others). Le serveur n'accepte qu'UNE liste après -log_debug."""
+    cats = [c.strip() for c in os.environ.get("SERVER_LOG_DEBUG", "").split(",")
+            if c.strip() in ("gameplay", "server", "network", "others")]
     if os.environ.get("LIVE_COLLISIONS", "false").lower() == "true":
-        return ["-log_debug", "gameplay"]
-    return []
+        cats.insert(0, "gameplay")
+    cats = list(dict.fromkeys(cats))
+    return ["-log_debug", ",".join(cats)] if cats else []
 
 
 def _launch(exe: Path, sc_b64: str, sd_b64: str, server_id: int) -> "subprocess.Popen | None":

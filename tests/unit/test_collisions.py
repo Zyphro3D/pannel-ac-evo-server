@@ -45,6 +45,7 @@ def test_unknown_car_ignored_and_other_lines_skipped():
 def test_launch_flags_follow_option(monkeypatch):
     from app.services import process_manager as pm
     monkeypatch.delenv("LIVE_COLLISIONS", raising=False)
+    monkeypatch.delenv("SERVER_LOG_DEBUG", raising=False)
     assert pm._extra_server_flags() == []
     monkeypatch.setenv("LIVE_COLLISIONS", "true")
     assert pm._extra_server_flags() == ["-log_debug", "gameplay"]
@@ -59,3 +60,14 @@ def test_build_state_exposes_contacts(monkeypatch):
     st = live_state.build_state(1)
     evs = st["collisions_raw"]["events"]
     assert len(evs) == 1 and evs[0]["driver"] == "Alice" and evs[0]["other"] == "Bob"
+
+
+def test_journal_detaille_une_seule_liste(monkeypatch):
+    """0.10 : une seule liste à virgules après -log_debug ; catégories inconnues ignorées."""
+    from app.services import process_manager as pm
+    monkeypatch.setenv("LIVE_COLLISIONS", "true")
+    monkeypatch.setenv("SERVER_LOG_DEBUG", "server, network,gameplay,rm -rf")
+    assert pm._extra_server_flags() == ["-log_debug", "gameplay,server,network"]
+    monkeypatch.setenv("LIVE_COLLISIONS", "false")
+    monkeypatch.setenv("SERVER_LOG_DEBUG", "others")
+    assert pm._extra_server_flags() == ["-log_debug", "others"]
