@@ -201,6 +201,17 @@ def build_launch_args(config: dict,
             # warmup et les modes à durée fixe gardent les règles d'usine du jeu)
             game_config.update(race_rules(race))
             game_config.update(custom_penalties(race))
+    elif game_type == "GameModeType_FREEROAM":
+        # Freeroam 0.10 (clés relevées dans ServerLauncher 27201407, Utils.cs) — shortcut: réglages lus
+        # dans Sessions.FreeroamSession sans écran dédié ; à remplacer par l'écran Freeroam du panneau.
+        fr = sessions.get("FreeroamSession", {})
+        game_config = {
+            "freeroam_time_of_day":               _tod(fr),
+            "freeroam_traffic_mode":              fr.get("TrafficMode", "FreeRoamTrafficMode_Standard"),
+            "freeroam_traffic_quantity":          fr.get("TrafficQuantity", "FreeRoamTrafficQuantity_Medium"),
+            "freeroam_enable_traffic_collisions": bool(fr.get("EnableTrafficCollisions", True)),
+            "freeroam_spawn_park":                int(fr.get("SpawnPark", 0)),
+        }
     else:
         # Practice ou Qualify : session unique
         _prefix_map = {
