@@ -7988,3 +7988,19 @@ msgstr "Expérience de conduite"
 #: app/templates/server.html
 msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
 msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Zoom de la carte"
+msgstr "Zoom de la carte"
+
+#: app/templates/rp/staff.html
+msgid "Zoomer"
+msgstr "Zoomer"
+
+#: app/templates/rp/staff.html
+msgid "Dézoomer"
+msgstr "Dézoomer"
+
+#: app/templates/rp/staff.html
+msgid "Lecture des routes dans le paquet du jeu…"
+msgstr "Lecture des routes dans le paquet du jeu…"

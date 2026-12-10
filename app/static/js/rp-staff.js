@@ -31,15 +31,50 @@
   }));
 
   // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le bas : dans le repère du jeu, z vers le haut donnerait une carte en miroir)
+  // Fond : routes de la carte libre lues par le panneau dans le paquet du jeu (basemap.py). Molette, glisser et boutons : zoom et
+  // déplacement ; « Recentrer » rend le cadre automatique.
+  let base = null, baseState = 'building', view = null;
+  async function loadBase() {
+    const d = await api('/admin/rp/api/basemap');
+    if (!d.ok) return;
+    baseState = d.state;
+    if (d.map) {
+      base = d.map;
+      base.roads.forEach((r) => {
+        let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
+        for (let i = 0; i < r.p.length; i += 2) { a = Math.min(a, r.p[i]); c = Math.max(c, r.p[i]); b = Math.min(b, r.p[i + 1]); e = Math.max(e, r.p[i + 1]); }
+        r.bb = [a, b, c, e];
+      });
+      drawMap();
+    } else if (d.state === 'building') setTimeout(loadBase, 10000);
+  }
+  function autoView() {
+    const pts = live.zones.map((z) => [z.x, z.z, z.r]).concat(live.players.map((p) => [p.x, p.z, 30]));
+    let x0, x1, z0, z1;
+    if (pts.length) {
+      x0 = Math.min(...pts.map((p) => p[0] - p[2])); x1 = Math.max(...pts.map((p) => p[0] + p[2]));
+      z0 = Math.min(...pts.map((p) => p[1] - p[2])); z1 = Math.max(...pts.map((p) => p[1] + p[2]));
+    } else if (base) [x0, z0, x1, z1] = base.bounds;
+    else return null;
+    const pad = Math.max(x1 - x0, z1 - z0, 200) * 0.08; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+    return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, k: Math.min(800 / (x1 - x0), 420 / (z1 - z0)) };
+  }
+  function polyline(p, X, Y) { let s = ''; for (let i = 0; i < p.length; i += 2) s += X(p[i]).toFixed(1) + ',' + Y(p[i + 1]).toFixed(1) + ' '; return s; }
   function drawMap() {
     const svg = $('rp-map'); svg.replaceChildren();
-    const pts = live.zones.map((z) => [z.x, z.z, z.r]).concat(live.players.map((p) => [p.x, p.z, 30]));
-    if (!pts.length) { svg.append(el('svg:text', { x: 400, y: 210, 'text-anchor': 'middle', class: 't-landmark' }, T.none)); return; }
-    let x0 = Math.min(...pts.map((p) => p[0] - p[2])), x1 = Math.max(...pts.map((p) => p[0] + p[2]));
-    let z0 = Math.min(...pts.map((p) => p[1] - p[2])), z1 = Math.max(...pts.map((p) => p[1] + p[2]));
-    const pad = Math.max(x1 - x0, z1 - z0, 200) * 0.08; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
-    const k = Math.min(800 / (x1 - x0), 420 / (z1 - z0));
-    const X = (x) => (x - x0) * k + (800 - (x1 - x0) * k) / 2, Y = (z) => (z - z0) * k + (420 - (z1 - z0) * k) / 2;
+    const v = view || autoView();
+    if (!v) { svg.append(el('svg:text', { x: 400, y: 210, 'text-anchor': 'middle', class: 't-landmark' }, baseState === 'building' ? T.map_loading : T.none)); return; }
+    const k = v.k;
+    const X = (x) => (x - v.cx) * k + 400, Y = (z) => (z - v.cz) * k + 210;
+    if (base) {
+      const vx0 = v.cx - 400 / k, vx1 = v.cx + 400 / k, vz0 = v.cz - 210 / k, vz1 = v.cz + 210 / k;
+      const w = Math.min(10, Math.max(1, k * 7));
+      base.roads.forEach((r) => {
+        if (r.bb[2] < vx0 || r.bb[0] > vx1 || r.bb[3] < vz0 || r.bb[1] > vz1) return;   // hors du cadre
+        svg.append(el('svg:polyline', { points: polyline(r.p, X, Y), class: 'road k' + r.k, 'stroke-width': w }));
+      });
+      base.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': Math.min(12, Math.max(1.5, k * 9)) })));
+    }
     live.zones.forEach((z) => {
       svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
       const zy = Y(z.z) - Math.max(5, z.r * k) - 5;
@@ -216,6 +251,28 @@
     say('rp-discord-msg', r.ok ? T.done + ' (' + r.commands + ')' : T.err + ' ' + (r.detail || r.error), r.ok);
   });
 
+  // zoom et déplacement : la position du curseur reste fixe sous le zoom
+  const mapSvg = $('rp-map');
+  const toMap = (ev) => { const r = mapSvg.getBoundingClientRect(), s = Math.max(800 / r.width, 420 / r.height);
+    return [(ev.clientX - r.left - r.width / 2) * s + 400, (ev.clientY - r.top - r.height / 2) * s + 210]; };
+  function zoom(f, px = 400, py = 210) {
+    const v = view || autoView(); if (!v) return;
+    const k = Math.min(40, Math.max(0.005, v.k * f));
+    view = { k, cx: v.cx + (px - 400) / v.k - (px - 400) / k, cz: v.cz + (py - 210) / v.k - (py - 210) / k };
+    drawMap();
+  }
+  mapSvg.addEventListener('wheel', (ev) => { ev.preventDefault(); const [px, py] = toMap(ev); zoom(ev.deltaY < 0 ? 1.25 : 0.8, px, py); }, { passive: false });
+  let drag = null;
+  mapSvg.addEventListener('pointerdown', (ev) => { const v = view || autoView(); if (!v) return;
+    drag = { at: toMap(ev), v }; mapSvg.setPointerCapture(ev.pointerId); mapSvg.classList.add('drag'); });
+  mapSvg.addEventListener('pointermove', (ev) => { if (!drag) return; const [px, py] = toMap(ev);
+    view = { k: drag.v.k, cx: drag.v.cx - (px - drag.at[0]) / drag.v.k, cz: drag.v.cz - (py - drag.at[1]) / drag.v.k }; drawMap(); });
+  const stop = () => { drag = null; mapSvg.classList.remove('drag'); };
+  mapSvg.addEventListener('pointerup', stop); mapSvg.addEventListener('pointercancel', stop);
+  $('rp-zoom-in').addEventListener('click', () => zoom(1.5));
+  $('rp-zoom-out').addEventListener('click', () => zoom(1 / 1.5));
+  $('rp-zoom-fit').addEventListener('click', () => { view = null; drawMap(); });
+  loadBase();
   loadLive();
   setInterval(() => { if (!document.hidden && !$('rp-pane-map').hidden) loadLive(); }, 2000);
 })();

@@ -678,6 +678,20 @@ def _clean_params(kind: str, params) -> dict | None:
     return out
 
 
+@rp_staff_bp.route("/basemap", methods=["GET"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_basemap():
+    """routes de la carte libre lues dans le paquet du serveur (basemap.py) ; « building » : réessayer."""
+    from . import basemap
+    data, state = basemap.get()
+    resp = jsonify(ok=True, state=state, map=data)
+    if data is not None:
+        resp.headers["Cache-Control"] = "private, max-age=3600"
+    return resp
+
+
 @rp_staff_bp.route("/zones", methods=["GET", "POST"])
 @_require_enabled
 @login_required

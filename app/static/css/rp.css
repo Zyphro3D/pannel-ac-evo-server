@@ -26,7 +26,12 @@
 .rp-tabs button{appearance:none;border:1px solid var(--border);background:none;color:var(--dim);font:500 13px var(--sans);min-height:34px;padding:0 14px;border-radius:99px;cursor:pointer}
 .rp-tabs button[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .rp-tabs button:focus-visible,.rp-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rp-map{background:var(--bg-input);border:1px solid var(--border);border-radius:10px;min-height:320px;overflow:hidden}
+.rp-map{position:relative;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;min-height:320px;overflow:hidden}
+.rp-map svg{touch-action:none;cursor:grab} .rp-map svg.drag{cursor:grabbing}
+.rp-map-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.rp-map .road{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-linecap:round;stroke-linejoin:round}
+.rp-map .road.k1,.rp-map .road.k3{stroke-opacity:.9}
+.rp-map .loop{fill:none;stroke:var(--accent);stroke-opacity:.8;stroke-linejoin:round}
 .rp-map svg{width:100%;height:100%;min-height:320px;display:block}
 .rp-map .z-radar{fill:color-mix(in srgb,var(--red) 15%,transparent);stroke:var(--red)} .rp-map .t-radar{fill:var(--red)}
 .rp-map .z-station{fill:color-mix(in srgb,#c98a1b 15%,transparent);stroke:#c98a1b} .rp-map .t-station{fill:#c98a1b}

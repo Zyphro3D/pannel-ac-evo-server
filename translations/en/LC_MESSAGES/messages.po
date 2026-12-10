@@ -8251,3 +8251,19 @@ msgstr "Driving experience"
 #: app/templates/server.html
 msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
 msgstr "Realistic: no teleporting (resetting the car is still possible)."
+
+#: app/templates/rp/staff.html
+msgid "Zoom de la carte"
+msgstr "Map zoom"
+
+#: app/templates/rp/staff.html
+msgid "Zoomer"
+msgstr "Zoom in"
+
+#: app/templates/rp/staff.html
+msgid "Dézoomer"
+msgstr "Zoom out"
+
+#: app/templates/rp/staff.html
+msgid "Lecture des routes dans le paquet du jeu…"
+msgstr "Reading the roads from the game package…"

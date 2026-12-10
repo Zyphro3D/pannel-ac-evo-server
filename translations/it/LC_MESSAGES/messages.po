@@ -8311,3 +8311,19 @@ msgstr "Esperienza di guida"
 #: app/templates/server.html
 msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
 msgstr "Realistico: niente teletrasporto (resta possibile reimpostare l'auto)."
+
+#: app/templates/rp/staff.html
+msgid "Zoom de la carte"
+msgstr "Zoom della mappa"
+
+#: app/templates/rp/staff.html
+msgid "Zoomer"
+msgstr "Ingrandisci"
+
+#: app/templates/rp/staff.html
+msgid "Dézoomer"
+msgstr "Riduci"
+
+#: app/templates/rp/staff.html
+msgid "Lecture des routes dans le paquet du jeu…"
+msgstr "Lettura delle strade dal pacchetto del gioco…"

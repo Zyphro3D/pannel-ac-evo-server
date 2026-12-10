@@ -23,7 +23,12 @@
 
   <section id="rp-pane-map" role="tabpanel" class="flex flex-col gap-3 mt-3">
     <div class="rp-grid" style="grid-template-columns:minmax(0,2fr) minmax(240px,1fr)">
-      <div class="rp-map"><svg id="rp-map" viewBox="0 0 800 420" role="img" aria-label="{{ _('Carte en direct') }}"></svg></div>
+      <div class="rp-map"><svg id="rp-map" viewBox="0 0 800 420" role="img" aria-label="{{ _('Carte en direct') }}"></svg>
+        <div class="rp-map-tools" role="group" aria-label="{{ _('Zoom de la carte') }}">
+          <button type="button" class="btn btn-secondary btn-sm" id="rp-zoom-in" aria-label="{{ _('Zoomer') }}">+</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="rp-zoom-out" aria-label="{{ _('Dézoomer') }}">−</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="rp-zoom-fit">{{ _('Recentrer') }}</button>
+        </div></div>
       <div class="card rp-card"><h2>{{ _('En ligne') }} · <span id="rp-online">0</span></h2>
         <div id="rp-live-list"></div>
         <div class="rp-row"><span class="rp-empty">{{ _('Présence vérifiée par les journaux') }}</span><span class="rp-pill" id="rp-presence"></span></div>
@@ -121,7 +126,7 @@
 </div>
 
 <script type="application/json" id="rp-t">{{ {
-  'cur': currency, 'none': _('Rien pour le moment.'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
+  'cur': currency, 'none': _('Rien pour le moment.'), 'map_loading': _('Lecture des routes dans le paquet du jeu…'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'), 'start': _('Budget de départ')},
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
