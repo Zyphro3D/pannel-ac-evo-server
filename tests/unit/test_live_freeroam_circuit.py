@@ -30,3 +30,12 @@ def test_fond_eifel_sur_la_page_live(admin_client, monkeypatch, tmp_path):
     assert url.startswith("/api/timing/eifel-map.jpg?v=")
     r = anon.get(url)
     assert r.status_code == 200 and r.data == b"\xff\xd8jpeg"
+
+
+def test_carte_eifel_livree_avec_le_panneau(monkeypatch, tmp_path):
+    from app.rp import mappack
+    monkeypatch.setattr(mappack, "_dir", lambda: tmp_path / "rp_mappack")
+    mappack._cache.update(meta=None, stamp=None)
+    assert mappack.image_path() == mappack.BUNDLED / "fond.jpg"
+    meta = mappack.get()
+    assert meta is not None and meta["image"]["width"] > 0      # pack livré valide (mêmes contrôles qu'un dépôt)

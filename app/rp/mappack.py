@@ -36,6 +36,15 @@ def _dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent / "data" / "rp_mappack"
 
 
+BUNDLED = Path(__file__).resolve().parent / "mappack_eifel"   # carte Eifel livrée avec le panneau (décision Florian 10/12)
+
+
+def _active() -> Path:
+    """pack déposé s'il est complet, sinon celui livré avec le panneau."""
+    d = _dir()
+    return d if (d / "pack.json").is_file() and (d / "fond.jpg").is_file() else BUNDLED
+
+
 def _num(v, lo: float = -WORLD, hi: float = WORLD) -> float:
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not lo <= v <= hi:
         raise PackError("bad_number")
@@ -154,13 +163,13 @@ def remove() -> None:
 
 
 def image_path() -> Path | None:
-    p = _dir() / "fond.jpg"
+    p = _active() / "fond.jpg"
     return p if p.is_file() else None
 
 
 def get() -> dict | None:
     """pack.json en place (relu si le fichier a changé), None sans pack."""
-    p = _dir() / "pack.json"
+    p = _active() / "pack.json"
     try:
         st = p.stat()
     except OSError:

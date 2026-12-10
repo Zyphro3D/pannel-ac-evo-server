@@ -145,6 +145,7 @@ def test_depot_affichage_retrait(admin_client, monkeypatch, tmp_path, pack_zip):
     from app.rp import mappack
     monkeypatch.setenv("RP_ENABLED", "1")
     monkeypatch.setattr(mappack, "_dir", lambda: tmp_path / "rp_mappack")
+    monkeypatch.setattr(mappack, "BUNDLED", tmp_path / "aucun")   # sans la carte livrée : dépôt seul
     monkeypatch.setattr(mappack, "_cache", {"meta": None, "stamp": None})
     from app.rp import basemap
     monkeypatch.setattr(basemap, "get", lambda: (None, "missing"))
