@@ -2009,6 +2009,7 @@ body::before {
   max-width: 960px;
   height: clamp(240px, 36vh, 480px);   /* lisible sur grand écran, sans pousser le classement hors de vue */
 }
+.timing-admin-warn { color: var(--danger, #e5484d); font-size: 0.85rem; margin: 4px 0 10px; }
 .timing-track-photo { object-fit: contain; border-radius: 6px; }
 /* Plan de circuit (static/js/track_render.js) : traits en pixels écran, quelle que soit la taille du plan */
 .trk-edge, .trk-line, .trk-split, .trk-finish, .trk-finish-check { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }

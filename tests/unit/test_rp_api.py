@@ -595,6 +595,7 @@ def test_role_police_donne_par_le_staff_et_carte_joueur(rp):
     me = c.get("/rp/api/me").get_json()
     assert me["police"] == {"fine_max": 800, "range_m": 40, "chase_m": 300}
     assert c.post("/rp/api/police/fine", json={"to_name": "personne", "amount": 100}).get_json()["error"] == "unknown"
+    assert c.post("/rp/api/police/chase", json={"to_name": "personne"}).get_json() == {"ok": False, "error": "unknown"}
     page = c.get("/rp").get_data(as_text=True)
     assert 'id="rp-police"' in page and "Verbaliser" in page
     assert c.post(f"/admin/rp/api/players/{SID}/role", json={"role": None}).get_json()["role"] is None

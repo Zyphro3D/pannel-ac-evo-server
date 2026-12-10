@@ -155,6 +155,9 @@
           {{ _('Élever admin') }}
         </button>
       </div>
+      {% if not admin_password_set %}
+      <p class="timing-admin-warn" id="admin-no-password" role="alert">{{ _("Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes.") }}</p>
+      {% endif %}
       <div class="timing-admin-chat-form">
         <select id="admin-cmd-select" class="form-control timing-admin-select" data-on="change:onCmdSelect:el" disabled>
           <option value="">— {{ _('Commande admin…') }} —</option>

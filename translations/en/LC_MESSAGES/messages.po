@@ -8338,3 +8338,6 @@ msgstr "Too many attempts. Try again in a few minutes."
 
 msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
 msgstr "The backup settings (settings.json) cannot be read."
+
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."
+msgstr "Server admin password is empty (Settings page): the game will refuse these commands."

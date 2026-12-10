@@ -2,6 +2,7 @@
 Live session monitoring — streame les logs du serveur ACE EVO en temps réel
 et expose une API de l'état courant de la session.
 """
+import os
 import re
 import logging
 from flask import Blueprint, render_template, jsonify, request, session, redirect, url_for
@@ -83,7 +84,8 @@ def timing_page():
                            active_server=active_server,
                            active_server_id=sid,
                            public_servers=public_servers,
-                           server_running_ids=running_ids)
+                           server_running_ids=running_ids,
+                           admin_password_set=bool(os.environ.get("SERVER_ADMIN_PASSWORD", "").strip()))
 
 
 @live_bp.route("/api/live/state")

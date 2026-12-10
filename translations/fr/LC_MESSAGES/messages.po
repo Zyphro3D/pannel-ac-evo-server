@@ -8075,3 +8075,6 @@ msgstr "Trop d'essais. Réessayez dans quelques minutes."
 
 msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
 msgstr "Les réglages (settings.json) de la sauvegarde sont illisibles."
+
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."
+msgstr "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."

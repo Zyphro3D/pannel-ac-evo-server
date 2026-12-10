@@ -8438,3 +8438,6 @@ msgstr "Demasiados intentos. Inténtalo de nuevo en unos minutos."
 
 msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
 msgstr "Los ajustes (settings.json) de la copia de seguridad son ilegibles."
+
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."
+msgstr "La contraseña de administrador del servidor está vacía (página Ajustes): el juego rechazará estos comandos."
