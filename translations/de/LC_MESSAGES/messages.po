@@ -8080,50 +8080,93 @@ msgstr "Aufträge: Lohn in Prozent des Tarifs"
 msgid "Ajouter les voitures de route du jeu et les mods installés"
 msgstr "Straßenautos des Spiels und installierte Mods hinzufügen"
 
+#: app/templates/server.html
+msgid "Freeroam"
+msgstr "Freeroam"
+
+#: app/templates/server.html
+msgid "Carte : Eifel (Nürburgring), imposée en freeroam."
+msgstr "Karte: Eifel (Nürburgring), im Freeroam fest vorgegeben."
+
+#: app/templates/server.html
+msgid "Comportement du trafic"
+msgstr "Verkehrsverhalten"
+
+#: app/templates/server.html
+msgid "Standard"
+msgstr "Standard"
+
+#: app/templates/server.html
+msgid "Réaliste"
+msgstr "Realistisch"
+
+#: app/templates/server.html
+msgid "Quantité de trafic"
+msgstr "Verkehrsmenge"
+
+#: app/templates/server.html
+msgid "Faible"
+msgstr "Gering"
+
+#: app/templates/server.html
+msgid "Moyen"
+msgstr "Mittel"
+
+#: app/templates/server.html
+msgid "Élevé"
+msgstr "Hoch"
+
+#: app/templates/server.html
+msgid "Collisions avec le trafic"
+msgstr "Kollisionen mit dem Verkehr"
+
+#: app/templates/server.html
+msgid "Point d'apparition"
+msgstr "Startpunkt"
+
+#: app/templates/server.html
+msgid "Expérience de conduite"
+msgstr "Fahrerlebnis"
+
+#: app/templates/server.html
+msgid "Facile"
+msgstr "Einfach"
+
 #: app/routes/admin.py app/templates/settings.html
 msgid "Défini : laisser vide pour le garder"
 msgstr "Definiert: leer lassen, um beizubehalten"
-
 
 #: app/routes/admin.py app/templates/settings.html
 msgid "Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."
 msgstr "Rollenspiel (Freeroam): Spieler- und Staff-Seiten, Missionen, Geld, Lizenzen; die betroffenen Server werden in Admin → Rollenspiel → Zugang ausgewählt (standardmäßig deaktiviert)."
 
-
 #: app/routes/admin.py app/templates/settings.html
 msgid "Nom de la monnaie du jeu de rôle (« cr » par défaut)."
 msgstr "Name der Rollenspiel-Währung (standardmäßig \"cr\")."
-
 
 #: app/routes/admin.py app/templates/settings.html
 msgid "Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."
 msgstr "Lehnt Telemetrie eines Spielers ab, der nicht auf dem Server gesehen wird (erfordert den Bot im Spiel: ACE_BOT_STEAM_ID); standardmäßig aktiviert."
 
-
 #: app/routes/admin.py app/templates/settings.html
 msgid "Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."
 msgstr "Discord-Anwendungs-ID für das Rollenspiel (/rp-Befehle); leer = kein RP-Bot."
-
 
 #: app/routes/admin.py app/templates/settings.html
 msgid "Clé publique de l'application Discord (vérification des commandes reçues)."
 msgstr "Öffentlicher Schlüssel der Discord-Anwendung (Prüfung empfangener Befehle)."
 
-
 #: app/routes/admin.py app/templates/settings.html
 msgid "Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."
 msgstr "Token des Rollenspiel-Discord-Bots (geheim, wird nie wieder angezeigt; leer lassen, um ihn beizubehalten)."
-
 
 #: app/routes/admin.py app/templates/settings.html
 msgid "Jeu de rôle sur les serveurs freeroam (0.10) : interrupteur dans Paramètres → Notifications, désactivé par défaut."
 msgstr "Rollenspiel auf Freeroam-Servern (0.10): Schalter unter Einstellungen → Benachrichtigungen, standardmäßig deaktiviert."
 
-
 #: app/routes/admin.py app/templates/settings.html
 msgid "Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications."
 msgstr "Rollenspiel-Discord-Bot (/rp-Befehle), optional: Einstellungen → Benachrichtigungen."
-
 msgid "Lance le serveur hors de la liste publique Kunos : les joueurs entrent par connexion directe (IP et port), qui demande un mot de passe pilote. Pris en compte au prochain démarrage."
 msgstr "Startet den Server außerhalb der öffentlichen Kunos-Liste: Spieler verbinden sich direkt (IP und Port), was ein Fahrerpasswort erfordert. Wirksam beim nächsten Start."
 
@@ -8197,6 +8240,10 @@ msgid "Lancé complet"
 msgstr "Voller fliegender Start"
 
 #: app/templates/server.html
+msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
+msgstr "Realistisch: kein Teleportieren (das Zurücksetzen des Autos bleibt möglich)."
+
+#: app/templates/server.html
 msgid "Options de lancement"
 msgstr "Startoptionen"
 
@@ -8268,58 +8315,6 @@ msgstr "Übernehmen"
 #: app/templates/server.html
 msgid "Options prêtes : enregistrez la configuration pour les garder."
 msgstr "Optionen bereit: Konfiguration speichern, um sie zu behalten."
-
-#: app/templates/server.html
-msgid "Freeroam"
-msgstr "Freeroam"
-
-#: app/templates/server.html
-msgid "Carte : Eifel (Nürburgring), imposée en freeroam."
-msgstr "Karte: Eifel (Nürburgring), im Freeroam fest vorgegeben."
-
-#: app/templates/server.html
-msgid "Comportement du trafic"
-msgstr "Verkehrsverhalten"
-
-#: app/templates/server.html
-msgid "Standard"
-msgstr "Standard"
-
-#: app/templates/server.html
-msgid "Réaliste"
-msgstr "Realistisch"
-
-#: app/templates/server.html
-msgid "Quantité de trafic"
-msgstr "Verkehrsmenge"
-
-#: app/templates/server.html
-msgid "Faible"
-msgstr "Gering"
-
-#: app/templates/server.html
-msgid "Moyen"
-msgstr "Mittel"
-
-#: app/templates/server.html
-msgid "Élevé"
-msgstr "Hoch"
-
-#: app/templates/server.html
-msgid "Collisions avec le trafic"
-msgstr "Kollisionen mit dem Verkehr"
-
-#: app/templates/server.html
-msgid "Point d'apparition"
-msgstr "Startpunkt"
-
-#: app/templates/server.html
-msgid "Expérience de conduite"
-msgstr "Fahrerlebnis"
-
-#: app/templates/server.html
-msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
-msgstr "Realistisch: kein Teleportieren (das Zurücksetzen des Autos bleibt möglich)."
 
 #: app/templates/rp/staff.html
 msgid "Zoom de la carte"
