@@ -54,9 +54,11 @@
        x-show="open" x-transition
        @open-modal-launch-opts.window="open = true"
        @close-modal-launch-opts.window="open = false"
+       @keydown.escape.window="open = false"
        style="display:none"
        role="dialog" aria-modal="true" aria-labelledby="lo-title">
-    <div class="modal-box lo-box" @click.stop>
+    {# pas de @click.stop ici : les boutons passent par l'écouteur data-on posé sur document #}
+    <div class="modal-box lo-box">
       <div class="modal-head lo-head">
         <h3 class="modal-title" id="lo-title">{{ _('Options de lancement du serveur') }}</h3>
         <div class="lo-tools">

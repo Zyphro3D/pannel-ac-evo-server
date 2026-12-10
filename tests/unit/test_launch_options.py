@@ -84,3 +84,7 @@ def test_fenetre_affichee_avec_toutes_les_options(admin_client):
     assert 'id="modal-launch-opts"' in html and 'name="ExtraParameters"' in html
     assert html.count('class="lo-row"') == len(lo.catalog()["options"])
     assert 'data-on="click:openLaunchOpts"' in html
+    # les clics des boutons de la fenêtre doivent remonter jusqu'à l'écouteur data-on de document
+    fenetre = html[html.index('id="modal-launch-opts"'):]
+    fenetre = fenetre[:fenetre.index('{% endif %}') if '{% endif %}' in fenetre else len(fenetre)]
+    assert "@click.stop" not in fenetre[:fenetre.index('data-on="click:applyLaunchOpts"')]
