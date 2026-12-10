@@ -27,14 +27,16 @@ FREEROAM_TRAFFIC_QUANTITIES = ("FreeRoamTrafficQuantity_Off", "FreeRoamTrafficQu
                                "FreeRoamTrafficQuantity_Medium", "FreeRoamTrafficQuantity_High")
 # Expérience : clé « freeroam_experience » du serveur (absente du lanceur Kunos, défaut serveur Easy)
 FREEROAM_EXPERIENCES = ("FreeRoamExperience_Easy", "FreeRoamExperience_Realistic")
+# Noms du lanceur Kunos (Sessions.FreeroamSession.*), sauf Experience (propre au panel)
 FREEROAM_DEFAULTS = {"Hour": 14, "Minute": 0, "TimeMultiplier": 1, "Experience": FREEROAM_EXPERIENCES[0],
-                     "TrafficMode": FREEROAM_TRAFFIC_MODES[0], "TrafficQuantity": FREEROAM_TRAFFIC_QUANTITIES[2],
-                     "EnableTrafficCollisions": True, "SpawnPark": 0}
+                     "SelectedTrafficModeValue": FREEROAM_TRAFFIC_MODES[0],
+                     "SelectedTrafficQuantityValue": FREEROAM_TRAFFIC_QUANTITIES[2],
+                     "EnableTrafficCollisions": True, "SelectedSpawnValue": None}
 
 
 def freeroam_settings(raw: dict | None) -> dict:
     """Réglages freeroam complétés et bornés (valeurs inconnues → défaut ; le serveur plante sur une
-    valeur d'énumération qu'il ne connaît pas)."""
+    valeur d'énumération qu'il ne connaît pas). Point d'apparition gardé par son nom, comme le lanceur."""
     raw = raw if isinstance(raw, dict) else {}
     out = dict(FREEROAM_DEFAULTS)
     out["Hour"] = _clamp(raw.get("Hour"), 0, 23, out["Hour"])
@@ -42,14 +44,35 @@ def freeroam_settings(raw: dict | None) -> dict:
     out["TimeMultiplier"] = _clamp(raw.get("TimeMultiplier"), 1, 48, out["TimeMultiplier"])
     if raw.get("Experience") in FREEROAM_EXPERIENCES:
         out["Experience"] = raw["Experience"]
-    if raw.get("TrafficMode") in FREEROAM_TRAFFIC_MODES:
-        out["TrafficMode"] = raw["TrafficMode"]
-    if raw.get("TrafficQuantity") in FREEROAM_TRAFFIC_QUANTITIES:
-        out["TrafficQuantity"] = raw["TrafficQuantity"]
+    if raw.get("SelectedTrafficModeValue") in FREEROAM_TRAFFIC_MODES:
+        out["SelectedTrafficModeValue"] = raw["SelectedTrafficModeValue"]
+    if raw.get("SelectedTrafficQuantityValue") in FREEROAM_TRAFFIC_QUANTITIES:
+        out["SelectedTrafficQuantityValue"] = raw["SelectedTrafficQuantityValue"]
     if "EnableTrafficCollisions" in raw:
         out["EnableTrafficCollisions"] = raw["EnableTrafficCollisions"] in (True, 1, "1", "true", "on")
-    out["SpawnPark"] = _clamp(raw.get("SpawnPark"), 0, 63, 0)   # index dans spawns ; borne large, liste du jeu
+    if isinstance(raw.get("SelectedSpawnValue"), str) and raw["SelectedSpawnValue"].strip():
+        out["SelectedSpawnValue"] = raw["SelectedSpawnValue"].strip()[:80]
     return out
+
+
+def _freeroam_spawns() -> list:
+    """Points d'apparition de la carte freeroam (events_freeroam.json du serveur installé). Lu sans
+    contexte Flask : le lancement peut venir d'un thread (watchdog, planificateur)."""
+    import json
+    from config import Config
+    try:
+        with open(Config.EVENTS_FREEROAM_JSON_PATH, encoding="utf-8") as f:
+            events = json.load(f).get("events") or []
+    except (OSError, ValueError, AttributeError):
+        return []
+    return (events[0].get("spawns") or []) if events and isinstance(events[0], dict) else []
+
+
+def freeroam_spawn_park(name: str | None, spawns: list) -> int:
+    """Numéro envoyé au serveur (freeroam_spawn_park) : rang du point nommé dans la liste du jeu
+    (events_freeroam.json), 0 si inconnu, comme le lanceur (IndexOf, au moins 0)."""
+    names = [sp.get("name") for sp in spawns if isinstance(sp, dict)]
+    return names.index(name) if name in names else 0
 
 
 # Lanceur Kunos 0.10 (Utils.cs, 27201407) : départ lancé et aides imposées par serveur.
@@ -275,14 +298,17 @@ def build_launch_args(config: dict,
                                               else "Standing_Grid")
     elif game_type == FREEROAM_TYPE:
         fr = freeroam_settings(sessions.get("FreeroamSession", {}))
+        spawns = _freeroam_spawns()
         game_config = {
             "freeroam_time_of_day":               _tod(fr),
-            "freeroam_experience":                fr["Experience"],
-            "freeroam_traffic_mode":              fr["TrafficMode"],
-            "freeroam_traffic_quantity":          fr["TrafficQuantity"],
+            "freeroam_traffic_mode":              fr["SelectedTrafficModeValue"],
+            "freeroam_traffic_quantity":          fr["SelectedTrafficQuantityValue"],
             "freeroam_enable_traffic_collisions": fr["EnableTrafficCollisions"],
-            "freeroam_spawn_park":                fr["SpawnPark"],
+            "freeroam_spawn_park":                freeroam_spawn_park(fr["SelectedSpawnValue"], spawns),
         }
+        # absente du lanceur : envoyée seulement si l'on quitte le défaut du serveur (Easy)
+        if fr["Experience"] != FREEROAM_EXPERIENCES[0]:
+            game_config["freeroam_experience"] = fr["Experience"]
     else:
         # Practice ou Qualify : session unique
         _prefix_map = {
