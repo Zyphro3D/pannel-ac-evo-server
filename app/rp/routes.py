@@ -19,7 +19,7 @@ from flask_login import current_user, login_required
 
 from app import limiter
 from app.services.database import db
-from app.utils import admin_required_json
+from app.utils import admin_required_json, superadmin_required_json
 
 from . import adapters, economy, enabled, guard, live, seasons
 from .models import (CONSENT_VERSION, RpCar, RpDevice, RpFine, RpLinkCode, RpPlayer, RpStamp, RpZone, _utcnow, token_hash)
@@ -684,12 +684,62 @@ def _clean_params(kind: str, params) -> dict | None:
 @admin_required_json
 def staff_basemap():
     """routes de la carte libre lues dans le paquet du serveur (basemap.py) ; « building » : réessayer."""
-    from . import basemap
+    from . import basemap, mappack
     data, state = basemap.get()
-    resp = jsonify(ok=True, state=state, map=data)
-    if data is not None:
-        resp.headers["Cache-Control"] = "private, max-age=3600"
+    pack = mappack.get()
+    resp = jsonify(ok=True, state=state, map=data, pack=pack, can_upload=bool(getattr(current_user, "is_superadmin", False)))
+    resp.headers["Cache-Control"] = "no-store"   # le pack peut changer (dépôt, retrait) : pas de copie périmée
     return resp
+
+
+@rp_staff_bp.route("/basemap/image", methods=["GET"])
+@_require_enabled
+@login_required
+@admin_required_json
+def staff_basemap_image():
+    """fond du pack de carte (JPEG) ; l'URL porte l'horodatage du pack, la copie du navigateur peut durer."""
+    from flask import send_file
+    from . import mappack
+    p = mappack.image_path()
+    if p is None:
+        abort(404)
+    resp = send_file(p, mimetype="image/jpeg", conditional=True)
+    resp.headers["Cache-Control"] = "private, max-age=86400"
+    return resp
+
+
+@rp_staff_bp.route("/basemap/tool", methods=["GET"])
+@_require_enabled
+@login_required
+@superadmin_required_json
+def staff_basemap_tool():
+    """outil qui fabrique le pack sur le PC qui a le jeu (app/rp/mappack_tool.py, autonome : Python + Pillow)."""
+    from pathlib import Path
+    from flask import send_file
+    return send_file(Path(__file__).with_name("mappack_tool.py"), mimetype="text/x-python", as_attachment=True,
+                     download_name="mappack_eifel.py")
+
+
+@rp_staff_bp.route("/basemap/pack", methods=["POST", "DELETE"])
+@_require_enabled
+@login_required
+@superadmin_required_json
+@limiter.limit("10 per hour")
+def staff_basemap_pack():
+    """dépôt (zip de mappack_eifel.py) ou retrait du pack de carte ; propriétaire seulement."""
+    from . import mappack
+    if request.method == "DELETE":
+        mappack.remove()
+        return jsonify(ok=True)
+    f = request.files.get("pack")
+    if f is None:
+        return jsonify(ok=False, error="no_file"), 400
+    blob = f.stream.read(mappack.MAX_ZIP + 1)
+    try:
+        meta = mappack.install(blob)
+    except mappack.PackError as e:
+        return jsonify(ok=False, error=str(e)), 400
+    return jsonify(ok=True, labels=len(meta["labels"]), poi=len(meta["poi"]))
 
 
 @rp_staff_bp.route("/zones", methods=["GET", "POST"])

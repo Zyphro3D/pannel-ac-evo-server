@@ -42,6 +42,13 @@
 .rp-map .trail{fill:none;stroke:var(--text);stroke-opacity:.35}
 .rp-map .car{fill:var(--text)} .rp-map .t-car{fill:var(--text)}
 .rp-map text{font-family:var(--sans)}
+/* pack de carte : fond sombre rendu par le jeu, mêmes teintes en thème clair et sombre (style poster) */
+.rp-map svg.poster{--text:#f4f4f4;--bg-input:#13291f;--dim:#d0d0d0;background:#18382a}
+.rp-map svg.poster .loop{stroke:#e5323a;stroke-opacity:.95}
+.rp-map svg.poster .town{fill:#fff;letter-spacing:.04em}
+.rp-map .poi{stroke:#0b1a13;stroke-width:1.2}
+.rp-map .p-meet{fill:#4aa3ff} .rp-map .p-landmark{fill:#ffc400} .rp-map .p-hotel{fill:#b98cff} .rp-map .p-restaurant{fill:#ff8a4c}
+.rp-map .p-statue{fill:#d8d8d8} .rp-map .p-gas{fill:#3fd48a} .rp-map .p-garage{fill:#22d3d3}
 .rp-table{overflow-x:auto}
 .rp-table table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
 .rp-table th{text-align:left;font:500 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--border)}

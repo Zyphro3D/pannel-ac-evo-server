@@ -8267,3 +8267,69 @@ msgstr "Zoom out"
 #: app/templates/rp/staff.html
 msgid "Lecture des routes dans le paquet du jeu…"
 msgstr "Reading the roads from the game package…"
+
+#: app/templates/rp/staff.html
+msgid "Fond de carte"
+msgstr "Map background"
+
+
+#: app/templates/rp/staff.html
+msgid "Pack de carte (zip)"
+msgstr "Map pack (zip)"
+
+#: app/templates/rp/staff.html
+msgid "Déposer"
+msgstr "Upload"
+
+#: app/templates/rp/staff.html
+#, python-format
+msgid "Carte du jeu en place : %(l)s villages, %(p)s lieux."
+msgstr "Game map installed: %(l)s villages, %(p)s places."
+
+#: app/templates/rp/staff.html
+msgid "Pas de pack : fond tiré du serveur (routes seules)."
+msgstr "No pack: background read from the server (roads only)."
+
+#: app/templates/rp/staff.html
+msgid "Choisir le fichier eifel-mappack.zip."
+msgstr "Choose the eifel-mappack.zip file."
+
+#: app/templates/rp/staff.html
+msgid "Envoi et contrôle du pack…"
+msgstr "Uploading and checking the pack…"
+
+#: app/templates/rp/staff.html
+msgid "Retirer le pack de carte ? La carte revient aux routes lues sur le serveur."
+msgstr "Remove the map pack? The map goes back to the roads read on the server."
+
+#: app/templates/rp/staff.html
+msgid "fichier trop gros"
+msgstr "file too large"
+
+#: app/templates/rp/staff.html
+msgid "ce n'est pas un zip"
+msgstr "not a zip file"
+
+#: app/templates/rp/staff.html
+msgid "contenu inattendu (pack.json et fond.jpg seulement)"
+msgstr "unexpected content (pack.json and fond.jpg only)"
+
+#: app/templates/rp/staff.html
+msgid "image illisible ou de taille différente de pack.json"
+msgstr "image unreadable or not the size given in pack.json"
+
+#: app/templates/rp/staff.html
+msgid "aucun fichier"
+msgstr "no file"
+
+#: app/templates/rp/staff.html
+msgid "panneau injoignable"
+msgstr "panel unreachable"
+
+#: app/templates/rp/staff.html
+msgid "Le serveur ne contient que les routes du trafic. Pour la carte du jeu (forêts et champs, villages, lieux) : télécharger l'outil, le lancer sur le PC qui a le jeu (Python et Pillow : pip install pillow) avec le chemin du content.kspkg du jeu, puis déposer ici le fichier eifel-mappack.zip produit."
+msgstr "The server only holds the traffic roads. For the game's own map (forests and fields, villages, places): download the tool, run it on the PC that has the game (Python and Pillow: pip install pillow) with the path of the game's content.kspkg, then upload the eifel-mappack.zip it produces here."
+
+#: app/templates/rp/staff.html
+msgid "Télécharger l'outil (mappack_eifel.py)"
+msgstr "Download the tool (mappack_eifel.py)"

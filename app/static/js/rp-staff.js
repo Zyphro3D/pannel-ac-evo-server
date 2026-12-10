@@ -33,11 +33,15 @@
   // carte : cadre ajusté aux zones et aux joueurs (plan x, z ; z vers le bas : dans le repère du jeu, z vers le haut donnerait une carte en miroir)
   // Fond : routes de la carte libre lues par le panneau dans le paquet du jeu (basemap.py). Molette, glisser et boutons : zoom et
   // déplacement ; « Recentrer » rend le cadre automatique.
-  let base = null, baseState = 'building', view = null;
+  // Pack de carte (déposé par le propriétaire, fabriqué par l'outil app/rp/mappack_tool.py) : fond rendu par le jeu, villages, lieux, Nordschleife ;
+  // il remplace les routes lues sur le serveur, qui restent le repli sans pack.
+  let base = null, baseState = 'building', view = null, pack = null;
   async function loadBase() {
     const d = await api('/admin/rp/api/basemap');
     if (!d.ok) return;
     baseState = d.state;
+    pack = d.pack || null;
+    showPack(d.can_upload);
     if (d.map) {
       base = d.map;
       base.roads.forEach((r) => {
@@ -46,7 +50,14 @@
         r.bb = [a, b, c, e];
       });
       drawMap();
-    } else if (d.state === 'building') setTimeout(loadBase, 10000);
+    } else if (d.state === 'building' && !pack) setTimeout(loadBase, 10000);
+    drawMap();
+  }
+  function showPack(canUpload) {
+    const box = $('rp-pack'); if (!box) return;
+    box.hidden = !canUpload;
+    $('rp-pack-state').textContent = pack ? T.pack_on.replace('{l}', pack.labels.length).replace('{p}', pack.poi.length) : T.pack_off;
+    $('rp-pack-del').hidden = !pack;
   }
   function autoView() {
     const pts = live.zones.map((z) => [z.x, z.z, z.r]).concat(live.players.map((p) => [p.x, p.z, 30]));
@@ -54,7 +65,11 @@
     if (pts.length) {
       x0 = Math.min(...pts.map((p) => p[0] - p[2])); x1 = Math.max(...pts.map((p) => p[0] + p[2]));
       z0 = Math.min(...pts.map((p) => p[1] - p[2])); z1 = Math.max(...pts.map((p) => p[1] + p[2]));
-    } else if (base) [x0, z0, x1, z1] = base.bounds;
+    } else if (pack && pack.labels.length) {   // cadre des villages (± 1,5 km) : le fond entier ferait 30 km, noms illisibles
+      const L = pack.labels; x0 = Math.min(...L.map((l) => l.x)) - 1500; x1 = Math.max(...L.map((l) => l.x)) + 1500;
+      z0 = Math.min(...L.map((l) => l.z)) - 1500; z1 = Math.max(...L.map((l) => l.z)) + 1500;
+    } else if (pack) { const im = pack.image; x0 = im.x0; z0 = im.z0; x1 = im.x0 + im.width * im.m_per_px; z1 = im.z0 + im.height * im.m_per_px; }
+    else if (base) [x0, z0, x1, z1] = base.bounds;
     else return null;
     const pad = Math.max(x1 - x0, z1 - z0, 200) * 0.08; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
     return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, k: Math.min(800 / (x1 - x0), 420 / (z1 - z0)) };
@@ -66,14 +81,33 @@
     if (!v) { svg.append(el('svg:text', { x: 400, y: 210, 'text-anchor': 'middle', class: 't-landmark' }, baseState === 'building' ? T.map_loading : T.none)); return; }
     const k = v.k;
     const X = (x) => (x - v.cx) * k + 400, Y = (z) => (z - v.cz) * k + 210;
-    if (base) {
+    svg.classList.toggle('poster', !!pack);
+    const loopW = Math.min(12, Math.max(1.5, k * 9));
+    if (pack) {
+      const im = pack.image;
+      svg.append(el('svg:image', { href: '/admin/rp/api/basemap/image?v=' + pack.stamp, x: X(im.x0), y: Y(im.z0),
+        width: im.width * im.m_per_px * k, height: im.height * im.m_per_px * k, preserveAspectRatio: 'none' }));
+      pack.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': loopW })));
+      const vis = (x, z) => X(x) > -50 && X(x) < 850 && Y(z) > -20 && Y(z) < 440;
+      if (k > 0.08) pack.poi.forEach((p) => {   // lieux : à partir d'une vue de ~10 km de large ; noms en zoom serré
+        if (!vis(p.x, p.z)) return;
+        svg.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 4, class: 'poi p-' + p.kind }, el('svg:title', {}, p.name)));
+        if (k > 0.3) svg.append(el('svg:text', { x: X(p.x) + 7, y: Y(p.z) + 4, 'font-size': 11, class: 'poi-t p-' + p.kind,
+          'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 3 }, p.name));
+      });
+      pack.labels.forEach((l) => {
+        if (!vis(l.x, l.z) || (l.kind === 1 && k < 0.04)) return;
+        svg.append(el('svg:text', { x: X(l.x), y: Y(l.z), 'text-anchor': 'middle', 'font-size': l.kind === 2 ? 15 : 12, 'font-weight': 700,
+          class: 'town', 'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 4 }, l.name.toUpperCase()));
+      });
+    } else if (base) {
       const vx0 = v.cx - 400 / k, vx1 = v.cx + 400 / k, vz0 = v.cz - 210 / k, vz1 = v.cz + 210 / k;
       const w = Math.min(10, Math.max(1, k * 7));
       base.roads.forEach((r) => {
         if (r.bb[2] < vx0 || r.bb[0] > vx1 || r.bb[3] < vz0 || r.bb[1] > vz1) return;   // hors du cadre
         svg.append(el('svg:polyline', { points: polyline(r.p, X, Y), class: 'road k' + r.k, 'stroke-width': w }));
       });
-      base.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': Math.min(12, Math.max(1.5, k * 9)) })));
+      base.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': loopW })));
     }
     live.zones.forEach((z) => {
       svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
@@ -272,6 +306,23 @@
   $('rp-zoom-in').addEventListener('click', () => zoom(1.5));
   $('rp-zoom-out').addEventListener('click', () => zoom(1 / 1.5));
   $('rp-zoom-fit').addEventListener('click', () => { view = null; drawMap(); });
+  if ($('rp-pack')) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    $('rp-pack-send').addEventListener('click', async () => {
+      const f = $('rp-pack-file').files[0]; if (!f) return say('rp-pack-msg', T.pack_pick, false);
+      const fd = new FormData(); fd.append('pack', f);
+      say('rp-pack-msg', T.pack_sending, true);
+      let r;
+      try { r = await (await fetch('/admin/rp/api/basemap/pack', { method: 'POST', headers: { 'X-CSRFToken': token }, body: fd })).json(); } catch (e) { r = { ok: false, error: 'net' }; }
+      say('rp-pack-msg', r.ok ? T.done : T.err + ' ' + (T.pack_err[r.error] || r.error), r.ok);
+      if (r.ok) { $('rp-pack-file').value = ''; view = null; loadBase(); }
+    });
+    $('rp-pack-del').addEventListener('click', async () => {
+      if (!confirm(T.pack_del_confirm)) return;
+      const r = await api('/admin/rp/api/basemap/pack', 'DELETE');
+      say('rp-pack-msg', r.ok ? T.done : T.err, r.ok); if (r.ok) { view = null; loadBase(); }
+    });
+  }
   loadBase();
   loadLive();
   setInterval(() => { if (!document.hidden && !$('rp-pane-map').hidden) loadLive(); }, 2000);

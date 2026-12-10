@@ -34,6 +34,16 @@
         <div class="rp-row"><span class="rp-empty">{{ _('Présence vérifiée par les journaux') }}</span><span class="rp-pill" id="rp-presence"></span></div>
       </div>
     </div>
+    <div class="card rp-card" id="rp-pack" hidden><h2>{{ _('Fond de carte') }}</h2>
+      <p class="rp-rules">{{ _('Le serveur ne contient que les routes du trafic. Pour la carte du jeu (forêts et champs, villages, lieux) : télécharger l\'outil, le lancer sur le PC qui a le jeu (Python et Pillow : pip install pillow) avec le chemin du content.kspkg du jeu, puis déposer ici le fichier eifel-mappack.zip produit.') }}
+        <a href="/admin/rp/api/basemap/tool" download>{{ _('Télécharger l\'outil (mappack_eifel.py)') }}</a></p>
+      <pre class="rp-rules"><code>python mappack_eifel.py "C:\…\Assetto Corsa EVO\content.kspkg"</code></pre>
+      <div class="rp-row"><span id="rp-pack-state"></span>
+        <span class="flex gap-2"><label class="sr-only" for="rp-pack-file">{{ _('Pack de carte (zip)') }}</label>
+          <input type="file" id="rp-pack-file" accept=".zip,application/zip" class="form-control">
+          <button type="button" class="btn btn-secondary" id="rp-pack-send">{{ _('Déposer') }}</button>
+          <button type="button" class="btn btn-ghost" id="rp-pack-del" hidden>{{ _('Retirer') }}</button></span></div>
+      <p class="rp-msg" id="rp-pack-msg" role="status"></p></div>
   </section>
 
   <section id="rp-pane-players" role="tabpanel" class="mt-3" hidden>
@@ -126,7 +136,12 @@
 </div>
 
 <script type="application/json" id="rp-t">{{ {
-  'cur': currency, 'none': _('Rien pour le moment.'), 'map_loading': _('Lecture des routes dans le paquet du jeu…'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
+  'cur': currency, 'none': _('Rien pour le moment.'),
+  'pack_on': _('Carte du jeu en place : %(l)s villages, %(p)s lieux.', l='{l}', p='{p}'), 'pack_off': _('Pas de pack : fond tiré du serveur (routes seules).'),
+  'pack_pick': _('Choisir le fichier eifel-mappack.zip.'), 'pack_sending': _('Envoi et contrôle du pack…'),
+  'pack_del_confirm': _('Retirer le pack de carte ? La carte revient aux routes lues sur le serveur.'),
+  'pack_err': {'too_big': _('fichier trop gros'), 'not_zip': _("ce n'est pas un zip"), 'bad_members': _('contenu inattendu (pack.json et fond.jpg seulement)'),
+               'bad_image': _('image illisible ou de taille différente de pack.json'), 'no_file': _('aucun fichier'), 'net': _('panneau injoignable')}, 'map_loading': _('Lecture des routes dans le paquet du jeu…'), 'done': _('Enregistré.'), 'cancel': _('Annuler'), 'delete': _('Supprimer'),
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'), 'start': _('Budget de départ')},
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
