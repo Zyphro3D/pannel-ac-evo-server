@@ -116,6 +116,7 @@
       {% for k, label in [('zcoach', _('ZCoach éteint, RP coupé ou règles non acceptées')), ('car', _('Voiture qui n\'est pas au joueur')), ('licence', _('Permis suspendu (plus de points)')), ('frozen', _('Compte gelé par le staff')), ('staff', _('Contrôler aussi les admins du panel (pour les essais)'))] %}
       <label class="rp-switch" for="ra-{{ k }}"><input type="checkbox" id="ra-{{ k }}"> {{ label }}</label>
       {% endfor %}
+      <p class="rp-msg err" id="ra-admin" hidden>{{ _("Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera les renvois au stand et les expulsions.") }}</p>
       <p class="rp-msg err" id="ra-bot" hidden>{{ _('Bot en jeu absent : présence invérifiable, aucune expulsion possible.') }}</p>
       <div class="rp-form"><label for="ra-grace">{{ _('Délai avant expulsion (s, 60 à 1800)') }}<input id="ra-grace" class="form-control" type="number" min="60" max="1800" step="1"></label></div>
       <div><button type="button" class="btn btn-primary" id="ra-save">{{ _('Enregistrer') }}</button></div>

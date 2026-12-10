@@ -8072,6 +8072,10 @@ msgstr "Controlar también a los admins del panel (para pruebas)"
 
 
 #: app/templates/rp/staff.html
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera les renvois au stand et les expulsions."
+msgstr "La contraseña de administrador del servidor está vacía (página Ajustes): el juego rechazará los envíos a boxes y las expulsiones."
+
+#: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
 msgstr "Bot del juego ausente: presencia no verificable, no se puede expulsar."
 

@@ -22,7 +22,7 @@ def g(admin_client, monkeypatch):
     chat, cmds, pits = [], [], []
     monkeypatch.setattr(bot, "send_chat", lambda text, server_id=1, queue=True: chat.append(text) or True)
     monkeypatch.setattr(bot, "send_admin_command", lambda text, server_id=1: (pits if text.startswith("\\to_pit") else cmds).append((server_id, text)) or (True, None))
-    guard._watch.clear(), guard.history.clear(), live._alive.clear()
+    guard._watch.clear(), guard._kicked.clear(), guard.history.clear(), live._alive.clear()
     with admin_client.app.app_context():
         for sid in (SID, SID2):
             if db.session.get(RpPlayer, sid) is None:
@@ -38,7 +38,7 @@ def g(admin_client, monkeypatch):
             c["num_to_sid"][num] = sid
         join(SID, "12")
         c["join_times"][BOT] = clock.t
-        cfg = dict(guard.DEFAULTS, servers=[7])
+        cfg = dict(guard.DEFAULTS, servers=[7], grace_s=180)
 
         def run(seconds, alive=()):
             for _ in range(int(seconds / 10)):
@@ -61,6 +61,27 @@ def test_sans_zcoach_prevenu_puis_expulse(g):
     assert g.cmds == [(7, "\\kick 12")] and g.guard.history[0]["reason"] == "zcoach"
     g.run(900)
     assert len(g.cmds) == g.guard.KICK_TRIES             # kick sans effet : on n'insiste pas sans fin
+
+
+def test_delai_par_defaut_60_s():
+    from app.rp import guard
+    assert guard.DEFAULTS["grace_s"] == 60
+
+
+def test_recidiviste_expulse_sans_nouveau_delai(g):
+    g.run(230)
+    assert g.cmds == [(7, "\\kick 12")]
+    del g.c["join_times"][SID]
+    g.run(10)                                            # parti
+    g.join(SID, "12")
+    g.run(30)                                            # revenu, toujours sans ZCoach : pas de second compte à rebours
+    assert g.cmds == [(7, "\\kick 12")] * 2 and "kicked" in g.chat[-1]
+    del g.c["join_times"][SID]
+    g.run(10)
+    g.run(g.guard.RECIDIVE_S)
+    g.join(SID, "12")
+    g.run(40)                                            # longtemps après : délai normal à nouveau
+    assert len(g.cmds) == 2 and "ZCoach" in g.chat[-1]
 
 
 def test_zcoach_allume_a_temps(g):
@@ -141,6 +162,10 @@ def test_reglages_et_presence_par_serveur(admin_client, monkeypatch):
     d = c.post("/admin/rp/api/access", json={"servers": [sid, 9999, "x"], "car": False, "grace_s": 5}).get_json()
     assert d["access"]["servers"] == [sid] and d["access"]["car"] is False and d["access"]["grace_s"] == 60 and d["access"]["zcoach"] is True
     assert c.post("/admin/rp/api/access", json={"servers": [], "car": True, "grace_s": 180}).get_json()["access"]["servers"] == []
+    monkeypatch.setenv("SERVER_ADMIN_PASSWORD", "")
+    assert c.get("/admin/rp/api/access").get_json()["admin_password"] is False
+    monkeypatch.setenv("SERVER_ADMIN_PASSWORD", "x")
+    assert c.get("/admin/rp/api/access").get_json()["admin_password"] is True
     monkeypatch.setattr(bot, "_clients", {1: {"join_times": {SID: 1}}, 2: {"join_times": {SID2: 1}}})
     assert adapters.connected_steam_ids([1]) == {SID} and adapters.connected_steam_ids([]) == set()
 

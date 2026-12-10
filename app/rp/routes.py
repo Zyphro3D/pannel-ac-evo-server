@@ -887,7 +887,9 @@ def staff_access():
     cfg = guard.save(_json()) if request.method == "POST" else guard.settings()
     rows = Server.query.order_by(Server.sort_order, Server.id).all()
     return jsonify(ok=True, access=cfg, servers=[dict(id=s.id, name=s.name) for s in rows], kicks=list(guard.history),
-                   bot=adapters.log_tracking_active())
+                   bot=adapters.log_tracking_active(),
+                   # sans mot de passe admin (global, page Paramètres), le jeu ignore \kick et \to_pit : personne n'est expulsé
+                   admin_password=bool(os.environ.get("SERVER_ADMIN_PASSWORD", "").strip()))
 
 
 @rp_staff_bp.route("/players", methods=["GET"])

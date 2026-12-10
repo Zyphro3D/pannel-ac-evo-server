@@ -13,15 +13,17 @@ from collections import deque
 log = logging.getLogger(__name__)
 
 KEY = "rp_access"
-DEFAULTS = {"zcoach": True, "car": True, "licence": False, "frozen": False, "staff": False, "grace_s": 180}
+DEFAULTS = {"zcoach": True, "car": True, "licence": False, "frozen": False, "staff": False, "grace_s": 60}
 GRACE_MIN, GRACE_MAX = 60, 1800
 TICK_S = 10
 ALIVE_S = 90.0      # ZCoach se signale toutes les 2 à 15 s, et jusqu'à 60 s après une coupure réseau
 FRESH_S = 20.0      # voiture jugée seulement sur une télémétrie récente
 KICK_TRIES = 3
+RECIDIVE_S = 1800  # expulsé puis revenu toujours en faute avant ce délai : expulsé sans nouveau délai
 TO_PIT_S = 15      # pendant le délai, renvoi au stand à ce rythme : le serveur ne dit pas si la voiture roule
 
 _watch: dict[tuple[int, str], dict] = {}
+_kicked: dict[tuple[int, str], float] = {}   # dernière expulsion par serveur et joueur (horloge monotone)
 history: deque = deque(maxlen=50)   # dernières expulsions, pour l'onglet Accès (le journal du panneau les garde aussi)
 _started = threading.Lock()
 
@@ -144,11 +146,15 @@ def check_server(server_id: int, cfg: dict) -> None:
             reason = None
         if reason != w["reason"]:
             w.update(reason=reason, since=now, tries=0, pitted=None)
-            if reason:
+            if reason and now - _kicked.get((server_id, s), now - RECIDIVE_S) < RECIDIVE_S:
+                w.update(since=now - cfg["grace_s"], pitted=now)   # récidiviste : déjà prévenu avant son expulsion
+            elif reason:
                 site = (c.get("welcome_site") or "the panel").replace("https://", "").rstrip("/")
                 _say(bot, server_id, s, reason, names[s], min=max(1, round(cfg["grace_s"] / 60)), site=site + "/rp")
                 _to_pit(bot, server_id, s, nums, w, now)
-            continue
+                continue
+            else:
+                continue
         if reason and not w["tries"] and now - w["pitted"] >= TO_PIT_S:
             _to_pit(bot, server_id, s, nums, w, now)
         if not reason or now - w["since"] < cfg["grace_s"] + 60 * w["tries"] or w["tries"] >= KICK_TRIES:
@@ -158,6 +164,7 @@ def check_server(server_id: int, cfg: dict) -> None:
             log.warning("rp.guard: numéro de voiture inconnu pour %s, expulsion impossible", s)
             continue
         if w["tries"] == 1:
+            _kicked[(server_id, s)] = now
             _say(bot, server_id, s, "kick", names[s], why=reason)
         sent, err = bot.send_admin_command(f"\\kick {nums[s]}", server_id)
         log.info("rp.guard: expulsion de %s (#%s, %s, essai %d) envoyée=%s %s", s, nums[s], reason, w["tries"], sent, err or "")
@@ -174,6 +181,9 @@ def _to_pit(bot, server_id: int, sid: str, nums: dict, w: dict, now: float) -> N
 
 def tick() -> None:
     cfg = settings()
+    now = time.monotonic()
+    for k in [k for k, t in _kicked.items() if now - t >= RECIDIVE_S]:
+        del _kicked[k]
     for k in [k for k in _watch if k[0] not in cfg["servers"]]:
         del _watch[k]
     for server_id in cfg["servers"]:

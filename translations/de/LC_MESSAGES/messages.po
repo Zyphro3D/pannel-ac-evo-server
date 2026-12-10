@@ -8037,6 +8037,10 @@ msgstr "Auch Panel-Admins prüfen (zum Testen)"
 
 
 #: app/templates/rp/staff.html
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera les renvois au stand et les expulsions."
+msgstr "Server-Adminpasswort ist leer (Seite Einstellungen): Das Spiel lehnt Rückführungen in die Box und Kicks ab."
+
+#: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
 msgstr "Bot im Spiel fehlt: Anwesenheit nicht prüfbar, kein Kick möglich."
 

@@ -263,7 +263,7 @@
       box.append(el('label', { class: 'rp-switch', for: 'ra-s' + s.id }, i, s.name));
     });
     ACCESS.forEach((k) => { $('ra-' + k).checked = d.access[k]; });
-    $('ra-grace').value = d.access.grace_s; $('ra-bot').hidden = d.bot;
+    $('ra-grace').value = d.access.grace_s; $('ra-bot').hidden = d.bot; $('ra-admin').hidden = d.admin_password !== false;
     const k = $('ra-kicks'); k.replaceChildren();
     d.kicks.forEach((x) => k.append(el('div', { class: 'rp-row' }, el('span', {}, x.name + ' · ' + T.kickWhy[x.reason] + (x.sent ? '' : ' · ' + T.kickFail)),
       el('span', { class: 'rp-num' }, new Date(x.at * 1000).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })))));

@@ -7972,6 +7972,10 @@ msgstr "Check panel admins too (for testing)"
 
 
 #: app/templates/rp/staff.html
+msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera les renvois au stand et les expulsions."
+msgstr "Server admin password is empty (Settings page): the game will refuse pit returns and kicks."
+
+#: app/templates/rp/staff.html
 msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
 msgstr "In-game bot missing: presence cannot be checked, no kick possible."
 
