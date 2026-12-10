@@ -180,7 +180,7 @@ def test_remise_a_neuf_au_garage_facturee_sur_les_degats_reels_du_jeu(rp):
     _send(c, h, [(0, 0)] * 8, dmg=[36, 9, 25, 37, 107])          # zones relevées par ZCoach après le choc
     _send(c, h, [(0, 0)] * 8, t0=2.0, dmg=[0] * 5)               # remise à neuf au stand
     me = c.get("/rp/api/me").get_json()
-    assert me["balance"] == -(100 + 214 * 20)                    # forfait + 2,14 zones × 2000
+    assert me["balance"] == -(100 + 214 * 10)                    # forfait + 2,14 zones × 1000
     from app.rp.routes import clean_sample
     assert clean_sample({"t": 1, "x": 0, "z": 0, "dmg": [-5, 900, 0, 0, 0]})["dmg"][:2] == [0, 2]
 
@@ -395,7 +395,7 @@ def test_assurance_paie_sa_part_des_reparations(rp):
     _send(c, h, [(0, 0)] * 8, dmg=[36, 9, 25, 37, 107])
     _send(c, h, [(0, 0)] * 8, t0=2.0, dmg=[0] * 5)
     me = c.get("/rp/api/me").get_json()
-    price = 100 + 214 * 20
+    price = 100 + 214 * 10
     assert me["balance"] == 400 - (price - price * 80 // 100)    # le joueur paie 20 %
     assert me["transactions"][0]["kind"] == "repair" and me["transactions"][0]["note"] == f"assurance −{price * 80 // 100}"
     assert c.get("/rp/api/export").get_json()["insurance"]

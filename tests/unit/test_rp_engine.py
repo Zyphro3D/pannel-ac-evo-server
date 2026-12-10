@@ -103,14 +103,14 @@ def test_remise_a_neuf_au_garage_ou_ailleurs():
     rep = [e for e in evs if e["type"] == "repair"]
     assert rep and rep[0]["zone"] == 3
     eff = rules.PlayerRules().on_events(rep, {3: GARAGE}, "car_a", set(), False, 0)
-    assert eff[0]["reason"] == "repair" and eff[0]["amount"] == 100 + round(0.3 * 2000)
+    assert eff[0]["reason"] == "repair" and eff[0]["amount"] == 100 + round(0.3 * 1000)
     tr2 = PlayerTrack(ZONES)
     drive(tr2, [(9000, 0)] * 4, dmg=[0.5] * 5)
     rep2 = [e for e in tr2.feed(dict(t=tr2.last["t"] + 0.25, x=9000, y=0, z=0, speed=0, car="car_a", dmg=[0] * 5))
             if e["type"] in ("repair", "tow")]
     eff2 = rules.PlayerRules().on_events(rep2, {}, "car_a", set(), False, 0)
     assert [e["kind"] for e in eff2] == ["debit", "cancel_missions"] and eff2[0]["reason"] == "tow"
-    assert eff2[0]["amount"] == 200 + 100 + round(2.5 * 2000)  # dépannage = forfait + prix du garage
+    assert eff2[0]["amount"] == 200 + 100 + round(2.5 * 1000)  # dépannage = forfait + prix du garage
 
 
 def test_voiture_non_possedee_avertissement_puis_amende():
@@ -228,14 +228,22 @@ def test_suspension_comptee_dans_la_reparation():
     rep = [e for e in evs if e["type"] == "repair"]
     assert rep and rep[0]["before"] == 0.5
     eff = rules.PlayerRules().on_events(rep, {3: GARAGE}, "car_a", set(), False, 0)
-    assert eff[0]["amount"] == 100 + 1000
+    assert eff[0]["amount"] == 100 + 500
 
 
 def test_prix_du_depannage_et_interrupteur_du_saut():
     r = rules.PlayerRules()
     eff = r.on_events([dict(type="tow", before=0.5, t=1)], {}, "car_a", set(), False, 0)
-    assert eff[0]["amount"] == 200 + 100 + 1000 and eff[1]["kind"] == "cancel_missions"
+    assert eff[0]["amount"] == 200 + 100 + 500 and eff[1]["kind"] == "cancel_missions"
     assert r.on_events([dict(type="tow", before=0.0, t=1)], {}, "car_a", set(), False, 0)[0]["amount"] == 200
     r.cfg = rules.config({"tow_jump": 0})
     eff = r.on_events([dict(type="tow", before=0.0, t=1)], {}, "car_a", set(), False, 0)
     assert [e["kind"] for e in eff] == ["cancel_missions"]           # saut seul : missions perdues, rien facturé
+
+
+def test_messages_peage_et_plein_lisibles():
+    """« Péage Péage Touristenfahrten » et « 5.02 litres » vus en jeu le 10/12."""
+    assert rules._sans_mot("Péage Touristenfahrten", "péage", "toll") == "Touristenfahrten"
+    assert rules._sans_mot("Péage", "péage") == "Péage" and rules._sans_mot("Barrière Nord", "péage") == "Barrière Nord"
+    eff = rules.PlayerRules().on_events([dict(type="refuel", zone=None, litres=5.02, t=1)], {}, "car_a", set(), False, 0)
+    assert eff[0]["params"]["litres"] == 5

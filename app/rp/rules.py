@@ -9,7 +9,7 @@ from __future__ import annotations
 DEFAULTS = {
     "fuel_price": 2,                 # par litre
     "repair_base": 100,              # remise à neuf au garage : forfait…
-    "repair_per_damage": 2000,       # … + somme des dégâts (0 à 5) × ce prix
+    "repair_per_damage": 1000,       # … + somme des dégâts (0 à 5) × ce prix
     "tow_jump": 1,                   # 1 = saut sans dégâts facturé aussi, 0 = non (à couper si un changement de session du serveur facture tout le monde)
     "tow_fee": 200,                  # dépannage (saut voulu ou remise à neuf hors garage) : forfait + prix du garage
     "speeding_per_kmh": 10,          # amende : forfait de la tranche + ce prix par km/h de dépassement (demande du 06/12)
@@ -57,6 +57,12 @@ def config(overrides: dict | None = None) -> dict:
         if k in DEFAULTS:
             c[k] = v
     return c
+
+
+def _sans_mot(name: str, *mots: str) -> str:
+    """« Péage Touristenfahrten » → « Touristenfahrten » : le message dit déjà « Péage {place} »."""
+    tete, _, reste = (name or "").partition(" ")
+    return reste if reste and tete.lower() in mots else name
 
 
 def repair_price(before: float, cfg: dict) -> int:
@@ -113,7 +119,7 @@ class PlayerRules:
                 price = float((zn.params.get("price") if zn else None) or cfg["fuel_price"])
                 amount = max(1, round(e["litres"] * price))
                 out.append(dict(kind="debit", amount=amount, reason="fuel",
-                                params=dict(litres=e["litres"], place=zn.name if zn else "")))
+                                params=dict(litres=round(e["litres"]), place=zn.name if zn else "")))
             elif kind == "repair":
                 out.append(dict(kind="debit", amount=repair_price(e["before"], cfg), reason="repair", params={}))
             elif kind == "tow":
@@ -129,7 +135,7 @@ class PlayerRules:
                 if zn and zn.kind == "toll":
                     price = int((zn.params.get("price") if zn.params.get("price") is not None else None) or cfg["toll_price"])
                     if price > 0:
-                        out.append(dict(kind="debit", amount=price, reason="toll", params=dict(place=zn.name)))
+                        out.append(dict(kind="debit", amount=price, reason="toll", params=dict(place=_sans_mot(zn.name, "péage", "toll"))))
         out += self._ownership(car, owned, enforce_ownership, now)
         return out
 
