@@ -455,6 +455,9 @@
           <select name="SelectedSessionTypeValue" id="session-type-select" data-on="change:onSessionTypeChange:value">
             <option value="GameModeType_PRACTICE"     {% if config.Event.SelectedSessionTypeValue == 'GameModeType_PRACTICE'     %}selected{% endif %}>{{ _('Libre') }}</option>
             <option value="GameModeType_RACE_WEEKEND" {% if config.Event.SelectedSessionTypeValue == 'GameModeType_RACE_WEEKEND' %}selected{% endif %}>{{ _('Race Weekend') }}</option>
+            {% if freeroam_available or config.Event.SelectedSessionTypeValue == 'GameModeType_FREEROAM' %}
+            <option value="GameModeType_FREEROAM"     {% if config.Event.SelectedSessionTypeValue == 'GameModeType_FREEROAM'     %}selected{% endif %}>{{ _('Freeroam') }}</option>
+            {% endif %}
             <optgroup label="{{ _('Autres modes') }}">
               <option value="GameModeType_INSTANT_RACE" {% if config.Event.SelectedSessionTypeValue == 'GameModeType_INSTANT_RACE' %}selected{% endif %}>{{ _('Course instantanée') }}</option>
               <option value="GameModeType_HOTLAP"       {% if config.Event.SelectedSessionTypeValue == 'GameModeType_HOTLAP'       %}selected{% endif %}>{{ _('Tour lancé') }}</option>
@@ -529,7 +532,7 @@
           </select>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" id="track-group">
           <label>{{ _('Circuit') }}</label>
           <select name="SelectedTrackValue" id="track-select" data-on="change:updatePitWarning">
             {% for ev in events_practice %}
@@ -742,6 +745,67 @@
           {{ sess_block('QualifyingSession', _('Qualification'), config.Sessions.QualifyingSession, 'sess-race-only') }}
           {{ sess_block('WarmupSession',     _('Chauffe'),       config.Sessions.WarmupSession,     'sess-race-only') }}
           {{ sess_block('RaceSession',       _('Course'),        config.Sessions.RaceSession,        'sess-race-only', is_race=true) }}
+
+          {# Freeroam (serveur 0.10+) : carte Eifel imposée, trafic et point d'apparition #}
+          <div class="session-block" id="sess-freeroamsession" style="display:none">
+            <div class="session-title"><span>{{ _('Freeroam') }}</span></div>
+            <p class="hint">{{ _('Carte : Eifel (Nürburgring), imposée en freeroam.') }}</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fr-experience">{{ _('Expérience de conduite') }}</label>
+                <select name="FreeroamSession[Experience]" id="fr-experience">
+                  <option value="FreeRoamExperience_Easy"      {% if freeroam.Experience == 'FreeRoamExperience_Easy'      %}selected{% endif %}>{{ _('Facile') }}</option>
+                  <option value="FreeRoamExperience_Realistic" {% if freeroam.Experience == 'FreeRoamExperience_Realistic' %}selected{% endif %}>{{ _('Réaliste') }}</option>
+                </select>
+                <p class="hint">{{ _('Réaliste : pas de téléportation (réinitialiser la voiture reste possible).') }}</p>
+              </div>
+              <div class="form-group">
+                <label for="fr-traffic-mode">{{ _('Comportement du trafic') }}</label>
+                <select name="FreeroamSession[SelectedTrafficModeValue]" id="fr-traffic-mode">
+                  <option value="FreeRoamTrafficMode_Standard"  {% if freeroam.SelectedTrafficModeValue == 'FreeRoamTrafficMode_Standard'  %}selected{% endif %}>{{ _('Standard') }}</option>
+                  <option value="FreeRoamTrafficMode_Realistic" {% if freeroam.SelectedTrafficModeValue == 'FreeRoamTrafficMode_Realistic' %}selected{% endif %}>{{ _('Réaliste') }}</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fr-traffic-qty">{{ _('Quantité de trafic') }}</label>
+                <select name="FreeroamSession[SelectedTrafficQuantityValue]" id="fr-traffic-qty">
+                  {% for v, lbl in [('FreeRoamTrafficQuantity_Off', _('Aucun')), ('FreeRoamTrafficQuantity_Low', _('Faible')), ('FreeRoamTrafficQuantity_Medium', _('Moyen')), ('FreeRoamTrafficQuantity_High', _('Élevé'))] %}
+                  <option value="{{ v }}" {% if freeroam.SelectedTrafficQuantityValue == v %}selected{% endif %}>{{ lbl }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="toggle-label">
+                <input type="checkbox" class="switch" name="FreeroamSession[EnableTrafficCollisions]" {% if freeroam.EnableTrafficCollisions %}checked{% endif %}>
+                {{ _('Collisions avec le trafic') }}
+              </label>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fr-hour">{{ _('Heure in-game') }}</label>
+                <input type="number" name="FreeroamSession[Hour]" id="fr-hour" min="0" max="23" value="{{ freeroam.Hour }}">
+              </div>
+              <div class="form-group">
+                <label for="fr-mult">{{ _('Multiplicateur temps') }}</label>
+                <select name="FreeroamSession[TimeMultiplier]" id="fr-mult">
+                  {% for mult in [1, 2, 4, 6, 12, 24, 48] %}
+                  <option value="{{ mult }}" {% if freeroam.TimeMultiplier == mult %}selected{% endif %}>x{{ mult }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fr-spawn">{{ _('Point d\'apparition') }}</label>
+                <select name="FreeroamSession[SelectedSpawnValue]" id="fr-spawn">
+                  {% for sp in freeroam_spawns %}
+                  <option value="{{ sp.name }}" {% if freeroam.SelectedSpawnValue == sp.name or (not freeroam.SelectedSpawnValue and loop.first) %}selected{% endif %}>{{ sp.name }} ({{ sp.max_pit_slot }})</option>
+                  {% else %}
+                  <option value="">—</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
 
         </div>
     </form>

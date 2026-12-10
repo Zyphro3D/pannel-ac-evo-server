@@ -557,13 +557,15 @@ function onSessionTypeChange(val) {
   const weekend = val === 'GameModeType_RACE_WEEKEND';
   const instant = val === 'GameModeType_INSTANT_RACE';
   const fixed   = FIXED_MODES.includes(val);
+  const freeroam = val === 'GameModeType_FREEROAM';
   // Blocs de session visibles selon le mode : week-end = les quatre ; course instantanée = la course ;
   // modes à durée fixe = aucun ; libre / autre = la session libre.
   const visible = {
-    practicesession:   !(instant || fixed),
+    practicesession:   !(instant || fixed || freeroam),
     qualifyingsession: weekend,
     warmupsession:     weekend,
     racesession:       weekend || instant,
+    freeroamsession:   freeroam,
   };
   Object.entries(visible).forEach(([key, show]) => {
     const el = document.getElementById('sess-' + key);
@@ -573,6 +575,9 @@ function onSessionTypeChange(val) {
   });
   const note = document.getElementById('mode-fixed-note');
   if (note) note.style.display = fixed ? '' : 'none';
+  // Freeroam : carte imposée (Eifel), la liste des circuits ne sert pas
+  const track = document.getElementById('track-group');
+  if (track) track.style.display = freeroam ? 'none' : '';
 }
 
 /* ── Avertissement : moins de stands que de joueurs ── */

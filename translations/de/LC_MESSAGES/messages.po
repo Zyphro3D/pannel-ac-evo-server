@@ -8264,3 +8264,55 @@ msgstr "Übernehmen"
 #: app/templates/server.html
 msgid "Options prêtes : enregistrez la configuration pour les garder."
 msgstr "Optionen bereit: Konfiguration speichern, um sie zu behalten."
+
+#: app/templates/server.html
+msgid "Freeroam"
+msgstr "Freeroam"
+
+#: app/templates/server.html
+msgid "Carte : Eifel (Nürburgring), imposée en freeroam."
+msgstr "Karte: Eifel (Nürburgring), im Freeroam fest vorgegeben."
+
+#: app/templates/server.html
+msgid "Comportement du trafic"
+msgstr "Verkehrsverhalten"
+
+#: app/templates/server.html
+msgid "Standard"
+msgstr "Standard"
+
+#: app/templates/server.html
+msgid "Réaliste"
+msgstr "Realistisch"
+
+#: app/templates/server.html
+msgid "Quantité de trafic"
+msgstr "Verkehrsmenge"
+
+#: app/templates/server.html
+msgid "Faible"
+msgstr "Gering"
+
+#: app/templates/server.html
+msgid "Moyen"
+msgstr "Mittel"
+
+#: app/templates/server.html
+msgid "Élevé"
+msgstr "Hoch"
+
+#: app/templates/server.html
+msgid "Collisions avec le trafic"
+msgstr "Kollisionen mit dem Verkehr"
+
+#: app/templates/server.html
+msgid "Point d'apparition"
+msgstr "Startpunkt"
+
+#: app/templates/server.html
+msgid "Expérience de conduite"
+msgstr "Fahrerlebnis"
+
+#: app/templates/server.html
+msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
+msgstr "Realistisch: kein Teleportieren (das Zurücksetzen des Autos bleibt möglich)."
