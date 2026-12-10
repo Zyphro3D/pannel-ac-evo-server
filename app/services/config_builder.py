@@ -25,7 +25,7 @@ FREEROAM_TRACK_VALUE = "Eifel|Freeroam|Freeroam|0"   # seule carte freeroam livr
 FREEROAM_TRAFFIC_MODES = ("FreeRoamTrafficMode_Standard", "FreeRoamTrafficMode_Realistic")
 FREEROAM_TRAFFIC_QUANTITIES = ("FreeRoamTrafficQuantity_Off", "FreeRoamTrafficQuantity_Low",
                                "FreeRoamTrafficQuantity_Medium", "FreeRoamTrafficQuantity_High")
-# Expérience : clé « freeroam_experience » du serveur (absente du lanceur Kunos, défaut serveur Easy)
+# Expérience : clé « freeroam_experience » du serveur (absente du lanceur Kunos ; sans elle, pas de mode Easy)
 FREEROAM_EXPERIENCES = ("FreeRoamExperience_Easy", "FreeRoamExperience_Realistic")
 # Noms du lanceur Kunos (Sessions.FreeroamSession.*), sauf Experience (propre au panel)
 FREEROAM_DEFAULTS = {"Hour": 14, "Minute": 0, "TimeMultiplier": 1, "Experience": FREEROAM_EXPERIENCES[0],
@@ -306,9 +306,9 @@ def build_launch_args(config: dict,
             "freeroam_enable_traffic_collisions": fr["EnableTrafficCollisions"],
             "freeroam_spawn_park":                freeroam_spawn_park(fr["SelectedSpawnValue"], spawns),
         }
-        # absente du lanceur : envoyée seulement si l'on quitte le défaut du serveur (Easy)
-        if fr["Experience"] != FREEROAM_EXPERIENCES[0]:
-            game_config["freeroam_experience"] = fr["Experience"]
+        # absente du lanceur, toujours envoyée : sans elle, le serveur 0.10 ne tourne pas en Easy
+        # (essai du 10/12 : pas de téléportation possible sans la clé)
+        game_config["freeroam_experience"] = fr["Experience"]
     else:
         # Practice ou Qualify : session unique
         _prefix_map = {

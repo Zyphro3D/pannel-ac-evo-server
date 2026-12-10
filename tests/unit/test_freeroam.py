@@ -23,7 +23,7 @@ def test_config_sans_session_freeroam_prend_les_defauts():
     assert gc["freeroam_traffic_quantity"] == "FreeRoamTrafficQuantity_Medium"
     assert gc["freeroam_enable_traffic_collisions"] is True
     assert gc["freeroam_spawn_park"] == 0
-    assert "freeroam_experience" not in gc          # défaut du serveur : pas envoyé, comme le lanceur
+    assert gc["freeroam_experience"] == "FreeRoamExperience_Easy"   # toujours envoyé : le serveur ne tourne pas en Easy sans
     assert gc["freeroam_time_of_day"]["hour"] == 14
     assert not any(k.startswith(("practice_", "race_")) for k in gc)
 
@@ -48,6 +48,7 @@ def test_reglages_du_lanceur_transmis(monkeypatch):
                                  "time_multiplier": 1},
         "freeroam_traffic_mode": "FreeRoamTrafficMode_Realistic", "freeroam_traffic_quantity": "FreeRoamTrafficQuantity_High",
         "freeroam_enable_traffic_collisions": False, "freeroam_spawn_park": 2,
+        "freeroam_experience": "FreeRoamExperience_Easy",   # en plus du lanceur : sans elle, pas de mode Easy
     }
     assert _season({"Experience": "FreeRoamExperience_Realistic"})["game_config"]["freeroam_experience"] == \
         "FreeRoamExperience_Realistic"
