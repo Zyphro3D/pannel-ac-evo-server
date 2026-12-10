@@ -8226,3 +8226,76 @@ msgstr "Salida lanzada corta"
 
 msgid "Lancé complet"
 msgstr "Salida lanzada completa"
+
+#: app/templates/server.html
+msgid "Options de lancement"
+msgstr "Opciones de arranque"
+
+#: app/templates/server.html
+msgid "Options ajoutées à la ligne de commande du serveur de jeu, comme « Extra parameters » du lanceur Kunos. Prises en compte au prochain démarrage."
+msgstr "Opciones añadidas a la línea de comandos del servidor de juego, como «Extra parameters» del lanzador de Kunos. Se aplican en el próximo arranque."
+
+#: app/templates/server.html
+msgid "Course et séances"
+msgstr "Carrera y sesiones"
+
+#: app/templates/server.html
+msgid "Intelligence artificielle"
+msgstr "Inteligencia artificial"
+
+#: app/templates/server.html
+msgid "Trafic du freeroam"
+msgstr "Tráfico del freeroam"
+
+#: app/templates/server.html
+msgid "Réseau et connexions"
+msgstr "Red y conexiones"
+
+#: app/templates/server.html
+msgid "Journal et diagnostic"
+msgstr "Registro y diagnóstico"
+
+#: app/templates/server.html
+msgid "Machine (mémoire, processeur)"
+msgstr "Máquina (memoria, CPU)"
+
+#: app/templates/server.html
+msgid "Jeu et outils Kunos (sans effet probable sur un serveur)"
+msgstr "Juego y herramientas de Kunos (probablemente sin efecto en un servidor)"
+
+#: app/templates/server.html
+msgid "Options de lancement du serveur"
+msgstr "Opciones de arranque del servidor"
+
+#: app/templates/server.html
+msgid "Rechercher une option…"
+msgstr "Buscar una opción…"
+
+#: app/templates/server.html
+msgid "Rechercher une option"
+msgstr "Buscar una opción"
+
+#: app/templates/server.html
+msgid "Seulement les options modifiées"
+msgstr "Solo las opciones cambiadas"
+
+#: app/templates/server.html
+#, python-format
+msgid "Liste donnée par le serveur %(v)s lui-même. Kunos ne documente pas ces options : essayez-les sur un serveur de test."
+msgstr "Lista proporcionada por el propio servidor %(v)s. Kunos no documenta estas opciones: pruébalas en un servidor de pruebas."
+
+#: app/templates/server.html
+msgid "Défaut"
+msgstr "Por defecto"
+
+#: app/templates/server.html
+msgid "Tout remettre par défaut"
+msgstr "Restablecer todo"
+
+#: app/templates/server.html
+msgid "Appliquer"
+msgstr "Aplicar"
+
+#: app/templates/server.html
+msgid "Options prêtes : enregistrez la configuration pour les garder."
+msgstr "Opciones listas: guarda la configuración para conservarlas."

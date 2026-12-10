@@ -587,6 +587,112 @@ function toggleStabilityFree(checked) {
   if (r) r.disabled = checked;
 }
 
+/* ── Options de lancement (Server.ExtraParameters, format du lanceur Kunos « -nom=valeur ») ── */
+function _loRows() { return document.querySelectorAll('#modal-launch-opts .lo-row'); }
+
+function _loSetRowState(row) {
+  const use = row.querySelector('.lo-use');
+  const val = row.querySelector('.lo-val');
+  if (use && val) val.disabled = !use.checked;
+  const out = row.querySelector('.lo-out');
+  if (out && val) out.value = val.value;
+  const bool = row.querySelector('.lo-bool');
+  const changed = bool ? (bool.checked ? 'true' : 'false') !== row.dataset.default : !!(use && use.checked);
+  row.classList.toggle('lo-active', changed);
+}
+
+function _loSerialize() {
+  const parts = [];
+  _loRows().forEach(row => {
+    const name = row.dataset.name;
+    const bool = row.querySelector('.lo-bool');
+    if (bool) {
+      const v = bool.checked ? 'true' : 'false';
+      if (v !== row.dataset.default) parts.push(bool.checked ? '-' + name : '-' + name + '=false');
+      return;
+    }
+    const use = row.querySelector('.lo-use');
+    const val = row.querySelector('.lo-val');
+    if (use && use.checked && val && val.value.trim() !== '') parts.push('-' + name + '=' + val.value.trim());
+  });
+  return parts.join(' ');
+}
+
+function _loLoad(text) {
+  const vals = {};
+  (text || '').split(/\s+/).forEach(tok => {
+    const m = tok.match(/^-([a-z0-9_]+)(?:=(.*))?$/);
+    if (m) vals[m[1]] = m[2] === undefined ? null : m[2];
+  });
+  _loRows().forEach(row => {
+    const name = row.dataset.name;
+    const bool = row.querySelector('.lo-bool');
+    const has = Object.prototype.hasOwnProperty.call(vals, name);
+    if (bool) {
+      const v = has ? (vals[name] === null || vals[name] === 'true') : row.dataset.default === 'true';
+      bool.checked = v;
+    } else {
+      const use = row.querySelector('.lo-use');
+      const val = row.querySelector('.lo-val');
+      if (use) use.checked = has;
+      if (val) val.value = has && vals[name] !== null ? vals[name] : val.defaultValue;
+    }
+    _loSetRowState(row);
+  });
+  _loRefresh();
+}
+
+function _loRefresh() {
+  const prev = document.getElementById('lo-preview');
+  if (prev) prev.textContent = _loSerialize();
+  document.querySelectorAll('#modal-launch-opts .lo-group').forEach(g => {
+    const n = g.querySelectorAll('.lo-row.lo-active').length;
+    const c = g.querySelector('.lo-count');
+    if (c) c.textContent = n ? '(' + n + ')' : '';
+  });
+}
+
+function openLaunchOpts() {
+  _loLoad((document.getElementById('lo-input') || {}).value || '');
+  window.dispatchEvent(new CustomEvent('open-modal-launch-opts'));
+  setTimeout(() => document.getElementById('lo-search')?.focus(), 50);
+}
+
+function closeLaunchOpts() { window.dispatchEvent(new CustomEvent('close-modal-launch-opts')); }
+
+function launchOptChanged(el) {
+  const row = el.closest('.lo-row');
+  if (row) _loSetRowState(row);
+  _loRefresh();
+}
+
+function resetLaunchOpts() { _loLoad(''); }
+
+function filterLaunchOpts() {
+  const q = (document.getElementById('lo-search')?.value || '').trim().toLowerCase();
+  const onlyActive = document.getElementById('lo-only-active')?.checked;
+  document.querySelectorAll('#modal-launch-opts .lo-group').forEach(g => {
+    let visible = 0;
+    g.querySelectorAll('.lo-row').forEach(row => {
+      const show = (!q || row.dataset.search.includes(q)) && (!onlyActive || row.classList.contains('lo-active'));
+      row.hidden = !show;
+      if (show) visible++;
+    });
+    g.hidden = visible === 0;
+    if ((q || onlyActive) && visible) g.open = true;
+  });
+}
+
+function applyLaunchOpts() {
+  const text = _loSerialize();
+  const input = document.getElementById('lo-input');
+  if (input) input.value = text;
+  const sum = document.getElementById('lo-summary-text');
+  if (sum) sum.textContent = text || (sum.dataset.empty || '—');
+  closeLaunchOpts();
+  showToast(I18N.launchOptsApplied || I18N.saved, 'success');
+}
+
 function updatePitWarning() {
   const sel = document.getElementById('track-select');
   const warn = document.getElementById('pit-warning');

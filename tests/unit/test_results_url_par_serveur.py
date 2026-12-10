@@ -1,5 +1,6 @@
 """L'URL de résultats envoyée au jeu vise le serveur lancé, pas celle figée dans la config de bibliothèque."""
 import copy
+import os
 
 from app.services import config_builder as cb
 from app.services.encoder import decode_config
@@ -33,7 +34,8 @@ def test_results_path_par_serveur_sous_wine(monkeypatch, tmp_path):
     cfg = copy.deepcopy(_default_config())
     cfg["Server"]["ResultsPath"] = ""
     chemin = _path(cfg, server_id=2)
-    assert chemin == "Z:" + str(tmp_path / "results" / "server-2").replace("/", "\\")
+    # Séparateur final : sinon le serveur écrit server-2results_….json à côté du dossier.
+    assert chemin == "Z:" + str(tmp_path / "results" / "server-2").replace("/", "\\") + "\\"
     assert (tmp_path / "results" / "server-2").is_dir()
 
 
@@ -42,3 +44,12 @@ def test_results_path_explicite_garde(monkeypatch, tmp_path):
     cfg = copy.deepcopy(_default_config())
     cfg["Server"]["ResultsPath"] = "D:\\resultats"
     assert _path(cfg, server_id=2) == "D:\\resultats"
+
+
+def test_results_path_natif_finit_par_un_separateur(monkeypatch, tmp_path):
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    monkeypatch.setenv("DEPLOY_MODE", "native")
+    cfg = copy.deepcopy(_default_config())
+    cfg["Server"]["ResultsPath"] = ""
+    chemin = _path(cfg, server_id=3)
+    assert chemin.endswith(os.sep) and chemin.rstrip(os.sep).endswith("server-3")

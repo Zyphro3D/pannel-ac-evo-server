@@ -24,6 +24,8 @@ LINES = {
     "creating_010": TS + f"[server] [info] [C:8|G:0] [ServerVehicleSystem][{CAR}] Creating Car (Jean Testeur\t{STEAM})",
     "bot_010": TS + "[server] [info] Car [0000000000000000-0000000000000000] #0 for driver Zyphro - Admin  []",
     "disconn_car": TS + f"[gameplay] [info] Disconnected carId {CAR}",
+    # seule trace du départ sur le serveur 0.10 (relevé evotest du 10/12/2026)
+    "disconn_car_010": TS + f"[server] [info] [C:2|G:0] [RemoteGameMode][{CAR}] disconnectCar",
     "newlap": TS + f"[gameplay] [info] New lap carId {CAR}: 02:08.232",
     "sector": TS + f"[gameplay] [info] [TimelineMessage] Split completed for car {CAR}: (41234 ms, splitindex 1) lap:3",
     "invalid": TS + f"[gameplay] [error] Couldn't create lap from opensplits (carId {CAR}): Splitcollection 1/3, split times: 2, ",
@@ -178,3 +180,34 @@ def test_connexion_bot_envoie_le_mot_de_passe_pilote():
     assert bytes([0x08, 1, 0x12, 9]) + b"zyphro010" in payload   # champ 1 = Driver, champ 2 = mot de passe
     sans = tcp._build_connection_request({"steam_id": STEAM, "car_model": "preset_x"}, {})
     assert b"\x12" + bytes([9]) + b"zyphro010" not in sans and sans.find(b"\x08\x01\x28") > 0
+
+
+def test_server_010_leave_on_disconnectcar_then_rejoin(bot):
+    """0.10 : « disconnectCar » est le seul départ écrit ; sans lui, un pilote revenu n'est jamais réaccueilli."""
+    sid, c, calls = bot
+    seen = set()
+    tcp._process_log_line(LINES["driver_010"], seen, sid)
+    tcp._process_log_line(LINES["disconn_car_010"], seen, sid)
+    assert ("notify_player_disconnect", "Jean Testeur") in calls and seen == set()
+    calls.clear()
+    tcp._process_log_line(LINES["driver_010"], seen, sid)
+    assert ("welcome", "Jean Testeur") in calls and seen == {STEAM}
+
+
+def test_departure_counted_once_when_both_formats_are_written(bot):
+    sid, c, calls = bot
+    seen = {STEAM, "76561190000000001"}   # un second pilote reste : pas de remise à zéro entre les deux lignes
+    tcp._process_log_line(LINES["driver_010"], seen, sid)
+    tcp._process_log_line(LINES["disconn_car_010"], seen, sid)
+    tcp._process_log_line(LINES["disconn_car"], seen, sid)
+    assert calls.count(("notify_player_disconnect", "Jean Testeur")) == 1
+
+
+def test_disconnect_regexes_accept_both_formats():
+    from app.services import lap_recovery
+    for key in ("disconn_car", "disconn_car_010"):
+        assert tcp._RE_DISCONN_CAR_LOG.search(LINES[key]).group(1) == CAR
+        assert live_state._RE_DISCONN_CAR.search(LINES[key]).group(1) == CAR
+        body = LINES[key].split("[info] ", 1)[1]
+        assert lap_recovery._GONE.match(body).group(1) == CAR
+    assert tcp._RE_DISCONN_CAR_LOG.search(TS + f"[server] [info] [RemoteGameMode][{CAR}] createCar") is None

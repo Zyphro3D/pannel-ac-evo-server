@@ -8191,3 +8191,76 @@ msgstr "Kurzer fliegender Start"
 
 msgid "Lancé complet"
 msgstr "Voller fliegender Start"
+
+#: app/templates/server.html
+msgid "Options de lancement"
+msgstr "Startoptionen"
+
+#: app/templates/server.html
+msgid "Options ajoutées à la ligne de commande du serveur de jeu, comme « Extra parameters » du lanceur Kunos. Prises en compte au prochain démarrage."
+msgstr "Optionen, die an die Befehlszeile des Spielservers angehängt werden, wie „Extra parameters“ im Kunos-Launcher. Wirksam beim nächsten Start."
+
+#: app/templates/server.html
+msgid "Course et séances"
+msgstr "Rennen und Sessions"
+
+#: app/templates/server.html
+msgid "Intelligence artificielle"
+msgstr "Künstliche Intelligenz"
+
+#: app/templates/server.html
+msgid "Trafic du freeroam"
+msgstr "Freeroam-Verkehr"
+
+#: app/templates/server.html
+msgid "Réseau et connexions"
+msgstr "Netzwerk und Verbindungen"
+
+#: app/templates/server.html
+msgid "Journal et diagnostic"
+msgstr "Protokoll und Diagnose"
+
+#: app/templates/server.html
+msgid "Machine (mémoire, processeur)"
+msgstr "Rechner (Speicher, CPU)"
+
+#: app/templates/server.html
+msgid "Jeu et outils Kunos (sans effet probable sur un serveur)"
+msgstr "Spiel und Kunos-Werkzeuge (auf einem Server vermutlich wirkungslos)"
+
+#: app/templates/server.html
+msgid "Options de lancement du serveur"
+msgstr "Startoptionen des Servers"
+
+#: app/templates/server.html
+msgid "Rechercher une option…"
+msgstr "Option suchen…"
+
+#: app/templates/server.html
+msgid "Rechercher une option"
+msgstr "Option suchen"
+
+#: app/templates/server.html
+msgid "Seulement les options modifiées"
+msgstr "Nur geänderte Optionen"
+
+#: app/templates/server.html
+#, python-format
+msgid "Liste donnée par le serveur %(v)s lui-même. Kunos ne documente pas ces options : essayez-les sur un serveur de test."
+msgstr "Liste vom Server %(v)s selbst. Kunos dokumentiert diese Optionen nicht: auf einem Testserver ausprobieren."
+
+#: app/templates/server.html
+msgid "Défaut"
+msgstr "Standard"
+
+#: app/templates/server.html
+msgid "Tout remettre par défaut"
+msgstr "Alles auf Standard zurücksetzen"
+
+#: app/templates/server.html
+msgid "Appliquer"
+msgstr "Übernehmen"
+
+#: app/templates/server.html
+msgid "Options prêtes : enregistrez la configuration pour les garder."
+msgstr "Optionen bereit: Konfiguration speichern, um sie zu behalten."

@@ -39,6 +39,83 @@
     </div>
   </div>
 
+  {% if config and current_user.is_superadmin and launch_catalog %}
+  <!-- ── Modal options de lancement (catalogue tiré de -helpfull du serveur) ── -->
+  {% set _lo_groups = {
+     'course':  _('Course et séances'),
+     'ia':      _('Intelligence artificielle'),
+     'trafic':  _('Trafic du freeroam'),
+     'reseau':  _('Réseau et connexions'),
+     'journal': _('Journal et diagnostic'),
+     'machine': _('Machine (mémoire, processeur)'),
+     'dev':     _('Jeu et outils Kunos (sans effet probable sur un serveur)')} %}
+  <div class="modal-overlay" id="modal-launch-opts"
+       x-data="{ open: false }"
+       x-show="open" x-transition
+       @open-modal-launch-opts.window="open = true"
+       @close-modal-launch-opts.window="open = false"
+       @keydown.escape.window="open = false"
+       style="display:none"
+       role="dialog" aria-modal="true" aria-labelledby="lo-title">
+    {# pas de @click.stop ici : les boutons passent par l'écouteur data-on posé sur document #}
+    <div class="modal-box lo-box">
+      <div class="modal-head lo-head">
+        <h3 class="modal-title" id="lo-title">{{ _('Options de lancement du serveur') }}</h3>
+        <div class="lo-tools">
+          <input type="search" id="lo-search" class="form-control" placeholder="{{ _('Rechercher une option…') }}"
+                 aria-label="{{ _('Rechercher une option') }}" data-on="input:filterLaunchOpts">
+          <label class="toggle-label"><input type="checkbox" id="lo-only-active" data-on="change:filterLaunchOpts">
+            {{ _('Seulement les options modifiées') }}</label>
+        </div>
+      </div>
+      <div class="modal-body lo-body">
+        <p class="hint">{{ _('Liste donnée par le serveur %(v)s lui-même. Kunos ne documente pas ces options : essayez-les sur un serveur de test.', v=launch_catalog.server_version) }}</p>
+        {% for g in launch_catalog.groups %}
+        <details class="lo-group" data-group="{{ g }}" {% if g != 'dev' %}open{% endif %}>
+          <summary>{{ _lo_groups.get(g, g) }} <span class="lo-count" data-count-for="{{ g }}"></span></summary>
+          {% for o in launch_catalog.options if o.group == g %}
+          {% set desc = o.fr if (o.fr and (get_locale()|string)[:2] == 'fr') else o.en %}
+          <div class="lo-row" data-name="{{ o.name }}" data-type="{{ o.type }}" data-ui="{{ o.ui }}"
+               data-default="{{ o.default }}" data-search="{{ (o.name ~ ' ' ~ o.en ~ ' ' ~ (o.fr or '')) | lower }}">
+            {% if o.ui == 'bool' %}
+            <label class="lo-name"><input type="checkbox" class="lo-bool" data-on="change:launchOptChanged:el"
+                   {% if o.default == 'true' %}checked{% endif %}> <code>-{{ o.name }}</code></label>
+            <span class="lo-ctrl"></span>
+            {% else %}
+            <label class="lo-name"><input type="checkbox" class="lo-use" data-on="change:launchOptChanged:el">
+              <code>-{{ o.name }}</code></label>
+            <span class="lo-ctrl">
+              {% if o.ui == 'slider' %}
+              <input type="range" class="lo-val" min="{{ o.min }}" max="{{ o.max }}" step="{{ o.step }}"
+                     value="{{ o.default if (o.default|float >= o.min and o.default|float <= o.max) else o.min }}"
+                     aria-label="-{{ o.name }}" disabled data-on="input:launchOptChanged:el">
+              <output class="lo-out">{{ o.default }}</output>
+              {% elif o.ui == 'number' %}
+              <input type="number" class="lo-val form-control" step="any" value="{{ o.default }}"
+                     aria-label="-{{ o.name }}" disabled data-on="input:launchOptChanged:el">
+              {% else %}
+              <input type="text" class="lo-val form-control" maxlength="200" value="{{ o.default }}"
+                     aria-label="-{{ o.name }}" disabled
+                     data-on="input:launchOptChanged:el">
+              {% endif %}
+            </span>
+            {% endif %}
+            <p class="lo-desc">{{ desc }} <span class="lo-def">{{ _('Défaut') }} : {{ o.default if o.default != '' else '—' }}</span></p>
+          </div>
+          {% endfor %}
+        </details>
+        {% endfor %}
+      </div>
+      <div class="modal-foot">
+        <code id="lo-preview" class="lo-preview"></code>
+        <button type="button" class="btn-secondary btn-sm" data-on="click:resetLaunchOpts">{{ _('Tout remettre par défaut') }}</button>
+        <button type="button" class="btn-secondary btn-sm" data-on="click:closeLaunchOpts">{{ _('Annuler') }}</button>
+        <button type="button" class="btn-primary btn-sm" data-on="click:applyLaunchOpts">{{ _('Appliquer') }}</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- ── Modal renommer config ── -->
   <div class="modal-overlay" id="modal-rename"
        x-data="{ open: false }"
@@ -429,6 +506,20 @@
           </div>
         </div>
 
+        {# Options de lancement (« Extra parameters » du lanceur Kunos) : Server.ExtraParameters #}
+        <div class="form-group lo-field">
+          <label>{{ _('Options de lancement') }}</label>
+          {% set _lo_txt = config.Server.get('ExtraParameters') or '' %}
+          <div class="lo-summary">
+            <code id="lo-summary-text" class="lo-summary-text" data-empty="{{ _('Aucune') }}">{{ _lo_txt or _('Aucune') }}</code>
+            {% if current_user.is_superadmin %}
+            <input type="hidden" name="ExtraParameters" id="lo-input" value="{{ _lo_txt }}">
+            <button type="button" class="btn-secondary btn-sm" data-on="click:openLaunchOpts">{{ _('Choisir…') }}</button>
+            {% endif %}
+          </div>
+          <p class="hint">{{ _('Options ajoutées à la ligne de commande du serveur de jeu, comme « Extra parameters » du lanceur Kunos. Prises en compte au prochain démarrage.') }}</p>
+        </div>
+
         <div class="form-group">
           <label>{{ _('Adhérence initiale') }}</label>
           <select name="SelectedInitialGripValue">
@@ -459,48 +550,48 @@
                  value="{{ max_players or 8 }}" data-on="input:updatePitWarning">
         </div>
 
-        {# Aides imposées (lanceur 0.10, clé serveur asssist_preset) : Libre / Imposée / Interdite.
-           « Allumage automatique » pilote manual_ignition à l'envers (Imposée = allumage manuel coupé). #}
-        {% set _as = config.Event.get('Assists') or {} %}
+        {# Aides imposées (lanceur 0.10, clé serveur asssist_preset) : Libre / Imposée / Interdite,
+           rangées sous les noms du lanceur Kunos (Event.<Aide>Value = FREE / ON / OFF). #}
         <fieldset class="assists-block">
           <legend>{{ _('Aides') }}</legend>
           <p class="hint">{{ _('Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur.') }}</p>
-          {% for k, lbl, on_v, off_v in [
-               ('automatic_gearbox',         _('Boîte automatique'),        'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('automatic_clutch',          _('Embrayage automatique'),    'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('automatic_clutch_on_start', _('Embrayage auto au départ'), 'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('manual_ignition',           _('Allumage automatique'),     'RacingSetting_OFF', 'RacingSetting_ON'),
-               ('automatic_pit_limiter',     _('Limiteur de stand auto'),   'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('automatic_blip',            _('Talon-pointe auto'),        'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('automatic_lights',          _('Phares auto'),              'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('automatic_wipers',          _('Essuie-glaces auto'),       'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('ideal_line',                _('Trajectoire idéale'),       'RacingSetting_ON',  'RacingSetting_OFF'),
-               ('standing_start_assist',     _('Aide au départ arrêté'),    'RacingSetting_ON',  'RacingSetting_OFF')] %}
-          {% set cur = _as.get(k) or 'RacingSetting_FREE' %}
+          {% for k, lbl in [
+               ('AutomaticGearboxValue',       _('Boîte automatique')),
+               ('AutomaticClutchValue',        _('Embrayage automatique')),
+               ('AutomaticClutchOnStartValue', _('Embrayage auto au départ')),
+               ('AutomaticIgnitionValue',      _('Allumage automatique')),
+               ('AutomaticPitLimiterValue',    _('Limiteur de stand auto')),
+               ('AutomaticThrottleBlipValue',  _('Talon-pointe auto')),
+               ('AutomaticHeadlightsValue',    _('Phares auto')),
+               ('AutomaticWipersValue',        _('Essuie-glaces auto')),
+               ('IdealLineValue',              _('Trajectoire idéale')),
+               ('StandingStartAssistValue',    _('Aide au départ arrêté'))] %}
+          {% set cur = config.Event.get(k) or 'RacingSetting_FREE' %}
           <div class="assist-row" role="radiogroup" aria-label="{{ lbl }}">
             <span class="assist-name">{{ lbl }}</span>
             <span class="seg">
-              <label><input type="radio" name="Assist_{{ k }}" value="RacingSetting_FREE" {% if cur not in (on_v, off_v) %}checked{% endif %}><span>{{ _('Libre') }}</span></label>
-              <label><input type="radio" name="Assist_{{ k }}" value="{{ on_v }}" {% if cur == on_v %}checked{% endif %}><span>{{ _('Imposée') }}</span></label>
-              <label><input type="radio" name="Assist_{{ k }}" value="{{ off_v }}" {% if cur == off_v %}checked{% endif %}><span>{{ _('Interdite') }}</span></label>
+              <label><input type="radio" name="Assist_{{ k }}" value="RacingSetting_FREE" {% if cur not in ('RacingSetting_ON', 'RacingSetting_OFF') %}checked{% endif %}><span>{{ _('Libre') }}</span></label>
+              <label><input type="radio" name="Assist_{{ k }}" value="RacingSetting_ON" {% if cur == 'RacingSetting_ON' %}checked{% endif %}><span>{{ _('Imposée') }}</span></label>
+              <label><input type="radio" name="Assist_{{ k }}" value="RacingSetting_OFF" {% if cur == 'RacingSetting_OFF' %}checked{% endif %}><span>{{ _('Interdite') }}</span></label>
             </span>
           </div>
           {% endfor %}
-          {% set _stab = config.Event.get('StabilityControl') %}
+          {% set _free = config.Event.get('StabilityControlBypass', True) is not false %}
+          {% set _stab = (config.Event.get('StabilityControl') or 0) | int %}
           <div class="form-row">
             <div class="form-group">
-              <label for="stab-range">{{ _('Contrôle de stabilité') }} : <output id="stab-range-out">{{ _stab if _stab is not none else 0 }}</output> %</label>
+              <label for="stab-range">{{ _('Contrôle de stabilité') }} : <output id="stab-range-out">{{ _stab }}</output> %</label>
               <input type="range" id="stab-range" name="StabilityControl" min="0" max="100" step="5"
-                     value="{{ _stab if _stab is not none else 0 }}" {% if _stab is none %}disabled{% endif %}
+                     value="{{ _stab }}" {% if _free %}disabled{% endif %}
                      data-on="input:showRangeValue:el">
               <label class="toggle-label">
-                <input type="checkbox" class="switch" name="StabilityFree" {% if _stab is none %}checked{% endif %}
+                <input type="checkbox" class="switch" name="StabilityControlBypass" {% if _free %}checked{% endif %}
                        data-on="change:toggleStabilityFree:checked">
                 {{ _('Libre au joueur') }}
               </label>
             </div>
             <div class="form-group">
-              {% set _dmg = config.Event.get('DamageRate', 100) %}
+              {% set _dmg = config.Event.get('DamageRate', 100) | int %}
               <label for="dmg-range">{{ _('Taux de dégâts') }} : <output id="dmg-range-out">{{ _dmg }}</output> %</label>
               <input type="range" id="dmg-range" name="DamageRate" min="0" max="100" step="5" value="{{ _dmg }}"
                      data-on="input:showRangeValue:el">
@@ -572,9 +663,9 @@
               </div>
               <div class="form-group">
                 <label>{{ _('Départ') }}</label>
-                <select name="{{ key }}[StartMode]">
+                <select name="{{ key }}[SelectedStartModeValue]">
                   {% for v, l in [('Standing_Grid', _('Arrêté sur la grille')), ('RollingStart_Short', _('Lancé court')), ('RollingStart_Full', _('Lancé complet'))] %}
-                  <option value="{{ v }}" {% if (s.get('StartMode') or 'Standing_Grid') == v %}selected{% endif %}>{{ l }}</option>
+                  <option value="{{ v }}" {% if (s.get('SelectedStartModeValue') or 'Standing_Grid') == v %}selected{% endif %}>{{ l }}</option>
                   {% endfor %}
                 </select>
               </div>

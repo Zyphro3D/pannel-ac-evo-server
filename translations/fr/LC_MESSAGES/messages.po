@@ -7859,3 +7859,80 @@ msgstr ""
 
 msgid "Lancé complet"
 msgstr ""
+
+#: app/templates/server.html
+msgid "Options de lancement"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Choisir…"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Options ajoutées à la ligne de commande du serveur de jeu, comme « Extra parameters » du lanceur Kunos. Prises en compte au prochain démarrage."
+msgstr ""
+
+#: app/templates/server.html
+msgid "Course et séances"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Intelligence artificielle"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Trafic du freeroam"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Réseau et connexions"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Journal et diagnostic"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Machine (mémoire, processeur)"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Jeu et outils Kunos (sans effet probable sur un serveur)"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Options de lancement du serveur"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Rechercher une option…"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Rechercher une option"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Seulement les options modifiées"
+msgstr ""
+
+#: app/templates/server.html
+#, python-format
+msgid "Liste donnée par le serveur %(v)s lui-même. Kunos ne documente pas ces options : essayez-les sur un serveur de test."
+msgstr ""
+
+#: app/templates/server.html
+msgid "Défaut"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Tout remettre par défaut"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Appliquer"
+msgstr ""
+
+#: app/templates/server.html
+msgid "Options prêtes : enregistrez la configuration pour les garder."
+msgstr ""

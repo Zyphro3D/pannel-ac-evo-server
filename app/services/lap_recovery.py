@@ -18,7 +18,11 @@ _LAP     = re.compile(r'^New lap carId ([0-9a-f-]+): (\d+):(\d+)\.(\d{3})')
 _GRID    = re.compile(r'^STARTING GRID \(best\): #\d+ - \[\d+\] (.*?)\s*\((\d+):(\d+)\.(\d{3})\)\s*$')
 _SESSION = re.compile(r'^(?:TimeAttackRemote|InstantRaceRemote) (\w+) created')
 _SPLIT   = re.compile(r'^On Split start \w+ end (\w+) id (\d+) splittime (\d+)')
-_GONE    = re.compile(r'^Disconnected carId ([0-9a-f-]+)')
+# Départ d'une voiture, texte après « [date] [catégorie] [info] » : « Disconnected carId X » (0.9) ou
+# « [C:2|G:0] [RemoteGameMode][X] disconnectCar » (serveur 0.10, seule trace du départ). Partagé avec
+# live_state et ace_tcp_client.
+GONE_BODY = r'(?:Disconnected carId |(?:\[[^\]]*\] )?\[RemoteGameMode\]\[)([0-9a-f-]+)(?:\] disconnectCar|\s*$)'
+_GONE    = re.compile('^' + GONE_BODY)
 _NAME    = re.compile(r'^"name": "(.*)",?$')
 _EVENT   = re.compile(r'^"event_name": "(.*)",?$')
 _MAX_AGE = timedelta(days=60)           # bien en deçà de l'archivage : un tour archivé ne revient jamais en double

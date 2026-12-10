@@ -29,7 +29,8 @@ _RE_DRIVER  = re.compile(r'^\[[^\]]*\] \[server\] \[info\] Car \[([0-9a-f-]+)\] 
 _RE_PLAYERS = re.compile(r'^\[[^\]]*\] \[server\] \[info\] Server updated: (\d+) players')
 _RE_DISCONN = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] (\d+) [Dd]isconnected')
 # Format apparu en 0.9.0 : "Disconnected carId X", sans steam_id — résolu via car_to_steam.
-_RE_DISCONN_CAR = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] Disconnected carId ([0-9a-f-]+)')
+from app.services.lap_recovery import GONE_BODY as _GONE_BODY
+_RE_DISCONN_CAR = re.compile(r'^\[[^\]]*\] \[(?:gameplay|server)\] \[info\] ' + _GONE_BODY)
 _RE_SPLIT   = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] Outplap split')
 _RE_NEWLAP  = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] New lap carId ([0-9a-f-]+): (\d+:\d+\.\d+)')
 # Le préfixe "[TimelineMessage] " est apparu avec la mise à jour 0.9.0 du serveur
@@ -312,7 +313,7 @@ def build_state(server_id: int = 1) -> dict:
 
             if m := _RE_DISCONN_CAR.search(line):
                 sid = car_to_steam.get(m.group(1))
-                if sid:
+                if sid and sid in drivers:   # un seul départ si le serveur écrit les deux formats
                     driver = drivers.pop(sid, {})
                     events.append({"type": "disconnect", "ts": "",
                                     "name": driver.get("name", sid)})
