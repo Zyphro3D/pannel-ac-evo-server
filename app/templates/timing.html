@@ -57,6 +57,7 @@
         </div>
         <div class="timing-track-map">
           <svg id="timing-track-svg" class="timing-track-img" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="timing-track-label"></svg>
+          <img id="timing-track-photo" class="timing-track-img timing-track-photo" alt="" hidden>
         </div>
       </div>
     </div>
@@ -383,7 +384,16 @@ function _renderTrackMap(d) {
   const wrap  = document.getElementById('timing-track-wrap');
   const svg   = document.getElementById('timing-track-svg');
   const label = document.getElementById('timing-track-label');
-  if (d.track_svg_url) {
+  const photo = document.getElementById('timing-track-photo');
+  photo.hidden = !d.track_image_url;
+  svg.style.display = d.track_image_url ? 'none' : '';
+  if (d.track_image_url) {
+    if (photo.getAttribute('src') !== d.track_image_url) photo.src = d.track_image_url;
+    document.getElementById('timing-track-legend').hidden = true;
+    _trackKey = null;
+    if (label) label.textContent = d.track_label || '';
+    wrap.style.display = '';
+  } else if (d.track_svg_url) {
     const key = d.track_svg_url + '|' + JSON.stringify(d.track_sectors || null);
     if (key !== _trackKey) {
       _trackKey = key;

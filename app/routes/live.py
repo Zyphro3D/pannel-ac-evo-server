@@ -182,6 +182,20 @@ def _session_timing(server_id: int = 1) -> dict:
         return {}
 
 
+@live_bp.route("/api/timing/eifel-map.jpg")
+@limiter.limit("30 per minute")
+def eifel_map_image():
+    """fond de la carte Eifel (pack de carte RP), affiché sur la page Live du serveur freeroam."""
+    from flask import abort, send_file
+    from app.rp import mappack
+    p = mappack.image_path()
+    if p is None:
+        abort(404)
+    resp = send_file(p, mimetype="image/jpeg", conditional=True)
+    resp.headers["Cache-Control"] = "public, max-age=86400"   # l'URL porte la date du pack
+    return resp
+
+
 @live_bp.route("/api/timing")
 @limiter.limit("120 per minute")
 def timing_state():
@@ -200,6 +214,7 @@ def timing_state():
         entry["car_display_name"] = get_car_name(entry.get("car_raw", ""))
 
     track_svg_url = None
+    track_image_url = None
     track_label   = None
     track_sectors = None
     srv_info = get_running_server_info(sid)
@@ -211,6 +226,12 @@ def timing_state():
             track_svg_url = url_for("static", filename=f"img/tracks/{svg_name}.svg")
             track_sectors = _sectors.get(svg_name)
         track_label = srv_info.get("circuit")
+        if (srv_info.get("track_name") or "").lower() == "eifel":
+            # pas de plan SVG pour la carte freeroam : fond du pack de carte RP s'il a été déposé
+            from app.rp import mappack
+            img = mappack.image_path()
+            if img is not None:
+                track_image_url = url_for("live.eifel_map_image", v=img.stat().st_mtime_ns)
 
     safe_lb = [
         {k: v for k, v in entry.items() if k not in _TIMING_STRIP_FIELDS}
@@ -226,6 +247,7 @@ def timing_state():
         "sess_s2_ms":       state.get("sess_s2_ms"),
         "sess_s3_ms":       state.get("sess_s3_ms"),
         "track_svg_url":    track_svg_url,
+        "track_image_url":  track_image_url,
         "track_label":      track_label,
         "track_sectors":    track_sectors,
         "session":          _session_info(sid, state),
