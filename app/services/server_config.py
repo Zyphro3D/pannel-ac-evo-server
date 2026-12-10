@@ -638,21 +638,20 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
         "SelectedTrackValue", "ShowOnlySelected", "ShowOnlyOfficial",
     }
 
-    # Aides imposées (lanceur 0.10) : Assist_<aide>, StabilityControl + StabilityFree, DamageRate
-    from app.services.config_builder import ASSIST_KEYS, ASSIST_VALUES, RACE_START_MODES
-    assists = {k[7:]: v for k, v in patch.items()
-               if k.startswith("Assist_") and k[7:] in ASSIST_KEYS and v in ASSIST_VALUES}
-    if assists:
-        config["Event"]["Assists"] = {**(config["Event"].get("Assists") or {}), **assists}
-    if "StabilityFree" in patch or "StabilityControl" in patch:
+    # Aides (noms du lanceur 0.10) : Assist_<Event.…Value>, StabilityControl + StabilityControlBypass, DamageRate
+    from app.services.config_builder import LAUNCHER_ASSISTS, ASSIST_VALUES, RACE_START_MODES
+    for launcher_key, _ in LAUNCHER_ASSISTS:
+        if patch.get(f"Assist_{launcher_key}") in ASSIST_VALUES:
+            config["Event"][launcher_key] = patch[f"Assist_{launcher_key}"]
+    if "StabilityControlBypass" in patch or "StabilityControl" in patch:
+        config["Event"]["StabilityControlBypass"] = bool(patch.get("StabilityControlBypass"))
         try:
-            stab = max(0, min(100, int(patch.get("StabilityControl"))))
+            config["Event"]["StabilityControl"] = float(max(0, min(100, int(patch.get("StabilityControl")))))
         except (TypeError, ValueError):
-            stab = None
-        config["Event"]["StabilityControl"] = None if patch.get("StabilityFree") else stab
+            config["Event"]["StabilityControlBypass"] = True
     if "DamageRate" in patch:
         try:
-            config["Event"]["DamageRate"] = max(0, min(100, int(patch["DamageRate"])))
+            config["Event"]["DamageRate"] = float(max(0, min(100, int(patch["DamageRate"]))))
         except (TypeError, ValueError):
             pass
 
@@ -701,8 +700,8 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
                 if sess_key in config["Sessions"] and isinstance(sess_val, dict):
                     filtered = {k: v for k, v in sess_val.items() if k in _session_fields}
                     if sess_key == "RaceSession":
-                        if sess_val.get("StartMode") in RACE_START_MODES:
-                            filtered["StartMode"] = sess_val["StartMode"]
+                        if sess_val.get("SelectedStartModeValue") in RACE_START_MODES:
+                            filtered["SelectedStartModeValue"] = sess_val["SelectedStartModeValue"]
                         for k in _race_bools:
                             if k in sess_val:
                                 filtered[k] = bool(sess_val[k])
