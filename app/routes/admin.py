@@ -22,7 +22,7 @@ from app.services.server_config import (
     ConfigJsonError, default_config,
 )
 from app.services.process_manager import get_status, get_server_logs
-from app.services import mailer, discord_notifier, steam_updater
+from app.services import mailer, discord_notifier, steam_updater, launch_options
 from app.services import audit as _audit
 from app.utils import (
     admin_required as _admin_required,
@@ -569,6 +569,7 @@ def server():
         recent_server_activity=_recent_server_activity(),
         config_dirty=config_dirty,
         deployed_configs=deployed_configs(sid),
+        launch_catalog=launch_options.catalog() if current_user.is_superadmin else None,
     )
 
 

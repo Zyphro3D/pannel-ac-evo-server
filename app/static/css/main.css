@@ -4223,3 +4223,30 @@ body::before {
   .timing-page { width: 100%; }
   .timing-track-card { flex-wrap: wrap; justify-content: center; gap: 12px; }
 }
+
+/* ── Options de lancement (fenêtre du formulaire Serveur) ── */
+.lo-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lo-summary-text { flex: 1 1 240px; min-height: 2.2rem; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; white-space: normal; word-break: break-word; }
+.modal-box.lo-box { max-width: min(1200px, 96vw); width: 100%; display: flex; flex-direction: column; max-height: 92vh; overflow: hidden; }
+.lo-head { flex-wrap: wrap; gap: 12px; }
+.lo-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1 1 420px; justify-content: flex-end; }
+.lo-tools input[type=search] { flex: 1 1 260px; max-width: 420px; }
+.lo-body { overflow-y: auto; flex: 1 1 auto; }
+.lo-group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+.lo-group > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.lo-group > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.lo-count { font-weight: 400; opacity: .8; }
+.lo-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(200px, 1.2fr); gap: 4px 16px; padding: 8px 14px; border-top: 1px solid var(--border); align-items: center; }
+.lo-row.lo-active { background: color-mix(in srgb, currentColor 7%, transparent); }
+.lo-row[hidden], .lo-group[hidden] { display: none; }
+.lo-name { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; min-height: 32px; }
+.lo-name input { width: 18px; height: 18px; flex-shrink: 0; }
+.lo-name code { word-break: break-all; }
+.lo-ctrl { display: flex; align-items: center; gap: 10px; }
+.lo-ctrl input[type=range] { flex: 1; }
+.lo-ctrl input:disabled { opacity: .45; }
+.lo-out { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.lo-desc { grid-column: 1 / -1; margin: 0; font-size: .85rem; opacity: .85; }
+.lo-def { opacity: .75; margin-left: 6px; white-space: nowrap; }
+.lo-preview { flex: 1 1 auto; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; margin-right: auto; }
+@media (max-width: 720px) { .lo-row { grid-template-columns: 1fr; } }

@@ -384,13 +384,29 @@ def _extra_server_flags() -> list[str]:
     return ["-log_debug", ",".join(cats)] if cats else []
 
 
-def _write_launch_config(server_id: int, sc_b64: str, sd_b64: str) -> Path:
+def _config_flags(config_name: str | None) -> list[str]:
+    """Options de lancement choisies dans la config (Server.ExtraParameters), vérifiées contre le
+    catalogue du serveur. Config illisible : lancement sans elles plutôt que pas de lancement."""
+    if not config_name:
+        return []
+    configs_dir = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
+    try:
+        cfg = json.loads((configs_dir / Path(config_name).name).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        log.warning("options de lancement de %s illisibles : %s", config_name, e)
+        return []
+    from app.services.launch_options import flags
+    return flags(cfg)
+
+
+def _write_launch_config(server_id: int, sc_b64: str, sd_b64: str, config_name: str = "") -> Path:
     """Fichier lu par l'entrypoint du container aceserver (docker_split). Un seul endroit pour
     l'écrire : le démarrage oubliait extra_args (journal debug, LIVE_COLLISIONS sans effet
     avant le premier passage au roulement)."""
     lcp = _launch_config_path(server_id)
     lcp.write_text(json.dumps({"serverconfig": sc_b64, "seasondefinition": sd_b64,
-                               "extra_args": _extra_server_flags() + _server_flags(server_id)}))
+                               "extra_args": _extra_server_flags() + _server_flags(server_id)
+                                             + _config_flags(config_name)}))
     return lcp
 
 
@@ -407,16 +423,18 @@ def _server_flags(server_id: int) -> list[str]:
         return []
 
 
-def _launch(exe: Path, sc_b64: str, sd_b64: str, server_id: int) -> "subprocess.Popen | None":
+def _launch(exe: Path, sc_b64: str, sd_b64: str, server_id: int,
+            config_name: str = "") -> "subprocess.Popen | None":
+    extra = _extra_server_flags() + _server_flags(server_id) + _config_flags(config_name)
     try:
         log_f = open(_log_file(server_id), "a", encoding="utf-8", errors="replace")
         try:
             if _DEPLOY_MODE == "docker":
-                cmd = ["wine", str(exe), "-serverconfig", sc_b64, "-seasondefinition", sd_b64, *_extra_server_flags()]
+                cmd = ["wine", str(exe), "-serverconfig", sc_b64, "-seasondefinition", sd_b64, *extra]
                 return subprocess.Popen(cmd, cwd=str(exe.parent), stdout=log_f, stderr=subprocess.STDOUT)
             show_console   = _show_console()
             creation_flags = 0 if show_console else subprocess.CREATE_NO_WINDOW
-            cmd = [str(exe), "-serverconfig", sc_b64, "-seasondefinition", sd_b64, *_extra_server_flags()]
+            cmd = [str(exe), "-serverconfig", sc_b64, "-seasondefinition", sd_b64, *extra]
             return subprocess.Popen(
                 cmd, cwd=str(exe.parent),
                 stdout=None if show_console else log_f,
@@ -523,7 +541,7 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
 
     try:
-        _write_launch_config(server_id, sc_b64, sd_b64)
+        _write_launch_config(server_id, sc_b64, sd_b64, next_cfg)
         container.reload()
         if container.status == "running":
             container.restart(timeout=10)
@@ -555,7 +573,7 @@ def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
             lf.write(f"\n[rotation] Starting next config: {next_cfg}\n")
     except Exception:
         pass
-    proc = _launch(exe, sc_b64, sd_b64, server_id)
+    proc = _launch(exe, sc_b64, sd_b64, server_id, next_cfg)
     if proc:
         _write_state(proc.pid, next_cfg, sc_b64, sd_b64, auto_restart,
                      run_id=new_run_id, server_id=server_id)
@@ -796,7 +814,7 @@ def _watchdog_handle_native(srv, state, server_id: int):
                 lf.write("\n[watchdog] Server crash detected — restarting…\n")
         except Exception:
             pass
-        proc = _launch(exe, sc, sd, server_id)
+        proc = _launch(exe, sc, sd, server_id, config_name)
         if proc:
             _write_state(proc.pid, config_name, sc, sd, auto_restart,
                          run_id=run_id, server_id=server_id)
@@ -1097,7 +1115,7 @@ def start_server(serverconfig_b64: str, seasondefinition_b64: str,
                 mod_assign.sync_server_mods(server_id, mod_assign.enabled_server_ids())
             except Exception as e:
                 log.error("start_server: mods du serveur %d non synchronisés : %s", server_id, e)
-            lcp = _write_launch_config(server_id, serverconfig_b64, seasondefinition_b64)
+            lcp = _write_launch_config(server_id, serverconfig_b64, seasondefinition_b64, config_name)
             try:
                 container = _get_aceserver_container(server_id)
                 if not container:
@@ -1119,7 +1137,7 @@ def start_server(serverconfig_b64: str, seasondefinition_b64: str,
         # native / docker
         exe       = Path(current_app.config["ACESERVER_EXE_PATH"])
         http_port = http_port or current_app.config.get("ACESERVER_HTTP_PORT", 8081)
-        proc = _launch(exe, serverconfig_b64, seasondefinition_b64, server_id)
+        proc = _launch(exe, serverconfig_b64, seasondefinition_b64, server_id, config_name)
         if not proc:
             return {"ok": False, "error": "launch_failed"}
         _write_state(proc.pid, config_name, serverconfig_b64, seasondefinition_b64,

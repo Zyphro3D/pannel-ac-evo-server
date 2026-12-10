@@ -39,6 +39,81 @@
     </div>
   </div>
 
+  {% if config and current_user.is_superadmin and launch_catalog %}
+  <!-- ── Modal options de lancement (catalogue tiré de -helpfull du serveur) ── -->
+  {% set _lo_groups = {
+     'course':  _('Course et séances'),
+     'ia':      _('Intelligence artificielle'),
+     'trafic':  _('Trafic du freeroam'),
+     'reseau':  _('Réseau et connexions'),
+     'journal': _('Journal et diagnostic'),
+     'machine': _('Machine (mémoire, processeur)'),
+     'dev':     _('Jeu et outils Kunos (sans effet probable sur un serveur)')} %}
+  <div class="modal-overlay" id="modal-launch-opts"
+       x-data="{ open: false }"
+       x-show="open" x-transition
+       @open-modal-launch-opts.window="open = true"
+       @close-modal-launch-opts.window="open = false"
+       style="display:none"
+       role="dialog" aria-modal="true" aria-labelledby="lo-title">
+    <div class="modal-box lo-box" @click.stop>
+      <div class="modal-head lo-head">
+        <h3 class="modal-title" id="lo-title">{{ _('Options de lancement du serveur') }}</h3>
+        <div class="lo-tools">
+          <input type="search" id="lo-search" class="form-control" placeholder="{{ _('Rechercher une option…') }}"
+                 aria-label="{{ _('Rechercher une option') }}" data-on="input:filterLaunchOpts">
+          <label class="toggle-label"><input type="checkbox" id="lo-only-active" data-on="change:filterLaunchOpts">
+            {{ _('Seulement les options modifiées') }}</label>
+        </div>
+      </div>
+      <div class="modal-body lo-body">
+        <p class="hint">{{ _('Liste donnée par le serveur %(v)s lui-même. Kunos ne documente pas ces options : essayez-les sur un serveur de test.', v=launch_catalog.server_version) }}</p>
+        {% for g in launch_catalog.groups %}
+        <details class="lo-group" data-group="{{ g }}" {% if g != 'dev' %}open{% endif %}>
+          <summary>{{ _lo_groups.get(g, g) }} <span class="lo-count" data-count-for="{{ g }}"></span></summary>
+          {% for o in launch_catalog.options if o.group == g %}
+          {% set desc = o.fr if (o.fr and (get_locale()|string)[:2] == 'fr') else o.en %}
+          <div class="lo-row" data-name="{{ o.name }}" data-type="{{ o.type }}" data-ui="{{ o.ui }}"
+               data-default="{{ o.default }}" data-search="{{ (o.name ~ ' ' ~ o.en ~ ' ' ~ (o.fr or '')) | lower }}">
+            {% if o.ui == 'bool' %}
+            <label class="lo-name"><input type="checkbox" class="lo-bool" data-on="change:launchOptChanged:el"
+                   {% if o.default == 'true' %}checked{% endif %}> <code>-{{ o.name }}</code></label>
+            <span class="lo-ctrl"></span>
+            {% else %}
+            <label class="lo-name"><input type="checkbox" class="lo-use" data-on="change:launchOptChanged:el">
+              <code>-{{ o.name }}</code></label>
+            <span class="lo-ctrl">
+              {% if o.ui == 'slider' %}
+              <input type="range" class="lo-val" min="{{ o.min }}" max="{{ o.max }}" step="{{ o.step }}"
+                     value="{{ o.default if (o.default|float >= o.min and o.default|float <= o.max) else o.min }}"
+                     aria-label="-{{ o.name }}" disabled data-on="input:launchOptChanged:el">
+              <output class="lo-out">{{ o.default }}</output>
+              {% elif o.ui == 'number' %}
+              <input type="number" class="lo-val form-control" step="any" value="{{ o.default }}"
+                     aria-label="-{{ o.name }}" disabled data-on="input:launchOptChanged:el">
+              {% else %}
+              <input type="text" class="lo-val form-control" maxlength="200" value="{{ o.default }}"
+                     aria-label="-{{ o.name }}" disabled
+                     data-on="input:launchOptChanged:el">
+              {% endif %}
+            </span>
+            {% endif %}
+            <p class="lo-desc">{{ desc }} <span class="lo-def">{{ _('Défaut') }} : {{ o.default if o.default != '' else '—' }}</span></p>
+          </div>
+          {% endfor %}
+        </details>
+        {% endfor %}
+      </div>
+      <div class="modal-foot">
+        <code id="lo-preview" class="lo-preview"></code>
+        <button type="button" class="btn-secondary btn-sm" data-on="click:resetLaunchOpts">{{ _('Tout remettre par défaut') }}</button>
+        <button type="button" class="btn-secondary btn-sm" data-on="click:closeLaunchOpts">{{ _('Annuler') }}</button>
+        <button type="button" class="btn-primary btn-sm" data-on="click:applyLaunchOpts">{{ _('Appliquer') }}</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- ── Modal renommer config ── -->
   <div class="modal-overlay" id="modal-rename"
        x-data="{ open: false }"
@@ -427,6 +502,20 @@
               <option value="TuningDenied"  {% if config.Server.SelectedTuningTypeValue == 'TuningDenied'  %}selected{% endif %}>{{ _('Interdits') }}</option>
             </select>
           </div>
+        </div>
+
+        {# Options de lancement (« Extra parameters » du lanceur Kunos) : Server.ExtraParameters #}
+        <div class="form-group lo-field">
+          <label>{{ _('Options de lancement') }}</label>
+          {% set _lo_txt = config.Server.get('ExtraParameters') or '' %}
+          <div class="lo-summary">
+            <code id="lo-summary-text" class="lo-summary-text" data-empty="{{ _('Aucune') }}">{{ _lo_txt or _('Aucune') }}</code>
+            {% if current_user.is_superadmin %}
+            <input type="hidden" name="ExtraParameters" id="lo-input" value="{{ _lo_txt }}">
+            <button type="button" class="btn-secondary btn-sm" data-on="click:openLaunchOpts">{{ _('Choisir…') }}</button>
+            {% endif %}
+          </div>
+          <p class="hint">{{ _('Options ajoutées à la ligne de commande du serveur de jeu, comme « Extra parameters » du lanceur Kunos. Prises en compte au prochain démarrage.') }}</p>
         </div>
 
         <div class="form-group">
