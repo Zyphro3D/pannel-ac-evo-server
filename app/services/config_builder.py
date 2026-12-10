@@ -123,9 +123,11 @@ def _results_dir_for(server_id: int) -> str:
         os.makedirs(local, exist_ok=True)
     except OSError:
         pass        # dossier absent (tests) : le serveur de jeu le crée ou n'écrit pas
+    # Séparateur final obligatoire : le serveur colle le nom du fichier au chemin tel quel
+    # (sans lui, il écrit results/server-1results_….json, que le scan ne voit pas ; essai 10/12).
     if os.environ.get("DEPLOY_MODE", "native") == "native":
-        return local                                    # serveur Windows : chemin tel quel
-    return "Z:" + local.replace("/", "\\")              # Wine : / est le lecteur Z:
+        return os.path.join(local, "")                  # serveur Windows : chemin tel quel
+    return "Z:" + local.replace("/", "\\") + "\\"       # Wine : / est le lecteur Z:
 
 
 def build_launch_args(config: dict,
