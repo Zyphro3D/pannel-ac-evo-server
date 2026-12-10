@@ -2006,8 +2006,8 @@ body::before {
 }
 .timing-track-img {
   width: 100%;
-  max-width: 420px;
-  height: 180px;
+  max-width: 960px;
+  height: clamp(240px, 36vh, 480px);   /* lisible sur grand écran, sans pousser le classement hors de vue */
 }
 /* Plan de circuit (static/js/track_render.js) : traits en pixels écran, quelle que soit la taille du plan */
 .trk-edge, .trk-line, .trk-split, .trk-finish, .trk-finish-check { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }

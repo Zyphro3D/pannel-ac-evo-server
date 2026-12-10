@@ -401,6 +401,9 @@ def get_running_server_info(server_id: int = 1) -> dict | None:
     ses = cfg.get("Sessions", {})
 
     track_raw = ev.get("SelectedTrackValue", "")
+    from app.services.config_builder import FREEROAM_TRACK_VALUE, FREEROAM_TYPE
+    if ev.get("SelectedSessionTypeValue") == FREEROAM_TYPE:
+        track_raw = FREEROAM_TRACK_VALUE   # comme au lancement : le circuit choisi à l'écran ne vaut pas en freeroam
     parts = track_raw.split("|") if track_raw else []
     circuit = f"{parts[0]} — {parts[1]}" if len(parts) >= 2 else "—"
     track_km = f"{float(parts[3]) / 1000:.2f} km" if len(parts) >= 4 else ""
