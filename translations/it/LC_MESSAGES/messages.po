@@ -8401,3 +8401,6 @@ msgstr "Le impostazioni (settings.json) del backup sono illeggibili."
 
 msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."
 msgstr "La password admin del server è vuota (pagina Impostazioni): il gioco rifiuterà questi comandi."
+
+msgid "Vue entière"
+msgstr "Vista intera"

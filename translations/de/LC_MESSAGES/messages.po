@@ -8406,3 +8406,6 @@ msgstr "Die Einstellungen (settings.json) der Sicherung sind unlesbar."
 
 msgid "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera ces commandes."
 msgstr "Server-Adminpasswort ist leer (Seite Einstellungen): Das Spiel lehnt diese Befehle ab."
+
+msgid "Vue entière"
+msgstr "Gesamtansicht"

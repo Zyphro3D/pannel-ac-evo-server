@@ -2010,7 +2010,15 @@ body::before {
   height: clamp(240px, 36vh, 480px);   /* lisible sur grand écran, sans pousser le classement hors de vue */
 }
 .timing-admin-warn { color: var(--danger, #e5484d); font-size: 0.85rem; margin: 4px 0 10px; }
-.timing-track-photo { object-fit: contain; border-radius: 6px; }
+.map-zoom { position: relative; width: 100%; max-width: 960px; height: clamp(320px, 55vh, 640px); overflow: hidden; border-radius: 14px;
+  background: #0d0e11; border: 1px solid var(--border); touch-action: none; cursor: grab; }
+.map-zoom.zoomed:active { cursor: grabbing; }
+.map-zoom[hidden] { display: none; }
+.map-zoom-img { width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; user-select: none; pointer-events: none; }
+.map-zoom-ctl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom-ctl button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(20,21,24,.85);
+  color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.map-zoom-ctl button:hover, .map-zoom-ctl button:focus-visible { border-color: var(--accent, #d33); outline: none; }
 /* Plan de circuit (static/js/track_render.js) : traits en pixels écran, quelle que soit la taille du plan */
 .trk-edge, .trk-line, .trk-split, .trk-finish, .trk-finish-check { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .trk-edge { stroke: #5b6068; stroke-width: 9px; }

@@ -57,7 +57,14 @@
         </div>
         <div class="timing-track-map">
           <svg id="timing-track-svg" class="timing-track-img" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="timing-track-label"></svg>
-          <img id="timing-track-photo" class="timing-track-img timing-track-photo" alt="" hidden>
+          <div class="map-zoom" id="timing-track-zoom" hidden>
+            <img id="timing-track-photo" class="map-zoom-img" alt="" draggable="false">
+            <div class="map-zoom-ctl">
+              <button type="button" id="mz-in" aria-label="{{ _('Zoomer') }}">+</button>
+              <button type="button" id="mz-out" aria-label="{{ _('Dézoomer') }}">−</button>
+              <button type="button" id="mz-reset" aria-label="{{ _('Vue entière') }}">⤢</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -381,6 +388,44 @@ function _updateReactTitles() {
 }
 
 // ── Carte du circuit ──────────────────────────────────────────────────────────
+// Carte Eifel : zoom molette / pincement / boutons, déplacement à la souris ou au doigt (transform CSS, rien côté serveur).
+const MapZoom = (() => {
+  const box = document.getElementById('timing-track-zoom'), img = document.getElementById('timing-track-photo');
+  let s = 1, x = 0, y = 0;
+  const pts = new Map();
+  let pinch = null;
+  function clamp() {
+    s = Math.min(12, Math.max(1, s));
+    const w = box.clientWidth, h = box.clientHeight;
+    x = Math.min(0, Math.max(w - w * s, x)); y = Math.min(0, Math.max(h - h * s, y));
+    img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    box.classList.toggle('zoomed', s > 1);
+  }
+  function zoomAt(f, cx, cy) { const n = Math.min(12, Math.max(1, s * f)); x = cx - (cx - x) * n / s; y = cy - (cy - y) * n / s; s = n; clamp(); }
+  function rel(e) { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  box.addEventListener('wheel', (e) => { e.preventDefault(); const [cx, cy] = rel(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, cx, cy); }, { passive: false });
+  box.addEventListener('dblclick', (e) => { const [cx, cy] = rel(e); zoomAt(2, cx, cy); });
+  box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; box.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e)); });
+  box.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const p = rel(e), old = pts.get(e.pointerId);
+    pts.set(e.pointerId, p);
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      pinch = d;
+    } else { x += p[0] - old[0]; y += p[1] - old[1]; clamp(); }
+  });
+  const up = (e) => { pts.delete(e.pointerId); pinch = null; };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  const mid = () => [box.clientWidth / 2, box.clientHeight / 2];
+  document.getElementById('mz-in').addEventListener('click', () => zoomAt(1.5, ...mid()));
+  document.getElementById('mz-out').addEventListener('click', () => zoomAt(1 / 1.5, ...mid()));
+  document.getElementById('mz-reset').addEventListener('click', () => reset());
+  function reset() { s = 1; x = 0; y = 0; clamp(); }
+  return { reset };
+})();
+
 // Plan dessiné par static/js/track_render.js (secteurs du jeu) ; redessiné seulement quand le circuit change.
 let _trackKey = null;
 function _renderTrackMap(d) {
@@ -388,10 +433,10 @@ function _renderTrackMap(d) {
   const svg   = document.getElementById('timing-track-svg');
   const label = document.getElementById('timing-track-label');
   const photo = document.getElementById('timing-track-photo');
-  photo.hidden = !d.track_image_url;
+  document.getElementById('timing-track-zoom').hidden = !d.track_image_url;
   svg.style.display = d.track_image_url ? 'none' : '';
   if (d.track_image_url) {
-    if (photo.getAttribute('src') !== d.track_image_url) photo.src = d.track_image_url;
+    if (photo.getAttribute('src') !== d.track_image_url) { photo.src = d.track_image_url; MapZoom.reset(); }
     document.getElementById('timing-track-legend').hidden = true;
     _trackKey = null;
     if (label) label.textContent = d.track_label || '';
