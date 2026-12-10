@@ -103,8 +103,9 @@ def login():
 
         account = (AdminAccount.par_nom(identifier, is_active=True)
                    or AdminAccount.query.filter_by(email=identifier.lower(), is_active=True).first())
+        # Une connexion réussie n'efface pas les échecs de l'IP : sinon quatre essais sur un admin puis une
+        # connexion à son propre compte, en boucle, évitaient le blocage. Ils expirent seuls (_BF_WINDOW).
         if account and account.check_password(password):
-            _bf_ok(ip)
             if account.totp_enabled:
                 # Deuxième facteur : le mot de passe seul ne suffit plus, on ne connecte pas encore.
                 session.clear()
@@ -126,7 +127,6 @@ def login():
             elif driver.status == DriverStatus.REJECTED:
                 flash(_("Votre compte a été refusé."), "error")
             else:
-                _bf_ok(ip)
                 _login(driver)
                 return redirect(url_for("public.pilot_dashboard"))
             return render_template("login.html")
@@ -136,7 +136,7 @@ def login():
         # s'il correspond à un compte existant.
         audit.record("login.fail", target=identifier if account or driver else "(compte inconnu)", ok=False,
                      actor=identifier if account or driver else "")
-        log.warning("auth: échec connexion pour '%s' depuis %s", identifier, ip)
+        log.warning("auth: échec connexion pour '%s' depuis %s", identifier if account or driver else "(compte inconnu)", ip)
         flash(_("Identifiants incorrects."), "error")
 
     return render_template("login.html")

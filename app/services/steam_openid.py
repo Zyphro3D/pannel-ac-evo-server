@@ -15,6 +15,8 @@ import re
 import urllib.parse
 import urllib.request
 
+from app.services.netutil import is_panel_host
+
 log = logging.getLogger(__name__)
 
 _STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
@@ -47,6 +49,13 @@ def verify_callback(args, expected_return_to: str) -> str | None:
         return None
     if args.get("openid.return_to") != expected_return_to:
         log.warning("steam_openid: return_to inattendu, refusé")
+        return None
+
+    # L'URL attendue est bâtie sur l'en-tête Host, choisi par le client : sans ce contrôle, un site tiers
+    # « Se connecter avec Steam » pouvait rejouer ici la réponse obtenue pour son propre domaine.
+    if not is_panel_host(urllib.parse.urlsplit(expected_return_to).hostname or ""):
+        log.warning("steam_openid: domaine %r refusé, PANEL_URL doit être l'adresse publique du panel",
+                    urllib.parse.urlsplit(expected_return_to).hostname)
         return None
 
     claimed_id = args.get("openid.claimed_id", "")

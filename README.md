@@ -320,7 +320,7 @@ Complete reference of the `.env` variables (see also `.env.example`):
 | `SECRET_KEY` | Flask secret key — **required in production** | — |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin account | `admin` / — |
 | `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` | Superadmin account | `superadmin` / — |
-| `PANEL_URL` | Public URL (links in emails) | `http://localhost:4300` |
+| `PANEL_URL` | Public URL (links in emails and Steam sign-in return: must be the domain visitors use) | `http://localhost:4300` |
 | `PANEL_TIMEZONE` | Time zone | `Europe/Paris` |
 | `DEFAULT_LOCALE` | Default language (`fr` / `en` / `es` / `de` / `it`) | `fr` |
 | `SESSION_COOKIE_SECURE` | `true` behind HTTPS, `false` on direct HTTP | `true` |
@@ -391,6 +391,7 @@ The TCP bot connects to the ACE EVO server to send welcome messages, detect best
 | `MAIL_SERVER` | SMTP server — empty to disable | — |
 | `MAIL_PORT` | SMTP port | `587` |
 | `MAIL_USE_TLS` | STARTTLS | `true` |
+| `MAIL_TLS_VERIFY` | Verify the mail server certificate; `false` only for a self-signed local relay | `true` |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | SMTP credentials | — |
 | `MAIL_FROM` | Sender address | — |
 | `MAIL_ADMIN` | Admin address(es) for notifications (comma-separated) | — |
