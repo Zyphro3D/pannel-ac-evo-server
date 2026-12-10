@@ -7265,3 +7265,7 @@ msgstr "Short rolling start"
 
 msgid "Lancé complet"
 msgstr "Full rolling start"
+
+#: app/templates/server.html
+msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
+msgstr "Realistic: no teleporting (resetting the car is still possible)."

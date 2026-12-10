@@ -7325,3 +7325,7 @@ msgstr "Partenza lanciata corta"
 
 msgid "Lancé complet"
 msgstr "Partenza lanciata completa"
+
+#: app/templates/server.html
+msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
+msgstr "Realistico: niente teletrasporto (resta possibile reimpostare l'auto)."

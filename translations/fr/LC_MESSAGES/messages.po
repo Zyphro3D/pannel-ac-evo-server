@@ -6998,3 +6998,7 @@ msgstr ""
 
 msgid "Lancé complet"
 msgstr ""
+
+#: app/templates/server.html
+msgid "Réaliste : pas de téléportation (réinitialiser la voiture reste possible)."
+msgstr ""

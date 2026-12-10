@@ -666,6 +666,7 @@
                   <option value="FreeRoamExperience_Easy"      {% if freeroam.Experience == 'FreeRoamExperience_Easy'      %}selected{% endif %}>{{ _('Facile') }}</option>
                   <option value="FreeRoamExperience_Realistic" {% if freeroam.Experience == 'FreeRoamExperience_Realistic' %}selected{% endif %}>{{ _('Réaliste') }}</option>
                 </select>
+                <p class="hint">{{ _('Réaliste : pas de téléportation (réinitialiser la voiture reste possible).') }}</p>
               </div>
               <div class="form-group">
                 <label for="fr-traffic-mode">{{ _('Comportement du trafic') }}</label>
