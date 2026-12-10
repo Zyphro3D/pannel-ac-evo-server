@@ -19,6 +19,7 @@ TICK_S = 10
 ALIVE_S = 90.0      # ZCoach se signale toutes les 2 à 15 s, et jusqu'à 60 s après une coupure réseau
 FRESH_S = 20.0      # voiture jugée seulement sur une télémétrie récente
 KICK_TRIES = 3
+TO_PIT_S = 15      # pendant le délai, renvoi au stand à ce rythme : le serveur ne dit pas si la voiture roule
 
 _watch: dict[tuple[int, str], dict] = {}
 history: deque = deque(maxlen=50)   # dernières expulsions, pour l'onglet Accès (le journal du panneau les garde aussi)
@@ -129,7 +130,7 @@ def check_server(server_id: int, cfg: dict) -> None:
     for s, joined in present.items():
         w = _watch.get((server_id, s))
         if w is None or w["joined"] != joined:
-            w = _watch[(server_id, s)] = dict(joined=joined, reason=None, since=now, tries=0, was_alive=False)
+            w = _watch[(server_id, s)] = dict(joined=joined, reason=None, since=now, tries=0, was_alive=False, pitted=None)
         w["was_alive"] = w["was_alive"] or s in alive
     # plus aucun ZCoach ne répond alors que plusieurs joueurs étaient en règle : le panneau est coupé d'Internet, pas les joueurs en faute
     outage = not alive and sum(_watch[(server_id, s)]["was_alive"] for s in present) >= 2
@@ -142,11 +143,14 @@ def check_server(server_id: int, cfg: dict) -> None:
         if reason == "zcoach" and outage:
             reason = None
         if reason != w["reason"]:
-            w.update(reason=reason, since=now, tries=0)
+            w.update(reason=reason, since=now, tries=0, pitted=None)
             if reason:
                 site = (c.get("welcome_site") or "the panel").replace("https://", "").rstrip("/")
                 _say(bot, server_id, s, reason, names[s], min=max(1, round(cfg["grace_s"] / 60)), site=site + "/rp")
+                _to_pit(bot, server_id, s, nums, w, now)
             continue
+        if reason and not w["tries"] and now - w["pitted"] >= TO_PIT_S:
+            _to_pit(bot, server_id, s, nums, w, now)
         if not reason or now - w["since"] < cfg["grace_s"] + 60 * w["tries"] or w["tries"] >= KICK_TRIES:
             continue
         w["tries"] += 1
@@ -158,6 +162,14 @@ def check_server(server_id: int, cfg: dict) -> None:
         sent, err = bot.send_admin_command(f"\\kick {nums[s]}", server_id)
         log.info("rp.guard: expulsion de %s (#%s, %s, essai %d) envoyée=%s %s", s, nums[s], reason, w["tries"], sent, err or "")
         history.appendleft(dict(at=int(time.time()), name=names[s], reason=reason, server_id=server_id, sent=bool(sent), tries=w["tries"]))
+
+
+def _to_pit(bot, server_id: int, sid: str, nums: dict, w: dict, now: float) -> None:
+    """pas en règle : gardé au stand pendant le délai, il ne peut rien casser en attendant (commande admin du jeu)."""
+    w["pitted"] = now
+    if sid in nums:
+        sent, err = bot.send_admin_command(f"\\to_pit {nums[sid]}", server_id)
+        log.info("rp.guard: %s (#%s) renvoyé au stand envoyé=%s %s", sid, nums[sid], sent, err or "")
 
 
 def tick() -> None:

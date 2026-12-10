@@ -19,9 +19,9 @@ def g(admin_client, monkeypatch):
     monkeypatch.setattr(live, "time", fake)
     monkeypatch.setenv("RP_ENABLED", "1")
     monkeypatch.setattr(bot, "_clients", {})
-    chat, cmds = [], []
+    chat, cmds, pits = [], [], []
     monkeypatch.setattr(bot, "send_chat", lambda text, server_id=1, queue=True: chat.append(text) or True)
-    monkeypatch.setattr(bot, "send_admin_command", lambda text, server_id=1: cmds.append((server_id, text)) or (True, None))
+    monkeypatch.setattr(bot, "send_admin_command", lambda text, server_id=1: (pits if text.startswith("\\to_pit") else cmds).append((server_id, text)) or (True, None))
     guard._watch.clear(), guard.history.clear(), live._alive.clear()
     with admin_client.app.app_context():
         for sid in (SID, SID2):
@@ -46,7 +46,7 @@ def g(admin_client, monkeypatch):
                 for s in alive:
                     live.mark_alive(s)
                 guard.check_server(7, cfg)
-        yield types.SimpleNamespace(run=run, chat=chat, cmds=cmds, cfg=cfg, c=c, join=join, guard=guard, economy=economy, live=live,
+        yield types.SimpleNamespace(run=run, chat=chat, cmds=cmds, pits=pits, cfg=cfg, c=c, join=join, guard=guard, economy=economy, live=live,
                                     db=db, RpCar=RpCar, RpOwnership=RpOwnership, AdminAccount=AdminAccount, mp=monkeypatch)
 
 
@@ -192,3 +192,21 @@ def test_voiture_de_mod_reconnue_par_le_journal_du_serveur(g, tmp_path):
     g.mp.setitem(current_app.config, "MODS_DIR", str(tmp_path))
     cars = dict(catalogue.mod_cars())
     assert cars["hdc_bmw_e46_01"] == "HDC - BMW M3 CSL" and cars["hdc_rx7_fd_01"]
+
+
+def test_garde_au_stand_pendant_le_delai(g):
+    """pas en règle : renvoyé au stand avec l'avertissement puis toutes les TO_PIT_S, jusqu'au kick seulement."""
+    g.run(30)
+    assert g.pits == [(7, "\\to_pit 12")]
+    g.run(60)
+    assert len(g.pits) == 1 + 60 // 20                   # pas de 10 s : un renvoi tous les 2 passages (>= 15 s)
+    g.run(120)
+    assert g.cmds and g.cmds[0] == (7, "\\kick 12")
+    n = len(g.pits)
+    g.run(60)
+    assert len(g.pits) == n                              # après le premier kick, plus de renvoi
+
+
+def test_en_regle_jamais_renvoye_au_stand(g):
+    g.run(200, alive=(SID,))
+    assert g.pits == [] and g.cmds == []
