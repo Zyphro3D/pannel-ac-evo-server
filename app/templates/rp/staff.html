@@ -118,7 +118,7 @@
       {% endfor %}
       <p class="rp-msg err" id="ra-admin" hidden>{{ _("Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera les renvois au stand et les expulsions.") }}</p>
       <p class="rp-msg err" id="ra-bot" hidden>{{ _('Bot en jeu absent : présence invérifiable, aucune expulsion possible.') }}</p>
-      <div class="rp-form"><label for="ra-grace">{{ _('Délai avant expulsion (s, 60 à 1800)') }}<input id="ra-grace" class="form-control" type="number" min="60" max="1800" step="1"></label></div>
+      <div class="rp-form"><label for="ra-grace">{{ _('Délai avant expulsion (s, 30 à 1800)') }}<input id="ra-grace" class="form-control" type="number" min="30" max="1800" step="1"></label></div>
       <div><button type="button" class="btn btn-primary" id="ra-save">{{ _('Enregistrer') }}</button></div>
       <p class="rp-msg" id="ra-msg" role="status"></p></div>
     <div class="card rp-card mt-3"><h2>{{ _('Dernières expulsions') }}</h2><div id="ra-kicks"></div></div>

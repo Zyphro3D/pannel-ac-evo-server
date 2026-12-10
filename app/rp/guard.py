@@ -13,14 +13,15 @@ from collections import deque
 log = logging.getLogger(__name__)
 
 KEY = "rp_access"
-DEFAULTS = {"zcoach": True, "car": True, "licence": False, "frozen": False, "staff": False, "grace_s": 60}
-GRACE_MIN, GRACE_MAX = 60, 1800
+DEFAULTS = {"zcoach": True, "car": True, "licence": False, "frozen": False, "staff": False, "grace_s": 30}
+GRACE_MIN, GRACE_MAX = 30, 1800
 TICK_S = 10
 ALIVE_S = 90.0      # ZCoach se signale toutes les 2 à 15 s, et jusqu'à 60 s après une coupure réseau
 FRESH_S = 20.0      # voiture jugée seulement sur une télémétrie récente
 KICK_TRIES = 3
 RECIDIVE_S = 1800  # expulsé puis revenu toujours en faute avant ce délai : expulsé sans nouveau délai
 TO_PIT_S = 15      # pendant le délai, renvoi au stand à ce rythme : le serveur ne dit pas si la voiture roule
+                   # (jamais en freeroam : \to_pit accepté mais sans effet, essai T12 bis du 10/12)
 
 _watch: dict[tuple[int, str], dict] = {}
 _kicked: dict[tuple[int, str], float] = {}   # dernière expulsion par serveur et joueur (horloge monotone)
@@ -29,18 +30,18 @@ _started = threading.Lock()
 
 CHAT = {
     "en": {
-        "zcoach": "{name}: this server is RP only. Start ZCoach and turn RP on (link it once on {site}) or you will be kicked in {min} min.",
-        "car": "{name}: this car is not yours. Come back with your own car or get one in ZCoach, or you will be kicked in {min} min.",
-        "licence": "{name}: your RP licence is suspended. You will be kicked in {min} min.",
-        "frozen": "{name}: your RP account is frozen by the staff. You will be kicked in {min} min.",
+        "zcoach": "{name}: this server is RP only. Start ZCoach and turn RP on (link it once on {site}) or you will be kicked in {delay}.",
+        "car": "{name}: this car is not yours. Come back with your own car or get one in ZCoach, or you will be kicked in {delay}.",
+        "licence": "{name}: your RP licence is suspended. You will be kicked in {delay}.",
+        "frozen": "{name}: your RP account is frozen by the staff. You will be kicked in {delay}.",
         "kick": "{name}: kicked ({why}).",
         "why": {"zcoach": "ZCoach RP is off", "car": "car not owned", "licence": "licence suspended", "frozen": "account frozen"},
     },
     "fr": {
-        "zcoach": "{name} : serveur RP. Allume ZCoach et active le RP (liaison sur {site}), sinon kick dans {min} min.",
-        "car": "{name} : cette voiture n'est pas a toi. Reviens avec la tienne ou prends-en une dans ZCoach, sinon kick dans {min} min.",
-        "licence": "{name} : ton permis RP est suspendu. Kick dans {min} min.",
-        "frozen": "{name} : ton compte RP est bloque par le staff. Kick dans {min} min.",
+        "zcoach": "{name} : serveur RP. Allume ZCoach et active le RP (liaison sur {site}), sinon kick dans {delay}.",
+        "car": "{name} : cette voiture n'est pas a toi. Reviens avec la tienne ou prends-en une dans ZCoach, sinon kick dans {delay}.",
+        "licence": "{name} : ton permis RP est suspendu. Kick dans {delay}.",
+        "frozen": "{name} : ton compte RP est bloque par le staff. Kick dans {delay}.",
         "kick": "{name} : kick ({why}).",
         "why": {"zcoach": "ZCoach RP eteint", "car": "voiture pas a toi", "licence": "permis suspendu", "frozen": "compte bloque"},
     },
@@ -150,7 +151,7 @@ def check_server(server_id: int, cfg: dict) -> None:
                 w.update(since=now - cfg["grace_s"], pitted=now)   # récidiviste : déjà prévenu avant son expulsion
             elif reason:
                 site = (c.get("welcome_site") or "the panel").replace("https://", "").rstrip("/")
-                _say(bot, server_id, s, reason, names[s], min=max(1, round(cfg["grace_s"] / 60)), site=site + "/rp")
+                _say(bot, server_id, s, reason, names[s], delay=_delay(cfg["grace_s"]), site=site + "/rp")
                 _to_pit(bot, server_id, s, nums, w, now)
                 continue
             else:
@@ -171,9 +172,27 @@ def check_server(server_id: int, cfg: dict) -> None:
         history.appendleft(dict(at=int(time.time()), name=names[s], reason=reason, server_id=server_id, sent=bool(sent), tries=w["tries"]))
 
 
+def _delay(seconds: int) -> str:
+    return "%d s" % seconds if seconds < 60 else "%d min" % max(1, round(seconds / 60))
+
+
+def _is_freeroam(server_id: int) -> bool:
+    """session freeroam en cours : le jeu ignore \\to_pit (pas de voie des stands sur la carte libre)."""
+    try:
+        from app.services.config_builder import FREEROAM_TYPE
+        from app.services.process_manager import _read_state
+        from app.services.server_config import load_config_by_name
+        cfg = load_config_by_name(_read_state(server_id).get("config", "")) or {}
+        return cfg.get("Event", {}).get("SelectedSessionTypeValue") == FREEROAM_TYPE
+    except Exception:   # config illisible : on garde le renvoi, sans effet au pire
+        return False
+
+
 def _to_pit(bot, server_id: int, sid: str, nums: dict, w: dict, now: float) -> None:
     """pas en règle : gardé au stand pendant le délai, il ne peut rien casser en attendant (commande admin du jeu)."""
     w["pitted"] = now
+    if _is_freeroam(server_id):
+        return
     if sid in nums:
         sent, err = bot.send_admin_command(f"\\to_pit {nums[sid]}", server_id)
         log.info("rp.guard: %s (#%s) renvoyé au stand envoyé=%s %s", sid, nums[sid], sent, err or "")

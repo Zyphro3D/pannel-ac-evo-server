@@ -8045,8 +8045,8 @@ msgid "Bot en jeu absent : présence invérifiable, aucune expulsion possible."
 msgstr "Bot im Spiel fehlt: Anwesenheit nicht prüfbar, kein Kick möglich."
 
 #: app/templates/rp/staff.html
-msgid "Délai avant expulsion (s, 60 à 1800)"
-msgstr "Frist bis zum Kick (s, 60 bis 1800)"
+msgid "Délai avant expulsion (s, 30 à 1800)"
+msgstr "Frist bis zum Kick (s, 30 bis 1800)"
 
 #: app/templates/rp/staff.html
 msgid "Dernières expulsions"

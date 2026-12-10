@@ -63,9 +63,9 @@ def test_sans_zcoach_prevenu_puis_expulse(g):
     assert len(g.cmds) == g.guard.KICK_TRIES             # kick sans effet : on n'insiste pas sans fin
 
 
-def test_delai_par_defaut_60_s():
+def test_delai_par_defaut_30_s():
     from app.rp import guard
-    assert guard.DEFAULTS["grace_s"] == 60
+    assert guard.DEFAULTS["grace_s"] == 30 and guard._delay(30) == "30 s" and guard._delay(120) == "2 min"
 
 
 def test_recidiviste_expulse_sans_nouveau_delai(g):
@@ -160,7 +160,7 @@ def test_reglages_et_presence_par_serveur(admin_client, monkeypatch):
     with c.app.app_context():
         sid = Server.query.first().id
     d = c.post("/admin/rp/api/access", json={"servers": [sid, 9999, "x"], "car": False, "grace_s": 5}).get_json()
-    assert d["access"]["servers"] == [sid] and d["access"]["car"] is False and d["access"]["grace_s"] == 60 and d["access"]["zcoach"] is True
+    assert d["access"]["servers"] == [sid] and d["access"]["car"] is False and d["access"]["grace_s"] == 30 and d["access"]["zcoach"] is True
     assert c.post("/admin/rp/api/access", json={"servers": [], "car": True, "grace_s": 180}).get_json()["access"]["servers"] == []
     monkeypatch.setenv("SERVER_ADMIN_PASSWORD", "")
     assert c.get("/admin/rp/api/access").get_json()["admin_password"] is False
@@ -235,3 +235,11 @@ def test_garde_au_stand_pendant_le_delai(g):
 def test_en_regle_jamais_renvoye_au_stand(g):
     g.run(200, alive=(SID,))
     assert g.pits == [] and g.cmds == []
+
+
+def test_freeroam_pas_de_renvoi_au_stand(g):
+    """freeroam : \\to_pit accepté par le serveur mais sans effet (essai T12 bis du 10/12) : jamais envoyé, le kick reste."""
+    from app.rp import guard
+    g.mp.setattr(guard, "_is_freeroam", lambda server_id: True)
+    g.run(240)
+    assert g.pits == [] and g.cmds and g.cmds[0] == (7, "\\kick 12")
