@@ -1,0 +1,326 @@
+{
+ "brands_hatch__layout_gp": {
+  "n": 64,
+  "rev": false,
+  "splits": [
+   16,
+   36
+  ],
+  "start": 0
+ },
+ "brands_hatch__layout_indy": {
+  "n": 30,
+  "rev": false,
+  "splits": [
+   15,
+   18
+  ],
+  "start": 28
+ },
+ "cota__layout_club": {
+  "n": 24,
+  "rev": false,
+  "splits": [],
+  "start": 1
+ },
+ "cota__layout_club_dst": {
+  "n": 24,
+  "rev": false,
+  "splits": [],
+  "start": 1
+ },
+ "cota__layout_gp": {
+  "n": 65,
+  "rev": false,
+  "splits": [
+   27,
+   39
+  ],
+  "start": 63
+ },
+ "cota__layout_national": {
+  "n": 55,
+  "rev": false,
+  "splits": [
+   10,
+   25
+  ],
+  "start": 0
+ },
+ "donington__layout_grand_prix": {
+  "n": 42,
+  "rev": false,
+  "splits": [
+   8,
+   26
+  ],
+  "start": 0
+ },
+ "donington__layout_national": {
+  "n": 32,
+  "rev": false,
+  "splits": [
+   8,
+   25
+  ],
+  "start": 0
+ },
+ "fuji__layout_gp_circuit": {
+  "n": 51,
+  "rev": false,
+  "splits": [
+   23
+  ],
+  "start": 1
+ },
+ "fuji__layout_gp_circuit_shortcut": {
+  "n": 664,
+  "rev": false,
+  "splits": [
+   315
+  ],
+  "start": 663
+ },
+ "imola__layout_imola": {
+  "n": 337,
+  "rev": false,
+  "splits": [
+   79,
+   232
+  ],
+  "start": 333
+ },
+ "laguna_seca__layout_laguna_seca": {
+  "n": 53,
+  "rev": false,
+  "splits": [
+   20,
+   31
+  ],
+  "start": 0
+ },
+ "monza__layout_gp": {
+  "n": 642,
+  "rev": false,
+  "splits": [
+   211,
+   417
+  ],
+  "start": 639
+ },
+ "mount_panorama__track_layout": {
+  "n": 625,
+  "rev": false,
+  "splits": [
+   230,
+   399
+  ],
+  "start": 610
+ },
+ "nurburgring__layout_24h": {
+  "n": 616,
+  "rev": false,
+  "splits": [
+   228,
+   445
+  ],
+  "start": 606
+ },
+ "nurburgring__layout_gp_strecke": {
+  "n": 724,
+  "rev": false,
+  "splits": [
+   219,
+   536
+  ],
+  "start": 0
+ },
+ "nurburgring__layout_nordschleife": {
+  "n": 610,
+  "rev": false,
+  "splits": [
+   158,
+   356
+  ],
+  "start": 604
+ },
+ "nurburgring__layout_nordschleife_touristenfahrten": {
+  "n": 243,
+  "rev": false,
+  "splits": [
+   70,
+   146
+  ],
+  "start": 241
+ },
+ "nurburgring__layout_sprint": {
+  "n": 678,
+  "rev": false,
+  "splits": [
+   243
+  ],
+  "start": 626
+ },
+ "oulton_park__layout_fosters": {
+  "n": 769,
+  "rev": false,
+  "splits": [
+   352,
+   582
+  ],
+  "start": 767
+ },
+ "oulton_park__layout_international": {
+  "n": 631,
+  "rev": false,
+  "splits": [
+   182,
+   422
+  ],
+  "start": 629
+ },
+ "paul_ricard__layout_1a_v2": {
+  "n": 666,
+  "rev": false,
+  "splits": [
+   183,
+   393
+  ],
+  "start": 0
+ },
+ "paul_ricard__layout_1c_v2": {
+  "n": 679,
+  "rev": false,
+  "splits": [
+   183,
+   404
+  ],
+  "start": 0
+ },
+ "paul_ricard__layout_3a": {
+  "n": 737,
+  "rev": false,
+  "splits": [
+   276,
+   510
+  ],
+  "start": 735
+ },
+ "paul_ricard__layout_3c": {
+  "n": 745,
+  "rev": false,
+  "splits": [
+   287,
+   519
+  ],
+  "start": 743
+ },
+ "redbull_ring__layout_gp": {
+  "n": 36,
+  "rev": false,
+  "splits": [
+   8,
+   22
+  ],
+  "start": 34
+ },
+ "redbull_ring__layout_national": {
+  "n": 22,
+  "rev": false,
+  "splits": [
+   8,
+   13
+  ],
+  "start": 20
+ },
+ "road_atlanta__layout_gp": {
+  "n": 757,
+  "rev": false,
+  "splits": [
+   197,
+   483
+  ],
+  "start": 2
+ },
+ "sebring__layout_gp": {
+  "n": 666,
+  "rev": false,
+  "splits": [
+   201,
+   478
+  ],
+  "start": 0
+ },
+ "spa__layout_gp": {
+  "n": 67,
+  "rev": false,
+  "splits": [
+   16,
+   47
+  ],
+  "start": 65
+ },
+ "suzuka__layout_east": {
+  "n": 41,
+  "rev": false,
+  "splits": [
+   6,
+   20
+  ],
+  "start": 38
+ },
+ "suzuka__layout_gp": {
+  "n": 858,
+  "rev": false,
+  "splits": [
+   321,
+   660
+  ],
+  "start": 0
+ },
+ "suzuka__layout_west": {
+  "n": 41,
+  "rev": true,
+  "splits": [
+   20,
+   11
+  ],
+  "start": 0
+ },
+ "watkins_glen__layout_gp": {
+  "n": 57,
+  "rev": false,
+  "splits": [
+   13,
+   29
+  ],
+  "start": 55
+ },
+ "watkins_glen__layout_gp_inner_loop": {
+  "n": 637,
+  "rev": false,
+  "splits": [
+   156,
+   372
+  ],
+  "start": 0
+ },
+ "watkins_glen__layout_short": {
+  "n": 35,
+  "rev": false,
+  "splits": [
+   13,
+   23
+  ],
+  "start": 33
+ },
+ "watkins_glen__layout_short_inner_loop": {
+  "n": 39,
+  "rev": false,
+  "splits": [
+   13,
+   27
+  ],
+  "start": 37
+ }
+}

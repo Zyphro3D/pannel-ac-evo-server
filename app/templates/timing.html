@@ -51,9 +51,12 @@
       <div class="timing-track-card">
         <div class="timing-track-info">
           <span class="timing-track-label" id="timing-track-label"></span>
+          <div class="timing-track-legend" id="timing-track-legend" hidden>
+            <span class="trk-s1">S1</span><span class="trk-s2">S2</span><span class="trk-s3">S3</span><span class="trk-s4">S4</span>
+          </div>
         </div>
         <div class="timing-track-map">
-          <img id="timing-track-svg" src="" alt="" class="timing-track-img" loading="lazy">
+          <svg id="timing-track-svg" class="timing-track-img" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="timing-track-label"></svg>
         </div>
       </div>
     </div>
@@ -192,6 +195,7 @@
 </div>
 </div>
 
+<script src="{{ url_for('static', filename='js/track_render.js') }}" nonce="{{ csp_nonce }}"></script>
 <script nonce="{{ csp_nonce }}">
 const SERVER_ID  = {{ active_server_id | default(1) }};
 const _CACHE_LB  = `timing_lb_${SERVER_ID}`;
@@ -373,12 +377,25 @@ function _updateReactTitles() {
 }
 
 // ── Carte du circuit ──────────────────────────────────────────────────────────
+// Plan dessiné par static/js/track_render.js (secteurs du jeu) ; redessiné seulement quand le circuit change.
+let _trackKey = null;
 function _renderTrackMap(d) {
   const wrap  = document.getElementById('timing-track-wrap');
-  const img   = document.getElementById('timing-track-svg');
+  const svg   = document.getElementById('timing-track-svg');
   const label = document.getElementById('timing-track-label');
   if (d.track_svg_url) {
-    if (img.getAttribute('src') !== d.track_svg_url) img.src = d.track_svg_url;
+    const key = d.track_svg_url + '|' + JSON.stringify(d.track_sectors || null);
+    if (key !== _trackKey) {
+      _trackKey = key;
+      TrackRender.load(d.track_svg_url).then((pts) => {
+        if (_trackKey !== key) return;
+        TrackRender.draw(svg, pts, d.track_sectors);
+        const ns = TrackRender.sectorCount(pts.length, d.track_sectors);
+        const legend = document.getElementById('timing-track-legend');
+        legend.hidden = ns < 2;
+        legend.querySelectorAll('span').forEach((s, i) => { s.hidden = i >= ns; });
+      });
+    }
     if (label) label.textContent = d.track_label || '';
     wrap.style.display = '';
   } else {

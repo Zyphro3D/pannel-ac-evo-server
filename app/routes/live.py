@@ -201,12 +201,15 @@ def timing_state():
 
     track_svg_url = None
     track_label   = None
+    track_sectors = None
     srv_info = get_running_server_info(sid)
     if srv_info:
         svg_name = get_track_svg_name(srv_info.get("track_name", ""),
                                       srv_info.get("track_layout", ""))
         if svg_name:
+            from app.services import track_sectors as _sectors
             track_svg_url = url_for("static", filename=f"img/tracks/{svg_name}.svg")
+            track_sectors = _sectors.get(svg_name)
         track_label = srv_info.get("circuit")
 
     safe_lb = [
@@ -224,6 +227,7 @@ def timing_state():
         "sess_s3_ms":       state.get("sess_s3_ms"),
         "track_svg_url":    track_svg_url,
         "track_label":      track_label,
+        "track_sectors":    track_sectors,
         "session":          _session_info(sid, state),
         "contacts":         _contacts(state),
         "race_control":     race_control,

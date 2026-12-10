@@ -2007,11 +2007,21 @@ body::before {
 .timing-track-img {
   width: 100%;
   max-width: 420px;
-  max-height: 180px;
-  object-fit: contain;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 8px rgba(77, 184, 255, 0.25));
+  height: 180px;
 }
+/* Plan de circuit (static/js/track_render.js) : traits en pixels écran, quelle que soit la taille du plan */
+.trk-edge, .trk-line, .trk-split, .trk-finish, .trk-finish-check { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.trk-edge { stroke: #5b6068; stroke-width: 9px; }
+.trk-line { stroke-width: 3.5px; stroke-linecap: butt; }
+.trk-split { stroke: #0d0f11; stroke-width: 2px; }
+.trk-finish { stroke: #ffffff; stroke-width: 5px; stroke-linecap: butt; }
+.trk-finish-check { stroke: #141619; stroke-width: 5px; stroke-linecap: butt; stroke-dasharray: 3 3; }
+.trk-car { fill: #ffffff; stroke: #141619; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.timing-track-legend { display: flex; gap: 10px; margin-top: 6px; font-size: .8rem; font-weight: 700; }
+.timing-track-legend[hidden], .timing-track-legend span[hidden] { display: none; }
+.timing-track-legend span { color: var(--text); }
+.timing-track-legend span::before { content: ""; display: inline-block; width: 14px; height: 5px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.trk-s1::before { background: #ff3b45; } .trk-s2::before { background: #ffc400; } .trk-s3::before { background: #38a8ff; } .trk-s4::before { background: #3fd28a; }
 
 .timing-contacts { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
 .timing-contacts[hidden] { display: none; }
