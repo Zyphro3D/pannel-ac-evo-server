@@ -849,7 +849,8 @@ _RE_CONNECT_LOG = re.compile(
     r'(?:, with new carId ([0-9a-f-]+))?'
 )
 _RE_DISCONN_LOG = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] (\d+) [Dd]isconnected')
-_RE_DISCONN_CAR_LOG = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] Disconnected carId ([0-9a-f-]+)')
+from app.services.lap_recovery import GONE_BODY as _GONE_BODY
+_RE_DISCONN_CAR_LOG = re.compile(r'^\[[^\]]*\] \[(?:gameplay|server)\] \[info\] ' + _GONE_BODY)
 _RE_NEWLAP_LOG  = re.compile(r'^\[[^\]]*\] \[gameplay\] \[info\] New lap carId ([0-9a-f-]+): (\d+:\d+\.\d+)')
 # Le préfixe "[TimelineMessage] " est apparu avec la mise à jour 0.9.0 du serveur
 # (build 0.8.1 -> 0.9.0) — optionnel pour rester compatible avec les deux formats.
@@ -1102,7 +1103,7 @@ def _on_disconn_car_log(m, c, seen, server_id):
     car_id = m.group(1)
     with c["lb_lock"]:
         sid = c["car_id_to_sid"].get(car_id, "")
-    if sid:
+    if sid and sid in seen:   # un seul départ si le serveur écrit les deux formats
         _disconnect_sid(sid, c, seen, server_id)
         # Serveur 0.10 : plus de « Server updated: 0 players » ; le dernier pilote parti
         # déclenche la même remise à zéro (une seconde fois en 0.9 : sans effet).

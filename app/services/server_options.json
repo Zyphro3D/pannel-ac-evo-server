@@ -1,0 +1,1541 @@
+{
+ "server_version": "0.10 (27201407)",
+ "source": "AssettoCorsaEVOServer.exe -helpfull",
+ "groups": [
+  "course",
+  "ia",
+  "trafic",
+  "reseau",
+  "journal",
+  "machine",
+  "dev"
+ ],
+ "options": [
+  {
+   "name": "disable_dynamic_track",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "Disables the calculation of the dynamic track for singthreaded scenarios",
+   "fr": "Désactive l'évolution de la piste (adhérence qui monte).",
+   "ui": "bool"
+  },
+  {
+   "name": "dynamic_weather",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "Force dynamic weather",
+   "fr": "Force la météo dynamique.",
+   "ui": "bool"
+  },
+  {
+   "name": "enable_control_point_track_limits",
+   "group": "course",
+   "type": "bool",
+   "default": "true",
+   "en": "uses controlpoints for track limits IF configured in the control point",
+   "fr": "Limites de piste par points de contrôle, quand le circuit en définit.",
+   "ui": "bool"
+  },
+  {
+   "name": "long_grid",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "Reverse the order of the second file of every starting position grid (0 1 2 3 ... -> 0 9 2 7 ...)",
+   "fr": "Inverse l'ordre de la deuxième file de la grille de départ (0 1 2 3… → 0 9 2 7…).",
+   "ui": "bool"
+  },
+  {
+   "name": "mandatory_pitstop_end_ms",
+   "group": "course",
+   "type": "int32",
+   "default": "0",
+   "en": "end in ms",
+   "fr": "Arrêt obligatoire : fin de la fenêtre (ms).",
+   "ui": "number"
+  },
+  {
+   "name": "mandatory_pitstop_refuel",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "mandatory_pitstop_refuel",
+   "fr": "Arrêt obligatoire : ravitaillement exigé.",
+   "ui": "bool"
+  },
+  {
+   "name": "mandatory_pitstop_start_ms",
+   "group": "course",
+   "type": "int32",
+   "default": "0",
+   "en": "start in ms",
+   "fr": "Arrêt obligatoire : début de la fenêtre (ms).",
+   "ui": "number"
+  },
+  {
+   "name": "mandatory_pitstop_tyrechange",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "mandatory_pitstop_tyrechange",
+   "fr": "Arrêt obligatoire : changement de pneus exigé.",
+   "ui": "bool"
+  },
+  {
+   "name": "never_ending_sessions",
+   "group": "course",
+   "type": "bool",
+   "default": "false",
+   "en": "change all the SE into never ending timed sessions",
+   "fr": "Toutes les séances deviennent des séances chronométrées sans fin (serveur d'entraînement permanent).",
+   "ui": "bool"
+  },
+  {
+   "name": "rolling_start_double_line_speed_kmh",
+   "group": "course",
+   "type": "int32",
+   "default": "0",
+   "en": "double_line",
+   "fr": "Départ lancé : vitesse en file double (0 = valeur du jeu).",
+   "ui": "slider",
+   "min": 0,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "rolling_start_green_flag_speed_kmh",
+   "group": "course",
+   "type": "int32",
+   "default": "0",
+   "en": "green_flag",
+   "fr": "Départ lancé : vitesse au drapeau vert (0 = valeur du jeu).",
+   "ui": "slider",
+   "min": 0,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "rolling_start_single_line_speed_kmh",
+   "group": "course",
+   "type": "int32",
+   "default": "0",
+   "en": "single_line",
+   "fr": "Départ lancé : vitesse en file simple (0 = valeur du jeu).",
+   "ui": "slider",
+   "min": 0,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "rolling_start_test",
+   "group": "course",
+   "type": "string",
+   "default": "",
+   "en": "FULL or SHORT",
+   "fr": "Essai de départ lancé : FULL ou SHORT.",
+   "ui": "text"
+  },
+  {
+   "name": "track_limit_safezone",
+   "group": "course",
+   "type": "double",
+   "default": "0.29999999999999999",
+   "en": "general extra margin on track boundaries",
+   "fr": "Marge ajoutée aux limites de piste (mètres). Plus grand = plus tolérant.",
+   "ui": "slider",
+   "min": 0,
+   "max": 2,
+   "step": 0.05
+  },
+  {
+   "name": "track_limit_safezone_pre_control_point",
+   "group": "course",
+   "type": "double",
+   "default": "5",
+   "en": "more extreme version when gates override splines",
+   "fr": "Marge plus large là où des portes remplacent les limites de piste.",
+   "ui": "slider",
+   "min": 0,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "name": "use_microsectors2",
+   "group": "course",
+   "type": "bool",
+   "default": "true",
+   "en": "Enable alternative microsectors",
+   "fr": "Micro-secteurs alternatifs.",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_as_controlpoint_obstacles",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "spawns standing AIs across the track",
+   "fr": "Place des IA arrêtées le long de la piste (obstacles).",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_curb_consistency_factor",
+   "group": "ia",
+   "type": "double",
+   "default": "0",
+   "en": "how much consistency is applied to use the track width and curbs",
+   "ui": "number"
+  },
+  {
+   "name": "ai_debug_csv_dump_directory",
+   "group": "ia",
+   "type": "string",
+   "default": "",
+   "en": "Directory AI debug CSV dumps get written to. Empty = disabled.",
+   "ui": "text"
+  },
+  {
+   "name": "ai_disable_brake_mistakes",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "disables (late) brake mistakes",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_disable_exit_mistakes",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "disables exit mistakes, like short lifts",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_disable_optimum_tyres",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "no optimum pressures and temps for the tyres",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_disable_psychological_pressure",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "disables pressure on AIs that drive them into mistakes",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_disable_slipstream",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "disables slipstream for AI cars. maybe safer on high aero cars, but they can't overtake",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_disable_variations",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "tries to get rid of variations, inconsistencies, errors, basically disables the consistency skill",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_enable_evo_next",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "allows to spawn experimental AIControllers",
+   "fr": "IA expérimentales de nouvelle génération.",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_experimental_feature",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "tester/beta-adjustable switch for AI experiments",
+   "fr": "Fonction expérimentale des IA (essais Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_globally_comparable",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "will set (a lot!) other ai related flags to remove any kind of variation and randomness; also kills most of the gameplay, so don't use outside aiTester and evaluation runs",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_mayhem",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "overrides the grid car selection to maximize the performance differences",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_mayhem_live_content_only",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "restricts ai_mayhem to Content_TestStage_LiveContent",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_mayhem_rc_content_only",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "restricts ai_mayhem to Content_TestStage_ReleaseCandidate",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_push_gamma",
+   "group": "ia",
+   "type": "double",
+   "default": "1.7",
+   "en": "defines how much the AI strength/quickness translates into cornering speed. values above 1.0 will make the 80{}I go even slower; a gamma of 0 would let the 80{}I go as fast as a 100{}I",
+   "ui": "number"
+  },
+  {
+   "name": "ai_run_dynamic_track",
+   "group": "ia",
+   "type": "bool",
+   "default": "true",
+   "en": "let's the Ai watch for dynamic track values. may be a performance issue, so we can switch the behaviour",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_simulated_pressure",
+   "group": "ia",
+   "type": "double",
+   "default": "0",
+   "en": "how much pressure 'from behind' do AI drivers feel. if you don't know what this is, don't touch it",
+   "ui": "number"
+  },
+  {
+   "name": "ai_stay_in_pits",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "Forces all AI cars to stay in the pits",
+   "fr": "Toutes les IA restent au stand.",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_superhuman_code",
+   "group": "ia",
+   "type": "bool",
+   "default": "true",
+   "en": "runs really weird code that may be important for stability, but looks highly critical",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_testcase_directory",
+   "group": "ia",
+   "type": "string",
+   "default": "",
+   "en": "Directory saved aiTester testcases get written to. Set = records the cars around the observed car before every corner. Empty = disabled.",
+   "ui": "text"
+  },
+  {
+   "name": "ai_thread_interval_ms",
+   "group": "ia",
+   "type": "int32",
+   "default": "100",
+   "en": "interval for AI and rating predictions",
+   "fr": "Intervalle de calcul des IA et des prévisions de classement (ms).",
+   "ui": "slider",
+   "min": 10,
+   "max": 1000,
+   "step": 10
+  },
+  {
+   "name": "ai_version",
+   "group": "ia",
+   "type": "int32",
+   "default": "1",
+   "en": "tester/beta-adjustable version for AI code",
+   "fr": "Version du code des IA (essais Kunos).",
+   "ui": "number"
+  },
+  {
+   "name": "recreate_aispline_cache",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "Forcefully recreate the .aispline files",
+   "ui": "bool"
+  },
+  {
+   "name": "run_ai_optimization_code",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "runs the optimization code for AI stuff. is experimental, but we need to start somewhere",
+   "ui": "bool"
+  },
+  {
+   "name": "simexpo_ai_expert_mode",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "uses the finetuned spline version. not advised without simexpo_ai_skill_min=83 or similar",
+   "ui": "bool"
+  },
+  {
+   "name": "simexpo_ai_skill_max",
+   "group": "ia",
+   "type": "int32",
+   "default": "100",
+   "en": "highest AI skill in the simexpo #1 event (name David Perel)",
+   "ui": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "name": "simexpo_ai_skill_min",
+   "group": "ia",
+   "type": "int32",
+   "default": "88",
+   "en": "lowest AI skill in the simexpo #1 event (and anything in between scales accordingly)",
+   "ui": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "name": "update_steering_data",
+   "group": "ia",
+   "type": "bool",
+   "default": "false",
+   "en": "Update steering data",
+   "ui": "bool"
+  },
+  {
+   "name": "virtual_ai_cars",
+   "group": "ia",
+   "type": "int32",
+   "default": "-1",
+   "en": "spawns so many virtual AI cars (servers only atm). 0 enables vAI cars, but doesn't spawn them",
+   "fr": "Fait apparaître ce nombre de voitures IA virtuelles (serveurs seulement selon Kunos ; 0 = IA permises sans en créer).",
+   "ui": "slider",
+   "min": 0,
+   "max": 32,
+   "step": 1
+  },
+  {
+   "name": "disable_remote_traffic",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable remote traffic and disable client side one, testing",
+   "fr": "Désactive le trafic calculé par le serveur (essai Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "force_remote_traffic",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable remote traffic and disable client side one, testing",
+   "fr": "Trafic calculé par le serveur au lieu de chaque joueur (essai Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "free_roaming",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "temporally use this for having the expected freeroaming experience",
+   "fr": "Expérience freeroam attendue (option temporaire de Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "freeroam_fast_load",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "dev fast load: defers all track colliders to runtime streaming and skips vegetation (terrain spawns and grass/tree instance sets)",
+   "fr": "Chargement rapide du freeroam, sans végétation (développement).",
+   "ui": "bool"
+  },
+  {
+   "name": "gameplay_area",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable to respawn the player when outside the gameplay area. DEV ONLY - in RELEASE it is always active",
+   "fr": "Replace le joueur qui sort de la zone de jeu (toujours actif hors version de développement).",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable traffic for this client in Cruise mode (false = never see or collide with traffic)",
+   "fr": "Trafic visible pour ce client en mode balade.",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_awareness_headway_s",
+   "group": "trafic",
+   "type": "double",
+   "default": "1.5",
+   "en": "Seconds of forward awareness: trajectory points are registered up to speed * headway ahead, so fast cars detect conflicts early enough to stop",
+   "ui": "slider",
+   "min": 0.5,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "name": "traffic_body_dynamics",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Rear-axle pivot plus visual body roll/pitch for traffic cars (off = the old centre-pivot kinematics)",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_center_on_camera",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Center traffic spawn/despawn/cap on the free camera (true, good for showcasing) instead of the player car (false, replication-consistent)",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_debug_log",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Periodically dump per-car traffic state and right-of-way yields to the traffic log",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_debug_log_interval",
+   "group": "trafic",
+   "type": "double",
+   "default": "1",
+   "en": "Seconds between traffic debug log dumps",
+   "ui": "slider",
+   "min": 0.5,
+   "max": 30,
+   "step": 0.5
+  },
+  {
+   "name": "traffic_follow_decel",
+   "group": "trafic",
+   "type": "double",
+   "default": "6.5",
+   "en": "Comfort deceleration (m/s^2) used to compute the speed allowed by the distance to a conflict; must stay below max_acceleration / 3.6",
+   "ui": "slider",
+   "min": 1,
+   "max": 15,
+   "step": 0.5
+  },
+  {
+   "name": "traffic_ground_scan_debug",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Scan a grid under the camera and mark where the traffic snap ray misses the topmost ground surface (red = sinks, blue = floats)",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_ground_snap",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Visually snap kinematic traffic cars near the camera onto the collision geometry (height + tilt) via a ground raycast",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_ground_snap_debug",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Label kinematic traffic cars within 60 m with the ground raycast vs trajectory height (also casts the ray beyond the snap distance)",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_indicator_hold_s",
+   "group": "trafic",
+   "type": "double",
+   "default": "2",
+   "en": "traffic_indicator_hold_s",
+   "ui": "slider",
+   "min": 0,
+   "max": 10,
+   "step": 0.5
+  },
+  {
+   "name": "traffic_lane_change_cooldown_s",
+   "group": "trafic",
+   "type": "double",
+   "default": "8",
+   "en": "Minimum seconds between two lane changes of the same car",
+   "ui": "slider",
+   "min": 0,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "name": "traffic_lane_change_duration_s",
+   "group": "trafic",
+   "type": "double",
+   "default": "3",
+   "en": "Nominal duration of a lane-change blend, scaled by speed",
+   "ui": "slider",
+   "min": 1,
+   "max": 10,
+   "step": 0.5
+  },
+  {
+   "name": "traffic_lane_change_min_advantage_kmh",
+   "group": "trafic",
+   "type": "double",
+   "default": "8",
+   "en": "Overtake only if our desired speed exceeds the lead car's speed by this margin",
+   "ui": "slider",
+   "min": 0,
+   "max": 50,
+   "step": 1
+  },
+  {
+   "name": "traffic_lane_change_no_intersection_m",
+   "group": "trafic",
+   "type": "double",
+   "default": "20",
+   "en": "Extra clearance (metres) past the blend end that must be intersection-free for a lane change",
+   "ui": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "name": "traffic_lane_changes",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Allow traffic cars to change lane on same-direction multi-lane roads (overtake left, keep right)",
+   "fr": "Les voitures de trafic doublent en changeant de voie.",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_lane_clear_lateral_m",
+   "group": "trafic",
+   "type": "double",
+   "default": "2.5",
+   "en": "A lane is blocked if any car is within this lateral distance of the target path",
+   "ui": "slider",
+   "min": 0.5,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "name": "traffic_lookahead_max_angle_deg",
+   "group": "trafic",
+   "type": "double",
+   "default": "20",
+   "en": "Pure-pursuit lookahead is shortened when the chord to the lookahead point bends more than this, so tight curves are not cut",
+   "ui": "slider",
+   "min": 5,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "name": "traffic_max_total_cars",
+   "group": "trafic",
+   "type": "int32",
+   "default": "80",
+   "en": "Global ceiling on live traffic cars, applied to the sum of the per-viewer local caps",
+   "fr": "Plafond total de voitures de trafic.",
+   "ui": "slider",
+   "min": 0,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "traffic_meters_per_car",
+   "group": "trafic",
+   "type": "double",
+   "default": "50",
+   "en": "Desired metres of drivable lane per traffic car; the live car cap scales with local lane-length so small/isolated roads aren't packed with the full max_cars",
+   "fr": "Mètres de route par voiture : plus petit = trafic plus dense.",
+   "ui": "slider",
+   "min": 10,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "traffic_min_local_cars",
+   "group": "trafic",
+   "type": "int32",
+   "default": "0",
+   "en": "Lower bound for the locally-scaled traffic car cap",
+   "fr": "Nombre minimum de voitures de trafic autour d'un joueur.",
+   "ui": "slider",
+   "min": 0,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "name": "traffic_rage",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Traffic cars blocked for too long or forced into an emergency stop get angry: headlight/brake flashing and a horn request to audio",
+   "fr": "Les voitures bloquées trop longtemps s'énervent (appels de phares, klaxon).",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_right_of_way",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Use the geometric right-of-way heuristic at crossings (off = the encroaching car always yields, original behaviour)",
+   "fr": "Priorités géométriques aux croisements.",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_spawn_boost",
+   "group": "trafic",
+   "type": "bool",
+   "default": "true",
+   "en": "Burst-spawn cars around a viewer that just joined so the area is populated right away",
+   "fr": "Remplit tout de suite la zone d'un joueur qui arrive.",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_stress_cars",
+   "group": "trafic",
+   "type": "int32",
+   "default": "0",
+   "en": "TEST ONLY: target number of live traffic cars, ignoring the per-viewer local caps and traffic_max_total_cars (still limited by the free awareness slots); 0 = off",
+   "fr": "ESSAI : nombre de voitures de trafic imposé, sans plafond (0 = arrêt).",
+   "ui": "slider",
+   "min": 0,
+   "max": 300,
+   "step": 5
+  },
+  {
+   "name": "traffic_test_speed_spread",
+   "group": "trafic",
+   "type": "double",
+   "default": "0",
+   "en": "TEST ONLY: widen the per-car random speed spread to +/- this fraction (e.g. 0.3 = 70%..130%) to force the speed differences that trigger lane changes; 0 = off",
+   "fr": "ESSAI : écart de vitesse entre voitures de trafic (0,3 = 70 % à 130 %).",
+   "ui": "slider",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.05
+  },
+  {
+   "name": "traffic_trajectory_horizon_m",
+   "group": "trafic",
+   "type": "double",
+   "default": "70",
+   "en": "How far ahead (metres) a traffic car builds its trajectory; needed for early indicators and lane-change planning",
+   "ui": "slider",
+   "min": 20,
+   "max": 300,
+   "step": 10
+  },
+  {
+   "name": "traffic_use_render_connections",
+   "group": "trafic",
+   "type": "bool",
+   "default": "false",
+   "en": "Use Render connections, instead of Ai ones, when traversing intersections",
+   "ui": "bool"
+  },
+  {
+   "name": "traffic_vertical_separation",
+   "group": "trafic",
+   "type": "double",
+   "default": "4",
+   "en": "Max vertical (Y) gap in metres for two cars to interact; separates tunnels/overpasses from the road above/below",
+   "ui": "slider",
+   "min": 1,
+   "max": 10,
+   "step": 0.5
+  },
+  {
+   "name": "disable_content_validation",
+   "group": "reseau",
+   "type": "bool",
+   "default": "false",
+   "en": "server list content validation",
+   "fr": "Désactive la vérification du contenu des joueurs à la connexion.",
+   "ui": "bool"
+  },
+  {
+   "name": "disable_performance_validation",
+   "group": "reseau",
+   "type": "bool",
+   "default": "false",
+   "en": "server join performance validation",
+   "fr": "Désactive la vérification des performances à la connexion.",
+   "ui": "bool"
+  },
+  {
+   "name": "netcar_physics_blend",
+   "group": "reseau",
+   "type": "double",
+   "default": "16",
+   "en": "quickness of the netcar's blends (rpm, wobble, steer, pedals). higher = faster",
+   "fr": "Vitesse de lissage des voitures des autres joueurs.",
+   "ui": "slider",
+   "min": 1,
+   "max": 50,
+   "step": 1
+  },
+  {
+   "name": "netcode_enable_latency_compensation",
+   "group": "reseau",
+   "type": "bool",
+   "default": "true",
+   "en": "switch to let netcars compensate the latency",
+   "ui": "bool"
+  },
+  {
+   "name": "netcode_experimental_feature",
+   "group": "reseau",
+   "type": "bool",
+   "default": "false",
+   "en": "tester/beta-adjustable switch for netcode experiments",
+   "ui": "bool"
+  },
+  {
+   "name": "netcode_proxy_body_collision_magnetism",
+   "group": "reseau",
+   "type": "double",
+   "default": "0",
+   "en": "how short the collider proxy leash is starting at the moment of a collision",
+   "ui": "slider",
+   "min": 0,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "name": "netcode_proxy_body_magnetism",
+   "group": "reseau",
+   "type": "double",
+   "default": "1",
+   "en": "how short the collider proxy leash is",
+   "ui": "slider",
+   "min": 0,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "name": "netcode_proxy_body_relief",
+   "group": "reseau",
+   "type": "double",
+   "default": "1",
+   "en": "seconds how long (after a collision) a proxy body floats more freely",
+   "ui": "slider",
+   "min": 0,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "name": "netcode_use_proxy_body",
+   "group": "reseau",
+   "type": "bool",
+   "default": "true",
+   "en": "uses a physical collider proxy to ensure smooth netcar collisions",
+   "ui": "bool"
+  },
+  {
+   "name": "netcode_use_proxy_body_visual_dist_high",
+   "group": "reseau",
+   "type": "double",
+   "default": "12",
+   "en": "high threshold to render the car at the proxy body matrix (beyond it's always the pred mat)",
+   "ui": "number"
+  },
+  {
+   "name": "netcode_use_proxy_body_visual_dist_low",
+   "group": "reseau",
+   "type": "double",
+   "default": "-1",
+   "en": "low threshold to render the car at the proxy body matrix (below it's always the proxy mat)",
+   "ui": "number"
+  },
+  {
+   "name": "netcode_version",
+   "group": "reseau",
+   "type": "int32",
+   "default": "4",
+   "en": "tester/beta-adjustable version for netcode code",
+   "ui": "number"
+  },
+  {
+   "name": "physics_no_collision_skip",
+   "group": "reseau",
+   "type": "bool",
+   "default": "false",
+   "en": "3x as many collision checks, but potentially required for reliably smooth collisions",
+   "fr": "Trois fois plus de tests de collision : contacts plus fiables, plus de calcul.",
+   "ui": "bool"
+  },
+  {
+   "name": "profile_cpu_on_request",
+   "group": "reseau",
+   "type": "bool",
+   "default": "false",
+   "en": "Start an Optick capture when a client requests it",
+   "fr": "Mesure du processeur à la demande d'un client (outil Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "clear_guid",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "clear guid",
+   "ui": "bool"
+  },
+  {
+   "name": "disable_lpp",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "Disable LPP",
+   "ui": "bool"
+  },
+  {
+   "name": "dumplevel",
+   "group": "journal",
+   "type": "int32",
+   "default": "2",
+   "en": "Level of info in crash dump",
+   "fr": "Niveau de détail des rapports de plantage.",
+   "ui": "number"
+  },
+  {
+   "name": "enable_log_history",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable log history",
+   "fr": "Garde l'historique du journal.",
+   "ui": "bool"
+  },
+  {
+   "name": "full_log_flush",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "enable server log flushing every frame",
+   "fr": "Écrit le journal du serveur à chaque image : rien de perdu en cas de plantage.",
+   "ui": "bool"
+  },
+  {
+   "name": "log_copypaste_mode",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable easy copy-paste and compare from terminal by removing the date.",
+   "fr": "Journal sans la date, pour comparer facilement.",
+   "ui": "bool"
+  },
+  {
+   "name": "log_critical",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to CRITICAL",
+   "fr": "Catégories de journal au niveau CRITIQUE.",
+   "ui": "text"
+  },
+  {
+   "name": "log_error",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to ERROR",
+   "fr": "Catégories de journal au niveau ERREUR.",
+   "ui": "text"
+  },
+  {
+   "name": "log_info",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to INFO",
+   "fr": "Catégories de journal au niveau INFO.",
+   "ui": "text"
+  },
+  {
+   "name": "log_off",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to OFF",
+   "fr": "Catégories de journal coupées (liste séparée par des virgules).",
+   "ui": "text"
+  },
+  {
+   "name": "log_trace",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to TRACE",
+   "fr": "Catégories de journal au niveau le plus détaillé (TRACE).",
+   "ui": "text"
+  },
+  {
+   "name": "log_warning",
+   "group": "journal",
+   "type": "string",
+   "default": "",
+   "en": "Loggers to be set to WARNING",
+   "fr": "Catégories de journal au niveau AVERTISSEMENT.",
+   "ui": "text"
+  },
+  {
+   "name": "print_race_cut_logic",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "print on console the full logic",
+   "fr": "Affiche le détail des coupes de piste dans le journal.",
+   "ui": "bool"
+  },
+  {
+   "name": "testing_server_entrylist",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "testing server entrylist",
+   "fr": "Liste d'engagés de test (outil Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "testing_server_results",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "testing server results",
+   "fr": "Résultats de test du serveur (outil Kunos).",
+   "ui": "bool"
+  },
+  {
+   "name": "veh_crashdumps",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "Write crash dumps for each exception thrown",
+   "fr": "Rapport de plantage à chaque exception.",
+   "ui": "bool"
+  },
+  {
+   "name": "write_server_results",
+   "group": "journal",
+   "type": "bool",
+   "default": "false",
+   "en": "write server results",
+   "fr": "Écrit les résultats du serveur.",
+   "ui": "bool"
+  },
+  {
+   "name": "minimumcores",
+   "group": "machine",
+   "type": "bool",
+   "default": "false",
+   "en": "Use only the minimum supported number of cores",
+   "fr": "Utilise seulement le nombre minimum de cœurs.",
+   "ui": "bool"
+  },
+  {
+   "name": "potato",
+   "group": "machine",
+   "type": "bool",
+   "default": "false",
+   "en": "Simulate a low-end PC: 8 logical processors, 6144 MB VRAM budget, 24576 MB committed memory limit (each overridable with -simulatedcores, -vram_budget_mb, -ram_limit_mb)",
+   "fr": "Simule un petit PC (8 cœurs, mémoire limitée).",
+   "ui": "bool"
+  },
+  {
+   "name": "ram_limit_mb",
+   "group": "machine",
+   "type": "int32",
+   "default": "0",
+   "en": "Limit the process committed memory to N MB through a job object (0 = disabled); -potato defaults to 24576 (16 GB RAM plus a typical pagefile)",
+   "fr": "Limite la mémoire du serveur (Mo, 0 = sans limite).",
+   "ui": "slider",
+   "min": 0,
+   "max": 32768,
+   "step": 512
+  },
+  {
+   "name": "simulatedcores",
+   "group": "machine",
+   "type": "int32",
+   "default": "0",
+   "en": "Restrict the process to the first N logical processors and report N as the processor count (0 = disabled)",
+   "fr": "Limite le serveur à ce nombre de cœurs (0 = tous).",
+   "ui": "slider",
+   "min": 0,
+   "max": 32,
+   "step": 1
+  },
+  {
+   "name": "ai_allow_pedal_override",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "allows to manipulate the player car while AI-controlled",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_player_car",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Player car spawns with AI controller",
+   "ui": "bool"
+  },
+  {
+   "name": "ai_spline_ref_sim",
+   "group": "dev",
+   "type": "bool",
+   "default": "true",
+   "en": "Enable ai spline ref simulation that works only on a limited number of slices",
+   "ui": "bool"
+  },
+  {
+   "name": "all_academy_events",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "enable all academy events",
+   "ui": "bool"
+  },
+  {
+   "name": "analysis_mode_cars",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "VehicleAnalysisMode only runs this car",
+   "ui": "text"
+  },
+  {
+   "name": "analysis_mode_carstage",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "TestStage of those cars, inactive if analysis_mode_cars is set",
+   "ui": "text"
+  },
+  {
+   "name": "analysis_mode_only_is_ai_drivable",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "VehicleAnalysisMode only runs cars with ai_drivable",
+   "ui": "bool"
+  },
+  {
+   "name": "analysis_mode_only_is_release",
+   "group": "dev",
+   "type": "bool",
+   "default": "true",
+   "en": "VehicleAnalysisMode only runs cars with is_release",
+   "ui": "bool"
+  },
+  {
+   "name": "analysis_mode_only_missing_cars",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "VehicleAnalysisMode only runs cars where something is missing",
+   "ui": "bool"
+  },
+  {
+   "name": "analysis_mode_parallel_cars",
+   "group": "dev",
+   "type": "int32",
+   "default": "1",
+   "en": "VehicleAnalysisMode will spawn and keep that many cars in parallel",
+   "ui": "number"
+  },
+  {
+   "name": "analysis_mode_skip_cars",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "VehicleAnalysisMode will skip those cars",
+   "ui": "text"
+  },
+  {
+   "name": "analysis_mode_wait_for_devui",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "VehicleAnalysisMode will only start when the DEVUI is there",
+   "ui": "bool"
+  },
+  {
+   "name": "audio_stats",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable audio stats",
+   "ui": "bool"
+  },
+  {
+   "name": "backend_protocol_version",
+   "group": "dev",
+   "type": "int32",
+   "default": "4",
+   "en": "v4 = 0.7.0",
+   "ui": "number"
+  },
+  {
+   "name": "cars_hot_reload",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Enable car reload",
+   "ui": "bool"
+  },
+  {
+   "name": "comm_channel_callstack",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "allows passthrough message handling where possible, granting callstacks during debugging. bad: changes timings drastically",
+   "ui": "bool"
+  },
+  {
+   "name": "dev_ui_on_start",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "dev ui on start",
+   "ui": "bool"
+  },
+  {
+   "name": "dx12_nv_aftermath",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "enables nvidia aftermath",
+   "ui": "bool"
+  },
+  {
+   "name": "experimental_input",
+   "group": "dev",
+   "type": "bool",
+   "default": "true",
+   "en": "experimental_input",
+   "ui": "bool"
+  },
+  {
+   "name": "game_economy_import",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Game economy without backend - import",
+   "ui": "bool"
+  },
+  {
+   "name": "ghostcar_enabled",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "enable ghost car",
+   "ui": "bool"
+  },
+  {
+   "name": "ignore_h_shifter",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "ignore the h shifter inputs even if it's connected",
+   "ui": "bool"
+  },
+  {
+   "name": "listen_all_actions",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Listen all actions",
+   "ui": "bool"
+  },
+  {
+   "name": "load_result",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "load result from disk",
+   "ui": "bool"
+  },
+  {
+   "name": "load_single_car",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "folder name of the single car",
+   "ui": "text"
+  },
+  {
+   "name": "lobby_ping_batch_artificial_paket_payload",
+   "group": "dev",
+   "type": "int32",
+   "default": "0",
+   "en": "added bytes in payload; bigger pakets might look more like game/media content and less like DDOS attacks and malicious scans",
+   "ui": "number"
+  },
+  {
+   "name": "lobby_ping_batch_delay_ms",
+   "group": "dev",
+   "type": "int32",
+   "default": "10",
+   "en": "delay after every lobby_ping_batch_size'th server ping request",
+   "ui": "number"
+  },
+  {
+   "name": "lobby_ping_batch_size",
+   "group": "dev",
+   "type": "int32",
+   "default": "25",
+   "en": "amount of server pings before we delay by lobby_ping_batch_delay_ms",
+   "ui": "number"
+  },
+  {
+   "name": "lobby_ping_group_target_ips",
+   "group": "dev",
+   "type": "bool",
+   "default": "true",
+   "en": "reduces redundant server pings",
+   "ui": "bool"
+  },
+  {
+   "name": "lobby_serverlist_dev_include_liveservers",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "will include the (recent) live server list by querying the live backend, if possible",
+   "ui": "bool"
+  },
+  {
+   "name": "lobby_serverlist_dev_multiplier",
+   "group": "dev",
+   "type": "int32",
+   "default": "0",
+   "en": "set this to N and the backend will return every server N times",
+   "ui": "number"
+  },
+  {
+   "name": "messages_to_ignore",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "Messages to ignore",
+   "ui": "text"
+  },
+  {
+   "name": "messages_to_log",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "Messages to log",
+   "ui": "text"
+  },
+  {
+   "name": "network_profiler",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "enable network profiler",
+   "ui": "bool"
+  },
+  {
+   "name": "network_profiler_dir",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "folder for the network profiler captures, empty for <game documents>/network_captures",
+   "ui": "text"
+  },
+  {
+   "name": "no_backend",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Disable backend",
+   "ui": "bool"
+  },
+  {
+   "name": "no_dash",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "disables gameface car dashboards",
+   "ui": "bool"
+  },
+  {
+   "name": "no_hud",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "disables gameface hud",
+   "ui": "bool"
+  },
+  {
+   "name": "no_idle_camera_sequence",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Disable idle camera sequence",
+   "ui": "bool"
+  },
+  {
+   "name": "no_intro",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Disable intro scenes",
+   "ui": "bool"
+  },
+  {
+   "name": "override_car_stance",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Override AI CarStances to RaceFullSend",
+   "ui": "bool"
+  },
+  {
+   "name": "override_videosettings_width_height_fullscreen",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "Override resolution",
+   "ui": "text"
+  },
+  {
+   "name": "print_input_conflict",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "print input conflict when input are changed",
+   "ui": "bool"
+  },
+  {
+   "name": "random_starting_fuel",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Random starting fuel (low)",
+   "ui": "bool"
+  },
+  {
+   "name": "result_event",
+   "group": "dev",
+   "type": "int32",
+   "default": "-1",
+   "en": "result of event",
+   "ui": "number"
+  },
+  {
+   "name": "result_session",
+   "group": "dev",
+   "type": "int32",
+   "default": "-1",
+   "en": "result of session",
+   "ui": "number"
+  },
+  {
+   "name": "save_result",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "save result to disk",
+   "ui": "bool"
+  },
+  {
+   "name": "shutdown_gameface",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "gameface shutdown after first drive",
+   "ui": "bool"
+  },
+  {
+   "name": "skip_cars_preload",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "skip the preload for in order to reload the assets at runtime",
+   "ui": "bool"
+  },
+  {
+   "name": "special_events_show_hidden_dev_events",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Can turn on hidden events that aren't meant for the public eye, but reside in the live system",
+   "ui": "bool"
+  },
+  {
+   "name": "startup_gamemode",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "Startup gamemode",
+   "ui": "text"
+  },
+  {
+   "name": "startup_last_season",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "Startup last season",
+   "ui": "bool"
+  },
+  {
+   "name": "startup_season",
+   "group": "dev",
+   "type": "string",
+   "default": "",
+   "en": "Startup season",
+   "ui": "text"
+  },
+  {
+   "name": "sync_cars_preload",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "preload the car in sync to grab errors",
+   "ui": "bool"
+  },
+  {
+   "name": "use_dev_saving_mode",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "use a bin -> json and json -> missing bin saving procedure",
+   "ui": "bool"
+  },
+  {
+   "name": "use_experimental_ode",
+   "group": "dev",
+   "type": "bool",
+   "default": "false",
+   "en": "uses PhysicsCoreExperimental instead of PhysicsCore",
+   "ui": "bool"
+  }
+ ]
+}

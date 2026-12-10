@@ -543,7 +543,8 @@ def save_config(data: dict):
 
 
 # Champs réservés aux superadmins (ports réseau)
-_SUPERADMIN_ONLY_FIELDS = {"TcpPort", "UdpPort", "HttpPort"}
+# ExtraParameters : options de lancement (mémoire, cœurs, vérifications à la connexion…)
+_SUPERADMIN_ONLY_FIELDS = {"TcpPort", "UdpPort", "HttpPort", "ExtraParameters"}
 
 # ── Car category constants (shared by admin, events_admin, leaderboard routes) ──
 CAR_PROP_MAPS: dict[str, dict[int, str]] = {
@@ -630,7 +631,7 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
     server_fields = {
         "HttpPort", "SpectatorPassword",
         "EntryListUrl", "ResultsPostUrl", "SelectedServerTypeValue",
-        "SelectedTuningTypeValue", "MaxPlayers",
+        "SelectedTuningTypeValue", "MaxPlayers", "ExtraParameters",
     }
     event_fields = {
         "SelectedSessionTypeValue", "SelectedWeatherTypeValue",
@@ -667,6 +668,9 @@ def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:
                     value = max(lo, min(hi, int(value)))
                 except (ValueError, TypeError):
                     continue
+            if key == "ExtraParameters":
+                from app.services.launch_options import normalize
+                value = normalize(value if isinstance(value, str) else "")
             config["Server"][key] = value
         elif key in event_fields:
             config["Event"][key] = value
