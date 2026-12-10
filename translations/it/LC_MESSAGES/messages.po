@@ -8392,3 +8392,9 @@ msgstr "Il server contiene solo le strade del traffico. Per la mappa del gioco (
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Scarica lo strumento (mappack_eifel.py)"
+
+msgid "Trop d'essais. Réessayez dans quelques minutes."
+msgstr "Troppi tentativi. Riprova tra qualche minuto."
+
+msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
+msgstr "Le impostazioni (settings.json) del backup sono illeggibili."

@@ -8332,3 +8332,9 @@ msgstr "The server only holds the traffic roads. For the game's own map (forests
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Download the tool (mappack_eifel.py)"
+
+msgid "Trop d'essais. Réessayez dans quelques minutes."
+msgstr "Too many attempts. Try again in a few minutes."
+
+msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
+msgstr "The backup settings (settings.json) cannot be read."

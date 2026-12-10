@@ -8397,3 +8397,9 @@ msgstr "Der Server enthält nur die Straßen des Verkehrs. Für die Karte des Sp
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Werkzeug herunterladen (mappack_eifel.py)"
+
+msgid "Trop d'essais. Réessayez dans quelques minutes."
+msgstr "Zu viele Versuche. Versuche es in ein paar Minuten erneut."
+
+msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
+msgstr "Die Einstellungen (settings.json) der Sicherung sind unlesbar."

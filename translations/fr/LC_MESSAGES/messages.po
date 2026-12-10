@@ -8069,3 +8069,9 @@ msgstr "Le serveur ne contient que les routes du trafic. Pour la carte du jeu (f
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Télécharger l'outil (mappack_eifel.py)"
+
+msgid "Trop d'essais. Réessayez dans quelques minutes."
+msgstr "Trop d'essais. Réessayez dans quelques minutes."
+
+msgid "Les réglages (settings.json) de la sauvegarde sont illisibles."
+msgstr "Les réglages (settings.json) de la sauvegarde sont illisibles."
