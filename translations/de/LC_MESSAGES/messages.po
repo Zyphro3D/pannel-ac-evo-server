@@ -8425,3 +8425,7 @@ msgstr "Treffpunkte"
 #: app/templates/rp/staff.html
 msgid "Restaurants et hôtels"
 msgstr "Restaurants und Hotels"
+
+#: app/routes/admin.py
+msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
+msgstr "Das Zertifikat des Mailservers wird jetzt geprüft: Bei einem lokalen Mail-Relay mit selbstsigniertem Zertifikat MAIL_TLS_VERIFY=false setzen."

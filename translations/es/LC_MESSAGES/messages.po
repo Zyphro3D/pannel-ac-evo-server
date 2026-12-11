@@ -8460,3 +8460,7 @@ msgstr "Puntos de encuentro"
 #: app/templates/rp/staff.html
 msgid "Restaurants et hôtels"
 msgstr "Restaurantes y hoteles"
+
+#: app/routes/admin.py
+msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
+msgstr "Ahora se verifica el certificado del servidor de correo: con un relé de correo local con certificado autofirmado, poner MAIL_TLS_VERIFY=false."

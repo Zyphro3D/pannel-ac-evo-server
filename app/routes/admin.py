@@ -733,8 +733,8 @@ def _write_env_file(new_values: dict):
 # optionnelle — c'est ce qui alimente le bandeau affiché aux admins tant qu'ils
 # ne l'ont pas explicitement fermé (cf. dismiss_env_notice ci-dessous).
 NEW_ENV_VARS_BY_VERSION: dict[str, list[tuple[str, str]]] = {
-    # shortcut: numéro supposé de la version qui livrera le RP, à corriger à la publication si elle en porte un autre
-    "2.11.0": [
+    "2.11.0": [   # numéro confirmé par Florian le 12/12/2026
+        ("MAIL_TLS_VERIFY", _l("Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false.")),
         ("RP_ENABLED", _l("Jeu de rôle sur les serveurs freeroam (0.10) : interrupteur dans Paramètres → Notifications, désactivé par défaut.")),
         ("RP_DISCORD_APP_ID", _l("Bot Discord du jeu de rôle (commandes /rp), facultatif : Paramètres → Notifications.")),
     ],

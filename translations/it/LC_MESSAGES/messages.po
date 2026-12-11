@@ -8420,3 +8420,7 @@ msgstr "Punti di ritrovo"
 #: app/templates/rp/staff.html
 msgid "Restaurants et hôtels"
 msgstr "Ristoranti e hotel"
+
+#: app/routes/admin.py
+msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
+msgstr "Ora il certificato del server di posta viene verificato: con un relay di posta locale con certificato autofirmato, impostare MAIL_TLS_VERIFY=false."

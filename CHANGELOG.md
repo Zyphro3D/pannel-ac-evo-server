@@ -2,11 +2,41 @@
 
 ### À venir
 
+**Nouveautés**
+
+- Freeroam (AC EVO 0.10) : nouveau type de séance « Freeroam » sur la carte Eifel, avec son écran de réglage : circulation (comportement, quantité, collisions), heure et vitesse du temps, point d'apparition choisi par son nom, expérience de conduite Facile ou Réaliste (en Réaliste, pas de téléportation).
+- Jeu de rôle (RP) sur les serveurs freeroam, désactivé par défaut (Paramètres → Notifications) : comptes des joueurs liés à leur Steam, argent, permis à points, missions de livreur et de taxi (offres à accepter ou automatiques, colis lourds), radars et amendes, péage, passeport des lieux de l'Eifel, plein et réparations payants, dépannage, concession, location, crédit auto, assurance, saisons avec podium, police entre joueurs. Les joueurs utilisent le mode RP de ZCoach ; le staff a sa page (carte en direct, joueurs, journal, zones, concession, barèmes, accès) et un bot Discord optionnel (liaison du compte, amendes et paiements en message privé).
+- Nombre de joueurs maximum relevé à 500 (le freeroam 0.10.1 en accepte autant).
+- Carte du staff : les joueurs apparaissent même sans ZCoach, d'après la position que le serveur envoie au bot, rafraîchie toutes les demi-secondes.
+- Contrôle des accès RP : sur les serveurs choisis, un joueur qui n'est pas en règle selon les contrôles choisis (ZCoach éteint, voiture non possédée, permis suspendu, compte gelé) est averti, puis expulsé après le délai réglé (30 s par défaut, jusqu'à 30 minutes) ; un récidiviste est expulsé sans nouveau délai.
+- Carte de l'Eifel livrée avec le panel (fond, villages, lieux), zoomable, sur la page du direct et sur la page RP. Un pack de carte déposé par le propriétaire reste prioritaire.
+- Écran Événement : type de départ (arrêté ou lancé) et aides imposées, comme dans le lanceur officiel.
+- Options de lancement du serveur (« Extra parameters » du lanceur officiel) et serveur local (sans liste publique) réglables par serveur.
+- Direct : plan du circuit avec les vrais secteurs du jeu.
+
 **Corrections**
 
 - Compatible avec le serveur AC EVO 0.10 : arrivées, départs, message de bienvenue, contrôle d'inscription et notifications Discord fonctionnent de nouveau. Le serveur 0.10 n'écrit plus la voiture du joueur à la connexion : elle s'affiche « ? » dans l'annonce d'arrivée.
+- Compatible avec le serveur AC EVO 0.10.1 : le bot du panel est de nouveau accepté (le serveur refusait sa voiture).
+- Le bot envoie le mot de passe pilote : un serveur protégé ne le refuse plus en boucle.
 - Quand le dernier pilote quitte un serveur 0.10, la séance repart à zéro comme avant.
 - L'arrêt aux stands obligatoire n'est envoyé au serveur que pour une course au temps d'au moins 20 minutes (1200 s), comme dans le lanceur officiel.
+- Résultats : chaque serveur écrit ses fichiers de résultats dans son propre dossier, et le panel les relit chaque minute. Une séance dont l'envoi a échoué, ou terminée pendant un redémarrage du panel, est rattrapée sans doublon.
+- Le journal détaillé et le suivi des contacts sont actifs dès le premier démarrage du serveur, pas seulement après le premier roulement.
+- Mise à jour du serveur par Steam : une connexion refusée est signalée comme un échec.
+- Un mot de passe admin du serveur vide est signalé sur la page du direct : sans lui, le jeu refuse les commandes du bot.
+
+**Sécurité**
+
+- Connexion Steam, envois de fichiers, inscription par « Rejoindre », blocage des tentatives de connexion et journaux renforcés. Mise à jour conseillée à tous.
+- Le certificat du serveur mail est vérifié.
+
+**À savoir**
+
+- `PANEL_URL` doit être l'adresse publique du panel : sinon la connexion Steam est refusée.
+- Relais mail local avec certificat auto-signé : ajouter `MAIL_TLS_VERIFY=false` dans `.env`.
+- Si la confirmation d'email est exigée, elle s'applique aussi à « Rejoindre ».
+- Sur la carte du staff, un joueur sans ZCoach est reconnu par le numéro de voiture que le serveur attribue ; cette correspondance n'a été vérifiée qu'avec un seul joueur en piste.
 
 ### v2.10.1 — 08/12/2026
 

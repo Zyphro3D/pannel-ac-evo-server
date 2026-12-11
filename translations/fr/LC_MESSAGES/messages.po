@@ -8097,3 +8097,7 @@ msgstr ""
 #: app/templates/rp/staff.html
 msgid "Restaurants et hôtels"
 msgstr ""
+
+#: app/routes/admin.py
+msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
+msgstr "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
