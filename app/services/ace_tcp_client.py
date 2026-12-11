@@ -215,17 +215,47 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
                                  # confirmant que 6 reste la bonne valeur. Pas la cause de
                                  # l'absence de BroadcastStateMessage/chat sur ce build — voir
                                  # ailleurs (peut-être un flag de connexion "spectateur").
-        _field_str(7, c["steam_id"]) +
-        _field_str(9, _get_car_model(c, cfg))
+        _field_str(7, c["steam_id"])
     )
+    car = _bot_car(cfg)
+    payload += _field_str(9, car["mech"]) + _field_bytes(12, car["sha"]) if car else _field_str(9, _get_car_model(c, cfg))
     return _wrap('ClientConnectionRequest', payload)
 
 
-def _build_request_car(name: str) -> bytes:
-    """RequestPlayerCar réduit au nom du pilote (driver_info : 1 = prénom, 2 = nom).
-    Le serveur affiche ce nom comme expéditeur des messages du bot (sinon « LoadingPlayer »).
-    Testé le 24/11/2026 : aucune voiture visible en piste, mais le bot occupe une place de stand."""
-    return _wrap('RequestPlayerCar', _field_bytes(2, _field_str(1, name)))
+# Voiture du bot (0.10.1, 11/12/2026) : à la réception de RequestPlayerCar, le serveur compare les empreintes de la voiture
+# (car_sha_list, champ 4) à sa propre table, sur TOUS les serveurs (avant : seulement les classés). Sans empreinte :
+# « incrorrect car sha , discarding the connection » et plus aucune position reçue (Live vide). Les empreintes sont
+# calculées par le jeu (pas les sha256 des fichiers) : on rejoue celles d'un vrai client, capturées une fois par voiture
+# et par version du contenu (python3 -m app.services.bot_car_capture), rangées dans data/bot_car.json, jamais dans le dépôt.
+# shortcut: une seule voiture capturée ; si la config active ne l'autorise pas, le bot revient à l'ancien message
+# (refusé en 0.10.1) ; migrer vers plusieurs modèles ou le calcul des empreintes s'il est trouvé.
+BOT_CAR_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "bot_car.json")
+
+
+def _bot_car(cfg: dict | None = None) -> dict | None:
+    """modèle de voiture capturé, s'il existe et que la config active autorise sa voiture ; sinon None."""
+    try:
+        with open(BOT_CAR_PATH, encoding="utf-8") as f:
+            t = json.load(f)
+        car = {"mech": str(t["mech"]), "spawn": bytes.fromhex(t["car_spawn_data"]), "sha": bytes.fromhex(t["car_sha_list"])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    cars = ((cfg or {}).get("Event", {}) or {}).get("Cars", []) or []
+    allowed = [x.get("name", "") for x in cars if x.get("is_selected") or x.get("IsSelected")] or [x.get("name", "") for x in cars]
+    if allowed and car["mech"] not in allowed:
+        log.warning("ace_tcp_client: voiture capturée %s absente de la config active : empreintes non envoyées", car["mech"])
+        return None
+    return car
+
+
+def _build_request_car(name: str, cfg: dict | None = None) -> bytes:
+    """RequestPlayerCar : nom du pilote (driver_info : 1 = prénom, 2 = nom), affiché comme expéditeur des messages
+    du bot (sinon « LoadingPlayer ») ; avec la voiture capturée et ses empreintes quand il y en a une (0.10.1).
+    Testé le 24/11/2026 sans voiture : aucune voiture visible en piste, mais le bot occupe une place de stand."""
+    car = _bot_car(cfg if cfg is not None else _read_active_config())
+    if car is None:
+        return _wrap('RequestPlayerCar', _field_bytes(2, _field_str(1, name)))
+    return _wrap('RequestPlayerCar', _field_bytes(1, car["spawn"]) + _field_bytes(2, _field_str(1, name)) + _field_bytes(4, car["sha"]))
 
 
 def _build_udp_associate(conn_id: int) -> bytes:
