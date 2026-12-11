@@ -266,8 +266,14 @@ def _device_player(f):
 @_device_player
 def device_me(sid):
     """compte RP vu depuis ZCoach (même contenu que la page RP, sans les appareils ni l'historique long)."""
-    if _json().get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
+    body = _json()
+    if body.get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
         live.mark_alive(sid)
+    if body.get("lang") in ("fr", "en"):  # messages dans la langue de ZCoach (overlay, voix), demande du 11/12/2026
+        p = economy.player(sid)
+        if p is not None and p.lang != body["lang"]:
+            p.lang = body["lang"]
+            db.session.commit()
     d = _me_payload(sid)
     for k in ("devices", "transactions", "missions"):
         d.pop(k, None)

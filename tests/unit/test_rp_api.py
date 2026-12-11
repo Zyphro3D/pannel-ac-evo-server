@@ -611,6 +611,11 @@ def test_zcoach_agit_sur_le_compte_et_temoin(rp):
     me = c.post("/api/rp/v1/me", headers=h).get_json()
     assert me["consented"] and "devices" not in me and "transactions" not in me and "shop" in me
     assert any(d["online"] for d in c.get("/rp/api/me").get_json()["devices"])          # ZCoach vient de parler : témoin vert
+    c.post("/api/rp/v1/me", headers=h, json={"lang": "en"})                                   # messages dans la langue de ZCoach
+    c.post("/api/rp/v1/me", headers=h, json={"lang": "de"})                                   # langue sans textes : ignorée
+    from app.rp.models import RpPlayer as _P
+    with c.application.app_context():
+        assert _P.query.get(SID).lang == "en"
     car = c.post("/admin/rp/api/cars", json={"key": "car_zc", "label": "Voiture ZC", "price": 400, "on_sale": True}).get_json()["id"]
     from app.rp.models import RpPlayer
     from app.services.database import db
