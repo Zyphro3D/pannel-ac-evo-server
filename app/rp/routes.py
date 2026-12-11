@@ -270,6 +270,16 @@ def device_me(sid):
     return jsonify(d)
 
 
+@rp_api_bp.route("/zones", methods=["POST"])
+@limiter.limit("20 per minute", key_func=_token_key)
+@_require_enabled
+@_device_player
+def device_zones(sid):
+    """lieux RP actifs pour la carte de ZCoach (stations, péages, radars, garages…) : nom, type, position ; ni prix ni réglages."""
+    rows = RpZone.query.filter_by(enabled=True).filter(RpZone.kind.notin_(("pickup", "dropoff"))).limit(2000).all()
+    return jsonify(ok=True, zones=[dict(kind=z.kind, name=z.name, x=round(z.x, 1), z=round(z.z, 1)) for z in rows])
+
+
 @rp_api_bp.route("/act", methods=["POST"])
 @limiter.limit("30 per minute", key_func=_token_key)
 @_require_enabled

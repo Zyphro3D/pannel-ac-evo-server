@@ -628,3 +628,22 @@ def test_zcoach_agit_sur_le_compte_et_temoin(rp):
 def test_lien_jeu_de_role_dans_le_menu(rp):
     html = rp.get("/rp").get_data(as_text=True)
     assert 'href="/rp"' in html and 'id="rp-zc"' in html
+
+
+def test_zcoach_lit_les_lieux_pour_sa_carte(rp):
+    """demande du 11/12/2026 : la carte de ZCoach montre stations, péages, radars et lieux ; pas les zones de mission, pas les lieux coupés."""
+    from app.rp.models import RpZone
+    from app.services.database import db
+    c = rp
+    h = _pair(c)
+    with _ctx(c):
+        db.session.add_all([RpZone(kind="toll", name="Péage test", x=10.0, z=20.0, r=10.0, params_json='{"price": 30}'),
+                            RpZone(kind="radar", name="Radar test", x=30.0, z=40.0, r=10.0),
+                            RpZone(kind="pickup", name="Client caché", x=50.0, z=60.0, r=10.0),
+                            RpZone(kind="station", name="Station fermée", x=70.0, z=80.0, r=10.0, enabled=False)])
+        db.session.commit()
+    assert c.post("/api/rp/v1/zones", headers={"Authorization": "Bearer faux"}).status_code == 401
+    z = c.post("/api/rp/v1/zones", headers=h).get_json()
+    names = {x["name"]: x for x in z["zones"]}
+    assert z["ok"] and names["Péage test"] == {"kind": "toll", "name": "Péage test", "x": 10.0, "z": 20.0} and "Radar test" in names
+    assert "Client caché" not in names and "Station fermée" not in names
