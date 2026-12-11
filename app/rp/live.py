@@ -46,13 +46,15 @@ class Session:
         self.lock = threading.Lock()
         self.track = PlayerTrack(zones())
         self.rules = PlayerRules(economy.load_config())
-        self.mission: missions.Mission | None = None
+        self.missions: list[missions.Mission] = []   # offres, missions choisies et en cours (plusieurs à la fois, demande du 11/12/2026)
+        self.loaded = False
         self.last_offer = -1e9
         self.trail: deque = deque()
         self.seen = time.monotonic()
         self.owned: set[str] = set()
         self.owned_at = 0.0
         self.srv_t = 0.0          # dernier temps (horloge du serveur) donné à un échantillon
+        self.auto_missions = True  # la 1re offre démarre seule à son départ (réglage de ZCoach, envoyé à chaque /me)
 
 
 def session(steam_id: str) -> Session:
@@ -148,13 +150,30 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         zs = {z.id: z for z in sess.track.zones}
         effects = sess.rules.on_events(events, zs, sess.track.car, sess.owned, enforce, now)
 
-        if sess.mission is None:
-            row = RpMission.query.filter(RpMission.steam_id == steam_id,
-                                         RpMission.state.in_(("offered", "active"))).first()
-            if row:
-                sess.mission = _mission_from_db(row, now)
-        if sess.mission:
-            effects += sess.mission.on_events(events, now)
+        if not sess.loaded:
+            sess.loaded = True
+            # nouvelle session = retour après au moins IDLE_S sans données (serveur quitté) : le jeu ne remet pas la voiture
+            # où elle était, la mission choisie ou en cours est donc annulée, sans amende (demande de Florian du 11/12/2026)
+            left = RpMission.query.filter(RpMission.steam_id == steam_id, RpMission.state.in_(("accepted", "active"))).all()
+            for row in left:
+                row.state = "cancelled"
+            if left:
+                db.session.commit()
+                economy.message(steam_id, "mission_left")
+            for row in RpMission.query.filter(RpMission.steam_id == steam_id, RpMission.state.in_(OPEN)).order_by(RpMission.id).all():
+                m = _mission_from_db(row, now)
+                if m:
+                    sess.missions.append(m)
+        # un arrêt au départ charge toutes les offres acceptées de ce lieu (dans la limite) ; sans offre acceptée, la plus ancienne seulement
+        stops = {e["zone"] for e in events if e["type"] == "stop"}
+        chosen_here = {m.pickup.id for m in sess.missions if m.state == "accepted" and m.pickup.id in stops}
+        started_here = set()
+        for m in sorted(sess.missions, key=lambda x: (x.state != "accepted", x.id)):
+            was = m.state
+            wait = m.state == "offered" and (m.pickup.id in chosen_here or m.pickup.id in started_here)
+            effects += m.on_events(events, now, can_start=None if wait else _can_start(sess, m), auto=sess.auto_missions)
+            if was != "active" and m.state == "active":
+                started_here.add(m.pickup.id)
 
         p = economy.player(steam_id)
         if p is not None and not p.frozen:
@@ -165,19 +184,74 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         if any(e["type"] == "jump" for e in events):
             police.jumped(steam_id)
         police.tick(steam_id)
-        if p is not None and p.frozen and sess.mission is not None:
-            for e in sess.mission.cancel():  # compte gelé par le staff : aucune mission ne va au bout
-                _end_row(e["mission"], "cancelled")
+        if p is not None and p.frozen and sess.missions:
+            for m in sess.missions:  # compte gelé par le staff : aucune mission ne va au bout
+                for e in m.cancel():
+                    _end_row(e["mission"], "cancelled")
         for eff in effects:
             _apply(sess, p, eff, now, enforce)
-        if sess.mission and sess.mission.state not in ("offered", "active"):
-            sess.mission = None
-            sess.last_offer = now  # souffler un peu avant la mission suivante
-        if p and p.available and not p.frozen and p.points > 0 and sess.mission is None and now - sess.last_offer >= OFFER_EVERY_S:
+        _prune(sess, now)
+        offered = sum(1 for m in sess.missions if m.state == "offered")
+        if p and p.available and not p.frozen and p.points > 0 and offered < missions.MAX_OFFERS and now - sess.last_offer >= OFFER_EVERY_S:
             sess.last_offer = now
             _offer(sess, p, now)
         db.session.commit()
     return phone(steam_id)
+
+
+OPEN = ("offered", "accepted", "active")
+
+
+def _can_start(sess: Session, m: missions.Mission) -> bool:
+    """une mission de plus est possible : au plus MAX_ACTIVE livraisons en même temps, une course de taxi toujours seule."""
+    act = [x for x in sess.missions if x.state == "active" and x is not m]
+    if not act:
+        return True
+    if m.kind == missions.HEAVY and any(x.kind == missions.HEAVY for x in act):
+        return False   # un seul lest par voiture : un colis lourd à la fois
+    return m.job != "taxi" and all(x.job != "taxi" for x in act) and len(act) < missions.MAX_ACTIVE
+
+
+def _prune(sess: Session, now: float) -> None:
+    """oublie les missions finies ; une offre en moins laisse souffler avant la suivante."""
+    keep = [m for m in sess.missions if m.state in OPEN]
+    if len(keep) != len(sess.missions):
+        sess.missions = keep
+        sess.last_offer = now
+
+
+def _find(sess: Session, mission_id) -> missions.Mission | None:
+    return next((m for m in sess.missions if m.id == mission_id), None)
+
+
+def primary(sess: Session) -> missions.Mission | None:
+    """mission guidée par le GPS : celle en cours qui presse le plus, sinon la choisie, sinon la première offre."""
+    act = [m for m in sess.missions if m.state == "active"]
+    if act:
+        return min(act, key=lambda m: m.deadline_s - (time.monotonic() - m.started_at) if m.started_at is not None else 0)
+    return next((m for m in sess.missions if m.state == "accepted"), None) or next((m for m in sess.missions if m.state == "offered"), None)
+
+
+def choose(steam_id: str, mission_id: int, accept: bool) -> str:
+    """le joueur accepte ou refuse une offre (ZCoach, page RP) ; 'ok' ou le code d'erreur."""
+    sess = _sessions.get(steam_id)
+    if sess is None:
+        return "not_connected"
+    with sess.lock:
+        m = _find(sess, mission_id)
+        if accept and m is not None and m.state == "offered" and sum(1 for x in sess.missions if x.state in ("accepted", "active")) >= missions.MAX_ACTIVE:
+            return "full"   # déjà assez de missions choisies ou en cours
+        if m is None or not (m.accept() if accept else m.refuse()):
+            return "mission"
+        row = db.session.get(RpMission, m.id)
+        if row:
+            row.state = m.state
+            if not accept:
+                row.ended_at = _utcnow()
+        if accept:
+            economy.message(steam_id, "mission_accepted", **{"from": m.pickup.name})
+        _prune(sess, time.monotonic())
+    return "ok"
 
 
 def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bool) -> None:
@@ -198,15 +272,19 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
         economy.message(sid, key, amount=amount, **eff.get("params", {}))
     elif kind == "message":
         economy.message(sid, eff["key"], spoken=eff.get("spoken", True), **eff.get("params", {}))
-    elif kind == "cancel_missions" and sess.mission:
-        for e in sess.mission.cancel():
-            _end_row(e["mission"], "cancelled")
-            economy.message(sid, "mission_cancel_" + eff["reason"])
+    elif kind == "cancel_missions":
+        for m in sess.missions:   # saut ou remise à neuf : les missions en cours s'arrêtent, les offres restent
+            if m.state == "active":
+                for e in m.cancel():
+                    _end_row(e["mission"], "cancelled")
+                    economy.message(sid, "mission_cancel_" + eff["reason"])
+    elif kind == "mission_busy":
+        economy.message(sid, "mission_busy", spoken=False)
     elif kind == "mission_started":
         row = db.session.get(RpMission, eff["mission"])
         if row:
             row.state = "active"
-            m = sess.mission
+            m = _find(sess, eff["mission"])
             if row.kind == missions.HEAVY and not _ballast(sid, True):
                 # lest refusé (voiture introuvable, console coupée) : livraison normale, prime normale
                 cfg = economy.load_config()
@@ -226,7 +304,8 @@ def _apply(sess: Session, p: RpPlayer | None, eff: dict, now: float, enforce: bo
         else:
             got = economy.room_to_earn(sid, eff["amount"], sess.rules.cfg["earn_cap_hour"])
         if row:
-            row.paid, row.shocks, row.harsh = got, sess.mission.shocks, sess.mission.harsh
+            m = _find(sess, eff["mission"])
+            row.paid, row.shocks, row.harsh = got, m.shocks if m else 0, m.harsh if m else 0
             _end_row(row.id, "done")
         if got:
             economy.post(sid, got, "mission", ref=f"mission #{eff['mission']}")
@@ -280,7 +359,7 @@ def _offer(sess: Session, p: RpPlayer, now: float) -> None:
     row = RpMission(steam_id=sess.steam_id, kind=kind, pickup_id=a.id, dropoff_id=b.id, reward=reward, deadline_s=deadline)
     db.session.add(row)
     db.session.flush()
-    sess.mission = missions.Mission(row.id, kind, a, b, reward, deadline, offered_at=now)
+    sess.missions.append(missions.Mission(row.id, kind, a, b, reward, deadline, offered_at=now))
     economy.message(sess.steam_id, "mission_offer_" + kind, **{"from": a.name, "to": b.name, "reward": reward, "kg": kg})
 
 
@@ -294,13 +373,16 @@ def phone(steam_id: str) -> dict:
         m.delivered_at = _utcnow()
     unpaid = RpFine.query.filter_by(steam_id=steam_id, state="unpaid").all()
     sess = _sessions.get(steam_id)
-    mission = None
-    if sess and sess.mission:
-        m = sess.mission
-        mission = dict(kind=m.job, heavy=m.kind == missions.HEAVY, state=m.state, pickup=m.pickup.name, dropoff=m.dropoff.name, reward=m.reward,
-                       pickup_xz=[m.pickup.x, m.pickup.z], dropoff_xz=[m.dropoff.x, m.dropoff.z])
+    def view(m):
+        d = dict(id=m.id, kind=m.job, heavy=m.kind == missions.HEAVY, state=m.state, pickup=m.pickup.name, dropoff=m.dropoff.name, reward=m.reward,
+                 pickup_xz=[m.pickup.x, m.pickup.z], dropoff_xz=[m.dropoff.x, m.dropoff.z])
         if m.state == "active" and sess.track.last:
-            mission["remaining_s"] = max(0, round(m.deadline_s - (sess.track.last["t"] - m.started_at)))
+            d["remaining_s"] = max(0, round(m.deadline_s - (sess.track.last["t"] - m.started_at)))
+        return d
+    # « mission » : celle que le GPS guide (comme avant) ; « missions » : toutes, pour accepter ou refuser les offres
+    pm = primary(sess) if sess else None
+    mission = view(pm) if pm else None
+    all_missions = [view(m) for m in sess.missions] if sess else []
     from . import police
     from .models import RpStamp
     chase = police.chase_of(steam_id)
@@ -322,6 +404,7 @@ def phone(steam_id: str) -> dict:
         available=bool(p and p.available),
         fines=dict(count=len(unpaid), total=sum(f.amount for f in unpaid)),
         mission=mission,
+        missions=all_missions,
         messages=[dict(id=m.id, text=m.text, spoken=m.spoken) for m in msgs],
     )
 
@@ -337,8 +420,18 @@ def live_players() -> list[dict]:
             if s.track.last:
                 out.append(dict(steam_id=sid, x=s.track.last["x"], z=s.track.last["z"], speed=round(s.track.last["speed"]),
                                 car=s.track.car, trail=[[round(x, 1), round(z, 1)] for _, x, z in s.trail],
-                                mission=s.mission.kind if s.mission else None))
-    names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_([o["steam_id"] for o in out])).all()} if out else {}
+                                mission=(primary(s).kind if primary(s) else None), source="zcoach"))
+    # joueurs sans ZCoach : position relayée par le serveur au bot (UDP) ; ZCoach reste prioritaire (voiture, mission)
+    from app.services import ace_tcp_client
+    have = {o["steam_id"] for o in out}
+    for b in ace_tcp_client.car_positions():
+        if b["steam_id"] and b["steam_id"] in have:
+            continue
+        have.add(b["steam_id"])
+        out.append(dict(steam_id=b["steam_id"], x=b["x"], z=b["z"], speed=round(b["speed"]), car=None,
+                        trail=b["trail"], mission=None, source="bot", name=b["name"]))
+    ids = [o["steam_id"] for o in out if o["steam_id"]]
+    names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_(ids)).all()} if ids else {}
     for o in out:
-        o["name"] = names.get(o["steam_id"], "?")
+        o["name"] = names.get(o["steam_id"]) or o.get("name") or "?"
     return out

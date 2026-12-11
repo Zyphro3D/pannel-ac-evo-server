@@ -294,6 +294,12 @@ def check_update(steamcmd: str, steam_user: str, steam_pass: str, steam_guard: s
 
 def _install_failure(output: str, steam_user: str) -> str | None:
     """Message d'erreur lisible si la sortie de SteamCMD signale l'échec de `app_update`, sinon None."""
+    login = re.search(r"Logging in user .*?ERROR \(([^)]*)\)", output)
+    if login:
+        # Connexion refusée : SteamCMD sort quand même avec le code 0 (vu le 11/12/2026, 0.10.1)
+        return f"✗ Steam a refusé la connexion du compte « {steam_user} » : {login.group(1)}"
+    if "not online or not logged in to Steam" in output:
+        return "✗ SteamCMD n'est pas connecté à Steam : rien n'a été téléchargé"
     m = re.search(r"ERROR! Failed to install app '\d+' \(([^)]*)\)", output)
     if not m:
         return None

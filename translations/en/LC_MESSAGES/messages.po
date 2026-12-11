@@ -8344,3 +8344,19 @@ msgstr "Server admin password is empty (Settings page): the game will refuse the
 
 msgid "Vue entière"
 msgstr "Full view"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Points shown"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Villages"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Meeting spots"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Restaurants and hotels"

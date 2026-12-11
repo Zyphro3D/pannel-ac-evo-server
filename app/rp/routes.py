@@ -216,7 +216,7 @@ def telemetry():
     return jsonify(live.ingest(dev.steam_id, samples))
 
 
-ACTIONS = ("available", "pay_fine", "buy", "rent", "credit", "repay", "insurance")
+ACTIONS = ("available", "pay_fine", "buy", "rent", "credit", "repay", "insurance", "mission_accept", "mission_refuse")
 
 
 def _act(sid: str, action: str, body: dict) -> str:
@@ -229,6 +229,10 @@ def _act(sid: str, action: str, body: dict) -> str:
         return "ok"
     if action == "insurance":
         return economy.buy_insurance(sid)
+    if action in ("mission_accept", "mission_refuse"):
+        if num("id") is None:
+            return "id"
+        return live.choose(sid, num("id"), action == "mission_accept")
     if action == "repay":
         if body.get("amount") is not None and num("amount") is None:
             return "amount"
@@ -262,12 +266,30 @@ def _device_player(f):
 @_device_player
 def device_me(sid):
     """compte RP vu depuis ZCoach (même contenu que la page RP, sans les appareils ni l'historique long)."""
-    if _json().get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
+    body = _json()
+    if body.get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
         live.mark_alive(sid)
+    if isinstance(body.get("auto_missions"), bool):  # réglage de ZCoach : la 1re offre démarre seule au départ, ou missions à accepter
+        live.session(sid).auto_missions = body["auto_missions"]
+    if body.get("lang") in ("fr", "en"):  # messages dans la langue de ZCoach (overlay, voix), demande du 11/12/2026
+        p = economy.player(sid)
+        if p is not None and p.lang != body["lang"]:
+            p.lang = body["lang"]
+            db.session.commit()
     d = _me_payload(sid)
     for k in ("devices", "transactions", "missions"):
         d.pop(k, None)
     return jsonify(d)
+
+
+@rp_api_bp.route("/zones", methods=["POST"])
+@limiter.limit("20 per minute", key_func=_token_key)
+@_require_enabled
+@_device_player
+def device_zones(sid):
+    """lieux RP actifs pour la carte de ZCoach (stations, péages, radars, garages…) : nom, type, position ; ni prix ni réglages."""
+    rows = RpZone.query.filter_by(enabled=True).filter(RpZone.kind.notin_(("pickup", "dropoff"))).limit(2000).all()
+    return jsonify(ok=True, zones=[dict(kind=z.kind, name=z.name, x=round(z.x, 1), z=round(z.z, 1)) for z in rows])
 
 
 @rp_api_bp.route("/act", methods=["POST"])

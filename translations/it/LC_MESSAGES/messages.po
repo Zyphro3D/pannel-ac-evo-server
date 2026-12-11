@@ -8404,3 +8404,19 @@ msgstr "La password admin del server è vuota (pagina Impostazioni): il gioco ri
 
 msgid "Vue entière"
 msgstr "Vista intera"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Punti mostrati"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Paesi"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Punti di ritrovo"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Ristoranti e hotel"

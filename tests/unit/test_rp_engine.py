@@ -247,3 +247,11 @@ def test_messages_peage_et_plein_lisibles():
     assert rules._sans_mot("Péage", "péage") == "Péage" and rules._sans_mot("Barrière Nord", "péage") == "Barrière Nord"
     eff = rules.PlayerRules().on_events([dict(type="refuel", zone=None, litres=5.02, t=1)], {}, "car_a", set(), False, 0)
     assert eff[0]["params"]["litres"] == 5
+
+
+def test_missions_a_accepter_ne_demarrent_pas_seules():
+    m = missions.Mission(5, "taxi", PICK, DROP, 300, 100, offered_at=0)
+    assert m.on_events([dict(type="stop", zone=4, t=1)], 1, auto=False) == []
+    assert m.state == "offered"
+    m.state = "accepted"
+    assert [e["kind"] for e in m.on_events([dict(type="stop", zone=4, t=2)], 2, auto=False)] == ["mission_started"]

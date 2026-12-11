@@ -19,7 +19,7 @@ def test_config_patch_saves_max_players(admin_client):
     r = admin_client.post("/api/config", json={"MaxPlayers": 12})
     assert r.get_json()["config"]["Server"]["MaxPlayers"] == 12
     r = admin_client.post("/api/config", json={"MaxPlayers": 999})
-    assert r.get_json()["config"]["Server"]["MaxPlayers"] == 128
+    assert r.get_json()["config"]["Server"]["MaxPlayers"] == 500
 
 
 def test_start_keeps_or_enables_auto_restart():

@@ -8444,3 +8444,19 @@ msgstr "La contraseña de administrador del servidor está vacía (página Ajust
 
 msgid "Vue entière"
 msgstr "Vista completa"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Puntos mostrados"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Pueblos"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Puntos de encuentro"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Restaurantes y hoteles"

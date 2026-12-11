@@ -216,7 +216,8 @@ def test_mission_de_livraison_payee(rp):
     phone = r.get_json()
     assert any("Mission réussie" in m["text"] for m in phone["messages"])
     me = c.get("/rp/api/me").get_json()
-    assert me["missions"][0]["state"] == "done" and me["missions"][0]["paid"] > 0
+    done = [m for m in me["missions"] if m["state"] == "done"]   # le tableau se remplit d'une nouvelle offre juste après
+    assert len(done) == 1 and done[0]["paid"] > 0
 
 
 def test_points_bloques_a_zero_et_permis_suspendu(rp):
@@ -567,7 +568,8 @@ def test_colis_lourd_lest_pose_puis_retire_et_repli_si_refuse(rp, monkeypatch):
     assert any("Mission réussie" in x["text"] for x in r.get_json()["messages"])
     assert sent[-1] == ("\\ballast 7 0", 1)                                  # lest retiré à la livraison
     me = c.get("/rp/api/me").get_json()
-    assert me["missions"][0]["kind"] == "heavy" and me["missions"][0]["paid"] > 0
+    done = [x for x in me["missions"] if x["state"] == "done"]
+    assert len(done) == 1 and done[0]["kind"] == "heavy" and done[0]["paid"] > 0
 
     # le jeu refuse le lest : livraison normale, prime ramenée à la base
     ok[0] = False
@@ -610,6 +612,11 @@ def test_zcoach_agit_sur_le_compte_et_temoin(rp):
     me = c.post("/api/rp/v1/me", headers=h).get_json()
     assert me["consented"] and "devices" not in me and "transactions" not in me and "shop" in me
     assert any(d["online"] for d in c.get("/rp/api/me").get_json()["devices"])          # ZCoach vient de parler : témoin vert
+    c.post("/api/rp/v1/me", headers=h, json={"lang": "en"})                                   # messages dans la langue de ZCoach
+    c.post("/api/rp/v1/me", headers=h, json={"lang": "de"})                                   # langue sans textes : ignorée
+    from app.rp.models import RpPlayer as _P
+    with c.application.app_context():
+        assert _P.query.get(SID).lang == "en"
     car = c.post("/admin/rp/api/cars", json={"key": "car_zc", "label": "Voiture ZC", "price": 400, "on_sale": True}).get_json()["id"]
     from app.rp.models import RpPlayer
     from app.services.database import db
@@ -629,3 +636,89 @@ def test_zcoach_agit_sur_le_compte_et_temoin(rp):
 def test_lien_jeu_de_role_dans_le_menu(rp):
     html = rp.get("/rp").get_data(as_text=True)
     assert 'href="/rp"' in html and 'id="rp-zc"' in html
+
+
+def test_zcoach_lit_les_lieux_pour_sa_carte(rp):
+    """demande du 11/12/2026 : la carte de ZCoach montre stations, péages, radars et lieux ; pas les zones de mission, pas les lieux coupés."""
+    from app.rp.models import RpZone
+    from app.services.database import db
+    c = rp
+    h = _pair(c)
+    with _ctx(c):
+        db.session.add_all([RpZone(kind="toll", name="Péage test", x=10.0, z=20.0, r=10.0, params_json='{"price": 30}'),
+                            RpZone(kind="radar", name="Radar test", x=30.0, z=40.0, r=10.0),
+                            RpZone(kind="pickup", name="Client caché", x=50.0, z=60.0, r=10.0),
+                            RpZone(kind="station", name="Station fermée", x=70.0, z=80.0, r=10.0, enabled=False)])
+        db.session.commit()
+    assert c.post("/api/rp/v1/zones", headers={"Authorization": "Bearer faux"}).status_code == 401
+    z = c.post("/api/rp/v1/zones", headers=h).get_json()
+    names = {x["name"]: x for x in z["zones"]}
+    assert z["ok"] and names["Péage test"] == {"kind": "toll", "name": "Péage test", "x": 10.0, "z": 20.0} and "Radar test" in names
+    assert "Client caché" not in names and "Station fermée" not in names
+
+
+def test_tableau_d_offres_accepter_refuser_et_deux_livraisons(rp, monkeypatch):
+    """demande du 11/12/2026 : 3 offres au choix, accepter ou refuser depuis ZCoach, deux livraisons menées en même temps."""
+    c = rp
+    h = _pair(c)
+    from app.rp import live, missions
+    from app.rp.models import RpMission
+    from app.services.database import db
+    with _ctx(c):   # même joueur que les tests précédents : on part sans mission ouverte
+        RpMission.query.filter(RpMission.state.in_(live.OPEN)).update({"state": "cancelled"})
+        db.session.commit()
+    live._sessions.clear()
+    monkeypatch.setattr(live, "OFFER_EVERY_S", 0.0)
+    plan = missions.plan
+    monkeypatch.setattr(live.missions, "plan", lambda kind, zones, *a, **k: plan(kind, [z for z in zones if z.name in ("Dépôt", "Ferme")], *a, **k))
+    c.post("/admin/rp/api/cars", json={"key": "car_a", "label": "Voiture A", "price": 1000, "on_sale": False})
+    for kind, name, x in (("pickup", "Dépôt", 3000), ("dropoff", "Ferme", 5000)):
+        c.post("/admin/rp/api/zones", json={"kind": kind, "name": name, "x": x, "z": 0, "r": 25, "params": {"jobs": ["delivery"]}})
+    live.invalidate_zones()
+    assert c.post("/rp/api/available", json={"on": True}).get_json()["available"]
+    t = 1000
+    for _ in range(5):
+        r, t = _send(c, h, [(2900, 0)] * 4, t0=t)
+    ph = r.get_json()
+    offers = [m for m in ph["missions"] if m["state"] == "offered"]
+    assert len(offers) == missions.MAX_OFFERS and ph["mission"]["state"] == "offered"
+    act = lambda action, mid: c.post("/api/rp/v1/act", headers=h, json={"action": action, "id": mid}).get_json()
+    assert act("mission_refuse", offers[0]["id"])["ok"] and not act("mission_refuse", offers[0]["id"])["ok"]   # déjà refusée
+    assert act("mission_accept", 999999)["error"] == "mission"
+    assert act("mission_accept", offers[1]["id"])["ok"]
+    said = []
+    for _ in range(2):   # une offre de plus par envoi de ZCoach
+        r, t = _send(c, h, [(2900, 0)] * 4, t0=t)
+        said += [m["text"] for m in r.get_json()["messages"]]
+    ph = r.get_json()
+    assert ph["mission"]["id"] == offers[1]["id"] and ph["mission"]["state"] == "accepted"            # le GPS guide la choisie
+    assert sum(1 for m in ph["missions"] if m["state"] == "offered") == missions.MAX_OFFERS           # tableau rempli de nouveau
+    assert any("Mission acceptée : va à Dépôt" in x for x in said)
+    second = [m for m in ph["missions"] if m["state"] == "offered"][0]["id"]
+    assert act("mission_accept", second)["ok"]                                                       # deux offres choisies
+    third = [m for m in ph["missions"] if m["state"] == "offered"][1]["id"]
+    assert act("mission_accept", third)["error"] == "full"                                           # pas de troisième
+    r, t = _send(c, h, [(2950 + i * 2, 30) for i in range(25)] + [(3000, 0)] * 16, t0=t)
+    ph = r.get_json()
+    active = sorted(m["id"] for m in ph["missions"] if m["state"] == "active")
+    assert active == sorted([offers[1]["id"], second])                                               # un arrêt charge les deux choisies, rien d'autre
+    assert all(m["state"] == "offered" for m in ph["missions"] if m["id"] not in active)
+    # retour sur le serveur (nouvelle session après IDLE_S sans données) : missions choisies ou en cours annulées (11/12/2026)
+    live._sessions.clear()
+    r, t = _send(c, h, [(2900, 0)] * 4, t0=t + 500)
+    ph = r.get_json()
+    assert not [m for m in ph["missions"] if m["state"] in ("accepted", "active")]
+    assert any("Mission annulée : tu avais quitté le serveur" in m["text"] for m in ph["messages"])
+    with _ctx(c):
+        assert RpMission.query.filter(RpMission.id.in_(active)).filter(RpMission.state == "cancelled").count() == 2
+
+
+def test_carte_du_staff_montre_les_voitures_vues_par_le_bot(rp, monkeypatch):
+    from app.services import ace_tcp_client
+    bot = [dict(steam_id=SID, name="Florian", x=1.0, z=2.0, speed=50.0, trail=[[1.0, 2.0]]),
+           dict(steam_id="", name="#3", x=10.0, z=20.0, speed=0.0, trail=[])]
+    monkeypatch.setattr(ace_tcp_client, "car_positions", lambda: bot)
+    players = rp.get("/admin/rp/api/live").get_json()["players"]
+    assert sum(1 for p in players if p["steam_id"] == SID) == 1   # ZCoach prioritaire s'il envoie aussi : jamais en double
+    inconnu = next(p for p in players if p["name"] == "#3")
+    assert inconnu["source"] == "bot" and inconnu["car"] is None and inconnu["x"] == 10.0

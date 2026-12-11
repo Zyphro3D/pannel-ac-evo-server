@@ -8409,3 +8409,19 @@ msgstr "Server-Adminpasswort ist leer (Seite Einstellungen): Das Spiel lehnt die
 
 msgid "Vue entière"
 msgstr "Gesamtansicht"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Angezeigte Punkte"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Dörfer"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Treffpunkte"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Restaurants und Hotels"

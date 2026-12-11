@@ -104,3 +104,10 @@ def test_echec_steamcmd_termine_en_erreur(tmp_path, monkeypatch):
     evs = _events(steam_updater.run_update(exe, str(tmp_path), "anonymous", "", "", "4564210", []))
     assert evs[-1]["done"] and evs[-1]["error"]
     assert any("compte anonyme" in e["msg"] for e in evs)
+
+
+def test_login_refused_is_failure():
+    out = ("Logging in user 'florian' [U:1:0] to Steam Public...\x1b[0mERROR (Invalid Password)\n"
+           "ERROR! Failed to request app info update, not online or not logged in to Steam.\n")
+    assert "Invalid Password" in steam_updater._install_failure(out, "florian")
+    assert "pas connecté" in steam_updater._install_failure("ERROR! Failed to request app info update, not online or not logged in to Steam.", "x")

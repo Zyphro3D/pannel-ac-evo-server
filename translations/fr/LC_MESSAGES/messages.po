@@ -8081,3 +8081,19 @@ msgstr "Mot de passe admin du serveur vide (page Paramètres) : le jeu refusera 
 
 msgid "Vue entière"
 msgstr "Vue entière"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr ""

@@ -75,9 +75,26 @@
     return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, k: Math.min(800 / (x1 - x0), 420 / (z1 - z0)) };
   }
   function polyline(p, X, Y) { let s = ''; for (let i = 0; i < p.length; i += 2) s += X(p[i]).toFixed(1) + ',' + Y(p[i + 1]).toFixed(1) + ' '; return s; }
+  // thèmes de points cachés par l'admin (demande du 11/12/2026) : mémorisés dans le navigateur
+  const THEME = { gas: 'station', station: 'station', garage: 'garage', dealer: 'dealer', radar: 'radar', toll: 'toll', landmark: 'landmark', statue: 'landmark',
+    meet: 'meet', hotel: 'food', restaurant: 'food', pickup: 'mission', dropoff: 'mission' };
+  let hiddenThemes;
+  try { hiddenThemes = new Set(JSON.parse(localStorage.getItem('rp_map_hidden') || '[]')); } catch (e) { hiddenThemes = new Set(); }
+  const shown = (kind) => !hiddenThemes.has(THEME[kind] || kind);
+  T.themes.forEach(([k, label]) => {
+    const cb = el('input', { type: 'checkbox', id: 'rp-th-' + k });
+    cb.checked = !hiddenThemes.has(k);
+    cb.addEventListener('change', () => { cb.checked ? hiddenThemes.delete(k) : hiddenThemes.add(k);
+      localStorage.setItem('rp_map_hidden', JSON.stringify([...hiddenThemes])); drawMap(); });
+    $('rp-map-themes').append(el('label', { for: 'rp-th-' + k }, cb, ' ' + label));
+  });
+
+  let drawn = null;   // cadre du dernier dessin complet : tant qu'il ne bouge pas, seules les voitures sont redessinées
+  const sameView = (a, b) => a && b && a.k === b.k && a.cx === b.cx && a.cz === b.cz;
   function drawMap() {
     const svg = $('rp-map'); svg.replaceChildren();
     const v = view || autoView();
+    drawn = v;
     if (!v) { svg.append(el('svg:text', { x: 400, y: 210, 'text-anchor': 'middle', class: 't-landmark' }, baseState === 'building' ? T.map_loading : T.none)); return; }
     const k = v.k;
     const X = (x) => (x - v.cx) * k + 400, Y = (z) => (z - v.cz) * k + 210;
@@ -90,13 +107,13 @@
       pack.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': loopW })));
       const vis = (x, z) => X(x) > -50 && X(x) < 850 && Y(z) > -20 && Y(z) < 440;
       if (k > 0.08) pack.poi.forEach((p) => {   // lieux : à partir d'une vue de ~10 km de large ; noms en zoom serré
-        if (!vis(p.x, p.z)) return;
+        if (!vis(p.x, p.z) || !shown(p.kind)) return;
         svg.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 4, class: 'poi p-' + p.kind }, el('svg:title', {}, p.name)));
         if (k > 0.3) svg.append(el('svg:text', { x: X(p.x) + 7, y: Y(p.z) + 4, 'font-size': 11, class: 'poi-t p-' + p.kind,
           'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 3 }, p.name));
       });
       pack.labels.forEach((l) => {
-        if (!vis(l.x, l.z) || (l.kind === 1 && k < 0.04)) return;
+        if (!vis(l.x, l.z) || (l.kind === 1 && k < 0.04) || hiddenThemes.has('town')) return;
         svg.append(el('svg:text', { x: X(l.x), y: Y(l.z), 'text-anchor': 'middle', 'font-size': l.kind === 2 ? 15 : 12, 'font-weight': 700,
           class: 'town', 'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 4 }, l.name.toUpperCase()));
       });
@@ -110,17 +127,26 @@
       base.loop.forEach((l) => svg.append(el('svg:polyline', { points: polyline(l, X, Y), class: 'loop', 'stroke-width': loopW })));
     }
     live.zones.forEach((z) => {
+      if (!shown(z.kind)) return;
       svg.append(el('svg:circle', { cx: X(z.x), cy: Y(z.z), r: Math.max(5, z.r * k), class: 'z-' + z.kind }));
       const zy = Y(z.z) - Math.max(5, z.r * k) - 5;
       svg.append(el('svg:text', { x: Math.min(790, Math.max(10, X(z.x))), y: zy < 14 ? Y(z.z) + Math.max(5, z.r * k) + 14 : zy,
         'text-anchor': X(z.x) < 60 ? 'start' : X(z.x) > 740 ? 'end' : 'middle', 'font-size': 12, class: 't-' + z.kind,
         'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 3 }, z.name));
     });
+    const cars = el('svg:g', { id: 'rp-cars' }); svg.append(cars);
+    drawCars(v, cars);
+  }
+  function drawCars(v, cars) {
+    cars = cars || $('rp-cars'); cars.replaceChildren();
+    const k = v.k;
+    const X = (x) => (x - v.cx) * k + 400, Y = (z) => (z - v.cz) * k + 210;
     live.players.forEach((p) => {
-      if (p.trail.length > 1) svg.append(el('svg:polyline', { points: p.trail.map((t) => X(t[0]) + ',' + Y(t[1])).join(' '), class: 'trail', 'stroke-width': 3 }));
-      svg.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 7, class: 'car' }));
+      const tr = p.trail.concat([[p.x, p.z]]);   // trace prolongée jusqu'à la voiture (elle ne garde qu'un point par seconde)
+      if (tr.length > 1) cars.append(el('svg:polyline', { points: tr.map((t) => X(t[0]) + ',' + Y(t[1])).join(' '), class: 'trail', 'stroke-width': 3 }));
+      cars.append(el('svg:circle', { cx: X(p.x), cy: Y(p.z), r: 7, class: 'car' }));
       const right = X(p.x) > 560;  // étiquette du côté libre : jamais coupée par le bord de la carte
-      svg.append(el('svg:text', { x: X(p.x) + (right ? -10 : 10), y: Math.max(14, Y(p.z) - 10), 'font-size': 12, 'font-weight': 600,
+      cars.append(el('svg:text', { x: X(p.x) + (right ? -10 : 10), y: Math.max(14, Y(p.z) - 10), 'font-size': 12, 'font-weight': 600,
         'text-anchor': right ? 'end' : 'start', class: 't-car', 'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 4 },
         p.name + ' · ' + p.speed + (p.mission ? ' · ' + p.mission : '')));
     });
@@ -134,10 +160,14 @@
     $('rp-presence').className = 'rp-pill ' + (d.presence_checked ? 'ok' : 'bad');
     const list = $('rp-live-list'); list.replaceChildren();
     d.players.forEach((p) => list.append(el('div', { class: 'rp-row' }, el('span', {}, p.name + ' · ' + (p.car || '?')), el('span', { class: 'rp-num' }, p.speed + ' km/h'))));
-    const sel = $('rz-from'), keep = sel.value;
-    sel.replaceChildren(el('option', { value: '' }, '—'), ...d.players.map((p) => el('option', { value: p.steam_id }, p.name)));
-    sel.value = keep;
-    drawMap();
+    const sel = $('rz-from'), keep = sel.value, who = d.players.map((p) => p.steam_id + p.name).join('|');
+    if (sel.dataset.who !== who) {   // reconstruite seulement si la liste change : sinon elle se refermerait sous la souris
+      sel.dataset.who = who;
+      sel.replaceChildren(el('option', { value: '' }, '—'), ...d.players.map((p) => el('option', { value: p.steam_id }, p.name)));
+      sel.value = keep;
+    }
+    const v = view || autoView();
+    if (sameView(v, drawn) && $('rp-cars')) drawCars(v); else drawMap();
   }
   $('rz-from').addEventListener('change', (e) => {
     const p = live.players.find((x) => x.steam_id === e.target.value);
@@ -325,5 +355,10 @@
   }
   loadBase();
   loadLive();
-  setInterval(() => { if (!document.hidden && !$('rp-pane-map').hidden) loadLive(); }, 2000);
+  let polling = false;   // une requête lente ne s'empile pas sous la suivante
+  setInterval(async () => {
+    if (polling || document.hidden || $('rp-pane-map').hidden) return;
+    polling = true;
+    try { await loadLive(); } finally { polling = false; }
+  }, 500);   // le bot reçoit ~17 positions/s : 0,5 s = ~28 m entre deux points à 200 km/h
 })();
