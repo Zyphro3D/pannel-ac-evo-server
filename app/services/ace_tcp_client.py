@@ -20,6 +20,7 @@ un canal UDP à leur connexion TCP, comme le fait le jeu (relevé par capture r�
 La connexion TCP est entretenue par des cadres vides (00 00), comme le jeu.
 """
 import collections
+import hashlib
 import glob
 import json
 import os
@@ -217,7 +218,7 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
                                  # ailleurs (peut-être un flag de connexion "spectateur").
         _field_str(7, c["steam_id"])
     )
-    car = _bot_car(cfg)
+    car = _bot_car(cfg, c["steam_id"])
     payload += _field_str(9, car["mech"]) + _field_bytes(12, car["sha"]) if car else _field_str(9, _get_car_model(c, cfg))
     return _wrap('ClientConnectionRequest', payload)
 
@@ -232,13 +233,63 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
 BOT_CAR_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "bot_car.json")
 
 
-def _bot_car(cfg: dict | None = None) -> dict | None:
+def _pb_list(buf: bytes) -> list:
+    """champs protobuf dans l'ordre : [(numéro, type, valeur)] (valeur = entier ou octets bruts)."""
+    out, i = [], 0
+    while i < len(buf):
+        k, i = _read_varint(buf, i)
+        n, t = k >> 3, k & 7
+        if t == 0:
+            v, i = _read_varint(buf, i)
+        elif t == 2:
+            ln, i = _read_varint(buf, i)
+            v, i = buf[i:i + ln], i + ln
+        elif t in (1, 5):
+            w = 8 if t == 1 else 4
+            v, i = buf[i:i + w], i + w
+        else:
+            raise ValueError("type protobuf %d" % t)
+        out.append((n, t, v))
+    return out
+
+
+def _pb_join(fields: list) -> bytes:
+    out = b""
+    for n, t, v in fields:
+        out += _field_varint(n, v) if t == 0 else (_field_bytes(n, v) if t == 2 else _varint((n << 3) | t) + v)
+    return out
+
+
+def _with_car_id(spawn: bytes, steam_id: str) -> bytes:
+    """car_spawn_data capturée, avec un identifiant de voiture propre au bot (tiré de son Steam ID) : l'identifiant du
+    joueur capturé fait sinon deux voitures identiques sur le serveur, et ce joueur ne peut plus se connecter (vu le 11/12/2026).
+    Identifiant : CarFinalStateData champ 52 {1: haut, 2: bas} et livrée (champ 10) champs 100 (texte uuid) et 101 (même paire)."""
+    h = hashlib.sha256(("zyphro-bot-car:" + steam_id).encode()).digest()
+    hi, lo = int.from_bytes(h[:8], "big"), int.from_bytes(h[8:16], "big")
+    pair = _field_varint(1, hi) + _field_varint(2, lo)
+    x = "%016x%016x" % (hi, lo)
+    uuid = "%s-%s-%s-%s-%s" % (x[:8], x[8:12], x[12:16], x[16:20], x[20:])
+
+    def livery(b):
+        return _pb_join([(n, t, uuid.encode() if n == 100 else pair if n == 101 else v) for n, t, v in _pb_list(b)])
+
+    def final_state(b):
+        return _pb_join([(n, t, pair if n == 52 else livery(v) if n == 10 and t == 2 else v) for n, t, v in _pb_list(b)])
+
+    def any_msg(b):
+        return _pb_join([(n, t, final_state(v) if n == 2 and t == 2 else v) for n, t, v in _pb_list(b)])
+
+    return _pb_join([(n, t, any_msg(v) if n == 5 and t == 2 else v) for n, t, v in _pb_list(spawn)])
+
+
+def _bot_car(cfg: dict | None = None, steam_id: str = "") -> dict | None:
     """modèle de voiture capturé, s'il existe et que la config active autorise sa voiture ; sinon None."""
     try:
         with open(BOT_CAR_PATH, encoding="utf-8") as f:
             t = json.load(f)
-        car = {"mech": str(t["mech"]), "spawn": bytes.fromhex(t["car_spawn_data"]), "sha": bytes.fromhex(t["car_sha_list"])}
-    except (OSError, ValueError, KeyError, TypeError):
+        car = {"mech": str(t["mech"]), "spawn": _with_car_id(bytes.fromhex(t["car_spawn_data"]), steam_id),
+               "sha": bytes.fromhex(t["car_sha_list"])}
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
         return None
     cars = ((cfg or {}).get("Event", {}) or {}).get("Cars", []) or []
     allowed = [x.get("name", "") for x in cars if x.get("is_selected") or x.get("IsSelected")] or [x.get("name", "") for x in cars]
@@ -248,11 +299,11 @@ def _bot_car(cfg: dict | None = None) -> dict | None:
     return car
 
 
-def _build_request_car(name: str, cfg: dict | None = None) -> bytes:
+def _build_request_car(name: str, cfg: dict | None = None, steam_id: str = "") -> bytes:
     """RequestPlayerCar : nom du pilote (driver_info : 1 = prénom, 2 = nom), affiché comme expéditeur des messages
     du bot (sinon « LoadingPlayer ») ; avec la voiture capturée et ses empreintes quand il y en a une (0.10.1).
     Testé le 24/11/2026 sans voiture : aucune voiture visible en piste, mais le bot occupe une place de stand."""
-    car = _bot_car(cfg if cfg is not None else _read_active_config())
+    car = _bot_car(cfg if cfg is not None else _read_active_config(), steam_id)
     if car is None:
         return _wrap('RequestPlayerCar', _field_bytes(2, _field_str(1, name)))
     return _wrap('RequestPlayerCar', _field_bytes(1, car["spawn"]) + _field_bytes(2, _field_str(1, name)) + _field_bytes(4, car["sha"]))
@@ -531,7 +582,7 @@ def _on_udp_associated(server_id: int):
             sock = c["sock"]
         if sock is not None:
             try:
-                sock.sendall(_build_request_car(c["bot_name"]))
+                sock.sendall(_build_request_car(c["bot_name"], steam_id=c["steam_id"]))
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
 
@@ -1651,7 +1702,7 @@ def apply_bot_settings(cfg) -> None:
             sock = c["sock"]
         if name and sock is not None and c.get("assoc_gen") == c["conn_gen"]:
             try:
-                sock.sendall(_build_request_car(name))
+                sock.sendall(_build_request_car(name, steam_id=c["steam_id"]))
                 log.info("ace_tcp_client: nouveau nom du bot envoyé (server=%d)", server_id)
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
