@@ -8397,3 +8397,19 @@ msgstr "Il server contiene solo le strade del traffico. Per la mappa del gioco (
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Scarica lo strumento (mappack_eifel.py)"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Punti mostrati"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Paesi"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Punti di ritrovo"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Ristoranti e hotel"

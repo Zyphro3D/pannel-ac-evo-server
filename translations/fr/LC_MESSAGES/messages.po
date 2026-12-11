@@ -8074,3 +8074,19 @@ msgstr "Le serveur ne contient que les routes du trafic. Pour la carte du jeu (f
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Télécharger l'outil (mappack_eifel.py)"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr ""
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr ""

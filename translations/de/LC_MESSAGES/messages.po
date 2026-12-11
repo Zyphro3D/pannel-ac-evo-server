@@ -8402,3 +8402,19 @@ msgstr "Der Server enthält nur die Straßen des Verkehrs. Für die Karte des Sp
 #: app/templates/rp/staff.html
 msgid "Télécharger l'outil (mappack_eifel.py)"
 msgstr "Werkzeug herunterladen (mappack_eifel.py)"
+
+#: app/templates/rp/staff.html
+msgid "Points affichés"
+msgstr "Angezeigte Punkte"
+
+#: app/templates/rp/staff.html
+msgid "Villages"
+msgstr "Dörfer"
+
+#: app/templates/rp/staff.html
+msgid "Rencontres"
+msgstr "Treffpunkte"
+
+#: app/templates/rp/staff.html
+msgid "Restaurants et hôtels"
+msgstr "Restaurants und Hotels"

@@ -29,6 +29,7 @@
           <button type="button" class="btn btn-secondary btn-sm" id="rp-zoom-out" aria-label="{{ _('Dézoomer') }}">−</button>
           <button type="button" class="btn btn-secondary btn-sm" id="rp-zoom-fit">{{ _('Recentrer') }}</button>
         </div></div>
+      <fieldset class="rp-themes"><legend>{{ _('Points affichés') }}</legend><div id="rp-map-themes"></div></fieldset>
       <div class="card rp-card"><h2>{{ _('En ligne') }} · <span id="rp-online">0</span></h2>
         <div id="rp-live-list"></div>
         <div class="rp-row"><span class="rp-empty">{{ _('Présence vérifiée par les journaux') }}</span><span class="rp-pill" id="rp-presence"></span></div>
@@ -146,6 +147,8 @@
   'kinds': {'fuel': _('Plein'), 'repair': _('Réparation'), 'tow': _('Dépannage'), 'fine': _('Amende payée'),
             'mission': _('Mission'), 'transfer': _('Virement'), 'purchase': _('Achat'), 'staff': _('Staff'), 'refund': _('Remboursement'), 'start': _('Budget de départ')},
   'reasons': {'speeding': _('Radar'), 'unowned': _('Voiture non achetée'), 'police': _('Police')},
+  'themes': [['town', _('Villages')], ['station', _('Station-service')], ['garage', _('Garage')], ['dealer', _('Concession')], ['radar', _('Radar')],
+             ['toll', _('Péage')], ['landmark', _('Lieu')], ['meet', _('Rencontres')], ['food', _('Restaurants et hôtels')], ['mission', _('Missions')]],
   'zkinds': {'radar': _('Radar'), 'station': _('Station-service'), 'garage': _('Garage'), 'dealer': _('Concession'),
              'pickup': _('Départ de mission'), 'dropoff': _('Arrivée de mission'), 'landmark': _('Lieu'), 'toll': _('Péage')},
   'states': {'unpaid': _('à payer'), 'paid': _('payée'), 'cancelled': _('annulée')},

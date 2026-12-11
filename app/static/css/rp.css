@@ -60,3 +60,6 @@
 .rp-rules{font-size:14px;line-height:1.6;max-width:72ch;padding-left:20px;margin:0}
 .rp-rules li{margin:4px 0}
 .rp-zc{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:13px;color:var(--text-muted,#9aa3ad)}.rp-zc::before{content:'';width:10px;height:10px;border-radius:50%;background:#6b7280;flex:none}.rp-zc.on{color:inherit;font-weight:600}.rp-zc.on::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.rp-themes{border:0;margin:8px 0 0;padding:0}.rp-themes legend{font-size:.85rem;color:var(--text-muted,#99a3ae);margin-bottom:4px}
+#rp-map-themes{display:flex;flex-wrap:wrap;gap:4px 14px}#rp-map-themes label{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+#rp-map-themes input{width:18px;height:18px;margin:0}
