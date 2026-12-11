@@ -586,7 +586,7 @@ def annotate_cars(cars: list) -> tuple[list, float, float]:
 
 # Champs numériques avec leurs contraintes (min, max)
 _INT_FIELDS: dict[str, tuple[int, int]] = {
-    "MaxPlayers": (1, 128),
+    "MaxPlayers": (1, 500),  # 0.10.1 : freeroam jusqu'à 500 (pistes : alerte stands)
     "TcpPort":    (1, 65535),
     "UdpPort":    (1, 65535),
     "HttpPort":   (1, 65535),
