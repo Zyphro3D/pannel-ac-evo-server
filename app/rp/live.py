@@ -420,8 +420,18 @@ def live_players() -> list[dict]:
             if s.track.last:
                 out.append(dict(steam_id=sid, x=s.track.last["x"], z=s.track.last["z"], speed=round(s.track.last["speed"]),
                                 car=s.track.car, trail=[[round(x, 1), round(z, 1)] for _, x, z in s.trail],
-                                mission=(primary(s).kind if primary(s) else None)))
-    names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_([o["steam_id"] for o in out])).all()} if out else {}
+                                mission=(primary(s).kind if primary(s) else None), source="zcoach"))
+    # joueurs sans ZCoach : position relayée par le serveur au bot (UDP) ; ZCoach reste prioritaire (voiture, mission)
+    from app.services import ace_tcp_client
+    have = {o["steam_id"] for o in out}
+    for b in ace_tcp_client.car_positions():
+        if b["steam_id"] and b["steam_id"] in have:
+            continue
+        have.add(b["steam_id"])
+        out.append(dict(steam_id=b["steam_id"], x=b["x"], z=b["z"], speed=round(b["speed"]), car=None,
+                        trail=b["trail"], mission=None, source="bot", name=b["name"]))
+    ids = [o["steam_id"] for o in out if o["steam_id"]]
+    names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_(ids)).all()} if ids else {}
     for o in out:
-        o["name"] = names.get(o["steam_id"], "?")
+        o["name"] = names.get(o["steam_id"]) or o.get("name") or "?"
     return out

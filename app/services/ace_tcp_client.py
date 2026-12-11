@@ -30,6 +30,7 @@ import struct
 import threading
 import time
 import logging
+import math
 
 from config import (DEFAULT_BOT_MSG_WELCOME, DEFAULT_BOT_MSG_DISCORD, DEFAULT_BOT_MSG_SITE,
                     DEFAULT_BOT_WELCOME_DELAY)
@@ -86,6 +87,8 @@ def _get_client(server_id: int) -> dict:
                 "bot_name":              "",
                 "welcome_delay":         DEFAULT_BOT_WELCOME_DELAY,
                 "conn_gen":              0,       # change à chaque connexion : arrête l'ancien fil UDP
+                "udp_cars":              {},      # numéro de voiture -> dernière position relayée par UDP (+ trace)
+                "udp_lock":              threading.Lock(),
                 "welcome_discord":       "",
                 "welcome_site":          "",
                 "deploy_mode":           "native",
@@ -642,10 +645,78 @@ def _udp_loop(server_id: int, conn_id: int, gen: int):
             last_assoc = time.time()
             if pkt[:2] == b'\x03\x00' and len(pkt) >= 10:
                 u.sendto(b'\x04\x00' + pkt[2:10] + struct.pack('<d', time.time()), addr)
+            elif pkt[:2] == b'\x01\x00':
+                _on_car_update(c, pkt)
     except OSError as e:
         log.debug("ace_tcp_client: canal UDP fermé (server=%d) : %s", server_id, e)
     finally:
         u.close()
+
+
+# ── Positions des voitures (UDP) ──────────────────────────────────────────────
+# Relevé par capture le 11/12/2026 (serveur 0.10.1, ~/tools/work/ace-evo/maj/live/ETAT.md) : le serveur relaie au bot,
+# octet pour octet, l'état que chaque jeu lui envoie (type 0x01, 63 octets, ~17 Hz) :
+#   9-20 x, y, z (m, y = altitude) ; 21-32 cap, tangage, roulis (rad) ; 33-44 vx, vy, vz (m/s) ;
+#   51-52 régime ; 53 rapport ; 56-57 numéro de voiture, le « #N » de la ligne « Car [...] #N for driver » du journal.
+# Le numéro n'est prouvé qu'avec un seul joueur distant (todo #6524). Le type 0x0d (52 octets) est le trafic IA : ignoré.
+CAR_POS_FRESH_S = 5.0     # au-delà, la voiture n'est plus montrée (joueur parti, ou filtré par le serveur)
+CAR_POS_FORGET_S = 60.0
+CAR_TRAIL_S = 60.0
+_CAR_STATE = struct.Struct('<9f')
+
+
+def parse_car_update(pkt: bytes) -> dict | None:
+    """paquet UDP 0x01 relayé par le serveur -> position, ou None s'il est trop court ou incohérent."""
+    if len(pkt) < 58 or pkt[:2] != b'\x01\x00':
+        return None
+    x, y, z, yaw, _pitch, _roll, vx, vy, vz = _CAR_STATE.unpack_from(pkt, 9)
+    if not all(math.isfinite(v) for v in (x, y, z, yaw, vx, vy, vz)):
+        return None
+    if max(abs(x), abs(y), abs(z)) > 1e6 or math.sqrt(vx * vx + vy * vy + vz * vz) > 300:   # 300 m/s : seuil « zipping » du jeu
+        return None
+    rpm, gear = struct.unpack_from('<HB', pkt, 51)
+    num = struct.unpack_from('<H', pkt, 56)[0]
+    return dict(num=num, x=x, y=y, z=z, heading=yaw, speed=math.sqrt(vx * vx + vy * vy + vz * vz) * 3.6, rpm=rpm, gear=gear)
+
+
+def _on_car_update(c: dict, pkt: bytes) -> None:
+    p = parse_car_update(pkt)
+    if p is None:
+        return
+    now = time.monotonic()
+    with c["udp_lock"]:
+        e = c["udp_cars"].get(p["num"])
+        if e is None:
+            e = c["udp_cars"][p["num"]] = {"trail": collections.deque()}
+        e.update(p, t=now)
+        tr = e["trail"]
+        if not tr or now - tr[-1][0] >= 1.0:
+            tr.append((now, p["x"], p["z"]))
+        while tr and now - tr[0][0] > CAR_TRAIL_S:
+            tr.popleft()
+
+
+def car_positions(server_id: int | None = None, within: float = CAR_POS_FRESH_S) -> list[dict]:
+    """voitures dont le bot a reçu la position depuis moins de `within` secondes (tous les serveurs par défaut),
+    avec le pilote retrouvé par le numéro de voiture du journal (steam_id vide s'il n'est pas encore connu)."""
+    now, out = time.monotonic(), []
+    with _clients_lock:
+        ids = [server_id] if server_id is not None else list(_clients)
+    for sid_srv in ids:
+        c = _get_client(sid_srv)
+        with c["udp_lock"]:
+            for num in [n for n, e in c["udp_cars"].items() if now - e["t"] > CAR_POS_FORGET_S]:
+                del c["udp_cars"][num]
+            fresh = [(n, dict(e, trail=list(e["trail"]))) for n, e in c["udp_cars"].items() if now - e["t"] <= within]
+        with c["lb_lock"]:
+            for num, e in fresh:
+                steam_id = c["num_to_sid"].get(str(num), "")
+                name = c["leaderboard"].get(steam_id, {}).get("name") if steam_id else None
+                out.append(dict(server_id=sid_srv, num=num, steam_id=steam_id, name=name or f"#{num}",
+                                x=e["x"], y=e["y"], z=e["z"], heading=e["heading"], speed=e["speed"],
+                                rpm=e["rpm"], gear=e["gear"], age=now - e["t"],
+                                trail=[[round(x, 1), round(z, 1)] for _, x, z in e["trail"]]))
+    return out
 
 
 def _recv_loop(sock: socket.socket, server_id: int):

@@ -710,3 +710,14 @@ def test_tableau_d_offres_accepter_refuser_et_deux_livraisons(rp, monkeypatch):
     assert any("Mission annulée : tu avais quitté le serveur" in m["text"] for m in ph["messages"])
     with _ctx(c):
         assert RpMission.query.filter(RpMission.id.in_(active)).filter(RpMission.state == "cancelled").count() == 2
+
+
+def test_carte_du_staff_montre_les_voitures_vues_par_le_bot(rp, monkeypatch):
+    from app.services import ace_tcp_client
+    bot = [dict(steam_id=SID, name="Florian", x=1.0, z=2.0, speed=50.0, trail=[[1.0, 2.0]]),
+           dict(steam_id="", name="#3", x=10.0, z=20.0, speed=0.0, trail=[])]
+    monkeypatch.setattr(ace_tcp_client, "car_positions", lambda: bot)
+    players = rp.get("/admin/rp/api/live").get_json()["players"]
+    assert sum(1 for p in players if p["steam_id"] == SID) == 1   # ZCoach prioritaire s'il envoie aussi : jamais en double
+    inconnu = next(p for p in players if p["name"] == "#3")
+    assert inconnu["source"] == "bot" and inconnu["car"] is None and inconnu["x"] == 10.0
