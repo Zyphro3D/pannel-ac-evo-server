@@ -702,3 +702,11 @@ def test_tableau_d_offres_accepter_refuser_et_deux_livraisons(rp, monkeypatch):
     active = sorted(m["id"] for m in ph["missions"] if m["state"] == "active")
     assert active == sorted([offers[1]["id"], second])                                               # un arrêt charge les deux choisies, rien d'autre
     assert all(m["state"] == "offered" for m in ph["missions"] if m["id"] not in active)
+    # retour sur le serveur (nouvelle session après IDLE_S sans données) : missions choisies ou en cours annulées (11/12/2026)
+    live._sessions.clear()
+    r, t = _send(c, h, [(2900, 0)] * 4, t0=t + 500)
+    ph = r.get_json()
+    assert not [m for m in ph["missions"] if m["state"] in ("accepted", "active")]
+    assert any("Mission annulée : tu avais quitté le serveur" in m["text"] for m in ph["messages"])
+    with _ctx(c):
+        assert RpMission.query.filter(RpMission.id.in_(active)).filter(RpMission.state == "cancelled").count() == 2

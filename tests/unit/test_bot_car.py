@@ -43,3 +43,10 @@ def test_car_id_is_the_bots_own():
     fs = dict((n, v) for n, _, v in t._pb_list(dict((n, v) for n, _, v in t._pb_list(dict((n, v) for n, _, v in t._pb_list(a))[5]))[2]))
     lv = dict((n, v) for n, _, v in t._pb_list(fs[10]))
     assert fs[52] == lv[101] and len(lv[100]) == 36
+
+
+def test_car_created_echoes_server_response():
+    resp = t._field_bytes(1, b"\x18\x02") + t._field_bytes(2, t._field_str(1, "Bot")) + t._field_bytes(3, b"\x08\x01") + t._field_varint(4, 1)
+    m = t._build_car_created(resp)
+    assert m == t._wrap("GameCarCreatedEvent", t._field_bytes(1, t._field_bytes(1, b"\x18\x02") + t._field_bytes(2, t._field_str(1, "Bot")) + t._field_bytes(3, b"\x08\x01") + t._field_bytes(4, b"")))
+    assert t._build_car_created(t._field_bytes(2, t._field_str(1, "Bot"))) is None

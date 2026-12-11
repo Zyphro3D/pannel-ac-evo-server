@@ -548,10 +548,42 @@ def _handle_message(name: str, payload: bytes, server_id: int):
         _parse_broadcast(payload, server_id)
     elif name == 'SplitFromRemoteMessage':
         _parse_split(payload, server_id)
+    elif name == 'ChangePlayerCarResponseEvent':
+        _on_car_response(payload, server_id)
     else:
         # Diagnostic : utile pour repérer un futur type de message non géré.
         log.debug("ace_tcp_client: message TCP non géré reçu : %r (server=%d, %d octets)",
                   name, server_id, len(payload))
+
+
+def _build_car_created(response: bytes) -> bytes | None:
+    """GameCarCreatedEvent qu'envoie le jeu quand sa voiture est chargée, bâti sur la réponse du serveur
+    (ChangePlayerCarResponseEvent : 1 voiture, 2 pilote, 3 identifiant, 5 position). Sans lui, la voiture du bot
+    reste « en chargement » et ses messages s'affichent sous le nom « LoadingPlayer » (vu le 11/12/2026, 0.10.1).
+    None si la réponse n'a pas de voiture (bot sans voiture capturée)."""
+    f = {n: v for n, t, v in _pb_list(response) if t == 2}
+    if 1 not in f or 3 not in f:
+        return None
+    cmd = _field_bytes(1, f[1]) + _field_bytes(2, f.get(2, b"")) + _field_bytes(3, f[3]) + _field_bytes(4, b"")
+    return _wrap('GameCarCreatedEvent', _field_bytes(1, cmd))
+
+
+def _on_car_response(payload: bytes, server_id: int):
+    try:
+        msg = _build_car_created(payload)
+    except (ValueError, IndexError):
+        msg = None
+    if msg is None:
+        return
+    c = _get_client(server_id)
+    with c["lock"]:
+        sock = c["sock"]
+    if sock is not None:
+        try:
+            sock.sendall(msg)
+            log.info("ace_tcp_client: voiture du bot déclarée chargée (server=%d)", server_id)
+        except OSError as e:
+            log.warning("ace_tcp_client: GameCarCreatedEvent non envoyé : %s", e)
 
 
 # ── Boucle de réception ───────────────────────────────────────────────────────

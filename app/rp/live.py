@@ -152,6 +152,14 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
 
         if not sess.loaded:
             sess.loaded = True
+            # nouvelle session = retour après au moins IDLE_S sans données (serveur quitté) : le jeu ne remet pas la voiture
+            # où elle était, la mission choisie ou en cours est donc annulée, sans amende (demande de Florian du 11/12/2026)
+            left = RpMission.query.filter(RpMission.steam_id == steam_id, RpMission.state.in_(("accepted", "active"))).all()
+            for row in left:
+                row.state = "cancelled"
+            if left:
+                db.session.commit()
+                economy.message(steam_id, "mission_left")
             for row in RpMission.query.filter(RpMission.steam_id == steam_id, RpMission.state.in_(OPEN)).order_by(RpMission.id).all():
                 m = _mission_from_db(row, now)
                 if m:
