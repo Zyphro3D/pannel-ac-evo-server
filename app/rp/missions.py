@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from .engine import Zone
 
 KINDS = ("delivery", "taxi")
+MAX_OFFERS = 3   # tableau d'offres au choix (demande du 11/12/2026)
+MAX_ACTIVE = 2   # livraisons menées en même temps ; une course de taxi se fait seule
 HEAVY = "heavy"  # livraison avec lest (colis lourd) : mêmes zones et mêmes barèmes que « delivery »
 DEFAULTS = {
     "base": {"delivery": 600, "taxi": 500},
@@ -58,7 +60,7 @@ class Mission:
     reward: int
     deadline_s: int
     offered_at: float
-    state: str = "offered"            # offered, active, done, failed, cancelled, expired
+    state: str = "offered"            # offered, accepted (choisie, n'expire plus), active, done, failed, cancelled, expired, refused
     started_at: float | None = None
     shocks: int = 0
     harsh: int = 0
@@ -79,8 +81,9 @@ class Mission:
         f = 1.0 - cfg["shock_cut"] * self.shocks - cfg["harsh_cut"][self.job] * self.harsh
         return round(self.reward * max(cfg["floor"][self.job], min(1.0, f)))
 
-    def on_events(self, events: list[dict], now: float) -> list[dict]:
-        """effets (start, done, failed, expired) déclenchés par les événements du moteur."""
+    def on_events(self, events: list[dict], now: float, can_start: bool | None = True) -> list[dict]:
+        """effets (start, done, failed, expired, busy) déclenchés par les événements du moteur.
+        can_start : faux si le joueur ne peut pas en prendre une de plus (déjà MAX_ACTIVE, ou un taxi en cours)."""
         out = []
         if self.state == "offered" and now - self.offered_at > self.cfg["offer_ttl_s"]:
             self.state = "expired"
@@ -90,7 +93,12 @@ class Mission:
             return [dict(kind="mission_failed", mission=self.id, reason="late")]
         for e in events:
             t = e["type"]
-            if self.state == "offered" and t == "stop" and e["zone"] == self.pickup.id:
+            if self.state in ("offered", "accepted") and t == "stop" and e["zone"] == self.pickup.id:
+                if can_start is None:      # une autre offre vient de démarrer à cet arrêt : celle-ci attend, sans message
+                    continue
+                if not can_start:
+                    out.append(dict(kind="mission_busy", mission=self.id))
+                    continue
                 self.state, self.started_at = "active", now
                 out.append(dict(kind="mission_started", mission=self.id))
             elif self.state == "active":
@@ -104,7 +112,21 @@ class Mission:
         return out
 
     def cancel(self) -> list[dict]:
-        if self.state in ("offered", "active"):
+        if self.state in ("offered", "accepted", "active"):
             self.state = "cancelled"
             return [dict(kind="mission_cancelled", mission=self.id)]
         return []
+
+    def accept(self) -> bool:
+        """le joueur choisit cette offre : elle n'expire plus et le GPS y guide ; elle démarre toujours à l'arrêt au départ."""
+        if self.state != "offered":
+            return False
+        self.state = "accepted"
+        return True
+
+    def refuse(self) -> bool:
+        """le joueur écarte une offre (pas une mission en cours)."""
+        if self.state not in ("offered", "accepted"):
+            return False
+        self.state = "refused"
+        return True

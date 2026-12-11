@@ -216,7 +216,7 @@ def telemetry():
     return jsonify(live.ingest(dev.steam_id, samples))
 
 
-ACTIONS = ("available", "pay_fine", "buy", "rent", "credit", "repay", "insurance")
+ACTIONS = ("available", "pay_fine", "buy", "rent", "credit", "repay", "insurance", "mission_accept", "mission_refuse")
 
 
 def _act(sid: str, action: str, body: dict) -> str:
@@ -229,6 +229,10 @@ def _act(sid: str, action: str, body: dict) -> str:
         return "ok"
     if action == "insurance":
         return economy.buy_insurance(sid)
+    if action in ("mission_accept", "mission_refuse"):
+        if num("id") is None:
+            return "id"
+        return live.choose(sid, num("id"), action == "mission_accept")
     if action == "repay":
         if body.get("amount") is not None and num("amount") is None:
             return "amount"
