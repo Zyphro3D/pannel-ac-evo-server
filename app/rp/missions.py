@@ -81,9 +81,10 @@ class Mission:
         f = 1.0 - cfg["shock_cut"] * self.shocks - cfg["harsh_cut"][self.job] * self.harsh
         return round(self.reward * max(cfg["floor"][self.job], min(1.0, f)))
 
-    def on_events(self, events: list[dict], now: float, can_start: bool | None = True) -> list[dict]:
+    def on_events(self, events: list[dict], now: float, can_start: bool | None = True, auto: bool = True) -> list[dict]:
         """effets (start, done, failed, expired, busy) déclenchés par les événements du moteur.
-        can_start : faux si le joueur ne peut pas en prendre une de plus (déjà MAX_ACTIVE, ou un taxi en cours)."""
+        can_start : faux si le joueur ne peut pas en prendre une de plus (déjà MAX_ACTIVE, ou un taxi en cours).
+        auto : faux si le joueur accepte lui-même ses missions (réglage de ZCoach) : une offre non acceptée ne démarre pas au départ."""
         out = []
         if self.state == "offered" and now - self.offered_at > self.cfg["offer_ttl_s"]:
             self.state = "expired"
@@ -93,7 +94,7 @@ class Mission:
             return [dict(kind="mission_failed", mission=self.id, reason="late")]
         for e in events:
             t = e["type"]
-            if self.state in ("offered", "accepted") and t == "stop" and e["zone"] == self.pickup.id:
+            if (self.state == "accepted" or (self.state == "offered" and auto)) and t == "stop" and e["zone"] == self.pickup.id:
                 if can_start is None:      # une autre offre vient de démarrer à cet arrêt : celle-ci attend, sans message
                     continue
                 if not can_start:

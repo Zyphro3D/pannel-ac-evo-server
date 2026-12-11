@@ -269,6 +269,8 @@ def device_me(sid):
     body = _json()
     if body.get("on") is not False:  # page RP ouverte mais envoi coupé : ne compte pas comme ZCoach allumé
         live.mark_alive(sid)
+    if isinstance(body.get("auto_missions"), bool):  # réglage de ZCoach : la 1re offre démarre seule au départ, ou missions à accepter
+        live.session(sid).auto_missions = body["auto_missions"]
     if body.get("lang") in ("fr", "en"):  # messages dans la langue de ZCoach (overlay, voix), demande du 11/12/2026
         p = economy.player(sid)
         if p is not None and p.lang != body["lang"]:

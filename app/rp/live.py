@@ -54,6 +54,7 @@ class Session:
         self.owned: set[str] = set()
         self.owned_at = 0.0
         self.srv_t = 0.0          # dernier temps (horloge du serveur) donné à un échantillon
+        self.auto_missions = True  # la 1re offre démarre seule à son départ (réglage de ZCoach, envoyé à chaque /me)
 
 
 def session(steam_id: str) -> Session:
@@ -162,7 +163,7 @@ def ingest(steam_id: str, samples: list[dict]) -> dict:
         for m in sorted(sess.missions, key=lambda x: (x.state != "accepted", x.id)):
             was = m.state
             wait = m.state == "offered" and (m.pickup.id in chosen_here or m.pickup.id in started_here)
-            effects += m.on_events(events, now, can_start=None if wait else _can_start(sess, m))
+            effects += m.on_events(events, now, can_start=None if wait else _can_start(sess, m), auto=sess.auto_missions)
             if was != "active" and m.state == "active":
                 started_here.add(m.pickup.id)
 

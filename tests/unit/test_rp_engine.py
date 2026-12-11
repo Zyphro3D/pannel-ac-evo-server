@@ -239,3 +239,11 @@ def test_prix_du_depannage_et_interrupteur_du_saut():
     r.cfg = rules.config({"tow_jump": 0})
     eff = r.on_events([dict(type="tow", before=0.0, t=1)], {}, "car_a", set(), False, 0)
     assert [e["kind"] for e in eff] == ["cancel_missions"]           # saut seul : missions perdues, rien facturé
+
+
+def test_missions_a_accepter_ne_demarrent_pas_seules():
+    m = missions.Mission(5, "taxi", PICK, DROP, 300, 100, offered_at=0)
+    assert m.on_events([dict(type="stop", zone=4, t=1)], 1, auto=False) == []
+    assert m.state == "offered"
+    m.state = "accepted"
+    assert [e["kind"] for e in m.on_events([dict(type="stop", zone=4, t=2)], 2, auto=False)] == ["mission_started"]
