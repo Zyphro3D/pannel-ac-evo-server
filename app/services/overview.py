@@ -182,9 +182,11 @@ def _track(config_name: str) -> dict:
     cfg = load_config_by_name(config_name) if config_name else None
     parts = ((cfg or {}).get("Event", {}).get("SelectedTrackValue") or "").split("|")
     name, layout = parts[0], parts[1] if len(parts) > 1 else ""
-    photo = f"circuits/{name.lower().replace(' ', '_')}.webp"
-    has_photo = bool(name) and (Path(__file__).parents[2] / "media" / photo).exists()
-    return {"name": name, "layout": layout, "photo": photo if has_photo else "", "svg": get_track_svg_name(name, layout)}
+    media = Path(__file__).parents[2] / "media"
+    slug = lambda s: re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")  # noqa: E731
+    # photo du tracé, sinon celle du circuit
+    photos = [f"circuits/{slug(name)}_{slug(layout)}.webp", f"circuits/{slug(name)}.webp"] if name else []
+    return {"name": name, "layout": layout, "photo": next((p for p in photos if (media / p).exists()), ""), "svg": get_track_svg_name(name, layout)}
 
 
 def short_names(names: list[str]) -> list[str]:

@@ -308,7 +308,8 @@ def _sync_track_meta(db):
         for (track_name, layout, tv, length_m) in track_map.values():
             existing = existing_by_norm.get((_slug_img(track_name), _slug_img(layout)))
             if existing:
-                if not existing.image_path:
+                # image du circuit entier posée avant la 2.11 : remplacée par celle du tracé si elle existe
+                if not existing.image_path or existing.image_path == f"circuits/{_slug_img(track_name)}.webp":
                     for candidate in (
                         f"{_slug_img(track_name)}_{_slug_img(layout)}.webp",
                         f"{_slug_img(track_name)}.webp",
@@ -416,6 +417,12 @@ def _register_jinja(app):
     app.jinja_env.filters["from_json"] = lambda s: _json.loads(s) if s else []
 
     _media_dir = Path(__file__).parent.parent / "media"
+
+    @app.url_defaults
+    def _media_version(endpoint, values):
+        # adresse différente à chaque version : les images remplacées par une mise à jour s'affichent tout de suite
+        if endpoint == "serve_media":
+            values.setdefault("v", _STATIC_VERSION)
 
     @app.route("/media/<path:filename>")
     def serve_media(filename):

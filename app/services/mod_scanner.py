@@ -360,6 +360,123 @@ def extract_badge_png(kspkg_path: str | Path, car_name: str) -> bytes | None:
         return None
 
 
+# ── Photo de la voiture : vignette rendue par le jeu, présente dans chaque mod ──
+# content\cars\<voiture>\generated\thumbnails\<voiture>-<préréglage>-<présentation>.texturemips. Deux formats relevés
+# le 12/12/2026 sur le jeu 0.10.1 et 12 mods : 1024 x 1024 en BC7, 16 tuiles de 256 x 256 (descripteur .texture détaillé) ;
+# ou carré RGBA8 brut à fond transparent (descripteur de 12 octets). Autre taille ou autre format : pas de photo.
+_RE_THUMB = re.compile(r"^content\\cars\\([a-z0-9_]{2,64})\\generated\\thumbnails\\([ -~]{1,150})\.(texture|texturemips)$", re.IGNORECASE)
+_THUMB_BYTES = 1 << 20
+_PHOTO_BG = (44, 44, 42)            # fond du studio du jeu, pour les vignettes transparentes
+_PHOTO_CROP = (40, 200, 984, 731)   # 16/9 autour de la voiture : le studio cadre toutes les voitures pareil
+_no_photo: set[tuple[str, int]] = set()   # (fichier, date) déjà essayés sans résultat : pas de relecture à chaque liste
+
+
+def _find_thumb(path: Path, car_name: str) -> tuple[int, bool] | None:
+    """(position, brute ?) de la première présentation de la voiture, vignette BC7 de préférence."""
+    size_bytes = path.stat().st_size
+    with open(path, "rb") as f:
+        table_size = _detect_table_size(f, size_bytes)
+        if table_size is None:
+            return None
+        f.seek(size_bytes - table_size)
+        table = _xor(f.read(table_size), XOR_KEY)
+    mips, desc = {}, {}
+    for i in range(table_size // ENTRY_SIZE):
+        entry = table[i * ENTRY_SIZE:(i + 1) * ENTRY_SIZE]
+        parsed = _parse_entry(entry)
+        if parsed is None:
+            break
+        name, flags = parsed
+        m = None if flags & FLAG_IS_DIRECTORY else _RE_THUMB.match(name)
+        if not m or m.group(1).lower() != car_name.lower():
+            continue
+        _path_hash, file_size, file_offset = struct.unpack_from("<QQQ", entry, 0xE8)
+        if m.group(3).lower() == "texture":
+            desc[m.group(2)] = file_size
+        elif file_size == _THUMB_BYTES and file_offset + file_size <= size_bytes and not flags & 0x100:
+            mips[m.group(2)] = file_offset
+    if not mips:
+        return None
+    brute, _, offset = min((desc.get(k, 0) <= 16, k, o) for k, o in mips.items())
+    return offset, brute
+
+
+def _bc7_tiles(raw: bytes):
+    """1024 x 1024 en 16 tuiles BC7 : Pillow décode chaque tuile derrière un en-tête DDS."""
+    from PIL import Image
+    head = (b"DDS " + struct.pack("<7I", 124, 0x81007, 256, 256, 65536, 0, 0) + bytes(44)
+            + struct.pack("<2I4s5I", 32, 4, b"DX10", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x1000, 0, 0, 0, 0)
+            + struct.pack("<5I", 98, 3, 0, 1, 0))
+    img = Image.new("RGB", (1024, 1024))
+    for i in range(16):
+        tile = Image.open(BytesIO(head + raw[i * 65536:(i + 1) * 65536]))
+        img.paste(tile.convert("RGB"), (i % 4 * 256, i // 4 * 256))
+    return img
+
+
+def extract_car_photo(kspkg_path: str | Path, car_name: str) -> bytes | None:
+    """Best-effort : photo de la voiture entière en WebP, ou None (comme extract_badge_png, jamais d'exception)."""
+    try:
+        from PIL import Image
+        path = Path(kspkg_path)
+        found = _find_thumb(path, car_name)
+        if found is None:
+            return None
+        offset, brute = found
+        with open(path, "rb") as f:
+            f.seek(offset)
+            raw = f.read(_THUMB_BYTES)
+        if len(raw) < _THUMB_BYTES:
+            return None
+        if brute:
+            car = Image.frombytes("RGBA", (512, 512), raw).resize((1024, 1024), Image.LANCZOS)
+            img = Image.new("RGB", (1024, 1024), _PHOTO_BG)
+            img.paste(car, (0, 0), car)
+        else:
+            img = _bc7_tiles(raw)
+        buf = BytesIO()
+        img.crop(_PHOTO_CROP).resize((752, 423), Image.LANCZOS).save(buf, format="WEBP", quality=82)
+        return buf.getvalue()
+    except Exception:
+        return None
+
+
+def _is_auto_badge(cover: Path) -> bool:
+    """image posée par l'ancien repli (logo de marque, PNG de 128 x 128), et non par un admin."""
+    if cover.suffix != ".png":
+        return False
+    try:
+        from PIL import Image
+        with Image.open(cover) as img:
+            return img.size == (_BADGE_W, _BADGE_H)
+    except Exception:
+        return False
+
+
+def _auto_cover(kspkg: Path, car_name: str) -> Path | None:
+    """Image d'un mod sans image choisie : photo de la voiture, sinon logo de marque. Une image d'admin n'est jamais touchée."""
+    cover = _find_cover(kspkg)
+    if cover is not None and not _is_auto_badge(cover):
+        return cover
+    key = (str(kspkg), kspkg.stat().st_mtime_ns)
+    if key in _no_photo:
+        return cover
+    photo = extract_car_photo(kspkg, car_name)
+    data, ext = (photo, ".webp") if photo else (None if cover else extract_badge_png(kspkg, car_name), ".png")
+    if not photo:
+        _no_photo.add(key)
+    if not data:
+        return cover
+    dest = kspkg.parent / f"{kspkg.stem}.cover{ext}"
+    try:
+        dest.write_bytes(data)
+        if cover is not None:
+            cover.unlink(missing_ok=True)
+    except OSError:
+        return cover
+    return dest
+
+
 # ── Bibliothèque de mods partagée (upload / listing / suppression) ──────────
 # Un mod = un .kspkg dans MODS_DIR + un [nom].json sidecar auto-généré au même
 # format que cars.json (voir server_config.load_mod_cars). Le sidecar est
@@ -496,7 +613,7 @@ def list_mods() -> list[dict]:
         entry["displayName"] = result["displayName"]
         entry["carNames"] = result["mechPresets"]
         entry["variants"] = result["variants"]
-        cover = _find_cover(kspkg)
+        cover = _auto_cover(kspkg, result["carName"])
         entry["coverImage"] = cover.name if cover else None
         entries.append(entry)
         for name in result["mechPresets"]:
@@ -550,13 +667,10 @@ def save_uploaded_mod(file_storage, cover_file_storage=None, cover_ext: str | No
         cover_file_storage.save(str(cover_dest))
         cover_name = cover_dest.name
     else:
-        # Pas d'image fournie à la main : on tente le fallback auto (logo de
-        # marque extrait du .kspkg). Silencieux si le mod n'a pas ce format.
-        badge_png = extract_badge_png(dest, result["carName"])
-        if badge_png:
-            cover_dest = dest.parent / f"{dest.stem}.cover.png"
-            cover_dest.write_bytes(badge_png)
-            cover_name = cover_dest.name
+        # Pas d'image fournie à la main : photo de la voiture tirée du .kspkg, sinon logo de
+        # marque. Silencieux si le mod n'a ni l'un ni l'autre.
+        cover = _auto_cover(dest, result["carName"])
+        cover_name = cover.name if cover else None
 
     return {
         "ok": True,
