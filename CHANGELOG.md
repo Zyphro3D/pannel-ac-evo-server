@@ -22,6 +22,7 @@
 - Compatible avec le serveur AC EVO 0.10.1 : le bot du panel est de nouveau accepté (le serveur refusait sa voiture).
 - Le bot envoie le mot de passe pilote : un serveur protégé ne le refuse plus en boucle.
 - Quand le dernier pilote quitte un serveur 0.10, la séance repart à zéro comme avant.
+- Serveur 0.10 : au passage d'une séance à la suivante, les joueurs déjà présents ne sont plus accueillis une seconde fois, ni annoncés partis puis revenus sur Discord.
 - L'arrêt aux stands obligatoire n'est envoyé au serveur que pour une course au temps d'au moins 20 minutes (1200 s), comme dans le lanceur officiel.
 - Résultats : chaque serveur écrit ses fichiers de résultats dans son propre dossier, et le panel les relit chaque minute. Une séance dont l'envoi a échoué, ou terminée pendant un redémarrage du panel, est rattrapée sans doublon.
 - Le journal détaillé et le suivi des contacts sont actifs dès le premier démarrage du serveur, pas seulement après le premier roulement.

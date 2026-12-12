@@ -79,6 +79,7 @@ def _get_client(server_id: int) -> dict:
                 "lap_flags_cond":        threading.Condition(),
                 "bests_done":            set(),   # meilleurs tours officiels déjà rapprochés de la base
                 "recently_disconnected": {},
+                "leaving":               {},      # sid -> minuterie : voiture détruite, départ pas encore confirmé
                 "race_state":            {"server_best_ms": None},
                 "chat_buffer":           collections.deque(maxlen=50),
                 "chat_seq":              0,       # numéro du dernier message (pour ?since=)
@@ -1247,6 +1248,7 @@ def _on_driver_log(m, c, seen, server_id):
         entry = c["leaderboard"].setdefault(sid, {"steam_id": sid})
         entry["name"] = name
         entry["num"]  = num
+    _cancel_leave(sid, c)   # voiture recréée aussitôt : changement de séance, pas un départ
     # Serveur 0.10 : la ligne « connected … on car … » n'existe plus, cette ligne-ci
     # est la seule trace de l'arrivée. Sur un serveur qui écrit encore « connected »
     # (0.9), l'arrivée reste décidée là-bas, avec la voiture.
@@ -1281,13 +1283,47 @@ def _on_disconn_log(m, c, seen, server_id):
     _disconnect_sid(m.group(1), c, seen, server_id)
 
 
+# Serveur 0.10 : à chaque changement de séance, la voiture de chaque pilote resté en ligne est détruite
+# (« disconnectCar ») puis recréée (« for driver »), sans autre marque qu'un vrai départ. Relevé evotest du
+# 9 au 12/12/2026 : 5 ms au plus entre les deux, contre 14 s au moins pour un pilote qui revient.
+LEAVE_CONFIRM_S = 2
+
+
 def _on_disconn_car_log(m, c, seen, server_id):
     """Format apparu en 0.9.0 : 'Disconnected carId <carId>', sans le steamid — on le
     retrouve via car_id_to_sid (rempli à la connexion, voir _on_connect_log)."""
     car_id = m.group(1)
     with c["lb_lock"]:
         sid = c["car_id_to_sid"].get(car_id, "")
-    if sid and sid in seen:   # un seul départ si le serveur écrit les deux formats
+    if not sid or sid not in seen:   # un seul départ si le serveur écrit les deux formats
+        return
+    if "disconnectCar" in m.group(0):
+        with c["lb_lock"]:
+            c["car_splits"].pop(car_id, None)   # tour en cours perdu avec la voiture
+        if sid not in c["leaving"]:
+            t = threading.Timer(LEAVE_CONFIRM_S, _confirm_leave, args=(sid, c, seen, server_id))
+            t.daemon = True
+            c["leaving"][sid] = t
+            t.start()
+        return
+    _cancel_leave(sid, c)
+    _leave(sid, c, seen, server_id)
+
+
+def _cancel_leave(sid, c) -> None:
+    t = c["leaving"].pop(sid, None)
+    if t:
+        t.cancel()
+
+
+def _confirm_leave(sid, c, seen, server_id):
+    """Voiture non recréée dans le délai : le pilote est vraiment parti."""
+    if c["leaving"].pop(sid, None) and sid in seen:
+        _leave(sid, c, seen, server_id)
+
+
+def _leave(sid, c, seen, server_id):
+    if sid in seen:
         _disconnect_sid(sid, c, seen, server_id)
         # Serveur 0.10 : plus de « Server updated: 0 players » ; le dernier pilote parti
         # déclenche la même remise à zéro (une seconde fois en 0.9 : sans effet).

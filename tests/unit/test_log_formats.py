@@ -144,8 +144,47 @@ def bot(monkeypatch):
         def start(self):
             self.t(*self.a)
     monkeypatch.setattr(tcp.threading, "Thread", NowThread)
+
+    class ManualTimer:
+        """Minuterie déclenchée à la main (voir _elapse) : pas d'attente réelle dans les tests."""
+        def __init__(self, delay, fn, args=()):
+            self.fn, self.a, self.on = fn, args, True
+        def start(self):
+            pass
+        def cancel(self):
+            self.on = False
+    monkeypatch.setattr(tcp.threading, "Timer", ManualTimer)
     yield sid, c, calls
     tcp._clients.pop(sid, None)
+
+
+def _elapse(c):
+    """Le délai de confirmation des départs est écoulé."""
+    for t in list(c["leaving"].values()):
+        if t.on:
+            t.fn(*t.a)
+
+
+def test_server_010_session_change_is_not_a_departure(bot):
+    """0.10 : au changement de séance la voiture est détruite puis recréée aussitôt (essai T13 du 12/12/2026) ;
+    le pilote était réaccueilli, avec un faux départ et une fausse arrivée sur Discord."""
+    sid, c, calls = bot
+    seen = set()
+    tcp._process_log_line(LINES["driver_010"], seen, sid)
+    joined = c["join_times"][STEAM]
+    calls.clear()
+    c["car_splits"][CAR] = [41234]
+    for key in ("reset_mode", "created", "disconn_car_010", "creating_010", "driver_010"):
+        tcp._process_log_line(LINES[key], seen, sid)
+    _elapse(c)
+    assert calls == [] and seen == {STEAM} and c["leaving"] == {}
+    assert c["join_times"][STEAM] == joined and c["car_id_to_sid"][CAR] == STEAM
+    assert CAR not in c["car_splits"]
+    # un vrai départ après le changement de séance est toujours vu
+    tcp._process_log_line(LINES["disconn_car_010"], seen, sid)
+    assert calls == []
+    _elapse(c)
+    assert calls == [("notify_player_disconnect", "Jean Testeur")] and seen == set()
 
 
 def test_server_010_join_and_leave_without_connect_line(bot):
@@ -188,6 +227,7 @@ def test_server_010_leave_on_disconnectcar_then_rejoin(bot):
     seen = set()
     tcp._process_log_line(LINES["driver_010"], seen, sid)
     tcp._process_log_line(LINES["disconn_car_010"], seen, sid)
+    _elapse(c)
     assert ("notify_player_disconnect", "Jean Testeur") in calls and seen == set()
     calls.clear()
     tcp._process_log_line(LINES["driver_010"], seen, sid)
@@ -200,6 +240,7 @@ def test_departure_counted_once_when_both_formats_are_written(bot):
     tcp._process_log_line(LINES["driver_010"], seen, sid)
     tcp._process_log_line(LINES["disconn_car_010"], seen, sid)
     tcp._process_log_line(LINES["disconn_car"], seen, sid)
+    _elapse(c)
     assert calls.count(("notify_player_disconnect", "Jean Testeur")) == 1
 
 
