@@ -15,7 +15,17 @@
 .rp-pill{font:500 11px var(--mono);padding:2px 8px;border-radius:99px;border:1px solid var(--border);white-space:nowrap;color:var(--dim)}
 .rp-pill.ok{color:var(--green)} .rp-pill.bad{color:var(--red)} .rp-pill.info{color:var(--blue)}
 .rp-code{font:500 22px var(--mono);letter-spacing:.12em;padding:10px 14px;border-radius:10px;background:var(--bg-input);border:1px dashed var(--border-light);text-align:center;user-select:all}
-.rp-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rp-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+/* page joueur : les cartes s'empilent en colonnes de largeur utile, sans trou sous la plus courte */
+.rp-cols{columns:380px;column-gap:12px}
+.rp-cols>.card{break-inside:avoid;margin:0 0 12px}
+.card.rp-card>div:not([class]),.card.rp-card>p,.card.rp-card>form{padding:0} /* main.css décale le contenu direct des .card : ici la carte a déjà sa marge */
+.rp-tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.rp-tools .form-control{flex:0 1 320px}
+#rp-shop-more{align-self:center}
+.rp-acts{display:flex;flex-direction:column;gap:6px;margin-top:auto}.rp-acts .btn{white-space:normal;text-align:center;padding-inline:8px;font-size:13px}
+.rp-car .rp-pill{align-self:flex-start;white-space:normal}
+#rp-mine{align-items:start}
+#rp-player .rp-msg:empty{min-height:0;margin:0}
 .rp-car{background:var(--bg-input);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .rp-car b{font-weight:600;color:var(--text)}
 .rp-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden}.rp-bar span{display:block;height:100%;width:0;background:var(--accent)}

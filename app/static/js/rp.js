@@ -92,7 +92,7 @@
 
   function renderInsurance(i) {
     $('rp-ins').hidden = !i.premium;
-    $('rp-ins-state').textContent = i.until ? T.ins_until.replace('{d}', new Date(i.until + 'Z').toLocaleString()) : T.ins_none;
+    $('rp-ins-state').textContent = i.until ? T.ins_until.replace('{d}', new Date(i.until + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })) : T.ins_none;
     $('rp-ins-rows').replaceChildren(
       row(el('span', {}, T.ins_premium), el('span', { class: 'rp-num' }, fmt(i.premium) + ' ' + T.cur + ' / ' + T.ins_days.replace('{n}', i.days))),
       row(el('span', {}, T.ins_cover), el('span', { class: 'rp-num' }, i.pct + ' %')));
@@ -106,6 +106,52 @@
     };
   }
 
+  // garage (mes voitures, achetées ou louées) à part de la concession, qui se cherche, se filtre et se déplie
+  const SHOP_N = 12;
+  let shopOpen = false, shopData = null;
+  function carCard(d, c, mine) {
+    const act = (what, label, cls) => el('button', { type: 'button', class: 'btn ' + cls, onclick: async (ev) => {
+      ev.target.disabled = true;
+      const r = await post('/rp/api/cars/' + c.id + '/' + what);
+      say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+    } }, label);
+    if (mine) return el('div', { class: 'rp-car' }, el('b', {}, c.label), el('span', { class: 'rp-pill ok' }, T.yours));
+    return el('div', { class: 'rp-car' }, el('b', {}, c.label),
+      c.rented ? el('span', { class: 'rp-pill ok' },
+        T.rented.replace('{d}', new Date(c.rented + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))) : '',
+      el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),
+      el('div', { class: 'rp-acts' }, act('buy', T.buy, 'btn-secondary'),
+        c.credit && !d.loan ? el('button', { type: 'button', class: 'btn btn-ghost',
+          title: T.credit_terms.replace('{d}', fmt(c.credit.down) + ' ' + T.cur).replace('{t}', fmt(c.credit.total) + ' ' + T.cur).replace('{n}', c.credit.days),
+          onclick: async (ev) => {
+            if (!confirm(ev.target.title)) return;
+            ev.target.disabled = true;
+            const r = await post('/rp/api/cars/' + c.id + '/credit');
+            say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
+          } }, T.credit.replace('{p}', fmt(c.credit.down) + ' ' + T.cur)) : '',
+        c.rent ? act('rent', (c.rented ? T.rent_more : T.rent).replace('{h}', d.rental_hours).replace('{p}', fmt(c.rent) + ' ' + T.cur), 'btn-ghost') : ''));
+  }
+  function renderShop() {
+    const d = shopData, owned = new Set(d.cars.map((c) => c.id)), q = $('rp-shop-q').value.trim().toLowerCase(), can = $('rp-shop-can').checked;
+    // « dans mon budget » : achat comptant possible avec le solde
+    const list = d.shop.filter((c) => !owned.has(c.id) && !c.rented && (!q || c.label.toLowerCase().includes(q)) && (!can || c.price <= d.balance));
+    const shown = shopOpen || q ? list : list.slice(0, SHOP_N);
+    $('rp-shop').replaceChildren(...(shown.length ? shown.map((c) => carCard(d, c, false)) : [el('p', { class: 'rp-empty' }, q || can ? T.cars_none : T.none)]));
+    const more = $('rp-shop-more');
+    more.hidden = !!q || list.length <= SHOP_N;
+    more.textContent = shopOpen ? T.less : T.cars_more.replace('{n}', list.length);
+  }
+  function renderCars(d) {
+    shopData = d;
+    const owned = new Set(d.cars.map((c) => c.id));
+    const mine = d.cars.map((c) => carCard(d, c, true)).concat(d.shop.filter((c) => c.rented && !owned.has(c.id)).map((c) => carCard(d, c, false)));
+    $('rp-mine').replaceChildren(...(mine.length ? mine : [el('p', { class: 'rp-empty' }, T.none)]));
+    renderShop();
+  }
+  $('rp-shop-q')?.addEventListener('input', () => shopData && renderShop());
+  $('rp-shop-can')?.addEventListener('change', () => shopData && renderShop());
+  $('rp-shop-more')?.addEventListener('click', () => { shopOpen = !shopOpen; renderShop(); });
+
   function render(d) {
     $('rp-consent').hidden = d.consented;
     $('rp-main').hidden = !d.consented;
@@ -114,6 +160,7 @@
     $('rp-points').textContent = d.points;
     const unpaid = d.fines.filter((f) => f.state === 'unpaid');
     $('rp-fines-n').textContent = unpaid.length;
+    $('rp-fines-n').parentElement.classList.toggle('rp-neg', unpaid.length > 0);
     $('rp-fines-total').textContent = '· ' + fmt(unpaid.reduce((a, f) => a + f.amount, 0)) + ' ' + T.cur;
     $('rp-available').checked = d.available;
     renderPassport(d.stamps); renderToll(d.toll); renderInsurance(d.insurance); renderPolice(d.police); renderLoan(d.loan, d.credit_share); renderSeason(d.season);
@@ -142,30 +189,7 @@
     });
     if (!d.fines.length) fl.append(el('p', { class: 'rp-empty' }, T.none));
 
-    const shop = $('rp-shop'); shop.replaceChildren();
-    const mine = new Set(d.cars.map((c) => c.id));
-    d.cars.forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label), el('span', { class: 'rp-pill ok', style: 'align-self:flex-start' }, T.yours))));
-    const act = (c, what, label, cls) => el('button', { type: 'button', class: 'btn ' + cls, onclick: async (ev) => {
-      ev.target.disabled = true;
-      const r = await post('/rp/api/cars/' + c.id + '/' + what);
-      say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
-    } }, label);
-    d.shop.filter((c) => !mine.has(c.id)).forEach((c) => shop.append(el('div', { class: 'rp-car' }, el('b', {}, c.label),
-      c.rented ? el('span', { class: 'rp-pill ok', style: 'align-self:flex-start' },
-        T.rented.replace('{d}', new Date(c.rented + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))) : '',
-      el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),
-      act(c, 'buy', T.buy, 'btn-secondary'),
-      c.credit && !d.loan ? el('button', { type: 'button', class: 'btn btn-ghost',
-        title: T.credit_terms.replace('{d}', fmt(c.credit.down) + ' ' + T.cur).replace('{t}', fmt(c.credit.total) + ' ' + T.cur).replace('{n}', c.credit.days),
-        onclick: async (ev) => {
-          if (!confirm(ev.target.title)) return;
-          ev.target.disabled = true;
-          const r = await post('/rp/api/cars/' + c.id + '/credit');
-          say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
-        } }, T.credit.replace('{p}', fmt(c.credit.down) + ' ' + T.cur)) : '',
-      c.rent ? act(c, 'rent', (c.rented ? T.rent_more : T.rent).replace('{h}', d.rental_hours).replace('{p}', fmt(c.rent) + ' ' + T.cur), 'btn-ghost') : '')));
-    if (!shop.children.length) shop.append(el('p', { class: 'rp-empty' }, T.none));
-
+    renderCars(d);
     devices(d);
   }
 

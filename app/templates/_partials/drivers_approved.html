@@ -32,7 +32,7 @@
                 <button class="btn-danger btn-sm"
                         hx-post="{{ url_for('events_admin.driver_delete', driver_id=d.id) }}"
                         hx-swap="none"
-                        hx-confirm="{{ _('Supprimer définitivement') }} {{ d.ingame_name }} ?">
+                        hx-confirm="{{ _('Supprimer définitivement') }} {{ d.ingame_name }} ?{% if rp_enabled and d.steam_id %} {{ _('Son compte RP (argent, voitures, amendes) reste attaché à son Steam.') }}{% endif %}">
                   🗑 {{ _('Supprimer définitivement') }}
                 </button>
               </div>

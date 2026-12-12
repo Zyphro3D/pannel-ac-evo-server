@@ -722,3 +722,22 @@ def test_carte_du_staff_montre_les_voitures_vues_par_le_bot(rp, monkeypatch):
     assert sum(1 for p in players if p["steam_id"] == SID) == 1   # ZCoach prioritaire s'il envoie aussi : jamais en double
     inconnu = next(p for p in players if p["name"] == "#3")
     assert inconnu["source"] == "bot" and inconnu["car"] is None and inconnu["x"] == 10.0
+
+
+def test_supprimer_pilote_previent_que_le_compte_rp_reste(rp, monkeypatch):
+    from app.models import Driver, DriverStatus
+    from app.services.database import db
+    with _ctx(rp):
+        d = Driver(ingame_name="RP garde", email="rp-garde@example.com", status=DriverStatus.APPROVED, steam_id="76561190000000987")
+        d.set_password("motdepasse-essai")
+        db.session.add(d)
+        db.session.commit()
+        did = d.id
+    try:
+        assert "reste attaché à son Steam" in rp.get("/drivers").get_data(as_text=True)
+        monkeypatch.delenv("RP_ENABLED")
+        assert "reste attaché à son Steam" not in rp.get("/drivers").get_data(as_text=True)
+    finally:
+        with _ctx(rp):
+            db.session.delete(db.session.get(Driver, did))
+            db.session.commit()

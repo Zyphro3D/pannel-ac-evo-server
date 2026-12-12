@@ -8429,3 +8429,22 @@ msgstr "Restaurants und Hotels"
 #: app/routes/admin.py
 msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
 msgstr "Das Zertifikat des Mailservers wird jetzt geprüft: Bei einem lokalen Mail-Relay mit selbstsigniertem Zertifikat MAIL_TLS_VERIFY=false setzen."
+
+msgid "Mes voitures"
+msgstr "Meine Autos"
+
+msgid "Chercher une voiture"
+msgstr "Auto suchen"
+
+msgid "Dans mon budget"
+msgstr "In meinem Budget"
+
+#, python-format
+msgid "Voir les %(n)s voitures"
+msgstr "Alle %(n)s Autos anzeigen"
+
+msgid "Aucune voiture ne correspond."
+msgstr "Kein passendes Auto."
+
+msgid "Son compte RP (argent, voitures, amendes) reste attaché à son Steam."
+msgstr "Das RP-Konto (Geld, Autos, Strafen) bleibt mit dem Steam-Konto verknüpft."

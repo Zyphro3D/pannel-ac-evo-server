@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/rp.css', v=static_version) }}">{% endblock %}
 
 {% block content %}
-<div class="page-shell max-w-[1180px]" id="rp-player" data-consent-version="{{ consent_version }}">
+<div class="page-shell page-shell-wide" id="rp-player" data-consent-version="{{ consent_version }}">
   <div class="mb-4">
     <h1 class="text-2xl font-bold text-txt">{{ _('Jeu de rôle') }}</h1>
     <p class="text-sm text-dim mt-1">{{ _('Ton argent, tes voitures, tes amendes et tes missions sur ce serveur.') }}</p>
@@ -40,39 +40,14 @@
         <span class="rp-empty">{{ _('Les missions arrivent dans ZCoach.') }}</span></div>
     </div>
 
-    <div class="rp-grid rp-g2">
-      <section class="card rp-card"><h2>{{ _('Relevé') }}</h2><div id="rp-tx"></div></section>
-      <section class="card rp-card"><h2>{{ _('Amendes') }}</h2><div id="rp-fines"></div><p class="rp-msg" id="rp-fines-msg" role="status"></p></section>
-    </div>
-
-    <section class="card rp-card" id="rp-season" hidden><h2>{{ _('Saison') }} <span id="rp-season-n"></span></h2>
-      <div class="rp-grid rp-g2">
-        <div><div class="rp-big" id="rp-season-me"></div><p class="rp-empty" id="rp-season-info"></p><div id="rp-season-last"></div></div>
-        <div id="rp-season-top"></div>
-      </div></section>
-
-    <div class="rp-grid rp-g2">
-      <section class="card rp-card"><h2>{{ _('Lieux tamponnés') }}</h2><div id="rp-places"></div>
-        <button type="button" class="btn btn-secondary" id="rp-places-more" hidden></button></section>
-      <section class="card rp-card" id="rp-toll" hidden><h2>{{ _('Péage') }}</h2>
-        <div class="rp-big"><span id="rp-toll-laps">0</span> <small>{{ _('passages sur 7 jours') }}</small></div>
-        <div id="rp-toll-rows"></div><p class="rp-empty">{{ _('Débité automatiquement au passage du péage. Détail dans le relevé.') }}</p></section>
-    </div>
-
-    <div class="rp-grid rp-g2">
-      <section class="card rp-card"><h2>{{ _('Garage et concession') }}</h2>
+    <section class="card rp-card" aria-labelledby="rp-mine-h"><h2 id="rp-mine-h">{{ _('Mes voitures') }}</h2>
+      <div class="rp-shop" id="rp-mine"></div>
         <div id="rp-loan" hidden><div class="rp-row"><span id="rp-loan-car"></span><span class="rp-num" id="rp-loan-due"></span></div>
           <div class="rp-bar" aria-hidden="true"><span id="rp-loan-bar"></span></div>
           <p class="rp-empty" id="rp-loan-note"></p>
           <div class="rp-row"><input type="number" min="1" step="1" id="rp-loan-amount" class="form-control" style="max-width:10rem" aria-label="{{ _('Montant à rembourser') }}">
             <span><button type="button" class="btn btn-secondary" id="rp-loan-pay">{{ _('Rembourser') }}</button>
-            <button type="button" class="btn btn-ghost" id="rp-loan-all">{{ _('Tout rembourser') }}</button></span></div></div>
-        <div class="rp-shop" id="rp-shop"></div><p class="rp-msg" id="rp-shop-msg" role="status"></p></section>
-      <section class="card rp-card" id="rp-ins" hidden><h2>{{ _('Assurance') }}</h2>
-        <div class="rp-big" id="rp-ins-state"></div><div id="rp-ins-rows"></div>
-        <p class="rp-empty">{{ _('Les amendes ne sont jamais couvertes. Pas de renouvellement automatique.') }}</p>
-        <button type="button" class="btn btn-secondary" id="rp-ins-buy"></button><p class="rp-msg" id="rp-ins-msg" role="status"></p></section>
-    </div>
+            <button type="button" class="btn btn-ghost" id="rp-loan-all">{{ _('Tout rembourser') }}</button></span></div></div></section>
 
     <section class="card rp-card" id="rp-police" hidden><h2>{{ _('Police') }}</h2>
       <p class="rp-empty" id="rp-police-note"></p>
@@ -84,7 +59,7 @@
         <button type="button" class="btn btn-ghost" id="rp-police-chase">{{ _('Lancer une poursuite') }}</button></span></div>
       <p class="rp-msg" id="rp-police-msg" role="status"></p></section>
 
-    <div class="rp-grid rp-g2">
+    <div class="rp-cols">
       <section class="card rp-card"><h2>{{ _('Lier ZCoach') }}</h2>
         <p class="rp-empty">{{ _('Dans ZCoach › RP, colle l\'adresse de ce panneau et le code (valable 10 minutes, une seule fois).') }}</p>
         <div><button type="button" class="btn btn-secondary" id="rp-code-btn">{{ _('Afficher un code') }}</button></div>
@@ -92,6 +67,22 @@
         <p class="rp-zc" id="rp-zc" role="status"></p>
         <div id="rp-devices"></div>
       </section>
+      <section class="card rp-card"><h2>{{ _('Relevé') }}</h2><div id="rp-tx"></div></section>
+      <section class="card rp-card"><h2>{{ _('Amendes') }}</h2><div id="rp-fines"></div><p class="rp-msg" id="rp-fines-msg" role="status"></p></section>
+      <section class="card rp-card" id="rp-ins" hidden><h2>{{ _('Assurance') }}</h2>
+        <div class="rp-big" id="rp-ins-state"></div><div id="rp-ins-rows"></div>
+        <p class="rp-empty">{{ _('Les amendes ne sont jamais couvertes. Pas de renouvellement automatique.') }}</p>
+        <button type="button" class="btn btn-secondary" id="rp-ins-buy"></button><p class="rp-msg" id="rp-ins-msg" role="status"></p></section>
+      <section class="card rp-card" id="rp-season" hidden><h2>{{ _('Saison') }} <span id="rp-season-n"></span></h2>
+      <div>
+        <div><div class="rp-big" id="rp-season-me"></div><p class="rp-empty" id="rp-season-info"></p><div id="rp-season-last"></div></div>
+        <div id="rp-season-top"></div>
+      </div></section>
+      <section class="card rp-card"><h2>{{ _('Lieux tamponnés') }}</h2><div id="rp-places"></div>
+        <button type="button" class="btn btn-secondary" id="rp-places-more" hidden></button></section>
+      <section class="card rp-card" id="rp-toll" hidden><h2>{{ _('Péage') }}</h2>
+        <div class="rp-big"><span id="rp-toll-laps">0</span> <small>{{ _('passages sur 7 jours') }}</small></div>
+        <div id="rp-toll-rows"></div><p class="rp-empty">{{ _('Débité automatiquement au passage du péage. Détail dans le relevé.') }}</p></section>
       <section class="card rp-card"><h2>{{ _('Discord, virements et données') }}</h2>
         {% if discord %}<div class="rp-row"><span>{{ _('Discord') }}</span><button type="button" class="btn btn-ghost" id="rp-discord-btn">{{ _('Lier Discord') }}</button></div>
         <div class="rp-code" id="rp-discord-code" hidden></div>{% endif %}
@@ -106,6 +97,13 @@
           <span class="flex gap-2" style="flex:1 1 220px;justify-content:flex-end"><input id="rp-del" class="form-control" style="max-width:160px;min-width:120px" autocomplete="off"><button type="button" class="btn btn-danger" id="rp-del-btn">{{ _('Supprimer') }}</button></span></div>
       </section>
     </div>
+
+    <section class="card rp-card" aria-labelledby="rp-shop-h"><h2 id="rp-shop-h">{{ _('Concession') }}</h2>
+      <div class="rp-tools"><input type="search" id="rp-shop-q" class="form-control" placeholder="{{ _('Chercher une voiture') }}" aria-label="{{ _('Chercher une voiture') }}">
+        <label class="rp-switch"><input type="checkbox" id="rp-shop-can"> {{ _('Dans mon budget') }}</label></div>
+      <p class="rp-msg" id="rp-shop-msg" role="status"></p>
+      <div class="rp-shop" id="rp-shop"></div>
+      <button type="button" class="btn btn-secondary" id="rp-shop-more" hidden></button></section>
   </div>
   {% endif %}
 </div>
@@ -125,6 +123,7 @@
             'toll': _('Péage'), 'stamp': _('Passeport'), 'insurance': _('Assurance'), 'rental': _('Location'), 'loan': _('Crédit'), 'season': _('Prime de saison'), 'start': _('Budget de départ')},
   'left': _('%(n)s lieux restent à découvrir.', n='{n}'), 'all_done': _('Tous les lieux sont tamponnés.'),
   'no_stamp': _('Arrête-toi à un lieu remarquable de la carte pour obtenir ton premier tampon.'),
+  'cars_more': _('Voir les %(n)s voitures', n='{n}'), 'cars_none': _('Aucune voiture ne correspond.'),
   'more': _('Voir les %(n)s lieux', n='{n}'), 'less': _('Réduire'), 'paid7': _('Payé sur 7 jours'), 'price': _('Prix par passage'),
   'ins_until': _("Assuré jusqu'au %(d)s", d='{d}'), 'ins_none': _('Non assuré'), 'ins_premium': _('Prime'),
   'ins_days': _('%(n)s jours', n='{n}'), 'ins_cover': _('Réparations et dépannages payés'),

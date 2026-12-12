@@ -8101,3 +8101,22 @@ msgstr ""
 #: app/routes/admin.py
 msgid "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
 msgstr "Le certificat du serveur mail est maintenant vérifié : relais mail local avec certificat auto-signé, mettre MAIL_TLS_VERIFY=false."
+
+msgid "Mes voitures"
+msgstr "Mes voitures"
+
+msgid "Chercher une voiture"
+msgstr "Chercher une voiture"
+
+msgid "Dans mon budget"
+msgstr "Dans mon budget"
+
+#, python-format
+msgid "Voir les %(n)s voitures"
+msgstr "Voir les %(n)s voitures"
+
+msgid "Aucune voiture ne correspond."
+msgstr "Aucune voiture ne correspond."
+
+msgid "Son compte RP (argent, voitures, amendes) reste attaché à son Steam."
+msgstr "Son compte RP (argent, voitures, amendes) reste attaché à son Steam."
