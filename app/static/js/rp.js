@@ -115,8 +115,9 @@
       const r = await post('/rp/api/cars/' + c.id + '/' + what);
       say('rp-shop-msg', r.ok ? T.done : errText(r), r.ok); load();
     } }, label);
-    if (mine) return el('div', { class: 'rp-car' }, el('b', {}, c.label), el('span', { class: 'rp-pill ok' }, T.yours));
-    return el('div', { class: 'rp-car' }, el('b', {}, c.label),
+    const pic = c.img ? el('img', { src: c.img, alt: '', loading: 'lazy', width: 752, height: 423 }) : el('div', { class: 'rp-nopic', 'aria-hidden': 'true' }, c.label.slice(0, 1));
+    if (mine) return el('div', { class: 'rp-car' }, pic, el('b', {}, c.label), el('span', { class: 'rp-pill ok' }, T.yours));
+    return el('div', { class: 'rp-car' }, pic, el('b', {}, c.label),
       c.rented ? el('span', { class: 'rp-pill ok' },
         T.rented.replace('{d}', new Date(c.rented + 'Z').toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))) : '',
       el('span', { class: 'rp-num' }, fmt(c.price) + ' ' + T.cur),

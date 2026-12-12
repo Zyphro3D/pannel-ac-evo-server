@@ -8,7 +8,7 @@
 - Jeu de rôle (RP) sur les serveurs freeroam, désactivé par défaut (Paramètres → Notifications) : comptes des joueurs liés à leur Steam, argent, permis à points, missions de livreur et de taxi (offres à accepter ou automatiques, colis lourds), radars et amendes, péage, passeport des lieux de l'Eifel, plein et réparations payants, dépannage, concession, location, crédit auto, assurance, saisons avec podium, police entre joueurs. Les joueurs utilisent le mode RP de ZCoach ; le staff a sa page (carte en direct, joueurs, journal, zones, concession, barèmes, accès) et un bot Discord optionnel (liaison du compte, amendes et paiements en message privé).
 - Nombre de joueurs maximum relevé à 500 (le freeroam 0.10.1 en accepte autant).
 - Carte du staff : les joueurs apparaissent même sans ZCoach, d'après la position que le serveur envoie au bot, rafraîchie toutes les demi-secondes.
-- Page du joueur RP : ses voitures à part de la concession, recherche et filtre « Dans mon budget », toute la largeur de l'écran.
+- Page du joueur RP : photo de chaque voiture, ses voitures à part de la concession, recherche et filtre « Dans mon budget », toute la largeur de l'écran.
 - Contrôle des accès RP : sur les serveurs choisis, un joueur qui n'est pas en règle selon les contrôles choisis (ZCoach éteint, voiture non possédée, permis suspendu, compte gelé) est averti, puis expulsé après le délai réglé (30 s par défaut, jusqu'à 30 minutes) ; un récidiviste est expulsé sans nouveau délai.
 - Carte de l'Eifel livrée avec le panel (fond, villages, lieux), zoomable, sur la page du direct et sur la page RP. Un pack de carte déposé par le propriétaire reste prioritaire.
 - Nouvelles photos : toutes les voitures, y compris celles de la 0.10, et une photo par tracé de circuit. Un mod sans image choisie affiche sa propre photo, s'il en contient une.
@@ -26,6 +26,7 @@
 - Résultats : chaque serveur écrit ses fichiers de résultats dans son propre dossier, et le panel les relit chaque minute. Une séance dont l'envoi a échoué, ou terminée pendant un redémarrage du panel, est rattrapée sans doublon.
 - Le journal détaillé et le suivi des contacts sont actifs dès le premier démarrage du serveur, pas seulement après le premier roulement.
 - Accueil et notifications Discord : un serveur en freeroam affiche « Freeroam » au lieu du nom technique du mode, et plus de longueur « 0.00 km ».
+- Page Circuits : la carte freeroam de l'Eifel y figure, avec sa photo. Une image choisie pour un tracé ne change plus celle des autres tracés du circuit.
 - Supprimer un pilote prévient que son compte RP reste attaché à son Steam.
 - Mise à jour du serveur par Steam : une connexion refusée est signalée comme un échec.
 - Un mot de passe admin du serveur vide est signalé sur la page du direct : sans lui, le jeu refuse les commandes du bot.

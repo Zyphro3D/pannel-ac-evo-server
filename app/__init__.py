@@ -262,7 +262,7 @@ def _sync_track_meta(db):
         # réel (ex: config "brands_hatch" vs catalogue "Brands Hatch"). Le nom du
         # catalogue est toujours préféré (traité en premier, "first seen wins").
         track_map: dict = {}
-        for mode in ("practice", "race"):
+        for mode in ("practice", "race", "freeroam"):
             try:
                 events = load_events(mode)
             except Exception:
@@ -309,7 +309,9 @@ def _sync_track_meta(db):
             existing = existing_by_norm.get((_slug_img(track_name), _slug_img(layout)))
             if existing:
                 # image du circuit entier posée avant la 2.11 : remplacée par celle du tracé si elle existe
-                if not existing.image_path or existing.image_path == f"circuits/{_slug_img(track_name)}.webp":
+                # (ou fichier disparu)
+                if (not existing.image_path or existing.image_path == f"circuits/{_slug_img(track_name)}.webp"
+                        or not (_media_circ.parent / existing.image_path).exists()):
                     for candidate in (
                         f"{_slug_img(track_name)}_{_slug_img(layout)}.webp",
                         f"{_slug_img(track_name)}.webp",

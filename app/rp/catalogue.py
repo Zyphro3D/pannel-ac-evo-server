@@ -61,3 +61,27 @@ def fill() -> int:
             db.session.add(RpCar(key=key, label=label[:80], price=price, klass=klass))
             n += 1
     return n
+
+
+def photos(cars) -> dict[int, str]:
+    """{id de RpCar: adresse de sa photo} : photo du jeu (nom sans la variante), sinon image du mod ; sans photo, absente du résultat."""
+    import json
+    from pathlib import Path
+    from flask import current_app, url_for
+    from app.models import CarMeta
+    from app.services.mod_scanner import get_cover_path
+    from . import adapters
+    urls: dict[str, str] = {}
+    for m in CarMeta.query.filter(CarMeta.image_path != "", CarMeta.is_mod.isnot(True)).order_by(CarMeta.slug):
+        urls.setdefault(adapters.car_key(m.display_name.rsplit(" - ", 1)[0]), url_for("serve_media", filename=m.image_path))
+    # mods : nom lu dans le .json voisin, jamais dans le .kspkg (trop lourd à chaque affichage)
+    for k in sorted(Path(current_app.config["MODS_DIR"]).glob("*.kspkg")):
+        try:
+            names = [str(c["display_name"]) for c in json.loads(k.with_suffix(".json").read_text(encoding="utf-8"))["cars"]]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if get_cover_path(k.name) is not None:
+            for n in names:
+                urls.setdefault(adapters.car_key(n), url_for("admin.mods_cover_view", filename=k.name))
+    found = {c.id: urls.get(c.key) or urls.get(adapters.car_key(c.label)) for c in cars}
+    return {i: u for i, u in found.items() if u}

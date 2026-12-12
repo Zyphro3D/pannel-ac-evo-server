@@ -27,6 +27,8 @@
 #rp-mine{align-items:start}
 #rp-player .rp-msg:empty{min-height:0;margin:0}
 .rp-car{background:var(--bg-input);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.rp-car img,.rp-nopic{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--bg-card)}
+.rp-nopic{display:grid;place-items:center;font:600 28px var(--sans);color:var(--dim)}
 .rp-car b{font-weight:600;color:var(--text)}
 .rp-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden}.rp-bar span{display:block;height:100%;width:0;background:var(--accent)}
 .rp-empty{color:var(--dim);font-size:13px}

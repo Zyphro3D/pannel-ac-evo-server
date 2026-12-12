@@ -1734,7 +1734,8 @@ def track_upload_image(track_id):
     if f is None:
         return err
     ext = Path(f.filename).suffix.lower()
-    safe = re.sub(r"[^a-z0-9_-]", "_", track.track_name.lower())
+    # nom avec le tracé : l'image du circuit seul serait remplacée au démarrage (_sync_track_meta)
+    safe = re.sub(r"[^a-z0-9]+", "_", f"{track.track_name}_{track.layout}".lower()).strip("_")
     dest = Path(__file__).parent.parent.parent / "media" / "circuits" / f"{safe}{ext}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     f.save(str(dest))

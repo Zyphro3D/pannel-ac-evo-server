@@ -584,6 +584,9 @@ def _me_payload(sid: str) -> dict:
     cfg, rented = economy.load_config(), economy.rentals(sid)
     cars = (db.session.query(RpCar).join(RpOwnership, RpOwnership.car_id == RpCar.id)
             .filter(RpOwnership.steam_id == sid).all())
+    on_sale = RpCar.query.filter_by(on_sale=True).all()
+    from . import catalogue
+    img = catalogue.photos(cars + on_sale)
     return dict(
         ok=True, consented=True, name=p.name, balance=p.balance, currency=economy.currency(), points=p.points, xp=p.xp,
         available=p.available, frozen=p.frozen, role=p.role,
@@ -591,7 +594,7 @@ def _me_payload(sid: str) -> dict:
         stamps=_passport(sid),
         toll=_toll_week(sid),
         insurance=_insurance(sid),
-        cars=[dict(id=c.id, key=c.key, label=c.label, klass=c.klass) for c in cars],
+        cars=[dict(id=c.id, key=c.key, label=c.label, klass=c.klass, img=img.get(c.id)) for c in cars],
         fines=[dict(id=f.id, reason=f.reason, amount=f.amount, points=f.points, detail=f.detail, state=f.state,
                     at=f.created_at.isoformat()) for f in RpFine.query.filter_by(steam_id=sid).order_by(RpFine.id.desc()).limit(50)],
         transactions=[dict(amount=t.amount, kind=t.kind, ref=None if steam_like.match(t.ref or "") else t.ref, note=t.note,
@@ -606,8 +609,8 @@ def _me_payload(sid: str) -> dict:
         season=seasons.summary(sid),
         shop=[dict(id=c.id, key=c.key, label=c.label, price=c.price, klass=c.klass, rent=economy.rental_price(c, cfg),
                    credit=economy.credit_terms(c, cfg),
-                   rented=rented[c.id].isoformat() if c.id in rented else None)
-              for c in RpCar.query.filter_by(on_sale=True)],
+                   rented=rented[c.id].isoformat() if c.id in rented else None, img=img.get(c.id))
+              for c in on_sale],
         rental_hours=int(cfg["rental_hours"]), credit_share=int(cfg["credit_share_pct"]),
     )
 
