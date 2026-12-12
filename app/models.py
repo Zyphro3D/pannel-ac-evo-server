@@ -266,6 +266,7 @@ class Event(db.Model):
         return {
             "GameModeType_PRACTICE":     "Practice",
             "GameModeType_RACE_WEEKEND": "Race Weekend",
+            "GameModeType_FREEROAM":     "Freeroam",
         }.get(self.mode, self.mode)
 
     @property

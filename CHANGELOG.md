@@ -25,6 +25,7 @@
 - L'arrêt aux stands obligatoire n'est envoyé au serveur que pour une course au temps d'au moins 20 minutes (1200 s), comme dans le lanceur officiel.
 - Résultats : chaque serveur écrit ses fichiers de résultats dans son propre dossier, et le panel les relit chaque minute. Une séance dont l'envoi a échoué, ou terminée pendant un redémarrage du panel, est rattrapée sans doublon.
 - Le journal détaillé et le suivi des contacts sont actifs dès le premier démarrage du serveur, pas seulement après le premier roulement.
+- Accueil et notifications Discord : un serveur en freeroam affiche « Freeroam » au lieu du nom technique du mode, et plus de longueur « 0.00 km ».
 - Supprimer un pilote prévient que son compte RP reste attaché à son Steam.
 - Mise à jour du serveur par Steam : une connexion refusée est signalée comme un échec.
 - Un mot de passe admin du serveur vide est signalé sur la page du direct : sans lui, le jeu refuse les commandes du bot.

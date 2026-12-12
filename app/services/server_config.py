@@ -354,6 +354,7 @@ def load_config_by_name(name: str) -> dict | None:
 _MODE_LABELS = {
     "GameModeType_PRACTICE":     "Practice",
     "GameModeType_RACE_WEEKEND": "Race Weekend",
+    "GameModeType_FREEROAM":     "Freeroam",
     "GameModeType_INSTANT_RACE": "Course instantanée",
     "GameModeType_HOTLAP":       "Tour lancé",
     "GameModeType_RALLY":        "Rallye",
@@ -406,7 +407,7 @@ def get_running_server_info(server_id: int = 1) -> dict | None:
         track_raw = FREEROAM_TRACK_VALUE   # comme au lancement : le circuit choisi à l'écran ne vaut pas en freeroam
     parts = track_raw.split("|") if track_raw else []
     circuit = f"{parts[0]} — {parts[1]}" if len(parts) >= 2 else "—"
-    track_km = f"{float(parts[3]) / 1000:.2f} km" if len(parts) >= 4 else ""
+    track_km = f"{float(parts[3]) / 1000:.2f} km" if len(parts) >= 4 and float(parts[3]) else ""
     track_slug = parts[0].lower().replace(" ", "_") if parts else ""
 
     mode    = _MODE_LABELS.get(ev.get("SelectedSessionTypeValue", ""), ev.get("SelectedSessionTypeValue", "—"))

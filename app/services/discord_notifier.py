@@ -25,6 +25,7 @@ _MODE_LABELS = {
     "GameModeType_PRACTICE":     "Practice",
     "GameModeType_QUALIFY":      "Qualifying",
     "GameModeType_RACE_WEEKEND": "Race Weekend",
+    "GameModeType_FREEROAM":     "Freeroam",
     "GameModeType_INSTANT_RACE": "Course instantanée",
     "GameModeType_HOTLAP":       "Tour lancé",
     "GameModeType_RALLY":        "Rallye",

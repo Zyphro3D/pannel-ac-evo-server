@@ -401,7 +401,7 @@ def _get_track_meta(server_config: dict, circuit_files: dict) -> dict:
     return {
         "track": track,
         "layout": layout,
-        "length_km": f"{float(length) / 1000:.2f} km" if str(length).replace(".", "", 1).isdigit() else "",
+        "length_km": f"{float(length) / 1000:.2f} km" if str(length).replace(".", "", 1).isdigit() and float(length) else "",
         "image": image,
     }
 
@@ -489,6 +489,7 @@ def server():
     mode_labels = {
         "GameModeType_PRACTICE": _("Practice"),
         "GameModeType_RACE_WEEKEND": _("Race Weekend"),
+        "GameModeType_FREEROAM": _("Freeroam"),
         "GameModeType_INSTANT_RACE": _("Course instantanée"),
         "GameModeType_HOTLAP": _("Tour lancé"),
         "GameModeType_RALLY": _("Rallye"),
