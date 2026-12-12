@@ -260,11 +260,15 @@ def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
     return out
 
 
-def find_preset(names: list[str]) -> Optional[tuple[str, bytes, bytes]]:
+def find_preset(names: list[str], server_id: int = 1) -> Optional[tuple[str, bytes, bytes]]:
     """(preset, contenu du .mechanicalcarpreset, contenu du .carfinalstate) du premier preset de `names` présent dans le
-    paquet du jeu, sinon dans un mod installé ; None si aucun."""
+    paquet du jeu, sinon dans un mod de ce serveur ; None si aucun."""
     main = os.environ.get('KSPKG_PATH', '/aceserver/content.kspkg')
-    for path in [main, *sorted(glob.glob(os.path.join(os.path.dirname(main), 'mods', '*.kspkg')))]:
+    root = os.path.dirname(main)
+    mods = os.path.join(root, 'mods-server', str(int(server_id)))   # rempli par mod_assign ; absent = dossier commun
+    if not os.path.isdir(mods):
+        mods = os.path.join(root, 'mods')
+    for path in [main, *sorted(glob.glob(os.path.join(mods, '*.kspkg')))]:
         try:
             with open(path, 'rb') as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
                 st = os.fstat(fh.fileno())

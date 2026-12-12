@@ -1,6 +1,9 @@
 """Voiture du bot (0.10.1) : une voiture autorisée et l'empreinte de son preset, lues dans le paquet du jeu."""
 import hashlib
+import socket
 import struct
+import threading
+import time
 
 import pytest
 
@@ -102,3 +105,94 @@ def test_car_created_echoes_server_response():
     m = t._build_car_created(resp)
     assert m == t._wrap("GameCarCreatedEvent", t._field_bytes(1, t._field_bytes(1, b"\x18\x02") + t._field_bytes(2, t._field_str(1, "Bot")) + t._field_bytes(3, b"\x08\x01") + t._field_bytes(4, b"")))
     assert t._build_car_created(t._field_bytes(2, t._field_str(1, "Bot"))) is None
+
+
+def test_mod_of_this_server_only(pkg):
+    for d in ("mods", "mods-server/1", "mods-server/2"):
+        (pkg / d).mkdir(parents=True)
+    for d in ("mods", "mods-server/2"):
+        _pkg(pkg / d / "drift.kspkg", _car("mod"))
+    assert t._bot_car(_cfg(("mod", True)), "1", 2)["sha"] == _sha("mod")
+    assert t._bot_car(_cfg(("mod", True)), "1", 1) is None
+
+
+class _Server:
+    """faux serveur de jeu : accepte la connexion, répond au bot, crée sa voiture ou se tait comme en 0.10.1."""
+    def __init__(self, accept):
+        self.accept, self.requests, self.chat = accept, [], []
+        self.s = socket.create_server(("127.0.0.1", 0))
+        self.port = self.s.getsockname()[1]
+        threading.Thread(target=self.run, daemon=True).start()
+
+    def run(self):
+        while True:
+            try:
+                k, _ = self.s.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.client, args=(k,), daemon=True).start()
+
+    def client(self, k):
+        buf = b""
+        while True:
+            try:
+                d = k.recv(65536)
+            except OSError:
+                return
+            if not d:
+                return
+            buf += d
+            while len(buf) >= 2 and len(buf) >= (n := struct.unpack_from("<H", buf)[0] + 2):
+                msg, buf = buf[:n], buf[n:]
+                if n < 5:
+                    continue
+                name, payload = msg[5:5 + msg[4]].decode(), msg[5 + msg[4]:]
+                if name == "ClientConnectionRequest":
+                    self.requests.append(t._parse_proto(payload))
+                    k.sendall(t._wrap("AssociateUDPSocketResponse", t._field_varint(2, 1)))
+                elif name == "RequestPlayerCar" and self.accept:
+                    k.sendall(t._wrap("ChangePlayerCarResponseEvent", t._field_bytes(1, b"\x18\x02") + t._field_bytes(3, b"\x08\x01")))
+                elif name == "MultiplayerChatMessage":
+                    self.chat.append(t._parse_proto(payload)[4][0].decode())
+
+
+def _wait(cond, s=6.0):
+    end = time.time() + s
+    while time.time() < end and not cond():
+        time.sleep(0.02)
+    return cond()
+
+
+@pytest.mark.parametrize("accept", [True, False])
+def test_refused_car_falls_back_to_spectator(pkg, monkeypatch, accept):
+    """serveur muet à la demande de voiture : le bot revient en spectateur, sinon il reste pilote."""
+    sid = 70 + accept
+    monkeypatch.setattr(t, "CAR_REPLY_S", 0.3)
+    monkeypatch.setattr(t, "RECONNECT_S", 0.1)
+    monkeypatch.setattr(t, "_read_active_config", lambda server_id=1: _cfg(("x", True)))
+    g = _Server(accept)
+    c = t._get_client(sid)
+    c.update(host="127.0.0.1", port=g.port, steam_id="1", bot_name="Bot", running=True)
+    th = threading.Thread(target=t._connect_loop, args=(sid,), daemon=True)
+    th.start()
+    try:
+        if accept:
+            assert _wait(lambda: c["car_gen"] == c["conn_gen"] > 0)
+            time.sleep(0.6)
+            assert len(g.requests) == 1 and not c["spectator"]
+        else:
+            assert _wait(lambda: len(g.requests) == 2 and c["connected"])
+            assert 4 not in g.requests[0] and g.requests[1][4] == [1] and 12 not in g.requests[1]
+            time.sleep(0.6)
+            assert len(g.requests) == 2                       # en spectateur, pas de boucle de reconnexion
+        t.send_chat("salut", sid)
+        t.send_chat("\\kick 3", sid)
+        assert _wait(lambda: len(g.chat) == 2)
+        assert g.chat == (["salut", "\\kick 3"] if accept else ["[Bot] salut", "\\kick 3"])
+        if not accept:                                        # serveur relancé : nouvel essai avec une voiture
+            c["sock"].shutdown(socket.SHUT_RDWR)
+            assert _wait(lambda: len(g.requests) >= 3) and 4 not in g.requests[2]
+    finally:
+        c["running"] = False
+        g.s.close()
+        th.join(3)

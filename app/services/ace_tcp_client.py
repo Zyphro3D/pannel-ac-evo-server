@@ -58,6 +58,7 @@ def _get_client(server_id: int) -> dict:
     with _clients_lock:
         if server_id not in _clients:
             _clients[server_id] = {
+                "server_id":             server_id,
                 "host":                  "127.0.0.1",
                 "port":                  9700,
                 "steam_id":              "",
@@ -87,6 +88,8 @@ def _get_client(server_id: int) -> dict:
                 "chat_loaded":           False,   # historique rechargé depuis la base
                 "pending_chat":          collections.deque(maxlen=20),  # envois en attente de reconnexion
                 "bot_name":              "",
+                "spectator":             False,   # voiture refusée : connexion en spectateur (secours)
+                "car_gen":               0,       # connexion pour laquelle le serveur a créé la voiture du bot
                 "welcome_delay":         DEFAULT_BOT_WELCOME_DELAY,
                 "conn_gen":              0,       # change à chaque connexion : arrête l'ancien fil UDP
                 "udp_cars":              {},      # numéro de voiture -> dernière position relayée par UDP (+ trace)
@@ -223,7 +226,15 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
                                  # ailleurs (peut-être un flag de connexion "spectateur").
         _field_str(7, c["steam_id"])
     )
-    car = _bot_car(cfg, c["steam_id"])
+    if c.get("spectator"):
+        srv = (cfg or {}).get("Server") or {}
+        return _wrap('ClientConnectionRequest', (
+            _field_varint(1, 2) +                          # password_type = Spectator
+            (_field_str(2, srv["SpectatorPassword"]) if srv.get("SpectatorPassword") else b"") +
+            _field_varint(4, 1) +                          # as_spectator : ni voiture ni empreinte demandées
+            _field_varint(5, c.get("protocol_version", 8)) + _field_varint(6, c.get("server_version", 6)) +
+            _field_str(7, c["steam_id"])))
+    car = _bot_car(cfg, c["steam_id"], c.get("server_id", 1))
     payload += _field_str(9, car["mech"]) + _field_bytes(12, car["sha"]) if car else _field_str(9, _get_car_model(c, cfg))
     return _wrap('ClientConnectionRequest', payload)
 
@@ -277,16 +288,16 @@ def _with_car_id(final_state: bytes, steam_id: str) -> bytes:
                     + [(52, 2, pair)])
 
 
-def _bot_car(cfg: dict | None = None, steam_id: str = "") -> dict | None:
+def _bot_car(cfg: dict | None = None, steam_id: str = "", server_id: int = 1) -> dict | None:
     """Voiture autorisée par la config et son empreinte, lues dans le paquet du jeu ; None si aucune n'y est."""
     cars = ((cfg or {}).get("Event", {}) or {}).get("Cars", []) or []
     allowed = [x.get("name", "") for x in cars if x.get("is_selected") or x.get("IsSelected")] or [x.get("name", "") for x in cars]
     if not allowed:
         return None
     try:
-        found = kspkg_reader.find_preset(allowed)
+        found = kspkg_reader.find_preset(allowed, server_id)
         if found is None:
-            log.warning("ace_tcp_client: aucune voiture de la config dans le paquet du jeu : le serveur refusera le bot (0.10.1)")
+            log.warning("ace_tcp_client: aucune voiture de la config dans le paquet du jeu (server=%d)", server_id)
             return None
         mech, preset, final_state = found
         spawn = _field_varint(3, 2) + _field_bytes(5, _field_str(1, "type.googleapis.com/CarFinalStateData")
@@ -297,11 +308,11 @@ def _bot_car(cfg: dict | None = None, steam_id: str = "") -> dict | None:
     return {"mech": mech, "spawn": spawn, "sha": _field_bytes(1, _field_bytes(1, hashlib.sha256(preset).digest()))}
 
 
-def _build_request_car(name: str, cfg: dict | None = None, steam_id: str = "") -> bytes:
+def _build_request_car(name: str, cfg: dict | None = None, steam_id: str = "", server_id: int = 1) -> bytes:
     """RequestPlayerCar : nom du pilote (driver_info : 1 = prénom, 2 = nom), affiché comme expéditeur des messages
     du bot (sinon « LoadingPlayer »), avec une voiture autorisée et son empreinte (exigées depuis 0.10.1).
     Testé le 24/11/2026 sans voiture : aucune voiture visible en piste, mais le bot occupe une place de stand."""
-    car = _bot_car(cfg, steam_id)
+    car = _bot_car(cfg, steam_id, server_id)
     if car is None:
         return _wrap('RequestPlayerCar', _field_bytes(2, _field_str(1, name)))
     return _wrap('RequestPlayerCar', _field_bytes(1, car["spawn"]) + _field_bytes(2, _field_str(1, name)) + _field_bytes(4, car["sha"]))
@@ -576,6 +587,7 @@ def _on_car_response(payload: bytes, server_id: int):
     c = _get_client(server_id)
     with c["lock"]:
         sock = c["sock"]
+        c["car_gen"] = c["conn_gen"]
     if sock is not None:
         try:
             sock.sendall(msg)
@@ -607,14 +619,38 @@ def _on_udp_associated(server_id: int):
         return
     c["assoc_gen"] = c["conn_gen"]
     log.info("ace_tcp_client: canal UDP associé, direct actif (server=%d)", server_id)
-    if c["bot_name"]:
+    if c["bot_name"] and not c["spectator"]:
         with c["lock"]:
             sock = c["sock"]
         if sock is not None:
+            timer = threading.Timer(CAR_REPLY_S, _check_car_accepted, args=(server_id, c["conn_gen"]))
+            timer.daemon = True
+            timer.start()
             try:
-                sock.sendall(_build_request_car(c["bot_name"], _read_active_config(server_id), c["steam_id"]))
+                sock.sendall(_build_request_car(c["bot_name"], _read_active_config(server_id), c["steam_id"], server_id))
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
+
+
+# Secours : sans voiture acceptée, le serveur ignore le bot tout en gardant la connexion ouverte. En spectateur il n'en
+# demande pas, et le tchat, les commandes admin (\\kick) et les positions marchent ; manquent le nom et le classement
+# diffusé (mesuré en 0.10.1 le 12/12/2026). Chaque connexion suivante réessaie d'abord avec une voiture.
+CAR_REPLY_S = 10.0
+
+
+def _check_car_accepted(server_id: int, gen: int):
+    """Le serveur répond à la demande de voiture en quelques millisecondes, ou pas du tout s'il la refuse."""
+    c = _get_client(server_id)
+    with c["lock"]:
+        sock = c["sock"]
+        if c["conn_gen"] != gen or c["car_gen"] == gen or sock is None or not c["running"]:
+            return
+        c["spectator"] = True
+    log.warning("ace_tcp_client: voiture du bot refusée par le serveur, reconnexion en spectateur (server=%d)", server_id)
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass
 
 
 def _udp_loop(server_id: int, conn_id: int, gen: int):
@@ -761,10 +797,14 @@ def _recv_loop(sock: socket.socket, server_id: int):
 
 # ── Thread de connexion avec reconnexion auto ─────────────────────────────────
 
+RECONNECT_S = 5.0
+
+
 def _connect_loop(server_id: int):
     c = _get_client(server_id)
     while c["running"]:
         sock = None
+        spectator = c["spectator"]
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(10)
@@ -773,8 +813,8 @@ def _connect_loop(server_id: int):
             _active_cfg = _read_active_config(server_id)
             _conn_req = _build_connection_request(c, _active_cfg)
             sock.sendall(_conn_req)
-            log.info("ace_tcp_client: connecté à %s:%d (steam=%s, server=%d)",
-                     c["host"], c["port"], c["steam_id"], server_id)
+            log.info("ace_tcp_client: connecté à %s:%d (steam=%s, server=%d)%s",
+                     c["host"], c["port"], c["steam_id"], server_id, " en spectateur" if spectator else "")
             with c["lock"]:
                 c["sock"]      = sock
                 c["connected"] = True
@@ -799,13 +839,15 @@ def _connect_loop(server_id: int):
                 c["sock"]      = None
                 c["connected"] = False
                 c["conn_gen"] += 1
+                if spectator:
+                    c["spectator"] = False   # la connexion suivante réessaie avec une voiture
             if sock:
                 try:
                     sock.close()
                 except Exception:
                     pass
         if c["running"]:
-            time.sleep(5)
+            time.sleep(RECONNECT_S)
 
 
 # ── API publique ──────────────────────────────────────────────────────────────
@@ -954,7 +996,9 @@ def send_chat(text: str, server_id: int = 1, queue: bool = True) -> bool:
             return True
         return False
     try:
-        sock.sendall(_build_chat(text))
+        # spectateur : le jeu affiche « LoadingPlayer », le nom passe donc dans le texte
+        signed = c["spectator"] and c["bot_name"] and not is_command
+        sock.sendall(_build_chat(f"[{c['bot_name']}] {text}" if signed else text))
         _logged = "\\admin ***" if text.lstrip().lower().startswith("\\admin") else text
         log.info("ace_tcp_client: chat envoyé : %r", _logged)
         sent = True
@@ -1833,9 +1877,9 @@ def apply_bot_settings(cfg) -> None:
         c["bot_name"] = name
         with c["lock"]:
             sock = c["sock"]
-        if name and sock is not None and c.get("assoc_gen") == c["conn_gen"]:
+        if name and not c["spectator"] and sock is not None and c.get("assoc_gen") == c["conn_gen"]:
             try:
-                sock.sendall(_build_request_car(name, _read_active_config(server_id), c["steam_id"]))
+                sock.sendall(_build_request_car(name, _read_active_config(server_id), c["steam_id"], server_id))
                 log.info("ace_tcp_client: nouveau nom du bot envoyé (server=%d)", server_id)
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
