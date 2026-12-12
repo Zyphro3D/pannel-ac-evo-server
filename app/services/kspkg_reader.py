@@ -5,6 +5,7 @@ Accès via get_car_name() et get_preset_class(). Le premier appel scanne
 le fichier kspkg (~343 MB) et met en cache les résultats. Thread-safe.
 """
 
+import glob
 import logging
 import mmap
 import os
@@ -225,6 +226,60 @@ def _ensure_loaded() -> None:
         with _lock:
             if not _loaded:
                 _load()
+
+
+# Presets lus en cherchant les entrées de table dans tout le paquet (0.3 s) : leur place change à chaque version du jeu.
+_preset_index: dict[str, tuple] = {}   # chemin du paquet → ((date, taille), {preset: (entrée preset, entrée carfinalstate)})
+
+
+def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
+    mechs: dict[str, dict] = {}
+    states: dict[str, dict] = {}
+    for start in (b'content\\', b'content/'):
+        pattern = _xor(start)
+        off = mm.find(pattern)
+        while off >= 0:
+            if off % 0x100 == 0 and off + 0x100 <= mm.size():
+                dec = _xor(mm[off:off + 0x100])
+                path = dec[0:0xE0].split(b'\x00')[0].decode('latin-1').replace('\\', '/').lower()
+                folder, _, name = path.rpartition('/')
+                flags, = struct.unpack_from('<H', dec, 0xE4)
+                size, pos = struct.unpack_from('<QQ', dec, 0xF0)
+                if not flags & 0x01 and pos + size <= mm.size():
+                    entry = {'size': size, 'offset': pos, 'xor': bool(flags & 0x100), 'folder': folder}
+                    if name.endswith('.mechanicalcarpreset'):
+                        mechs[name[:-len('.mechanicalcarpreset')]] = entry
+                    elif name.endswith('.carfinalstate'):
+                        states[name] = entry
+            off = mm.find(pattern, off + 1)
+    out = {}
+    for mech, entry in mechs.items():
+        state = next((e for n, e in sorted(states.items()) if f'_{mech}_' in n and e['folder'] == entry['folder']), None)
+        if state:
+            out[mech] = (entry, state)
+    return out
+
+
+def find_preset(names: list[str]) -> Optional[tuple[str, bytes, bytes]]:
+    """(preset, contenu du .mechanicalcarpreset, contenu du .carfinalstate) du premier preset de `names` présent dans le
+    paquet du jeu, sinon dans un mod installé ; None si aucun."""
+    main = os.environ.get('KSPKG_PATH', '/aceserver/content.kspkg')
+    for path in [main, *sorted(glob.glob(os.path.join(os.path.dirname(main), 'mods', '*.kspkg')))]:
+        try:
+            with open(path, 'rb') as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+                st = os.fstat(fh.fileno())
+                sig = (st.st_mtime_ns, st.st_size)
+                with _lock:
+                    cached = _preset_index.get(path)
+                    if cached is None or cached[0] != sig:
+                        cached = _preset_index[path] = (sig, _index_presets(mm))
+                for name in names:
+                    if name.lower() in cached[1]:
+                        preset, state = cached[1][name.lower()]
+                        return name, _read_entry(mm, preset), _read_entry(mm, state)
+        except (OSError, ValueError) as exc:   # absent, vide, ou en cours de mise à jour
+            logger.warning('kspkg_reader: %s illisible (%s)', path, exc)
+    return None
 
 
 # ---------------------------------------------------------------------------

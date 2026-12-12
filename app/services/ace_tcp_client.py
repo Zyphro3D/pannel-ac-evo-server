@@ -32,6 +32,7 @@ import time
 import logging
 import math
 
+from app.services import kspkg_reader
 from config import (DEFAULT_BOT_MSG_WELCOME, DEFAULT_BOT_MSG_DISCORD, DEFAULT_BOT_MSG_SITE,
                     DEFAULT_BOT_WELCOME_DELAY)
 
@@ -227,14 +228,9 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
     return _wrap('ClientConnectionRequest', payload)
 
 
-# Voiture du bot (0.10.1, 11/12/2026) : à la réception de RequestPlayerCar, le serveur compare les empreintes de la voiture
-# (car_sha_list, champ 4) à sa propre table, sur TOUS les serveurs (avant : seulement les classés). Sans empreinte :
-# « incrorrect car sha , discarding the connection » et plus aucune position reçue (Live vide). Les empreintes sont
-# calculées par le jeu (pas les sha256 des fichiers) : on rejoue celles d'un vrai client, capturées une fois par voiture
-# et par version du contenu (python3 -m app.services.bot_car_capture), rangées dans data/bot_car.json, jamais dans le dépôt.
-# shortcut: une seule voiture capturée ; si la config active ne l'autorise pas, le bot revient à l'ancien message
-# (refusé en 0.10.1) ; migrer vers plusieurs modèles ou le calcul des empreintes s'il est trouvé.
-BOT_CAR_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "bot_car.json")
+# Voiture du bot (0.10.1) : le serveur refuse un client qui n'envoie aucune empreinte de voiture (« incrorrect car sha »),
+# et vérifie que chaque empreinte reçue est dans sa table pour une voiture autorisée. Une empreinte = le SHA-256 d'un
+# fichier du paquet du jeu : le bot calcule celle du preset de la première voiture autorisée, sans rien capturer (12/12/2026).
 
 
 def _pb_list(buf: bytes) -> list:
@@ -264,10 +260,10 @@ def _pb_join(fields: list) -> bytes:
     return out
 
 
-def _with_car_id(spawn: bytes, steam_id: str) -> bytes:
-    """car_spawn_data capturée, avec un identifiant de voiture propre au bot (tiré de son Steam ID) : l'identifiant du
-    joueur capturé fait sinon deux voitures identiques sur le serveur, et ce joueur ne peut plus se connecter (vu le 11/12/2026).
-    Identifiant : CarFinalStateData champ 52 {1: haut, 2: bas} et livrée (champ 10) champs 100 (texte uuid) et 101 (même paire)."""
+def _with_car_id(final_state: bytes, steam_id: str) -> bytes:
+    """CarFinalStateData du paquet du jeu, avec un identifiant de voiture propre au bot (tiré de son Steam ID) : deux
+    voitures au même identifiant et le second client ne peut plus se connecter (vu le 11/12/2026).
+    Identifiant : champ 52 {1: haut, 2: bas} et livrée (champ 10) champs 100 (texte uuid) et 101 (même paire)."""
     h = hashlib.sha256(("zyphro-bot-car:" + steam_id).encode()).digest()
     hi, lo = int.from_bytes(h[:8], "big"), int.from_bytes(h[8:16], "big")
     pair = _field_varint(1, hi) + _field_varint(2, lo)
@@ -277,37 +273,35 @@ def _with_car_id(spawn: bytes, steam_id: str) -> bytes:
     def livery(b):
         return _pb_join([(n, t, uuid.encode() if n == 100 else pair if n == 101 else v) for n, t, v in _pb_list(b)])
 
-    def final_state(b):
-        return _pb_join([(n, t, pair if n == 52 else livery(v) if n == 10 and t == 2 else v) for n, t, v in _pb_list(b)])
-
-    def any_msg(b):
-        return _pb_join([(n, t, final_state(v) if n == 2 and t == 2 else v) for n, t, v in _pb_list(b)])
-
-    return _pb_join([(n, t, any_msg(v) if n == 5 and t == 2 else v) for n, t, v in _pb_list(spawn)])
+    return _pb_join([(n, t, livery(v) if n == 10 and t == 2 else v) for n, t, v in _pb_list(final_state) if n != 52]
+                    + [(52, 2, pair)])
 
 
 def _bot_car(cfg: dict | None = None, steam_id: str = "") -> dict | None:
-    """modèle de voiture capturé, s'il existe et que la config active autorise sa voiture ; sinon None."""
-    try:
-        with open(BOT_CAR_PATH, encoding="utf-8") as f:
-            t = json.load(f)
-        car = {"mech": str(t["mech"]), "spawn": _with_car_id(bytes.fromhex(t["car_spawn_data"]), steam_id),
-               "sha": bytes.fromhex(t["car_sha_list"])}
-    except (OSError, ValueError, KeyError, TypeError, IndexError):
-        return None
+    """Voiture autorisée par la config et son empreinte, lues dans le paquet du jeu ; None si aucune n'y est."""
     cars = ((cfg or {}).get("Event", {}) or {}).get("Cars", []) or []
     allowed = [x.get("name", "") for x in cars if x.get("is_selected") or x.get("IsSelected")] or [x.get("name", "") for x in cars]
-    if allowed and car["mech"] not in allowed:
-        log.warning("ace_tcp_client: voiture capturée %s absente de la config active : empreintes non envoyées", car["mech"])
+    if not allowed:
         return None
-    return car
+    try:
+        found = kspkg_reader.find_preset(allowed)
+        if found is None:
+            log.warning("ace_tcp_client: aucune voiture de la config dans le paquet du jeu : le serveur refusera le bot (0.10.1)")
+            return None
+        mech, preset, final_state = found
+        spawn = _field_varint(3, 2) + _field_bytes(5, _field_str(1, "type.googleapis.com/CarFinalStateData")
+                                                   + _field_bytes(2, _with_car_id(final_state, steam_id)))
+    except (OSError, ValueError, IndexError, struct.error) as e:
+        log.warning("ace_tcp_client: voiture du bot illisible dans le paquet du jeu : %s", e)
+        return None
+    return {"mech": mech, "spawn": spawn, "sha": _field_bytes(1, _field_bytes(1, hashlib.sha256(preset).digest()))}
 
 
 def _build_request_car(name: str, cfg: dict | None = None, steam_id: str = "") -> bytes:
     """RequestPlayerCar : nom du pilote (driver_info : 1 = prénom, 2 = nom), affiché comme expéditeur des messages
-    du bot (sinon « LoadingPlayer ») ; avec la voiture capturée et ses empreintes quand il y en a une (0.10.1).
+    du bot (sinon « LoadingPlayer »), avec une voiture autorisée et son empreinte (exigées depuis 0.10.1).
     Testé le 24/11/2026 sans voiture : aucune voiture visible en piste, mais le bot occupe une place de stand."""
-    car = _bot_car(cfg if cfg is not None else _read_active_config(), steam_id)
+    car = _bot_car(cfg, steam_id)
     if car is None:
         return _wrap('RequestPlayerCar', _field_bytes(2, _field_str(1, name)))
     return _wrap('RequestPlayerCar', _field_bytes(1, car["spawn"]) + _field_bytes(2, _field_str(1, name)) + _field_bytes(4, car["sha"]))
@@ -618,7 +612,7 @@ def _on_udp_associated(server_id: int):
             sock = c["sock"]
         if sock is not None:
             try:
-                sock.sendall(_build_request_car(c["bot_name"], steam_id=c["steam_id"]))
+                sock.sendall(_build_request_car(c["bot_name"], _read_active_config(server_id), c["steam_id"]))
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
 
@@ -1841,7 +1835,7 @@ def apply_bot_settings(cfg) -> None:
             sock = c["sock"]
         if name and sock is not None and c.get("assoc_gen") == c["conn_gen"]:
             try:
-                sock.sendall(_build_request_car(name, steam_id=c["steam_id"]))
+                sock.sendall(_build_request_car(name, _read_active_config(server_id), c["steam_id"]))
                 log.info("ace_tcp_client: nouveau nom du bot envoyé (server=%d)", server_id)
             except OSError as e:
                 log.warning("ace_tcp_client: envoi du nom du bot impossible : %s", e)
