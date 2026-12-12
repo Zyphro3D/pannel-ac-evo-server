@@ -579,8 +579,8 @@
             </span>
           </div>
           {% if k == 'IdealLineValue' %}
-          {# Essai T13 du 12/12/2026 (essais, qualification, course) : à retirer quand le jeu appliquera l'interdiction. #}
-          <p class="hint">{{ _('AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l\'applique pas.') }}</p>
+          {# Essai T13 du 12/12/2026 (essais, qualification, course) : à revoir après l'essai sur serveur public. #}
+          <p class="hint">{{ _('AC EVO 0.10.1 : lors de notre essai sur un serveur privé, la trajectoire idéale restait visible en jeu même interdite.') }}</p>
           {% endif %}
           {% endfor %}
           {% set _free = config.Event.get('StabilityControlBypass', True) is not false %}

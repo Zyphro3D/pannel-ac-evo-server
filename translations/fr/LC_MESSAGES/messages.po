@@ -7853,7 +7853,7 @@ msgstr ""
 msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
 msgstr ""
 
-msgid "AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l'applique pas."
+msgid "AC EVO 0.10.1 : lors de notre essai sur un serveur privé, la trajectoire idéale restait visible en jeu même interdite."
 msgstr ""
 
 msgid "Boîte automatique"

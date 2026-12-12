@@ -8185,8 +8185,8 @@ msgstr "Fahrhilfen"
 msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
 msgstr "Frei = jeder Spieler wählt. Vorgeschrieben = für alle an. Verboten = für alle aus. Wirksam beim nächsten Serverstart."
 
-msgid "AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l'applique pas."
-msgstr "AC EVO 0.10.1: Die Ideallinie bleibt im Spiel sichtbar, auch wenn sie verboten ist. Der Server erhält die Einstellung, aber das Spiel wendet sie nicht an."
+msgid "AC EVO 0.10.1 : lors de notre essai sur un serveur privé, la trajectoire idéale restait visible en jeu même interdite."
+msgstr "AC EVO 0.10.1: In unserem Test auf einem privaten Server blieb die Ideallinie im Spiel sichtbar, obwohl sie verboten war."
 
 msgid "Boîte automatique"
 msgstr "Automatikgetriebe"
