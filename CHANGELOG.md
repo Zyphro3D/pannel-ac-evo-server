@@ -4,7 +4,8 @@
 
 **Corrections**
 
-- Bot du panel refusé par AC EVO 0.10.1 (« incrorrect car sha » dans le journal du serveur de jeu) : la 2.11.0 l'annonçait corrigé, mais il manquait un fichier que nous n'avions que sur notre serveur d'essai. Sans bot accepté, pas de messages d'accueil, ni d'avertissement ou d'expulsion (« Réservé aux inscrits », accès RP), ni de positions en direct. Le bot prend maintenant une voiture autorisée par la config de son serveur et calcule lui-même son empreinte depuis les fichiers du jeu : rien à régler. Essayé sur 110 voitures en 0.10.1, toutes acceptées.
+- Bot du panel refusé par AC EVO 0.10.1 (« incrorrect car sha » dans le journal du serveur de jeu) : la 2.11.0 l'annonçait corrigé, mais il manquait un fichier que nous n'avions que sur notre serveur d'essai. Sans bot accepté, pas de messages d'accueil, ni d'avertissement ou d'expulsion (« Réservé aux inscrits », accès RP), ni de positions en direct. Le bot prend maintenant une voiture autorisée par la config de son serveur et calcule lui-même son empreinte depuis les fichiers du jeu : rien à régler. Essayé en 0.10.1 sur 110 voitures du jeu et une voiture de mod, toutes acceptées.
+- Si sa voiture est quand même refusée, le bot revient en spectateur au lieu de rester connecté sans rien pouvoir faire : accueil, commandes admin, expulsions et positions en direct marchent ; il manque le classement en direct, et ses messages s'affichent sous « LoadingPlayer », précédés de son nom entre crochets. Le refus est écrit dans le journal du panel.
 - Avec plusieurs serveurs, le bot demandait sur chacun la voiture du serveur n° 1.
 
 ### v2.11.0 — 12/12/2026

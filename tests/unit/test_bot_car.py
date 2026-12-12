@@ -1,4 +1,4 @@
-"""Voiture du bot (0.10.1) : une voiture autorisée et l'empreinte de son preset, lues dans le paquet du jeu."""
+"""Voiture du bot (0.10.1) : une voiture autorisée et l'empreinte de son preset visuel, lues dans le paquet du jeu."""
 import hashlib
 import socket
 import struct
@@ -31,6 +31,7 @@ def _state(n):
 def _car(n):
     d = f"content\\cars\\{n}\\presets\\"
     return {d + f"preset_{n}_mech_1.mechanicalcarpreset": f"mech {n}".encode(),
+            d + f"preset_{n}_visual_1.visualcarpreset": f"visuel {n}".encode(),
             d + f"{n}_preset_{n}_mech_1_preset_{n}_visual_1.carfinalstate": _state(n)}
 
 
@@ -39,7 +40,7 @@ def _cfg(*cars):
 
 
 def _sha(n):
-    return t._field_bytes(1, t._field_bytes(1, hashlib.sha256(f"mech {n}".encode()).digest()))
+    return t._field_bytes(1, t._field_bytes(1, hashlib.sha256(f"visuel {n}".encode()).digest()))
 
 
 @pytest.fixture
@@ -149,6 +150,9 @@ class _Server:
                 name, payload = msg[5:5 + msg[4]].decode(), msg[5 + msg[4]:]
                 if name == "ClientConnectionRequest":
                     self.requests.append(t._parse_proto(payload))
+                    if self.accept is None and 4 not in self.requests[-1]:
+                        k.close()                             # refus dès la connexion
+                        return
                     k.sendall(t._wrap("AssociateUDPSocketResponse", t._field_varint(2, 1)))
                 elif name == "RequestPlayerCar" and self.accept:
                     k.sendall(t._wrap("ChangePlayerCarResponseEvent", t._field_bytes(1, b"\x18\x02") + t._field_bytes(3, b"\x08\x01")))
@@ -163,10 +167,10 @@ def _wait(cond, s=6.0):
     return cond()
 
 
-@pytest.mark.parametrize("accept", [True, False])
+@pytest.mark.parametrize("accept", [True, False, None])
 def test_refused_car_falls_back_to_spectator(pkg, monkeypatch, accept):
     """serveur muet à la demande de voiture : le bot revient en spectateur, sinon il reste pilote."""
-    sid = 70 + accept
+    sid = {True: 71, False: 70, None: 72}[accept]
     monkeypatch.setattr(t, "CAR_REPLY_S", 0.3)
     monkeypatch.setattr(t, "RECONNECT_S", 0.1)
     monkeypatch.setattr(t, "_read_active_config", lambda server_id=1: _cfg(("x", True)))

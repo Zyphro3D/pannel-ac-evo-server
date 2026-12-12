@@ -229,11 +229,11 @@ def _ensure_loaded() -> None:
 
 
 # Presets lus en cherchant les entrées de table dans tout le paquet (0.3 s) : leur place change à chaque version du jeu.
-_preset_index: dict[str, tuple] = {}   # chemin du paquet → ((date, taille), {preset: (entrée preset, entrée carfinalstate)})
+_preset_index: dict[str, tuple] = {}   # chemin du paquet → ((date, taille), {preset: (entrée visualcarpreset, entrée carfinalstate)})
 
 
 def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
-    mechs: dict[str, dict] = {}
+    visuals: dict[str, dict] = {}
     states: dict[str, dict] = {}
     for start in (b'content\\', b'content/'):
         pattern = _xor(start)
@@ -247,21 +247,22 @@ def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
                 size, pos = struct.unpack_from('<QQ', dec, 0xF0)
                 if not flags & 0x01 and pos + size <= mm.size():
                     entry = {'size': size, 'offset': pos, 'xor': bool(flags & 0x100), 'folder': folder}
-                    if name.endswith('.mechanicalcarpreset'):
-                        mechs[name[:-len('.mechanicalcarpreset')]] = entry
+                    if name.endswith('.visualcarpreset'):
+                        visuals[path[:-len('.visualcarpreset')]] = entry
                     elif name.endswith('.carfinalstate'):
-                        states[name] = entry
+                        states[path[:-len('.carfinalstate')]] = entry
             off = mm.find(pattern, off + 1)
-    out = {}
-    for mech, entry in mechs.items():
-        state = next((e for n, e in sorted(states.items()) if f'_{mech}_' in n and e['folder'] == entry['folder']), None)
-        if state:
-            out[mech] = (entry, state)
+    out: dict[str, tuple[dict, dict]] = {}
+    for path, state in sorted(states.items()):     # <voiture>_<preset mécanique>_<preset visuel>
+        m = re.search(r'_(preset_.+?)_(preset_.+)$', path.rpartition('/')[2])
+        visual = visuals.get(f"{state['folder']}/{m.group(2)}") if m else None
+        if visual:
+            out.setdefault(m.group(1), (visual, state))
     return out
 
 
 def find_preset(names: list[str], server_id: int = 1) -> Optional[tuple[str, bytes, bytes]]:
-    """(preset, contenu du .mechanicalcarpreset, contenu du .carfinalstate) du premier preset de `names` présent dans le
+    """(preset, contenu du .visualcarpreset, contenu du .carfinalstate) du premier preset de `names` présent dans le
     paquet du jeu, sinon dans un mod de ce serveur ; None si aucun."""
     main = os.environ.get('KSPKG_PATH', '/aceserver/content.kspkg')
     root = os.path.dirname(main)
@@ -279,8 +280,8 @@ def find_preset(names: list[str], server_id: int = 1) -> Optional[tuple[str, byt
                         cached = _preset_index[path] = (sig, _index_presets(mm))
                 for name in names:
                     if name.lower() in cached[1]:
-                        preset, state = cached[1][name.lower()]
-                        return name, _read_entry(mm, preset), _read_entry(mm, state)
+                        visual, state = cached[1][name.lower()]
+                        return name, _read_entry(mm, visual), _read_entry(mm, state)
         except (OSError, ValueError) as exc:   # absent, vide, ou en cours de mise à jour
             logger.warning('kspkg_reader: %s illisible (%s)', path, exc)
     return None

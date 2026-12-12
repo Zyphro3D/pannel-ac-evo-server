@@ -241,7 +241,9 @@ def _build_connection_request(c: dict, cfg: dict | None = None) -> bytes:
 
 # Voiture du bot (0.10.1) : le serveur refuse un client qui n'envoie aucune empreinte de voiture (« incrorrect car sha »),
 # et vérifie que chaque empreinte reçue est dans sa table pour une voiture autorisée. Une empreinte = le SHA-256 d'un
-# fichier du paquet du jeu : le bot calcule celle du preset de la première voiture autorisée, sans rien capturer (12/12/2026).
+# fichier du paquet du jeu ou du mod : le bot calcule celle du preset visuel de la première voiture autorisée. Ce type de
+# fichier est accepté pour les 110 voitures officielles et pour un mod (12/12/2026) ; le preset mécanique est refusé
+# pour le mod, le .car pour 6 voitures officielles.
 
 
 def _pb_list(buf: bytes) -> list:
@@ -299,13 +301,13 @@ def _bot_car(cfg: dict | None = None, steam_id: str = "", server_id: int = 1) ->
         if found is None:
             log.warning("ace_tcp_client: aucune voiture de la config dans le paquet du jeu (server=%d)", server_id)
             return None
-        mech, preset, final_state = found
+        mech, visual, final_state = found
         spawn = _field_varint(3, 2) + _field_bytes(5, _field_str(1, "type.googleapis.com/CarFinalStateData")
                                                    + _field_bytes(2, _with_car_id(final_state, steam_id)))
     except (OSError, ValueError, IndexError, struct.error) as e:
         log.warning("ace_tcp_client: voiture du bot illisible dans le paquet du jeu : %s", e)
         return None
-    return {"mech": mech, "spawn": spawn, "sha": _field_bytes(1, _field_bytes(1, hashlib.sha256(preset).digest()))}
+    return {"mech": mech, "spawn": spawn, "sha": _field_bytes(1, _field_bytes(1, hashlib.sha256(visual).digest()))}
 
 
 def _build_request_car(name: str, cfg: dict | None = None, steam_id: str = "", server_id: int = 1) -> bytes:
@@ -836,11 +838,16 @@ def _connect_loop(server_id: int):
             log.debug("ace_tcp_client: erreur connexion %s:%d — %s", c["host"], c["port"], e)
         finally:
             with c["lock"]:
+                # Fermée par le serveur avant la réponse d'association : connexion refusée (« incorrect car content »
+                # pour une voiture de mod). La suivante alterne : spectateur après un refus, voiture après un spectateur.
+                refused = c["connected"] and c.get("assoc_gen") != c["conn_gen"]
                 c["sock"]      = None
                 c["connected"] = False
                 c["conn_gen"] += 1
                 if spectator:
-                    c["spectator"] = False   # la connexion suivante réessaie avec une voiture
+                    c["spectator"] = False
+                elif refused:
+                    c["spectator"] = True
             if sock:
                 try:
                     sock.close()
