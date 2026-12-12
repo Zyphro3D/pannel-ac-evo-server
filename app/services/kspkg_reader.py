@@ -233,6 +233,7 @@ _preset_index: dict[str, tuple] = {}   # chemin du paquet → ((date, taille), {
 
 
 def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
+    mechs: dict[str, list[str]] = {}       # dossier → presets mécaniques
     visuals: dict[str, dict] = {}
     states: dict[str, dict] = {}
     for start in (b'content\\', b'content/'):
@@ -247,17 +248,20 @@ def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
                 size, pos = struct.unpack_from('<QQ', dec, 0xF0)
                 if not flags & 0x01 and pos + size <= mm.size():
                     entry = {'size': size, 'offset': pos, 'xor': bool(flags & 0x100), 'folder': folder}
-                    if name.endswith('.visualcarpreset'):
+                    if name.endswith('.mechanicalcarpreset'):
+                        mechs.setdefault(folder, []).append(name[:-len('.mechanicalcarpreset')])
+                    elif name.endswith('.visualcarpreset'):
                         visuals[path[:-len('.visualcarpreset')]] = entry
                     elif name.endswith('.carfinalstate'):
                         states[path[:-len('.carfinalstate')]] = entry
             off = mm.find(pattern, off + 1)
     out: dict[str, tuple[dict, dict]] = {}
-    for path, state in sorted(states.items()):     # <voiture>_<preset mécanique>_<preset visuel>
-        m = re.search(r'_(preset_.+?)_(preset_.+)$', path.rpartition('/')[2])
-        visual = visuals.get(f"{state['folder']}/{m.group(2)}") if m else None
-        if visual:
-            out.setdefault(m.group(1), (visual, state))
+    for path, state in sorted(states.items()):     # nom : <voiture>_<preset mécanique>_<preset visuel>
+        folder, _, name = path.rpartition('/')
+        for mech in mechs.get(folder, []):
+            _, found, visual = name.partition(f'_{mech}_')
+            if found and f'{folder}/{visual}' in visuals:
+                out.setdefault(mech, (visuals[f'{folder}/{visual}'], state))
     return out
 
 

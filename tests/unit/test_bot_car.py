@@ -69,6 +69,14 @@ def test_car_from_an_installed_mod(pkg):
     assert t._bot_car(_cfg(("mod", True)))["sha"] == _sha("mod")
 
 
+def test_preset_names_without_the_usual_prefix(pkg):
+    """les Caterham : preset « ks_caterham_acmd_mech_1 », même début que le nom de la voiture."""
+    d = "content\\cars\\ks_cat\\presets\\"
+    _pkg(pkg / "content.kspkg", {d + "ks_cat_mech_1.mechanicalcarpreset": b"m", d + "ks_cat_visual_1.visualcarpreset": b"visuel cat",
+                                 d + "ks_cat_ks_cat_mech_1_ks_cat_visual_1.carfinalstate": _state("cat")})
+    assert t._bot_car({"Event": {"Cars": [{"name": "ks_cat_mech_1", "is_selected": True}]}})["sha"] == _sha("cat")
+
+
 def test_package_updated_is_read_again(pkg):
     assert t._bot_car(_cfg(("w", True))) is None
     _pkg(pkg / "content.kspkg", _car("x") | _car("y") | _car("w"))
