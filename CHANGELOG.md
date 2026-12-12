@@ -1,6 +1,6 @@
 # Changelog
 
-### À venir
+### v2.11.0 — 12/12/2026
 
 **Nouveautés**
 
@@ -43,6 +43,8 @@
 - Relais mail local avec certificat auto-signé : ajouter `MAIL_TLS_VERIFY=false` dans `.env`.
 - Si la confirmation d'email est exigée, elle s'applique aussi à « Rejoindre ».
 - Sur la carte du staff, un joueur sans ZCoach est reconnu par le numéro de voiture que le serveur attribue ; cette correspondance n'a été vérifiée qu'avec un seul joueur en piste.
+- AC EVO 0.10.1 : lors de notre essai sur un serveur privé, la trajectoire idéale restait visible en jeu même interdite.
+- L'option de lancement `-virtual_ai_cars` n'a fait apparaître aucune voiture à Monza en 0.10.1 : le serveur ne trouve pas la trajectoire IA du circuit.
 
 ### v2.10.1 — 08/12/2026
 
