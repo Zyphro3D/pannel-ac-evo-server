@@ -25,6 +25,7 @@ so the table is the only reliably-present source of truth.
 Real distributed mods ship no sidecar [modded_car].json, so we never require
 one — everything needed is inside the .kspkg itself.
 """
+import hashlib
 import json
 import re
 import struct
@@ -368,16 +369,19 @@ _RE_THUMB = re.compile(r"^content\\cars\\([a-z0-9_]{2,64})\\generated\\thumbnail
 _THUMB_BYTES = 1 << 20
 _PHOTO_BG = (44, 44, 42)            # fond du studio du jeu, pour les vignettes transparentes
 _PHOTO_CROP = (40, 200, 984, 731)   # 16/9 autour de la voiture : le studio cadre toutes les voitures pareil
+# Un mod fabriqué à partir d'une voiture du jeu en garde souvent la vignette (10 mods sur 12 relevés ; une E3.7 montrait une
+# Abarth) : seule une vignette absente du jeu montre le mod. shortcut: empreintes du jeu 0.10.1, à compléter à chaque version.
+_OFFICIAL_THUMBS = Path(__file__).with_name("vignettes_officielles.json")
 _no_photo: set[tuple[str, int]] = set()   # (fichier, date) déjà essayés sans résultat : pas de relecture à chaque liste
 
 
-def _find_thumb(path: Path, car_name: str) -> tuple[int, bool] | None:
-    """(position, brute ?) de la première présentation de la voiture, vignette BC7 de préférence."""
+def _find_thumbs(path: Path, car_name: str) -> list[tuple[int, bool]]:
+    """(position, brute ?) de chaque présentation de la voiture, vignettes BC7 d'abord."""
     size_bytes = path.stat().st_size
     with open(path, "rb") as f:
         table_size = _detect_table_size(f, size_bytes)
         if table_size is None:
-            return None
+            return []
         f.seek(size_bytes - table_size)
         table = _xor(f.read(table_size), XOR_KEY)
     mips, desc = {}, {}
@@ -395,10 +399,7 @@ def _find_thumb(path: Path, car_name: str) -> tuple[int, bool] | None:
             desc[m.group(2)] = file_size
         elif file_size == _THUMB_BYTES and file_offset + file_size <= size_bytes and not flags & 0x100:
             mips[m.group(2)] = file_offset
-    if not mips:
-        return None
-    brute, _, offset = min((desc.get(k, 0) <= 16, k, o) for k, o in mips.items())
-    return offset, brute
+    return [(o, brute) for brute, _, o in sorted((desc.get(k, 0) <= 16, k, o) for k, o in mips.items())]
 
 
 def _bc7_tiles(raw: bytes):
@@ -415,19 +416,19 @@ def _bc7_tiles(raw: bytes):
 
 
 def extract_car_photo(kspkg_path: str | Path, car_name: str) -> bytes | None:
-    """Best-effort : photo de la voiture entière en WebP, ou None (comme extract_badge_png, jamais d'exception)."""
+    """Best-effort : photo propre au mod (voiture entière) en WebP, ou None (comme extract_badge_png, jamais d'exception)."""
     try:
         from PIL import Image
         path = Path(kspkg_path)
-        found = _find_thumb(path, car_name)
-        if found is None:
-            return None
-        offset, brute = found
+        official = set(json.loads(_OFFICIAL_THUMBS.read_text(encoding="utf-8")))
         with open(path, "rb") as f:
-            f.seek(offset)
-            raw = f.read(_THUMB_BYTES)
-        if len(raw) < _THUMB_BYTES:
-            return None
+            for offset, brute in _find_thumbs(path, car_name):
+                f.seek(offset)
+                raw = f.read(_THUMB_BYTES)
+                if len(raw) == _THUMB_BYTES and hashlib.sha1(raw).hexdigest()[:16] not in official:
+                    break
+            else:
+                return None
         if brute:
             car = Image.frombytes("RGBA", (512, 512), raw).resize((1024, 1024), Image.LANCZOS)
             img = Image.new("RGB", (1024, 1024), _PHOTO_BG)

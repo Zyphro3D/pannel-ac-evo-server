@@ -65,6 +65,17 @@ def test_vignette_inconnue_sans_erreur_ni_relecture(mods, monkeypatch):
     assert ms.list_mods()[0]["coverImage"] is None
 
 
+def test_vignette_de_la_voiture_d_origine_ecartee(mods, monkeypatch):
+    import hashlib
+    import json
+    assert len(json.loads(ms._OFFICIAL_THUMBS.read_text())) > 200
+    raw = _pack(mods / "essai.kspkg").read_bytes()[:ms._THUMB_BYTES]
+    f = mods / "officielles.json"
+    f.write_text(json.dumps([hashlib.sha1(raw).hexdigest()[:16]]))
+    monkeypatch.setattr(ms, "_OFFICIAL_THUMBS", f)
+    assert ms.list_mods()[0]["coverImage"] is None   # pas la photo d'une autre voiture
+
+
 def test_bc7_lu_par_pillow():
     # bloc BC7 mode 5, couleur unie : seize tuiles identiques
     img = ms._bc7_tiles(bytes(1 << 20))

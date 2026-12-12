@@ -11,7 +11,7 @@
 - Page du joueur RP : ses voitures à part de la concession, recherche et filtre « Dans mon budget », toute la largeur de l'écran.
 - Contrôle des accès RP : sur les serveurs choisis, un joueur qui n'est pas en règle selon les contrôles choisis (ZCoach éteint, voiture non possédée, permis suspendu, compte gelé) est averti, puis expulsé après le délai réglé (30 s par défaut, jusqu'à 30 minutes) ; un récidiviste est expulsé sans nouveau délai.
 - Carte de l'Eifel livrée avec le panel (fond, villages, lieux), zoomable, sur la page du direct et sur la page RP. Un pack de carte déposé par le propriétaire reste prioritaire.
-- Nouvelles photos : toutes les voitures, y compris celles de la 0.10, et une photo par tracé de circuit. Un mod sans image choisie affiche la photo de sa voiture.
+- Nouvelles photos : toutes les voitures, y compris celles de la 0.10, et une photo par tracé de circuit. Un mod sans image choisie affiche sa propre photo, s'il en contient une.
 - Écran Événement : type de départ (arrêté ou lancé) et aides imposées, comme dans le lanceur officiel.
 - Options de lancement du serveur (« Extra parameters » du lanceur officiel) et serveur local (sans liste publique) réglables par serveur.
 - Direct : plan du circuit avec les vrais secteurs du jeu.
