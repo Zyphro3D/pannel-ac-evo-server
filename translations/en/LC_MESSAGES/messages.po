@@ -8120,6 +8120,9 @@ msgstr "Assists"
 msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
 msgstr "Free = each player chooses. Forced = on for everyone. Banned = off for everyone. Applied at the next server start."
 
+msgid "AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l'applique pas."
+msgstr "AC EVO 0.10.1: the ideal line stays visible in game even when banned. The server does receive the setting, but the game does not apply it."
+
 msgid "Boîte automatique"
 msgstr "Automatic gearbox"
 

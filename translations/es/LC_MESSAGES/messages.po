@@ -8220,6 +8220,9 @@ msgstr "Ayudas"
 msgid "Libre = chaque joueur choisit. Imposée = activée pour tous. Interdite = désactivée pour tous. Prises en compte au prochain démarrage du serveur."
 msgstr "Libre = cada jugador elige. Impuesta = activada para todos. Prohibida = desactivada para todos. Se aplica en el próximo arranque del servidor."
 
+msgid "AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l'applique pas."
+msgstr "AC EVO 0.10.1: la trazada ideal sigue visible en el juego aunque esté prohibida. El servidor recibe el ajuste, pero el juego no lo aplica."
+
 msgid "Boîte automatique"
 msgstr "Caja automática"
 

@@ -578,6 +578,10 @@
               <label><input type="radio" name="Assist_{{ k }}" value="RacingSetting_OFF" {% if cur == 'RacingSetting_OFF' %}checked{% endif %}><span>{{ _('Interdite') }}</span></label>
             </span>
           </div>
+          {% if k == 'IdealLineValue' %}
+          {# Essai T13 du 12/12/2026 (essais, qualification, course) : à retirer quand le jeu appliquera l'interdiction. #}
+          <p class="hint">{{ _('AC EVO 0.10.1 : même interdite, la trajectoire idéale reste visible en jeu. Le serveur reçoit bien le réglage, mais le jeu ne l\'applique pas.') }}</p>
+          {% endif %}
           {% endfor %}
           {% set _free = config.Event.get('StabilityControlBypass', True) is not false %}
           {% set _stab = (config.Event.get('StabilityControl') or 0) | int %}
