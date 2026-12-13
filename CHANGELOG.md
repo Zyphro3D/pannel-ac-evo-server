@@ -1,10 +1,11 @@
 # Changelog
 
-### À venir
+### v2.11.2 — 13/12/2026
 
 **Corrections**
 
 - Menu Admin : la page Mods (voitures de mod, pack ou lien par serveur) n'était accessible que par la recherche ; elle est maintenant dans « Contenu du jeu ».
+- Bot : après un démarrage du panel, il arrivait en spectateur sur tous les serveurs (pas de classement en direct, messages sous « LoadingPlayer »). Il lisait le paquet du jeu après avoir ouvert la connexion, et le serveur la fermait avant de recevoir sa demande.
 
 ### v2.11.1 — 12/12/2026
 
