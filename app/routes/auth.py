@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from flask import Blueprint, current_app, render_template, request, redirect, url_for, flash, session
 from flask_babel import _
 from flask_login import login_user, logout_user, login_required, current_user
+from werkzeug.security import check_password_hash, generate_password_hash
 from app.models import AdminAccount, Driver, DriverStatus
 from app.services.netutil import client_ip
 from app.services import audit, totp
@@ -68,6 +69,18 @@ def _login(user) -> None:
 
 _PWD_MIN_LEN = 10
 
+# Empreinte d'un mot de passe que personne ne connaît, vérifiée quand l'identifiant n'existe pas.
+_NOBODY_HASH = generate_password_hash(secrets.token_urlsafe(32))
+
+
+def _check_login(account, password: str) -> bool:
+    """Vérifie le mot de passe, avec le même calcul que le compte existe ou non : sinon la durée de la
+    réponse suffit à deviner quels identifiants existent."""
+    if account is None or not account._pw_hash:
+        check_password_hash(_NOBODY_HASH, password)
+        return False
+    return account.check_password(password)
+
 
 def _validate_password(pwd: str) -> list[str]:
     errors = []
@@ -105,7 +118,7 @@ def login():
                    or AdminAccount.query.filter_by(email=identifier.lower(), is_active=True).first())
         # Une connexion réussie n'efface pas les échecs de l'IP : sinon quatre essais sur un admin puis une
         # connexion à son propre compte, en boucle, évitaient le blocage. Ils expirent seuls (_BF_WINDOW).
-        if account and account.check_password(password):
+        if _check_login(account, password):
             if account.totp_enabled:
                 # Deuxième facteur : le mot de passe seul ne suffit plus, on ne connecte pas encore.
                 session.clear()
@@ -121,7 +134,7 @@ def login():
 
         driver = (Driver.query.filter_by(email=identifier.lower()).first()
                   or Driver.par_nom(identifier))
-        if driver and driver.check_password(password):
+        if _check_login(driver, password):
             if driver.status == DriverStatus.PENDING:
                 flash(_("Votre compte est en attente de validation."), "warning")
             elif driver.status == DriverStatus.REJECTED:

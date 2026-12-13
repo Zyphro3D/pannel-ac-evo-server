@@ -14,6 +14,7 @@ from flask_login import current_user, login_required, login_user
 
 
 from app.models import AdminAccount, Driver, DriverStatus, Event, Server, CarMeta, TrackMeta
+from app.routes.auth import _validate_password
 from app.services.database import db
 from app.services.server_config import (
     load_config, load_cars, load_events,
@@ -1106,6 +1107,10 @@ def account_create():
     if AdminAccount.nom_pris(username):
         flash(_("Cet identifiant est déjà utilisé."), "error")
         return redirect(url_for("admin.settings", tab="accounts"))
+    if errors := _validate_password(password):
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("admin.settings", tab="accounts"))
     acc = AdminAccount(username=username, display_name=display_name, role=role)
     acc.set_password(password)
     db.session.add(acc)
@@ -1126,6 +1131,10 @@ def account_edit(account_id):
     display_name = request.form.get("display_name", "").strip()
     role         = request.form.get("role", acc.role)
     password     = request.form.get("password", "").strip()
+    if password and (errors := _validate_password(password)):
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("admin.settings", tab="accounts"))
     if role not in ("admin", "superadmin"):
         role = acc.role
     if acc.role == "superadmin" and role != "superadmin":

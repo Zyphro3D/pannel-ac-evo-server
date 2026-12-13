@@ -654,7 +654,7 @@ def live_chat():
     if len(text) > 200:
         return jsonify({"ok": False, "error": "too_long"}), 400
     try:
-        from app.services import ace_tcp_client
+        from app.services import ace_tcp_client, audit
         sid  = max(1, int(request.args.get("server") or session.get("current_server_id") or 1))
         parts = text[1:].split() if text.startswith("\\") else []
         cmd = parts[0].lower() if parts else ""
@@ -662,10 +662,14 @@ def live_chat():
             # Commande admin saisie sur la page Live : le bot est ré-élevé juste avant (le battement
             # de connexion efface son statut admin), puis ban/Discord comme pour /live/admin_cmd.
             sent, err = ace_tcp_client.send_admin_command(text, sid)
+            num, extra = parts[1] if len(parts) > 1 else "", " ".join(parts[2:])
+            _audit_command(cmd, num, extra, sid, sent)
             if sent:
-                _after_admin_command(cmd, parts[1] if len(parts) > 1 else "", " ".join(parts[2:]), sid)
+                _after_admin_command(cmd, num, extra, sid)
             return jsonify({"ok": sent, "error": None if sent else (err or "not_connected")})
         sent = ace_tcp_client.send_chat(text, sid)
+        # Jamais le texte : « \admin <mot de passe> » passe aussi par ici.
+        audit.record("live.admin_login" if cmd else "live.chat", detail={"server": sid}, ok=sent)
         return jsonify({"ok": sent, "error": None if sent else "not_connected"})
     except Exception as e:
         log.warning("live_chat error: %s", e)
@@ -684,6 +688,24 @@ def live_tcp_status():
         })
     except Exception as e:
         return jsonify({"connected": False, "leaderboard": [], "error": str(e)})
+
+
+_LIVE_COMMANDS = {"kick", "ban", "to_pit", "mute", "unmute", "add_time",
+                  "add_penalty", "del_penalty", "ballast", "restrictor", "skip"}
+
+
+def _audit_command(cmd: str, car_num: str, extra: str, sid: int, sent: bool) -> None:
+    """Commande en direct dans le journal d'audit : laquelle, sur quel pilote, par qui. Une commande
+    tapée à la main que l'on ne connaît pas est notée sans son texte : il peut contenir un mot de passe."""
+    from app.services import ace_tcp_client, audit
+    if cmd not in _LIVE_COMMANDS:
+        audit.record("live.command", target="?", detail={"server": sid}, ok=sent)
+        return
+    name = (ace_tcp_client.get_driver_by_num(car_num, sid) or {}).get("name", "") if car_num else ""
+    detail = {"server": sid}
+    if extra:
+        detail["extra"] = extra[:100]
+    audit.record(f"live.{cmd}", target=f"#{car_num} {name}".strip() if car_num else "", detail=detail, ok=sent)
 
 
 def _after_admin_command(cmd: str, car_num: str, extra: str, sid: int) -> bool:
@@ -739,9 +761,7 @@ def live_admin_cmd():
     car_num = str(data.get("car_num", "")).strip()
     extra   = str(data.get("extra", "")).strip()
 
-    VALID = {"kick", "ban", "to_pit", "mute", "unmute", "add_time",
-             "add_penalty", "del_penalty", "ballast", "restrictor", "skip"}
-    if cmd not in VALID:
+    if cmd not in _LIVE_COMMANDS:
         return jsonify({"ok": False, "error": "invalid_cmd"}), 400
 
     if cmd == "skip":
@@ -756,6 +776,7 @@ def live_admin_cmd():
         _cmd_sid = _current_server_id()
         sent, _err = ace_tcp_client.send_admin_command(msg, _cmd_sid)
         log.info("admin_cmd: %r → sent=%s", msg, sent)
+        _audit_command(cmd, car_num, extra, _cmd_sid, sent)
         recorded = _after_admin_command(cmd, car_num, extra, _cmd_sid) if sent else False
         return jsonify({"ok": sent, "cmd": msg, "ban_recorded": recorded,
                         "error": None if sent else "not_connected"})

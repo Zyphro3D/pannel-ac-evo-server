@@ -28,6 +28,18 @@ class SessionTokenMixin:
         return bool(self.session_token) and hmac.compare_digest(self.session_token, token)
 
 
+def _follow_password(other, old_hash: str | None, new_hash: str) -> None:
+    """Un pilote promu admin a deux comptes (pilote et admin) avec le même mot de passe : la promotion
+    recopie son empreinte. Quand l'un change, l'autre suit, sinon l'ancien mot de passe continuerait
+    d'ouvrir l'autre compte. L'empreinte est salée : deux empreintes identiques viennent forcément de
+    cette copie, jamais de deux personnes qui ont choisi le même mot de passe."""
+    if not old_hash:
+        return
+    for twin in other.query.filter_by(_pw_hash=old_hash).all():
+        twin._pw_hash = new_hash              # la même, pour que le lien tienne au changement suivant
+        twin.rotate_session()
+
+
 # ── Status constants ──────────────────────────────────────────────────────────
 
 class EventStatus:
@@ -84,7 +96,8 @@ class AdminAccount(SessionTokenMixin, UserMixin, db.Model):
     session_token  = db.Column(db.String(32), nullable=True)  # voir SessionTokenMixin
 
     def set_password(self, password: str):
-        self._pw_hash = generate_password_hash(password)
+        old, self._pw_hash = self._pw_hash, generate_password_hash(password)
+        _follow_password(Driver, old, self._pw_hash)
         self.rotate_session()
 
     def check_password(self, password: str) -> bool:
@@ -167,7 +180,8 @@ class Driver(SessionTokenMixin, UserMixin, db.Model):
     registrations = db.relationship("EventRegistration", back_populates="driver", lazy="select")
 
     def set_password(self, password: str):
-        self._pw_hash = generate_password_hash(password)
+        old, self._pw_hash = self._pw_hash, generate_password_hash(password)
+        _follow_password(AdminAccount, old, self._pw_hash)
         self.rotate_session()
 
     def check_password(self, password: str) -> bool:

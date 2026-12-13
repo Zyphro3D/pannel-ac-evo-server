@@ -88,22 +88,6 @@ def timing_page():
                            admin_password_set=bool(os.environ.get("SERVER_ADMIN_PASSWORD", "").strip()))
 
 
-@live_bp.route("/api/live/state")
-@login_required
-def live_state():
-    state = _live_state.build_state_cached(_get_server_id())
-    if not current_user.is_admin:
-        strip = _TIMING_STRIP_FIELDS
-        state = {
-            **state,
-            "leaderboard": [{k: v for k, v in e.items() if k not in strip}
-                            for e in state.get("leaderboard", [])],
-            "drivers":     [{k: v for k, v in d.items() if k not in strip}
-                            for d in state.get("drivers", [])],
-        }
-    return jsonify(state)
-
-
 def _session_info(server_id: int, state: dict) -> dict | None:
     """Session en cours (nom, phase, temps restant estimé) d'après les logs du serveur de jeu.
     Voir services/session_tracker.py ; None si aucune session n'est identifiée dans les logs."""
@@ -313,7 +297,10 @@ def timing_react():
         return jsonify({"ok": False, "error": "not_connected"}), 503
     msg_text   = f"{_REACTION_SYMBOLS[reaction]} {_(_REACTION_MSGIDS[reaction])}"   # traduit selon Accept-Language du spectateur
     driver_raw = str(data.get("driver", "")).strip()
-    if driver_raw:
+    # Le nom est recopié dans le tchat du jeu : on n'accepte que celui d'un pilote du classement en
+    # direct, sinon un visiteur sans compte pourrait y écrire ce qu'il veut.
+    if driver_raw and any(e.get("name") == driver_raw
+                          for e in _live_state.build_state_cached(sid)["leaderboard"]):
         driver = _RE_DRIVER_SAFE.sub("", driver_raw)[:30].strip()
         msg = f"@{driver} {msg_text} [Spec]" if driver else f"{msg_text} [Spec]"
     else:

@@ -28,6 +28,12 @@
 - Événement terminé pendant que le panel était éteint : il n'est plus lancé au retour.
 - Événement reporté : les rappels, l'annonce Discord et le lancement automatique repartent pour la nouvelle date.
 - Week-end de course : des essais, une qualification ou une chauffe à 0 minute restent à 0 (le panel mettait 60, 30 et 10 minutes).
+- Page de timing publique : une réaction ne peut plus viser qu'un pilote présent. Un visiteur pouvait écrire jusqu'à 30 caractères de son choix dans le tchat du jeu.
+- Journal d'audit : les expulsions, bannissements, pénalités et messages envoyés depuis la page Live y figurent enfin, avec l'auteur et le pilote visé. Le texte des messages et les mots de passe n'y sont jamais écrits.
+- Comptes admin : le mot de passe créé ou changé dans Paramètres → Comptes suit les mêmes règles que celui des pilotes (10 caractères, majuscule, minuscule, chiffre, caractère spécial). Les mots de passe actuels continuent de marcher.
+- Pilote promu admin : quand il change son mot de passe, son compte admin suit. L'ancien ouvrait encore le compte admin.
+- Connexion : la durée de la réponse ne permet plus de deviner quels identifiants existent.
+- Adresse `/api/live/state` retirée : plus aucune page ne s'en servait, et elle donnait aux pilotes connectés l'identifiant interne des autres joueurs.
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026
