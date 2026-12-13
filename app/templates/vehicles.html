@@ -16,21 +16,21 @@
        class="px-3 py-1.5 rounded-lg text-sm transition-colors duration-150
               {% if not cat_filter %}bg-accent text-white{% else %}text-dim hover:text-txt hover:bg-surface{% endif %}">
       {{ _('Tous') }}
-      <span class="ml-1 text-xs {% if not cat_filter %}text-white/80{% else %}text-dim/60{% endif %}">{{ total_count }}</span>
+      <span class="ml-1 text-xs {% if not cat_filter %}text-white/80{% else %}text-dim{% endif %}">{{ total_count }}</span>
     </a>
     {% for cat in categories %}
     <a href="{{ url_for('admin.vehicles', cat=cat) }}"
        class="px-3 py-1.5 rounded-lg text-sm transition-colors duration-150
               {% if cat_filter == cat %}bg-accent text-white{% else %}text-dim hover:text-txt hover:bg-surface{% endif %}">
       {{ _(cat) }}
-      <span class="ml-1 text-xs {% if cat_filter == cat %}text-white/80{% else %}text-dim/60{% endif %}">{{ counts[cat] }}</span>
+      <span class="ml-1 text-xs {% if cat_filter == cat %}text-white/80{% else %}text-dim{% endif %}">{{ counts[cat] }}</span>
     </a>
     {% endfor %}
     <a href="{{ url_for('admin.vehicles', cat='mods') }}"
        class="px-3 py-1.5 rounded-lg text-sm transition-colors duration-150
               {% if cat_filter == 'mods' %}bg-accent text-white{% else %}text-dim hover:text-txt hover:bg-surface{% endif %}">
       {{ _('Mods') }}
-      <span class="ml-1 text-xs {% if cat_filter == 'mods' %}text-white/80{% else %}text-dim/60{% endif %}">{{ mods_count }}</span>
+      <span class="ml-1 text-xs {% if cat_filter == 'mods' %}text-white/80{% else %}text-dim{% endif %}">{{ mods_count }}</span>
     </a>
 
     <form method="get" action="{{ url_for('admin.vehicles') }}" class="ml-auto">

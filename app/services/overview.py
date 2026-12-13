@@ -218,8 +218,10 @@ def _server_row(srv, samples: dict) -> dict:
     logs = _log_facts(srv.id) if state and facts["docker"] and facts["exists"] else scan_log("")
     crashes = pm.get_crash_times(srv.id)
     now = time.time()
+    # plantages d'avant ce lancement : déjà réglés par un redémarrage demandé
+    since = max(now - LOOP_WINDOW_S, state.get("run_started_at") or 0)
     status, reason = classify(facts, bool(state), state.get("auto_restart", False), players is not None,
-                              sum(1 for t in crashes if now - t < LOOP_WINDOW_S), logs["listed"],
+                              sum(1 for t in crashes if t > since), logs["listed"],
                               looping=pm.in_crash_loop(srv.id))
     errors = logs["errors"] or (logs["tail"] if status == "error" else [])
     if status == "stopped" and srv.id in _action_errors:

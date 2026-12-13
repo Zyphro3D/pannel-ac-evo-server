@@ -280,3 +280,19 @@ def test_roulement_natif_impossible_relance_la_config_en_cours(monkeypatch, tmp_
     etat = {"pid": 0, "config": "a.json", "auto_restart": True, "run_id": "r", "started_at": time.time() - 900}
     pm._watchdog_handle_native({"exe_path": str(tmp_path / "x.exe")}, etat, 77)
     assert lances == ["a.json"]
+
+
+def test_demarrage_demande_efface_l_alerte_de_boucle(split, en_marche, admin_client):
+    """Serveur relancé à la main après une boucle : il restait affiché « Plante en boucle » dix minutes."""
+    from app.models import Server
+    from app.services.database import db
+    c = Conteneur("ace-server")
+    split(c)
+    en_marche()
+    pm._get_server(1)["crash_times"].extend([time.time()] * 5)
+    with admin_client.app.test_request_context():
+        srv = db.session.get(Server, 1)
+        assert overview._server_row(srv, {})["status"] == "error"
+        pm._write_state(0, "default.json", "x", "y", True, 8081, "autre lancement", 1)
+        ligne = overview._server_row(srv, {})
+    assert "boucle" not in ligne["reason"] and ligne["crashes_24h"] == 5

@@ -11,7 +11,7 @@
 - Textes restés en français dans les autres langues : « Départ » dans l'éditeur de config, météo et mode sur l'accueil, tours de retard dans les résultats, erreurs du bouton admin du bot.
 - Couleurs trop pâles : catégories de voitures, meilleurs temps et bouton « Approuver » sont lisibles dans les deux thèmes.
 - Réseau coupé : le panel affiche « Erreur réseau » au lieu de ne rien faire.
-- Serveur qui plante en boucle : le panel ne le relance plus toutes les 10 secondes sans fin. Un plantage isolé repart aussitôt ; ensuite l'attente s'allonge (10 s, 30 s, 1 min), puis un essai toutes les 5 minutes. Sur Discord, un seul message « Plante en boucle », mis à jour, au lieu d'un message par plantage.
+- Serveur qui plante en boucle : le panel ne le relance plus toutes les 10 secondes sans fin. Un plantage isolé repart aussitôt ; ensuite l'attente s'allonge (10 s, 30 s, 1 min), puis un essai toutes les 5 minutes. Sur Discord, un seul message « Plante en boucle », mis à jour, au lieu d'un message par plantage. Après un redémarrage demandé, la vue d'ensemble n'affiche plus l'alerte des plantages précédents.
 - Mise à jour du jeu : les serveurs restent éteints jusqu'à la fin du téléchargement (le panel les rallumait au bout de 10 secondes). Fermer la page n'interrompt plus la mise à jour, et les serveurs redémarrent dans tous les cas. Un serveur désactivé mais encore en marche est arrêté lui aussi pendant la mise à jour, puis relancé.
 - Roulement : il passe à la config suivante même si le résultat a été lu dans le dossier du jeu avant d'être reçu.
 - Résumé Discord de fin de session : il n'était jamais envoyé quand le résultat arrivait directement du jeu.
