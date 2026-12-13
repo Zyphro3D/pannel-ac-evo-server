@@ -6614,8 +6614,8 @@ msgstr "Track picture"
 msgid "Ajouter un mod de voiture"
 msgstr "Add a car mod"
 
-msgid "Mods (barre du haut)"
-msgstr "Mods (top bar)"
+msgid "voitures de mod, pack ou lien par serveur"
+msgstr "mod cars, pack or link per server"
 
 msgid "Nom, logo et bannière du panel"
 msgstr "Panel name, logo and banner"

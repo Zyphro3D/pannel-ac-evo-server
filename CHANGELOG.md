@@ -1,5 +1,11 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Menu Admin : la page Mods (voitures de mod, pack ou lien par serveur) n'était accessible que par la recherche ; elle est maintenant dans « Contenu du jeu ».
+
 ### v2.11.1 — 12/12/2026
 
 **Corrections**
