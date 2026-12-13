@@ -18,6 +18,12 @@ def test_menu_en_4_groupes_avec_explications(admin_client):
     assert "Où régler… ?" in page and "admin-nav.js" in page
 
 
+def test_page_mods_dans_le_menu(admin_client):
+    page = admin_client.get("/mods").get_data(as_text=True)
+    assert re.search(r'<a href="/mods" class="admin-item active">', page)
+    assert "Mods<small>voitures de mod, pack ou lien par serveur</small>" in page
+
+
 def test_chaque_lien_de_la_recherche_mene_a_une_page_et_une_ancre_existantes(admin_client):
     page = admin_client.get("/servers").get_data(as_text=True)
     index = _index(page)

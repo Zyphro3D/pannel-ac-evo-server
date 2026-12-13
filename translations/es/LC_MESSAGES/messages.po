@@ -6714,8 +6714,8 @@ msgstr "Imagen de un circuito"
 msgid "Ajouter un mod de voiture"
 msgstr "Añadir un mod de coche"
 
-msgid "Mods (barre du haut)"
-msgstr "Mods (barra superior)"
+msgid "voitures de mod, pack ou lien par serveur"
+msgstr "coches de mods, paquete o enlace por servidor"
 
 msgid "Nom, logo et bannière du panel"
 msgstr "Nombre, logo y banner del panel"
