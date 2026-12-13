@@ -61,6 +61,16 @@ def admin_client():
     return client
 
 
+@pytest.fixture(autouse=True)
+def _etat_des_serveurs_hors_du_depot(monkeypatch):
+    """En mode natif, l'état et la sortie des serveurs s'écrivent à la racine du code : on les détourne."""
+    from app.services import process_manager as pm
+    vrai = pm._state_file
+    monkeypatch.setattr(pm, "_state_file", lambda sid: vrai(sid) if pm._DEPLOY_MODE == "docker_split"
+                        else Path(_TMP) / f".server_state_{sid}")
+    monkeypatch.setattr(pm, "_log_file", lambda sid: Path(_TMP) / f".server_output_{sid}.log")
+
+
 @pytest.fixture
 def split(monkeypatch, tmp_path, admin_client):
     """Mode docker_split sur un faux Docker. ``split(conteneur, …)`` installe les conteneurs."""

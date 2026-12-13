@@ -19,7 +19,7 @@ instance/
 data/
 
 # État du serveur (runtime)
-.server_state
+.server_state*
 .server_output.log
 .server_pid
 
