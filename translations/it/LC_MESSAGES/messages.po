@@ -8446,3 +8446,30 @@ msgstr "Nessuna auto corrisponde."
 
 msgid "Son compte RP (argent, voitures, amendes) reste attaché à son Steam."
 msgstr "L'account RP (denaro, auto, multe) resta collegato al suo Steam."
+
+msgid "Départ"
+msgstr "Partenza"
+
+#, python-format
+msgid "+%(n)s tour"
+msgstr "+%(n)s giro"
+
+#, python-format
+msgid "+%(n)s tours"
+msgstr "+%(n)s giri"
+
+msgid "Bot TCP non connecté"
+msgstr "Bot TCP non connesso"
+
+msgid "Aucune configuration active trouvée"
+msgstr "Nessuna configurazione attiva trovata"
+
+msgid "Aucun mot de passe admin configuré dans la session active"
+msgstr "Nessuna password admin impostata nella sessione attiva"
+
+#, python-format
+msgid "Erreur lecture config : %(e)s"
+msgstr "Errore di lettura della configurazione: %(e)s"
+
+msgid "Échec envoi — bot TCP non connecté"
+msgstr "Non inviato: bot TCP non connesso"

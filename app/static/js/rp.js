@@ -1,7 +1,7 @@
 /* Page RP du joueur : lit /rp/api/me et envoie les actions (CSRF par _csrfHeaders d'app.js). Textes traduits dans #rp-t. */
 (function () {
   const root = document.getElementById('rp-player');
-  if (!root) return;
+  if (!root || !document.getElementById('rp-consent')) return;   // sans compte Steam lié, la page n'a que son message
   const T = JSON.parse(document.getElementById('rp-t').textContent);
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => Number(n).toLocaleString();

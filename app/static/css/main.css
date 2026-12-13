@@ -3431,7 +3431,7 @@ body::before {
 .server-admin-page .dur-sep {
   font-size: 1rem;
   font-weight: 600;
-  color: rgb(var(--dim-rgb) / 0.65);
+  color: var(--dim);
   min-width: 14px;
 }
 
@@ -3533,7 +3533,7 @@ body::before {
   height: 46px;
   background: var(--bg-card);
   font-size: 1rem;
-  color: #8fa0b7;
+  color: var(--dim);
 }
 
 .server-admin-page .car-row {
@@ -4123,7 +4123,7 @@ body::before {
   border-radius: 99px; text-transform: uppercase; letter-spacing: .04em;
 }
 .veh-badge-road    { background: rgba(16,185,129,.18);  color: #10b981; }
-.veh-badge-race    { background: rgb(var(--red-rgb) / .18);   color: var(--accent); }
+.veh-badge-race    { background: rgb(var(--red-rgb) / .14);   color: var(--accent); }
 .veh-badge-track   { background: rgba(99,102,241,.18);  color: #818cf8; }
 .veh-badge-modern  { background: rgba(14,165,233,.15);  color: #38bdf8; }
 .veh-badge-vintage { background: rgba(245,158,11,.18);  color: #f59e0b; }

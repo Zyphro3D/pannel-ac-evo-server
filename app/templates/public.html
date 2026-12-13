@@ -285,7 +285,7 @@
           <div class="h-result-podium-row">
             <span class="h-podium-pos">{{ drv.position }}</span>
             <span class="h-podium-name">{{ drv.nickname }}</span>
-            <span class="h-podium-gap">{{ drv.gap }}</span>
+            <span class="h-podium-gap">{{ drv|gap_label }}</span>
           </div>
           {% endfor %}
         </div>

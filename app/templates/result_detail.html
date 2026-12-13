@@ -140,7 +140,7 @@
             {% if drv.position == 1 %}
               <span class="text-accent">REF</span>
             {% elif drv.gap_laps %}
-              <span class="gap-laps">{{ drv.gap }}</span>
+              <span class="gap-laps">{{ drv|gap_label }}</span>
             {% else %}
               {{ drv.gap or '—' }}
             {% endif %}

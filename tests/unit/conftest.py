@@ -1,6 +1,8 @@
 """Fixtures communes aux tests unitaires (pytest). Données entièrement synthétiques."""
+import atexit
 import json
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -14,6 +16,7 @@ os.environ.setdefault("PANEL_DISABLE_MAINTENANCE", "1")   # pas de tâches de fo
 
 # config.py exige ces variables à l'import : valeurs factices, uniquement pour les tests.
 _TMP = tempfile.mkdtemp(prefix="panel-tests-")
+atexit.register(shutil.rmtree, _TMP, ignore_errors=True)   # sinon chaque passage laisse son dossier dans /tmp
 for _k, _v in (("SECRET_KEY", "test-secret-key"), ("ADMIN_PASSWORD", "test-admin"),
                ("SUPERADMIN_PASSWORD", "test-superadmin"), ("SUPERADMIN_USERNAME", "superadmin"),
                ("DATABASE_URL", "sqlite:///" + _TMP + "/test.db"), ("ACESERVER_DIR", _TMP),

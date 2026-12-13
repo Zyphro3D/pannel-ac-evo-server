@@ -234,6 +234,21 @@ function showToast(msg, type = 'success') {
   if (window.Alpine) Alpine.initTree(zone.firstElementChild);
 }
 
+/* ── Réseau coupé ── */
+// fetch() rejeté sans « catch » dans la page : sans ce message, le bouton semblait ne rien faire.
+(function () {
+  const rawFetch = window.fetch;
+  let last = 0;
+  window.fetch = (...a) => rawFetch.apply(window, a).catch((e) => { if (e instanceof TypeError) e.fromFetch = true; throw e; });
+  window.addEventListener('unhandledrejection', (ev) => {
+    if (!ev.reason || !ev.reason.fromFetch) return;
+    ev.preventDefault();
+    if (Date.now() - last < 10000) return;   // un rafraîchissement automatique ne doit pas empiler les messages
+    last = Date.now();
+    showToast(I18N.networkError, 'error');
+  });
+})();
+
 /* ── Server status polling ── */
 // Config active courante (injectée depuis le template)
 const _activeConfig = document.body.dataset.activeConfig || '';

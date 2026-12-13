@@ -19,7 +19,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask_babel import gettext as _gettext
+from app.services.i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -36,14 +36,6 @@ _SAFE_NAME       = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$")
 _CONFIG_NAME     = re.compile(r"^[^\x00-\x1f\\/:*?\"<>|.][^\x00-\x1f\\/:*?\"<>|]{0,100}\.json$")
 _MEDIA_PART      = re.compile(r"^[^\x00-\x1f\\/:*?\"<>|.][^\x00-\x1f\\/:*?\"<>|]{0,150}$")   # accents, virgules… autorisés ; ni « .. » ni « / »
 _REQUIRED_TABLES = {"admin_account", "session_result", "driver"}
-
-
-def _(msg: str, **kw) -> str:
-    """Traduit si une requête est en cours ; sans contexte (tâche de fond, tests) retombe sur le français."""
-    try:
-        return _gettext(msg, **kw)
-    except RuntimeError:
-        return msg % kw if kw else msg
 
 
 class BackupError(Exception):

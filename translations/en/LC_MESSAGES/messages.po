@@ -8386,3 +8386,30 @@ msgstr "No matching car."
 
 msgid "Son compte RP (argent, voitures, amendes) reste attaché à son Steam."
 msgstr "Their RP account (money, cars, fines) stays attached to their Steam."
+
+msgid "Départ"
+msgstr "Start"
+
+#, python-format
+msgid "+%(n)s tour"
+msgstr "+%(n)s lap"
+
+#, python-format
+msgid "+%(n)s tours"
+msgstr "+%(n)s laps"
+
+msgid "Bot TCP non connecté"
+msgstr "TCP bot not connected"
+
+msgid "Aucune configuration active trouvée"
+msgstr "No active configuration found"
+
+msgid "Aucun mot de passe admin configuré dans la session active"
+msgstr "No admin password set in the active session"
+
+#, python-format
+msgid "Erreur lecture config : %(e)s"
+msgstr "Error reading the configuration: %(e)s"
+
+msgid "Échec envoi — bot TCP non connecté"
+msgstr "Not sent: TCP bot not connected"

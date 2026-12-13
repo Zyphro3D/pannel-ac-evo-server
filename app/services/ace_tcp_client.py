@@ -33,6 +33,7 @@ import logging
 import math
 
 from app.services import kspkg_reader
+from app.services.i18n import _
 from config import (DEFAULT_BOT_MSG_WELCOME, DEFAULT_BOT_MSG_DISCORD, DEFAULT_BOT_MSG_SITE,
                     DEFAULT_BOT_WELCOME_DELAY)
 
@@ -1786,20 +1787,20 @@ def elevate_admin(server_id: int = 1) -> str | None:
     with c["lock"]:
         connected = c["connected"]
     if not connected:
-        return "Bot TCP non connecté"
+        return _("Bot TCP non connecté")
     try:
         configs_dir, name = _get_active_config_name(server_id)
         if not name:
-            return "Aucune configuration active trouvée"
+            return _("Aucune configuration active trouvée")
         with open(os.path.join(configs_dir, name), encoding="utf-8") as f:
             pwd = json.load(f).get("Server", {}).get("AdminPassword", "")
         if not pwd:
-            return "Aucun mot de passe admin configuré dans la session active"
+            return _("Aucun mot de passe admin configuré dans la session active")
     except Exception as e:
-        return f"Erreur lecture config : {e}"
+        return _("Erreur lecture config : %(e)s", e=e)
     sent = send_chat(f"\\admin {pwd}", server_id)
     if not sent:
-        return "Échec envoi — bot TCP non connecté"
+        return _("Échec envoi — bot TCP non connecté")
     c["manual_admin"] = True
     log.info("ace_tcp_client: élévation admin manuelle envoyée (server=%d)", server_id)
     return None

@@ -75,7 +75,7 @@
     --tw-muted: 125 132 145;  --tw-accent: 200 50 58;  --tw-accent-dark: 168 38 43;  --btn-primary-bg: rgb(var(--tw-accent));
     --bg-hover: #e1e4e8;  --shadow: 0 18px 40px rgb(30 34 44 / .14);  --barbg: rgb(236 238 241 / .92);
     --border: rgb(var(--fg-rgb) / .12);  --border-light: rgb(var(--fg-rgb) / .24);
-    --st-green: #047857;  --st-amber: #b45309;  --st-purple: #7e22ce;  --st-blue: #1d4ed8;  --st-red: rgb(var(--tw-accent));
+    --st-green: #065f46;  --st-amber: #92400e;  --st-purple: #7e22ce;  --st-blue: #1e40af;  --st-red: rgb(var(--tw-accent-dark));
   }
 }
 :root[data-theme=light] {
@@ -86,7 +86,7 @@
   --tw-muted: 125 132 145;  --tw-accent: 200 50 58;  --tw-accent-dark: 168 38 43;  --btn-primary-bg: rgb(var(--tw-accent));
   --bg-hover: #e1e4e8;  --shadow: 0 18px 40px rgb(30 34 44 / .14);  --barbg: rgb(236 238 241 / .92);
   --border: rgb(var(--fg-rgb) / .12);  --border-light: rgb(var(--fg-rgb) / .24);
-  --st-green: #047857;  --st-amber: #b45309;  --st-purple: #7e22ce;  --st-blue: #1d4ed8;  --st-red: rgb(var(--tw-accent));
+  --st-green: #065f46;  --st-amber: #92400e;  --st-purple: #7e22ce;  --st-blue: #1e40af;  --st-red: rgb(var(--tw-accent-dark));
 }
 
 /* ── Typographie ──────────────────────────────────────────────── */
@@ -170,9 +170,16 @@ nav.fixed { background: var(--barbg) !important; border-bottom: 1px solid var(--
 .cal-event-chip.public, .cal-hour-event.public { color: var(--st-green); }
 .badge-deployed { color: var(--st-blue); }
 .t-sector-purple, .lb-time-purple, .veh-badge-yt, .circuit-top1-box-mine .circuit-top1-label { color: var(--st-purple); }
-.lb-time-gold, .veh-badge-vintage, .car-tag-collision, .config-dirty-icon { color: var(--st-amber); }
-.car-tag-race, .car-tag-mod { color: var(--st-red); }
+.lb-time-gold, .veh-badge-vintage, .car-tag-collision, .config-dirty-icon,
+.car-tag-track, .car-tag-vintage, .sess-best-crown { color: var(--st-amber); }
+.time-fastest, .split-sess-best { color: var(--st-amber) !important; }   /* !important : main.css le pose déjà */
+.car-tag-race, .car-tag-mod, .veh-badge-race, .veh-badge-mods { color: var(--st-red); }
+.car-tag-ev, .time-drv-best, .lap-icon-best { color: var(--st-green); }
+.car-tag-road, .car-tag-hybrid, .veh-badge-track, .veh-badge-modern, .veh-badge-hybrid { color: var(--st-blue); }
+.veh-badge-ice { color: var(--dim); background: rgb(var(--dim-rgb) / .08); }
+.btn-success { background: rgb(16 185 129 / .14); border: 1px solid rgb(16 185 129 / .4); color: var(--st-green); }
 .badge-running, .badge-deployed { border-radius: 99px; }
+.text-emerald { color: var(--st-green) !important; }
 .text-red-400 { color: var(--st-red) !important; }
 .text-amber-400 { color: var(--st-amber) !important; }
 .bg-amber-900\/20 { background: rgb(245 158 11 / .1) !important; }

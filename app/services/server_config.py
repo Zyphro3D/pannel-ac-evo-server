@@ -6,6 +6,8 @@ import shutil
 from pathlib import Path
 from flask import current_app, session
 
+from app.services.i18n import _
+
 log = logging.getLogger(__name__)
 
 
@@ -410,8 +412,9 @@ def get_running_server_info(server_id: int = 1) -> dict | None:
     track_km = f"{float(parts[3]) / 1000:.2f} km" if len(parts) >= 4 and float(parts[3]) else ""
     track_slug = parts[0].lower().replace(" ", "_") if parts else ""
 
-    mode    = _MODE_LABELS.get(ev.get("SelectedSessionTypeValue", ""), ev.get("SelectedSessionTypeValue", "—"))
-    weather = _WEATHER_LABELS.get(ev.get("SelectedWeatherTypeValue", ""), "—")
+    # traduits ici, dans la langue du visiteur ; les textes sont déjà déclarés dans admin.py (mêmes libellés)
+    mode    = _(_MODE_LABELS.get(ev.get("SelectedSessionTypeValue", ""), ev.get("SelectedSessionTypeValue", "—")))
+    weather = _(_WEATHER_LABELS.get(ev.get("SelectedWeatherTypeValue", ""), "—"))
 
     cars = ev.get("Cars", [])
     selected = [c.get("display_name") or c.get("name", "") for c in cars

@@ -3,6 +3,8 @@
 .rp-grid{display:grid;gap:12px}
 .rp-g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .rp-g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rp-map-grid{grid-template-columns:minmax(0,2fr) minmax(240px,1fr)}
+@media(max-width:700px){.rp-map-grid{grid-template-columns:minmax(0,1fr)}}
 .rp-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px}
 .rp-grid>.card,.rp-grid>section.card{margin:0}
 .rp-card h2{margin:0;font:600 12px var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}

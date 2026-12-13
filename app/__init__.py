@@ -485,6 +485,17 @@ def _register_jinja(app):
 
     app.jinja_env.filters['session_type_label'] = _session_type_label
 
+    def _gap_label(drv):
+        """Écart affiché d'un pilote : les tours de retard sont traduits ici, le résultat analysé étant
+        gardé en cache pour toutes les langues."""
+        from flask_babel import gettext as _gt
+        n = drv.get("gap_laps")
+        if not n:
+            return drv.get("gap") or "—"
+        return _gt("+%(n)s tour", n=n) if n == 1 else _gt("+%(n)s tours", n=n)
+
+    app.jinja_env.filters['gap_label'] = _gap_label
+
     from app.services import race_labels
     app.jinja_env.filters['penalty_type_label'] = race_labels.penalty_type_label
     app.jinja_env.filters['investigation_label'] = race_labels.investigation_label

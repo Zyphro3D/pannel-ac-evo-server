@@ -6,6 +6,12 @@
 
 - Menu Admin : la page Mods (voitures de mod, pack ou lien par serveur) n'était accessible que par la recherche ; elle est maintenant dans « Contenu du jeu ».
 - Bot : après un démarrage du panel, il arrivait en spectateur sur tous les serveurs (pas de classement en direct, messages sous « LoadingPlayer »). Il lisait le paquet du jeu après avoir ouvert la connexion, et le serveur la fermait avant de recevoir sa demande.
+- Jeu de rôle, page du staff : le tableau « Concession » restait vide (aucune voiture ni prix à l'écran). Il s'affiche, et un clic sur une voiture permet de la modifier.
+- Jeu de rôle, page du staff sur téléphone : la carte prend toute la largeur de l'écran.
+- Textes restés en français dans les autres langues : « Départ » dans l'éditeur de config, météo et mode sur l'accueil, tours de retard dans les résultats, erreurs du bouton admin du bot.
+- Couleurs trop pâles : catégories de voitures, meilleurs temps et bouton « Approuver » sont lisibles dans les deux thèmes.
+- Réseau coupé : le panel affiche « Erreur réseau » au lieu de ne rien faire.
+- Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026
 

@@ -134,11 +134,11 @@
         'text-anchor': X(z.x) < 60 ? 'start' : X(z.x) > 740 ? 'end' : 'middle', 'font-size': 12, class: 't-' + z.kind,
         'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 3 }, z.name));
     });
-    const cars = el('svg:g', { id: 'rp-cars' }); svg.append(cars);
+    const cars = el('svg:g', { id: 'rp-map-cars' }); svg.append(cars);
     drawCars(v, cars);
   }
   function drawCars(v, cars) {
-    cars = cars || $('rp-cars'); cars.replaceChildren();
+    cars = cars || $('rp-map-cars'); cars.replaceChildren();
     const k = v.k;
     const X = (x) => (x - v.cx) * k + 400, Y = (z) => (z - v.cz) * k + 210;
     live.players.forEach((p) => {
