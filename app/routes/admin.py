@@ -924,12 +924,10 @@ def settings():
         for _sec_id, _sec_label, keys in _ENV_SECTIONS:
             for k in keys:
                 if k in _CHECKBOXES:
-                    # Une checkbox décochée n'est jamais envoyée par le navigateur — sans le
-                    # garde-fou de section ci-dessous, sauvegarder N'IMPORTE QUEL autre onglet
-                    # remettait silencieusement à "false" les checkboxes des sections non
-                    # soumises (ex: SESSION_COOKIE_SECURE, dans l'onglet Panel, réinitialisée
-                    # à chaque sauvegarde de l'onglet Serveur ou Notifications).
-                    if _sec_id != tab:
+                    # Chaque case est doublée d'un champ caché « false » : absente du formulaire, elle
+                    # appartient à un autre (un onglet en contient plusieurs) et garde sa valeur. Avant,
+                    # enregistrer Discord décochait le TLS des mails, le RP et le résumé de session.
+                    if k not in request.form:
                         continue
                     new_vals[k] = "true" if "true" in request.form.getlist(k) else "false"
                 else:
@@ -956,6 +954,8 @@ def settings():
         if any(_k.startswith("ACE_BOT_") or _k in ("DISCORD_INVITE_URL", "PANEL_URL") for _k in _changed):
             from app.services import ace_tcp_client
             ace_tcp_client.apply_bot_settings(current_app.config)   # sans redémarrer le panel
+        if any(_k.startswith("MAIL_") or _k in ("PANEL_URL", "PANEL_TITLE", "PANEL_LOGO_IMG") for _k in _changed):
+            mailer.init(current_app.config)                         # idem pour les mails
         if is_htmx():
             return _toast("success", _("Paramètres sauvegardés"))
         flash(_("Paramètres sauvegardés"), "success")

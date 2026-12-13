@@ -5197,6 +5197,18 @@ msgstr "Fixierter Aufprall"
 msgid "Impact survolé"
 msgstr "Überfahrener Aufprall"
 
+msgid "Vue 3D indisponible : WebGL est désactivé dans ce navigateur."
+msgstr "3D-Ansicht nicht verfügbar: WebGL ist in diesem Browser deaktiviert."
+
+msgid "Serveur mail non configuré : remplissez MAIL_SERVER et MAIL_USERNAME, puis enregistrez."
+msgstr "Mailserver nicht eingerichtet: MAIL_SERVER und MAIL_USERNAME ausfüllen, dann speichern."
+
+msgid "Mo"
+msgstr "MB"
+
+msgid "Go"
+msgstr "GB"
+
 msgid "Filtres"
 msgstr "Filter"
 

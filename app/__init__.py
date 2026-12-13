@@ -661,8 +661,8 @@ def _start_services(app):
     if Config.SUPERADMIN_PASSWORD == "superadmin":
         _sec.warning("SUPERADMIN_PASSWORD utilise la valeur par défaut 'superadmin' — changez-la dans .env")
     if not Config.RESULTS_INGEST_SECRET:
-        _sec.info("RESULTS_INGEST_SECRET non défini : l'ingestion des résultats accepte le serveur de jeu "
-                  "(jeton de l'URL ou réseau interne) mais refuse toute requête passée par un reverse proxy.")
+        _sec.info("RESULTS_INGEST_SECRET non défini : l'ingestion des résultats n'accepte que le serveur de jeu "
+                  "(jeton de l'URL).")
 
     from app.services.process_manager import init_watchdog, _DOCKER_CONTAINER_NAME, _ACESERVER_HOST
     with app.app_context():

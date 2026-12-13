@@ -45,7 +45,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-accent/40 bg-accent/5 mb-4">
       <div class="min-w-0">
         <p class="text-txt font-medium">{{ _('Pack complet') }}</p>
-        <p class="text-dim text-xs font-mono break-all">{{ e.pack.filename }} · {{ (e.pack.sizeBytes / 1048576)|round(0)|int }} Mo</p>
+        <p class="text-dim text-xs font-mono break-all">{{ e.pack.filename }} · {{ (e.pack.sizeBytes / 1048576)|round(0)|int }} {{ _('Mo') }}</p>
         <p class="text-dim text-xs mt-1">{{ _('Contient tout le nécessaire pour ce serveur (circuit et voitures) : c\'est le seul téléchargement à faire.') }}</p>
       </div>
       <a href="{{ url_for('public.downloads_file', server_id=e.server.id, filename=e.pack.filename) }}"
@@ -63,7 +63,7 @@
         <li class="flex flex-wrap items-center justify-between gap-3 py-2">
           <div class="min-w-0">
             <p class="text-txt text-sm">{{ m.label }}</p>
-            <p class="text-dim text-xs font-mono break-all">{{ m.filename }} · {{ (m.sizeBytes / 1048576)|round(0)|int }} Mo</p>
+            <p class="text-dim text-xs font-mono break-all">{{ m.filename }} · {{ (m.sizeBytes / 1048576)|round(0)|int }} {{ _('Mo') }}</p>
           </div>
           <a href="{{ url_for('public.downloads_file', server_id=e.server.id, filename=m.filename) }}"
              class="btn btn-secondary btn-sm" download>{{ _('Télécharger') }}</a>

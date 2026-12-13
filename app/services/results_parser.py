@@ -348,6 +348,18 @@ def result_type_error(data) -> str | None:
     return None
 
 
+def _grid_positions(data: dict) -> dict:
+    """car_id → place de départ (1 = pole). Le jeu compte à partir de 0, et donne aussi 0 aux voitures
+    absentes de la grille : la pole revient à la seule d'entre elles qui a roulé, sinon elle reste inconnue."""
+    places = {_guid_key(c["car_id"]): c.get("starting_position", 0) for c in data.get("car_standings", [])}
+    drove = {_guid_key(lap["car_key"]) for lap in data.get("laps", [])}
+    pole = [ck for ck, p in places.items() if p == 0 and ck in drove]
+    grid = {ck: p + 1 for ck, p in places.items() if p > 0}
+    if len(pole) == 1:
+        grid[pole[0]] = 1
+    return grid
+
+
 def parse_result_file(data: dict) -> dict:
     """Transforme le JSON brut ACE EVO en dict structuré prêt à afficher."""
     session_type = data.get("session_type", "")
@@ -395,6 +407,8 @@ def parse_result_file(data: dict) -> dict:
 
     # ── Incidents et sanctions ────────────────────────────────────────────────
     incidents = build_incidents(data, driver_map, car_map)
+
+    grid = _grid_positions(data) if is_race else {}
 
     # ── Classement pilotes ────────────────────────────────────────────────────
     standings = []
@@ -513,7 +527,7 @@ def parse_result_file(data: dict) -> dict:
             "nation":                nation_code,
             "nation_flag":           _nation_flag(nation_code),
             "player_id":             driver.get("player_id", ""),
-            "starting_position":     car_stats.get("starting_position", 0),
+            "starting_position":     grid.get(_guid_key(car_stats.get("car_id", {})), 0),
             "car":                   car.get("model_displayname", ""),
             "race_number":           car.get("race_number", 0),
             # Course

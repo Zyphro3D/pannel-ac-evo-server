@@ -270,7 +270,7 @@ def _html_test() -> str:
 def send_test(to: str) -> dict:
     """Envoi synchrone pour le bouton de test — retourne {"ok": bool, "error": str|None}."""
     if not _cfg.get("server") or not _cfg.get("username"):
-        return {"ok": False, "error": "MAIL_SERVER ou MAIL_USERNAME non configuré dans .env"}
+        return {"ok": False, "error": _("Serveur mail non configuré : remplissez MAIL_SERVER et MAIL_USERNAME, puis enregistrez.")}
     try:
         msg = _build_msg(to, f"[ACE EVO] {_('Email de test')}", _html_test())
         _smtp_send(msg, to)

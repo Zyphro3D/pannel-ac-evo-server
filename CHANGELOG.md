@@ -41,6 +41,16 @@
 - Version texte des mails : plus de codes du type `&rarr;` ou `&#x27;`.
 - Noms des voitures : le panel ne relit plus en entier le paquet du jeu (plus de 4 secondes, page bloquée pendant ce temps) pour une voiture absente de la liste. Cette lecture ne trouvait plus rien avec les versions actuelles du jeu.
 - Pages Mods et Véhicules : les messages d'erreur s'affichent comme du simple texte, comme dans le reste du panel.
+- Résultats de course : la place de départ est juste. Elle était décalée d'un rang, et la pole ne s'affichait pas. En championnat, le bonus de pole allait au 2e de la grille ; les points des manches déjà courues sont recalculés. Si la pole ne peut pas être déterminée, personne ne reçoit le bonus.
+- Résultats de course : seul le serveur de jeu peut en envoyer, grâce au jeton que le panel lui donne. Sous Windows, Docker Desktop cache l'adresse des visiteurs : sur un panel ouvert sur Internet sans reverse proxy, n'importe qui pouvait envoyer un faux résultat.
+- Réglages mail (Paramètres → Notifications) : pris en compte dès l'enregistrement. Il fallait redémarrer le panel, et le bouton de test répondait « non configuré ».
+- Paramètres : enregistrer un bloc ne décoche plus les cases des autres blocs du même onglet. Changer le webhook Discord coupait le TLS des mails, le jeu de rôle et le résumé de fin de session ; changer un réglage du panel pouvait couper la confirmation des adresses mail. Vérifiez vos cases dans Paramètres après la mise à jour.
+- Paramètres → Médias : une image se dépose de nouveau par glisser-déposer.
+- Accrochages : la carte, les filtres et la fiche marchent aussi dans un navigateur sans WebGL ; seule la voiture en 3D manque, et la page le dit.
+- Installation Windows : la mise à jour depuis le panel marche aussi quand le dossier contient une apostrophe (`C:\Users\D'Artagnan`).
+- Installation Windows : l'installeur ne reste plus bloqué sans message pendant le contrôle de Docker Desktop.
+- Installation Windows : la mise à jour depuis le panel est bien plus rapide. Windows la faisait tourner au ralenti. Pour en profiter sur un panel déjà installé, relancer une fois la commande d'installation.
+- Durées et tailles (« 2 j », « Mo », « Go ») traduites dans la Vue d'ensemble, Santé, Sauvegarde, Mods et Téléchargements.
 - Nettoyage : code, styles et textes qui ne servaient plus. L'adresse `/api/events/<mode>` est retirée. Le volume Docker `steam_session`, inutilisé, n'est plus créé ; le vôtre peut rester, il est ignoré.
 - Publication : les tests automatiques doivent passer avant chaque version.
 

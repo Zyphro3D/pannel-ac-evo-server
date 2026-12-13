@@ -205,10 +205,7 @@
           <p class="settings-card-copy">
             {{ _('Les images uploadées ici peuvent être utilisées dans') }} <strong>PANEL_BANNER_IMG</strong> {{ _('et') }} <strong>PANEL_LOGO_IMG</strong>.
           </p>
-          <div id="upload-zone" class="settings-upload"
-               ondragover="event.preventDefault();this.classList.add('dragging')"
-               ondragleave="this.classList.remove('dragging')"
-               ondrop="handleDrop(event)">
+          <div id="upload-zone" class="settings-upload">
             <input type="file" id="file-input" hidden accept=".jpg,.jpeg,.png,.gif,.webp"
                    data-on="change:uploadFile:files">
             <strong>{{ _('Déposer une image') }}</strong>
@@ -1445,9 +1442,13 @@ function handleDrop(ev) {
   ev.currentTarget.classList.remove('dragging');
   uploadFile(ev.dataTransfer.files[0]);
 }
-document.getElementById('upload-zone').addEventListener('click', () => {
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('click', () => {
   document.getElementById('file-input').click();
 });
+uploadZone.addEventListener('dragover', (ev) => { ev.preventDefault(); uploadZone.classList.add('dragging'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragging'));
+uploadZone.addEventListener('drop', handleDrop);
 document.querySelectorAll('.settings-copy-fname-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     navigator.clipboard.writeText(btn.dataset.fname).then(() => {

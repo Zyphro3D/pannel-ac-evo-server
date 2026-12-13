@@ -21,9 +21,30 @@ def post(admin_client):
     return _post
 
 
-def test_game_server_on_internal_network_is_accepted(post):
-    assert post() == 200                                  # Docker : http://panel:4300
-    assert post(addr="127.0.0.1", host="127.0.0.1:4300") == 200   # installation native
+def test_private_address_without_token_is_refused(post):
+    """Docker Desktop (Windows) montre 172.17.0.1 pour TOUS les visiteurs : constaté le 13/12 sur une vraie
+    installation. Une adresse privée ne prouve donc rien, seul le jeton compte."""
+    assert post(addr="172.17.0.1", host="203.0.113.7:4300") == 403
+    assert post() == 403
+    assert post(addr="127.0.0.1", host="127.0.0.1:4300") == 403
+
+
+def test_game_server_with_its_token_is_accepted(post):
+    assert post(token=True) == 200                                              # Docker : http://panel:4300
+    assert post(addr="127.0.0.1", host="127.0.0.1:4300", token=True) == 200     # installation native
+
+
+def test_launch_url_carries_the_token_even_without_app_context(admin_client):
+    """Relance par un fil de fond : sans jeton, le résultat de la course serait refusé."""
+    import threading
+    from app.services.netutil import ingest_token
+    from app.services.server_config import _results_post_url
+    with admin_client.application.app_context():
+        attendu = ingest_token(2)
+    urls = []
+    t = threading.Thread(target=lambda: urls.append(_results_post_url(2)))
+    t.start(); t.join()
+    assert urls[0].endswith("&sig=" + attendu)
 
 
 def test_public_internet_direct_is_refused(post):

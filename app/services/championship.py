@@ -60,10 +60,8 @@ def round_scores(parsed: dict, points: list[int], fastest_bonus: int, pole_bonus
             out[pid]["pts"] += fastest_bonus
             out[pid]["fastest"] = True
     if pole_bonus:
-        grid = [(int(d.get("starting_position") or 0), pid) for pid, d, _l in humans]
-        grid = [g for g in grid if g[0] > 0]
-        if grid:
-            pid = min(grid)[1]
+        pid = next((pid for pid, d, _l in humans if int(d.get("starting_position") or 0) == 1), None)
+        if pid:
             out[pid]["pts"] += pole_bonus
             out[pid]["pole"] = True
     return out

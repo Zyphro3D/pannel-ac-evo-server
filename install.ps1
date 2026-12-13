@@ -99,7 +99,8 @@ if (-not (Test-Path $dockerApp)) {
 }
 if ($env:Path -notlike "*$dockerBin*") { $env:Path = "$env:Path;$dockerBin" }
 
-function Test-Engine { $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; docker info *> $null; $r = $?; $ErrorActionPreference = $prev; $r }
+# « docker info » lance toutes les extensions de Docker Desktop et peut rester bloqué : « docker version » suffit
+function Test-Engine { $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; docker version --format '{{.Server.Version}}' *> $null; $r = $?; $ErrorActionPreference = $prev; $r }
 if (-not (Test-Engine)) {
     Say 'Démarrage de Docker Desktop'
     Start-Process $dockerApp
@@ -357,16 +358,18 @@ if (-not (Wait-Panel)) {
 $agent = Join-Path $Dir 'update-agent.ps1'
 # install.ps1 est lu explicitement en UTF-8 : Windows PowerShell lirait un fichier sans BOM en ANSI
 # (accents des messages affichés par le panel). L'agent lui-même est écrit avec BOM pour la même raison.
+# Apostrophes du chemin (C:\Users\D'Artagnan) doublées : il est écrit entre apostrophes dans l'agent
+$q = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Dir)
 $agentText = @"
 # Agent de mise à jour du panel AC EVO (écrit par install.ps1) : ne pas modifier.
-`$env:ACE_PANEL_DIR = '$Dir'
+`$env:ACE_PANEL_DIR = '$q'
 `$env:ACE_PANEL_FROM_PANEL = '1'
-`$run = "& ([scriptblock]::Create([IO.File]::ReadAllText('$Dir\install.ps1', [Text.Encoding]::UTF8)))"
+`$run = "& ([scriptblock]::Create([IO.File]::ReadAllText('$q\install.ps1', [Text.Encoding]::UTF8)))"
 while (`$true) {
-    if (Test-Path '$Dir\update\request.json') {
+    if (Test-Path '$q\update\request.json') {
         try {
-            Start-Process powershell.exe -Wait -WindowStyle Hidden -RedirectStandardOutput '$Dir\update.log' ``
-                -RedirectStandardError '$Dir\update-errors.log' ``
+            Start-Process powershell.exe -Wait -WindowStyle Hidden -RedirectStandardOutput '$q\update.log' ``
+                -RedirectStandardError '$q\update-errors.log' ``
                 -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command ```"`$run```""
         } catch { }
     }
@@ -381,7 +384,8 @@ if (-not $FromPanel) {
     $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $me
     $principal = New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    # Priority 4 = priorité normale : par défaut (7), Windows freine disque et mémoire, et docker met 20 à 60 fois plus longtemps
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -Priority 4 -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
     Start-ScheduledTask -TaskName $TaskName

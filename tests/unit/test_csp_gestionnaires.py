@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2] / "app"
-ATTR_ON = re.compile(r"""\son(?:click|change|input|submit|keydown|keyup|keypress|load|error|focus|blur|mouse\w+|touch\w+)\s*=\s*["'\\]""", re.I)
+ATTR_ON = re.compile(r"""(?:^|\s)on[a-z]{3,}\s*=\s*["'\\]""", re.I)   # tous, y compris ondrop / ondragover
 
 
 def test_aucun_gestionnaire_en_ligne_dans_les_gabarits_et_le_js():

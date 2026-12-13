@@ -170,7 +170,7 @@ Public ⊂ Pilote ⊂ Admin ⊂ Superadmin.
 - CSRF, rate limiting, protection anti brute-force sur le login (blocage IP après 5 échecs), HSTS, CSP, X-Frame-Options
 - **Double authentification (TOTP)** pour les comptes administrateurs : Google Authenticator, Aegis, 2FAS, Bitwarden… avec QR code, 10 codes de secours à usage unique, codes non rejouables
 - **Journal d'audit** de toutes les actions d'administration
-- **Ingestion des résultats authentifiée** : le serveur de jeu s'identifie par un jeton propre à l'installation, avec ou sans reverse proxy ; toute requête passée par un proxy sans jeton est refusée
+- **Ingestion des résultats authentifiée** : le serveur de jeu s'identifie par un jeton propre à l'installation, avec ou sans reverse proxy ; toute requête sans ce jeton est refusée
 - **IP réelle des visiteurs** derrière un reverse proxy (`TRUSTED_PROXIES`) : limite de débit et anti-brute-force par visiteur, pas par proxy
 - Dépendances à jour (contrôle `pip-audit`), restauration de sauvegarde protégée contre les archives piégées
 
@@ -216,6 +216,8 @@ irm https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/insta
 Docker Desktop est installé (winget) s'il manque : redémarrez alors Windows, ouvrez Docker Desktop une fois, et relancez la commande. Le script ouvre aussi les ports du panel et du jeu dans le pare-feu Windows (réseau privé). Le panel s'installe dans `%USERPROFILE%\ace-evo-panel`.
 
 > **Docker Desktop doit rester lancé** pour que le panel et le serveur tournent : activez *Settings → General → Start Docker Desktop when you sign in to your computer*.
+>
+> Docker Desktop cache l'adresse des visiteurs : le panel les voit tous avec la même, donc après plusieurs mots de passe faux la connexion est bloquée un moment pour tout le monde. Pour un panel ouvert sur Internet, passez par un reverse proxy et renseignez `TRUSTED_PROXIES`.
 
 ### Ensuite
 
@@ -325,7 +327,7 @@ Référence complète des variables `.env` (voir aussi `.env.example`) :
 | `SESSION_COOKIE_SECURE` | `true` derrière HTTPS, `false` en HTTP direct | `true` |
 | `PANEL_PORT` | Port d'écoute du panel | `4300` |
 | `PANEL_GITHUB_URL` | URL GitHub du projet (affichée dans le footer) | dépôt officiel |
-| `RESULTS_INGEST_SECRET` | Secret HMAC du webhook résultats (`/api/results/ingest`). Facultatif : le serveur de jeu s'authentifie déjà par le jeton `sig` de l'URL que le panel lui donne, ou par le réseau interne (Docker / localhost) ; toute requête passée par un reverse proxy est refusée | — |
+| `RESULTS_INGEST_SECRET` | Secret HMAC du webhook résultats (`/api/results/ingest`). Facultatif : le serveur de jeu s'authentifie déjà par le jeton `sig` de l'URL que le panel lui donne ; toute requête sans jeton ni signature est refusée | — |
 | `TRUSTED_PROXIES` | Reverse proxys autorisés à indiquer l'IP réelle du visiteur (adresses ou réseaux CIDR, séparés par des virgules). **Derrière Caddy/nginx/Cloudflare**, indiquer l'adresse du proxy vue par le panel : sans cela, limite de débit et anti-brute-force du login sont partagés par tous les visiteurs. Panel exposé directement : laisser vide | — |
 | `BACKUP_AUTO` / `BACKUP_KEEP` | Sauvegarde automatique quotidienne du panel (base, réglages, configurations, images) et nombre de sauvegardes automatiques conservées | `true` / `7` |
 | `PANEL_RUN_AS_ROOT` | `1` = le panel reste en root dans son conteneur, comme avant la 2.6.0 (à réserver aux montages que le compte `panel` ne peut pas lire) | — |

@@ -4,7 +4,7 @@
 {% macro duration(s) -%}
   {%- if s is none -%}—{%- else -%}
     {%- set d = s // 86400 -%}{%- set h = (s % 86400) // 3600 -%}{%- set m = (s % 3600) // 60 -%}
-    {%- if d %}{{ d }} j {% endif %}{{ h }} h {{ '%02d' % m }}
+    {%- if d %}{{ d }} {{ _('j') }} {% endif %}{{ h }} h {{ '%02d' % m }}
   {%- endif -%}
 {%- endmacro %}
 
@@ -28,7 +28,7 @@
       <div><div class="text-xs text-dim">{{ _('En ligne depuis') }}</div><div class="mono text-lg">{{ duration(s.uptime_s) }}</div></div>
       <div><div class="text-xs text-dim">{{ _('Joueurs') }}</div><div class="mono text-lg">{{ s.players if s.players is not none else '—' }}</div></div>
       <div><div class="text-xs text-dim">{{ _('CPU') }}</div><div class="mono text-lg">{{ s.res.cpu if s.res else '—' }}{% if s.res %} %{% endif %}</div></div>
-      <div><div class="text-xs text-dim">{{ _('Mémoire') }}</div><div class="mono text-lg">{{ s.res.mem_mb|round|int if s.res else '—' }}{% if s.res %} Mo{% endif %}</div></div>
+      <div><div class="text-xs text-dim">{{ _('Mémoire') }}</div><div class="mono text-lg">{{ s.res.mem_mb|round|int if s.res else '—' }}{% if s.res %} {{ _('Mo') }}{% endif %}</div></div>
       <div><div class="text-xs text-dim">{{ _('Disponibilité 24 h') }}</div><div class="mono text-lg">{{ s.availability_24h if s.availability_24h is not none else '—' }}{% if s.availability_24h is not none %} %{% endif %}</div></div>
       <div><div class="text-xs text-dim">{{ _('Redémarrages auto') }}</div><div class="mono text-lg">{{ s.res.restarts if s.res else '—' }}</div></div>
     </div>
@@ -54,16 +54,16 @@
     <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr))">
       <div><div class="text-xs text-dim">{{ _('Version du panel') }}</div><div class="mono text-lg">{{ snap.panel.version }}</div></div>
       <div><div class="text-xs text-dim">{{ _('Panel en ligne depuis') }}</div><div class="mono text-lg">{{ duration(snap.panel.uptime_s) }}</div></div>
-      <div><div class="text-xs text-dim">{{ _('Mémoire du panel') }}</div><div class="mono text-lg">{{ snap.panel.mem_mb|round|int }} Mo</div></div>
-      <div><div class="text-xs text-dim">{{ _('Base de données') }}</div><div class="mono text-lg">{{ snap.db_mb }} Mo</div></div>
+      <div><div class="text-xs text-dim">{{ _('Mémoire du panel') }}</div><div class="mono text-lg">{{ snap.panel.mem_mb|round|int }} {{ _('Mo') }}</div></div>
+      <div><div class="text-xs text-dim">{{ _('Base de données') }}</div><div class="mono text-lg">{{ snap.db_mb }} {{ _('Mo') }}</div></div>
       <div><div class="text-xs text-dim">{{ _('Résultats importés') }}</div><div class="mono text-lg">{{ snap.results_count }}</div></div>
       <div><div class="text-xs text-dim">{{ _('Dernier résultat reçu') }}</div><div class="mono text-lg">{{ snap.last_result_at.strftime('%d/%m %H:%M') if snap.last_result_at else '—' }}</div></div>
       <div><div class="text-xs text-dim">{{ _('Dernière sauvegarde') }}</div><div class="mono text-lg">{{ snap.last_backup_at.strftime('%d/%m %H:%M') if snap.last_backup_at else _('jamais') }}</div></div>
-      <div><div class="text-xs text-dim">{{ _('Images / sauvegardes') }}</div><div class="mono text-lg">{{ snap.media_mb }} / {{ snap.backups_mb }} Mo</div></div>
+      <div><div class="text-xs text-dim">{{ _('Images / sauvegardes') }}</div><div class="mono text-lg">{{ snap.media_mb }} / {{ snap.backups_mb }} {{ _('Mo') }}</div></div>
     </div>
     {% for d in snap.disks %}
     <div class="mt-4">
-      <div class="flex justify-between text-xs text-dim mb-1"><span class="mono">{{ d.path }}</span><span>{{ d.free_gb }} Go {{ _('libres sur') }} {{ d.total_gb }} Go</span></div>
+      <div class="flex justify-between text-xs text-dim mb-1"><span class="mono">{{ d.path }}</span><span>{{ d.free_gb }} {{ _('Go') }} {{ _('libres sur') }} {{ d.total_gb }} {{ _('Go') }}</span></div>
       <div style="height:8px; background:rgb(var(--fg-rgb) / .08); border-radius:4px; overflow:hidden">
         <div style="height:100%; width:{{ d.used_pct }}%; background:{% if d.used_pct > 90 %}#e63946{% elif d.used_pct > 75 %}#f0a500{% else %}#2fbf71{% endif %}"></div>
       </div>

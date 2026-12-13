@@ -47,7 +47,13 @@
 
     /* ── voiture 3D ── */
     const canvas = q('scene');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+    catch (e) {   // pas de WebGL (accélération coupée, vieux pilote) : le plan, les filtres et la fiche marchent quand même
+      renderer = { setPixelRatio() {}, getPixelRatio: () => 1, setSize() {}, render() {} };
+      canvas.style.visibility = 'hidden'; root.querySelector('.cm-hint').textContent = I.no_3d;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .1, 100);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, .95)); const dl = new THREE.DirectionalLight(0xffffff, .6); dl.position.set(3, 6, 4); scene.add(dl);
     const carGroup = new THREE.Group(); scene.add(carGroup);

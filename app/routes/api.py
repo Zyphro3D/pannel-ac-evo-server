@@ -1,4 +1,3 @@
-import ipaddress
 import json
 import logging
 import hmac
@@ -24,7 +23,7 @@ from app.services.process_manager import (
 )
 from app.services.rotation_manager import get_rotation, save_rotation
 from app.services import config_builder, discord_notifier
-from app.services.netutil import came_through_proxy, host_is_internal, ingest_token
+from app.services.netutil import ingest_token
 from app.models import SessionResult
 from app.services.database import db
 from app.services.results_parser import parse_result_file, result_type_error, find_same_session, notify_session_summary, scan_and_import, get_parsed
@@ -33,6 +32,17 @@ from app.utils import admin_required_json as _admin_required_json
 log = logging.getLogger(__name__)
 
 api_bp = Blueprint("api", __name__)
+
+
+def _has_ingest_token() -> bool:
+    """Jeton porté par l'URL construite par le panel (voir server_config._results_post_url) :
+    authentifie le serveur de jeu avec ou sans reverse proxy."""
+    try:
+        sid_q = int(request.args.get("server_id", 1) or 1)
+    except (ValueError, TypeError):
+        sid_q = 1
+    token = request.args.get("sig", "")
+    return token.isascii() and hmac.compare_digest(token, ingest_token(sid_q))
 
 
 def _verify_ingest_signature(raw_body: bytes) -> bool:
@@ -50,33 +60,13 @@ def _verify_ingest_signature(raw_body: bytes) -> bool:
         if hmac.compare_digest(provided, expected):
             return True
 
-    # Jeton porté par l'URL construite par le panel (voir server_config._results_post_url) :
-    # authentifie le serveur de jeu avec ou sans reverse proxy.
-    try:
-        sid_q = int(request.args.get("server_id", 1) or 1)
-    except (ValueError, TypeError):
-        sid_q = 1
-    token = request.args.get("sig", "")
-    if token and hmac.compare_digest(token, ingest_token(sid_q)):
+    # AssettoCorsaEVOServer.exe (binaire Kunos fermé) ne sait pas signer : il porte le jeton de l'URL.
+    if _has_ingest_token():
         return True
 
-    # AssettoCorsaEVOServer.exe (binaire Kunos fermé) poste directement sur
-    # ResultsPostUrl sans pouvoir signer la requête — aucun champ pour ça dans
-    # sa config. Un secret configuré ne le rendra donc jamais capable de passer
-    # la vérif HMAC ci-dessus : sans ce fallback, l'ingestion des résultats est
-    # cassée en permanence dès qu'un secret est renseigné. On retombe sur la
-    # confiance réseau documentée dans README.md : IP privée = même hôte Docker.
-    # Une requête passée par un reverse proxy (Caddy, Cloudflare…) arrive elle aussi d'une IP
-    # privée : sans ce test, tout Internet passerait par la confiance réseau.
-    remote = request.remote_addr or ""
-    if not came_through_proxy() and host_is_internal():
-        try:
-            if ipaddress.ip_address(remote).is_private:
-                return True
-        except ValueError:
-            pass
-
-    log.warning("Ingest rejeté : signature invalide et origine non fiable (%s, proxy=%s, host=%s)", remote, came_through_proxy(), request.host)
+    # Pas de confiance par adresse : sous Docker Desktop (Windows), tous les visiteurs arrivent avec une
+    # adresse privée (172.17.0.1), et n'importe qui pouvait envoyer un faux résultat.
+    log.warning("Ingest rejeté : ni signature ni jeton valide (%s, host=%s)", request.remote_addr, request.host)
     return False
 
 
@@ -394,7 +384,7 @@ def get_cars():
 # ── Résultats de session ──────────────────────────────────────────────────────
 
 @api_bp.route("/results/ingest", methods=["POST"])
-@limiter.limit("60 per hour")
+@limiter.limit("60 per hour", exempt_when=_has_ingest_token)   # des envois refusés ne bloquent pas le serveur de jeu
 def results_ingest():
     """Reçoit la notification de fin de session d'AssettoCorsaEVOServer."""
     # Vérifie la signature HMAC AVANT tout traitement : une requête non signée ne

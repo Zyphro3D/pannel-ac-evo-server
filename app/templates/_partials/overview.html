@@ -1,6 +1,6 @@
 {% macro duration(s) -%}
   {%- set d = s // 86400 -%}{%- set h = (s % 86400) // 3600 -%}{%- set m = (s % 3600) // 60 -%}
-  {%- if d %}{{ d }} j {% endif %}{{ h }} h {{ '%02d' % m }}
+  {%- if d %}{{ d }} {{ _('j') }} {% endif %}{{ h }} h {{ '%02d' % m }}
 {%- endmacro %}
 {# Pic de joueurs de chaque heure, sur 24 h #}
 {% macro bars(hours, label) -%}
@@ -83,7 +83,7 @@
       {% endif %}
       <div class="ov-facts">
         <span>{{ _('Port') }} {{ s.port }}</span>
-        {% if s.up and s.stats.mem_mb is number %}<span>{{ _('CPU') }} {{ s.stats.cpu }} %</span><span>{{ s.stats.mem_mb }} Mo</span>{% endif %}
+        {% if s.up and s.stats.mem_mb is number %}<span>{{ _('CPU') }} {{ s.stats.cpu }} %</span><span>{{ s.stats.mem_mb }} {{ _('Mo') }}</span>{% endif %}
         {% if s.stats.availability is number %}<span title="{{ _('Disponibilité 24 h') }}">{{ _('dispo') }} {{ '%g' % s.stats.availability }} %</span>{% endif %}
         {% if s.up %}
         {% if s.listed %}<span>{{ _('Visible dans le jeu') }}</span>{% endif %}

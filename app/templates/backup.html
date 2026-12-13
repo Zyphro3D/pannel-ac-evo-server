@@ -61,7 +61,7 @@
               {% if b.auto %}<span class="badge">{{ _('auto') }}</span>{% endif %}
               {% if b.pre_restore %}<span class="badge badge-error">{{ _('avant restauration') }}</span>{% endif %}</td>
             <td class="mono whitespace-nowrap">{{ b.created.strftime('%Y-%m-%d %H:%M') }}</td>
-            <td class="mono">{{ '%.1f' % (b.size / 1048576) }} Mo</td>
+            <td class="mono">{{ '%.1f' % (b.size / 1048576) }} {{ _('Mo') }}</td>
             <td class="w-px">
               <div class="flex gap-1.5 justify-end whitespace-nowrap items-center">
                 <a class="btn btn-secondary btn-sm" href="{{ url_for('tools.backup_download', name=b.name) }}">{{ _('Télécharger') }}</a>

@@ -170,7 +170,7 @@ Public ⊂ Driver ⊂ Admin ⊂ Superadmin.
 - CSRF, rate limiting, brute-force protection on the login (IP block after 5 failures), HSTS, CSP, X-Frame-Options
 - **Two-factor authentication (TOTP)** for administrator accounts: Google Authenticator, Aegis, 2FAS, Bitwarden… with QR code, 10 single-use backup codes, non-replayable codes
 - **Audit log** of all administration actions
-- **Authenticated results ingestion**: the game server identifies itself with a token specific to the installation, with or without a reverse proxy; any request that went through a proxy without a token is refused
+- **Authenticated results ingestion**: the game server identifies itself with a token specific to the installation, with or without a reverse proxy; any request without it is refused
 - **Real visitor IP** behind a reverse proxy (`TRUSTED_PROXIES`): rate limiting and brute-force protection per visitor, not per proxy
 - Up-to-date dependencies (`pip-audit` check), backup restore protected against booby-trapped archives
 
@@ -216,6 +216,8 @@ irm https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/insta
 Docker Desktop is installed (winget) if it is missing: then restart Windows, open Docker Desktop once, and run the command again. The script also opens the panel and game ports in the Windows firewall (private network). The panel is installed in `%USERPROFILE%\ace-evo-panel`.
 
 > **Docker Desktop must stay running** for the panel and the server to run: enable *Settings → General → Start Docker Desktop when you sign in to your computer*.
+>
+> Docker Desktop hides the visitors' address: the panel sees them all with the same one, so after repeated wrong passwords everybody is blocked from signing in for a while. For a panel open to the internet, use a reverse proxy and fill in `TRUSTED_PROXIES`.
 
 ### Next steps
 
@@ -325,7 +327,7 @@ Complete reference of the `.env` variables (see also `.env.example`):
 | `SESSION_COOKIE_SECURE` | `true` behind HTTPS, `false` on direct HTTP | `true` |
 | `PANEL_PORT` | Panel listening port | `4300` |
 | `PANEL_GITHUB_URL` | GitHub URL of the project (shown in the footer) | official repository |
-| `RESULTS_INGEST_SECRET` | HMAC secret of the results webhook (`/api/results/ingest`). Optional: the game server already authenticates with the `sig` token in the URL the panel gives it, or through the internal network (Docker / localhost); any request that went through a reverse proxy is refused | — |
+| `RESULTS_INGEST_SECRET` | HMAC secret of the results webhook (`/api/results/ingest`). Optional: the game server already authenticates with the `sig` token in the URL the panel gives it; any request with neither the token nor the signature is refused | — |
 | `TRUSTED_PROXIES` | Reverse proxies allowed to indicate the visitor's real IP (addresses or CIDR networks, comma-separated). **Behind Caddy/nginx/Cloudflare**, set the proxy address as seen by the panel: without it, rate limiting and login brute-force protection are shared by all visitors. Panel exposed directly: leave empty | — |
 | `BACKUP_AUTO` / `BACKUP_KEEP` | Automatic daily backup of the panel (database, settings, configurations, images) and number of automatic backups kept | `true` / `7` |
 | `PANEL_RUN_AS_ROOT` | `1` = the panel stays root in its container, as before 2.6.0 (reserve for mounts that the `panel` account cannot read) | — |

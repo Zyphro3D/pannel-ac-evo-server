@@ -5187,6 +5187,18 @@ msgstr "Impatto fissato"
 msgid "Impact survolé"
 msgstr "Impatto evidenziato"
 
+msgid "Vue 3D indisponible : WebGL est désactivé dans ce navigateur."
+msgstr "Vista 3D non disponibile: WebGL è disattivato in questo browser."
+
+msgid "Serveur mail non configuré : remplissez MAIL_SERVER et MAIL_USERNAME, puis enregistrez."
+msgstr "Server di posta non configurato: compila MAIL_SERVER e MAIL_USERNAME, poi salva."
+
+msgid "Mo"
+msgstr "MB"
+
+msgid "Go"
+msgstr "GB"
+
 msgid "Filtres"
 msgstr "Filtri"
 

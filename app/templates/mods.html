@@ -112,7 +112,7 @@
               <span class="text-xs text-dim">{% for srv in servers if srv.id in on %}#{{ srv.id }} {{ srv.name }}{% if not loop.last %}, {% endif %}{% else %}{{ _('Aucun') }}{% endfor %}</span>
               {% endif %}
             </td>
-            <td class="px-5 py-3 text-dim">{{ (mod.sizeBytes / 1048576)|round(1) }} Mo</td>
+            <td class="px-5 py-3 text-dim">{{ (mod.sizeBytes / 1048576)|round(1) }} {{ _('Mo') }}</td>
             <td class="px-5 py-3 text-right whitespace-nowrap">
               <a href="{{ url_for('public.mods_download', filename=mod.filename) }}"
                  class="btn btn-secondary btn-sm">{{ _('Télécharger') }}</a>
@@ -162,7 +162,7 @@
         <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div class="min-w-0">
             <p class="text-txt text-sm">#{{ srv.id }} {{ srv.name }}</p>
-            <p class="text-dim text-xs font-mono break-all">{% if pk %}{{ pk.filename }} · {{ (pk.sizeBytes / 1048576)|round(0)|int }} Mo{% else %}{{ _('Aucun pack') }}{% endif %}</p>
+            <p class="text-dim text-xs font-mono break-all">{% if pk %}{{ pk.filename }} · {{ (pk.sizeBytes / 1048576)|round(0)|int }} {{ _('Mo') }}{% else %}{{ _('Aucun pack') }}{% endif %}</p>
           </div>
           {% if current_user.is_admin %}
           <div class="flex gap-2">
