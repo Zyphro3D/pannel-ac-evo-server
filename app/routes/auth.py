@@ -13,6 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.models import AdminAccount, Driver, DriverStatus
 from app.services.netutil import client_ip
 from app.services import audit, totp
+from app.services.i18n import current_lang
 from app.services.database import db
 from app import limiter
 
@@ -64,6 +65,9 @@ def _login(user) -> None:
     cookie ne le porte (comptes antérieurs au jeton, compte promu pilote → admin)."""
     if not user.session_token:
         user.rotate_session()
+    # Langue des mails : celle choisie dans le menu, sinon celle du navigateur la première fois.
+    if user.is_pilot and (session.get("lang") or not user.lang):
+        user.lang = current_lang()
     db.session.commit()
     login_user(user)
 
@@ -292,6 +296,9 @@ def set_language(lang):
     from urllib.parse import urlparse
     if lang in Config.BABEL_SUPPORTED_LOCALES:
         session["lang"] = lang
+        if current_user.is_authenticated and current_user.is_pilot:
+            current_user.lang = lang        # ses mails suivent
+            db.session.commit()
     referrer = request.referrer
     if referrer and urlparse(referrer).netloc == urlparse(request.url).netloc:
         return redirect(referrer)

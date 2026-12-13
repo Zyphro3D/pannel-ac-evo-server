@@ -8166,3 +8166,197 @@ msgstr "Lancer « %(c)s »"
 
 msgid "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."
 msgstr "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."
+
+msgid "cet email a été envoyé automatiquement, merci de ne pas y répondre."
+msgstr "cet email a été envoyé automatiquement, merci de ne pas y répondre."
+
+msgid "ou copiez ce lien dans votre navigateur :"
+msgstr "ou copiez ce lien dans votre navigateur :"
+
+#, python-format
+msgid "Bonjour %(nom)s,"
+msgstr "Bonjour %(nom)s,"
+
+msgid "Test SMTP"
+msgstr "Test SMTP"
+
+msgid "EMAIL DE|TEST"
+msgstr "EMAIL DE|TEST"
+
+msgid "Configuration SMTP fonctionnelle. Cet email a été envoyé depuis le panel."
+msgstr "Configuration SMTP fonctionnelle. Cet email a été envoyé depuis le panel."
+
+msgid "Un nouveau pilote attend une validation :"
+msgstr "Un nouveau pilote attend une validation :"
+
+msgid "Notification admin"
+msgstr "Notification admin"
+
+msgid "NOUVEAU|PILOTE"
+msgstr "NOUVEAU|PILOTE"
+
+msgid "Nouvelle demande"
+msgstr "Nouvelle demande"
+
+msgid "Compte en attente de validation admin"
+msgstr "Compte en attente de validation admin"
+
+msgid "Voir les pilotes en attente"
+msgstr "Voir les pilotes en attente"
+
+#, python-format
+msgid "Nouvelle inscription — %(nom)s"
+msgstr "Nouvelle inscription — %(nom)s"
+
+msgid "Votre demande d'inscription a bien été reçue. Un administrateur va examiner votre compte et vous recevrez un email dès qu'il sera validé."
+msgstr "Votre demande d'inscription a bien été reçue. Un administrateur va examiner votre compte et vous recevrez un email dès qu'il sera validé."
+
+msgid "DEMANDE|REÇUE"
+msgstr "DEMANDE|REÇUE"
+
+msgid "Validation par un administrateur"
+msgstr "Validation par un administrateur"
+
+msgid "Demande d’inscription reçue"
+msgstr "Demande d’inscription reçue"
+
+msgid "Votre compte pilote a été validé. Vous pouvez dès maintenant vous connecter et vous inscrire aux événements."
+msgstr "Votre compte pilote a été validé. Vous pouvez dès maintenant vous connecter et vous inscrire aux événements."
+
+msgid "Bienvenue dans la communauté"
+msgstr "Bienvenue dans la communauté"
+
+msgid "INSCRIPTION|CONFIRMÉE"
+msgstr "INSCRIPTION|CONFIRMÉE"
+
+msgid "Compte créé"
+msgstr "Compte créé"
+
+msgid "Votre compte est désormais actif et prêt à l'emploi"
+msgstr "Votre compte est désormais actif et prêt à l'emploi"
+
+msgid "Accès complet"
+msgstr "Accès complet"
+
+msgid "Vous avez accès à toutes les fonctionnalités du panel"
+msgstr "Vous avez accès à toutes les fonctionnalités du panel"
+
+msgid "Prêt à rouler"
+msgstr "Prêt à rouler"
+
+msgid "Rejoignez les sessions et affrontez la communauté !"
+msgstr "Rejoignez les sessions et affrontez la communauté !"
+
+msgid "Accéder au panel"
+msgstr "Accéder au panel"
+
+msgid "Compte validé — Bienvenue !"
+msgstr "Compte validé — Bienvenue !"
+
+msgid "Votre demande d'inscription a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur."
+msgstr "Votre demande d'inscription a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur."
+
+msgid "DEMANDE|REFUSÉE"
+msgstr "DEMANDE|REFUSÉE"
+
+msgid "Non validée"
+msgstr "Non validée"
+
+msgid "Contactez l'administrateur pour plus d'informations"
+msgstr "Contactez l'administrateur pour plus d'informations"
+
+#, python-format
+msgid "Voiture : %(voiture)s"
+msgstr "Voiture : %(voiture)s"
+
+#, python-format
+msgid "Votre inscription à %(titre)s a été confirmée !"
+msgstr "Votre inscription à %(titre)s a été confirmée !"
+
+msgid "C'est parti"
+msgstr "C'est parti"
+
+msgid "Votre place est réservée pour cet événement"
+msgstr "Votre place est réservée pour cet événement"
+
+#, python-format
+msgid "Inscription confirmée — %(titre)s"
+msgstr "Inscription confirmée — %(titre)s"
+
+#, python-format
+msgid "Votre inscription à %(titre)s a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur."
+msgstr "Votre inscription à %(titre)s a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur."
+
+msgid "INSCRIPTION|REFUSÉE"
+msgstr "INSCRIPTION|REFUSÉE"
+
+msgid "Non retenue"
+msgstr "Non retenue"
+
+#, python-format
+msgid "Inscription refusée — %(titre)s"
+msgstr "Inscription refusée — %(titre)s"
+
+msgid "Merci de confirmer votre adresse email pour pouvoir vous inscrire aux événements. Ce lien est valable 48 heures."
+msgstr "Merci de confirmer votre adresse email pour pouvoir vous inscrire aux événements. Ce lien est valable 48 heures."
+
+msgid "Sécurité du compte"
+msgstr "Sécurité du compte"
+
+msgid "CONFIRMEZ|VOTRE EMAIL"
+msgstr "CONFIRMEZ|VOTRE EMAIL"
+
+msgid "Une étape rapide"
+msgstr "Une étape rapide"
+
+msgid "Cliquez sur le bouton ci-dessous pour confirmer"
+msgstr "Cliquez sur le bouton ci-dessous pour confirmer"
+
+msgid "Confirmer mon email"
+msgstr "Confirmer mon email"
+
+msgid "Confirmez votre email"
+msgstr "Confirmez votre email"
+
+msgid "Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+msgstr "Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+
+msgid "RÉINITIALISATION|MOT DE PASSE"
+msgstr "RÉINITIALISATION|MOT DE PASSE"
+
+msgid "Lien à usage unique"
+msgstr "Lien à usage unique"
+
+msgid "Valable 1 heure, ignorez si non demandé"
+msgstr "Valable 1 heure, ignorez si non demandé"
+
+msgid "Réinitialiser mon mot de passe"
+msgstr "Réinitialiser mon mot de passe"
+
+msgid "Réinitialisation de mot de passe"
+msgstr "Réinitialisation de mot de passe"
+
+#, python-format
+msgid "Mot de passe serveur : %(mdp)s"
+msgstr "Mot de passe serveur : %(mdp)s"
+
+#, python-format
+msgid "%(titre)s commence bientôt !"
+msgstr "%(titre)s commence bientôt !"
+
+#, python-format
+msgid "Voiture assignée : %(voiture)s"
+msgstr "Voiture assignée : %(voiture)s"
+
+msgid "ÇA COMMENCE|BIENTÔT"
+msgstr "ÇA COMMENCE|BIENTÔT"
+
+msgid "Ne manquez pas le départ"
+msgstr "Ne manquez pas le départ"
+
+msgid "Retrouvez tous les détails sur le panel"
+msgstr "Retrouvez tous les détails sur le panel"
+
+#, python-format
+msgid "Rappel — %(titre)s commence bientôt"
+msgstr "Rappel — %(titre)s commence bientôt"

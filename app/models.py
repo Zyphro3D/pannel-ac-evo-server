@@ -176,6 +176,7 @@ class Driver(SessionTokenMixin, UserMixin, db.Model):
     steam_id_confirmed_at = db.Column(db.DateTime,  nullable=True)
 
     session_token = db.Column(db.String(32), nullable=True)  # voir SessionTokenMixin
+    lang          = db.Column(db.String(5),  nullable=True)  # langue des mails ; vide = celle du panneau
 
     registrations = db.relationship("EventRegistration", back_populates="driver", lazy="select")
 

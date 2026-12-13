@@ -241,6 +241,7 @@ def _migrate_driver_email_confirmation(db):
         ("email_confirm_token",         "VARCHAR(64)"),
         ("email_confirm_token_expires", "DATETIME"),
         ("session_token",               "VARCHAR(32)"),
+        ("lang",                        "VARCHAR(5)"),
     ]
     with db.engine.connect() as conn:
         existing = [r[1] for r in conn.execute(sa.text("PRAGMA table_info(driver)"))]

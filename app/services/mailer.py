@@ -8,7 +8,12 @@ from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formatdate, make_msgid
-from flask_babel import lazy_gettext as _l
+
+from babel.dates import format_date
+from flask_babel import force_locale, get_locale, lazy_gettext as _l
+
+from app.services.i18n import _, panel_lang
+from config import Config
 
 _e = _html.escape  # short alias for escaping user-supplied data in HTML emails
 
@@ -102,7 +107,7 @@ def _layout(*, eyebrow: str, headline1: str, headline2: str, body_html: str,
           <td align="center" style="padding:30px 24px;background:{_CARD};">
             {_button(cta_url, cta_label)}
             <div style="margin-top:16px;color:{_MUTED};font-family:{_FONT};font-size:12px;">
-              ou copiez ce lien dans votre navigateur&nbsp;:<br>
+              {_("ou copiez ce lien dans votre navigateur :")}<br>
               <a href="{_e(cta_url)}" style="color:{_ACCENT};word-break:break-all;">{_e(cta_url)}</a>
             </div>
           </td>
@@ -150,7 +155,7 @@ def _layout(*, eyebrow: str, headline1: str, headline2: str, body_html: str,
         <tr>
           <td style="padding:18px 28px;background:{_BG};border-top:1px solid {_BORDER};
                      color:{_MUTED};font-family:{_FONT};font-size:11.5px;line-height:1.5;">
-            {_e(title)} &mdash; cet email a &eacute;t&eacute; envoy&eacute; automatiquement, merci de ne pas y r&eacute;pondre.
+            {_e(title)} &mdash; {_("cet email a été envoyé automatiquement, merci de ne pas y répondre.")}
           </td>
         </tr>
 
@@ -182,11 +187,7 @@ def _html_to_plain(html: str) -> str:
     import re
     txt = re.sub(r"<br\s*/?>", "\n", html, flags=re.I)
     txt = re.sub(r"<[^>]+>", "", txt)
-    txt = re.sub(r"&nbsp;", " ", txt)
-    txt = re.sub(r"&amp;",  "&", txt)
-    txt = re.sub(r"&lt;",   "<", txt)
-    txt = re.sub(r"&gt;",   ">", txt)
-    return txt.strip()
+    return _html.unescape(txt).replace("\xa0", " ").strip()
 
 
 def _tls_context() -> ssl.SSLContext:
@@ -228,12 +229,41 @@ def _send(to: str, subject: str, html: str):
     threading.Thread(target=_worker, daemon=True).start()
 
 
+# ── Langue des mails ─────────────────────────────────────────────────────────
+# Les fonctions _html_* rendent le mail dans la langue en cours (celle de l'admin pour l'aperçu) ; les
+# fonctions send_* la fixent d'abord sur celle du destinataire.
+
+def _in_panel_language():
+    """Langue du panneau (DEFAULT_LOCALE) : mails aux admins, pilote dont la langue est inconnue."""
+    return _in_language(None)
+
+
+def _in_language(driver):
+    lang = getattr(driver, "lang", None)
+    return force_locale(lang if lang in Config.BABEL_SUPPORTED_LOCALES else panel_lang())
+
+
+def _two_lines(text: str) -> dict:
+    """Titre sur deux lignes, traduit d'un bloc : la barre marque le passage à la ligne."""
+    first, _sep, second = text.partition("|")
+    return {"headline1": first.strip(), "headline2": second.strip()}
+
+
+def _event_date(event) -> str:
+    """« 18 décembre 2026, 20:00 UTC » dans la langue du mail (mois en lettres : 12/11 se lit dans les deux sens)."""
+    return f"{format_date(event.date, 'long', locale=str(get_locale() or 'fr'))}, {event.date:%H:%M} UTC"
+
+
+def _hello(driver) -> str:
+    who = f"<strong>{_e(driver.ingame_name)}</strong>"
+    return f'<p style="margin:0 0 10px">{_("Bonjour %(nom)s,", nom=who)}</p>'
+
+
 def _html_test() -> str:
     return _layout(
-        eyebrow="Test SMTP",
-        headline1="EMAIL DE",
-        headline2="TEST",
-        body_html="<p style=\"margin:0\">Configuration SMTP fonctionnelle. Cet email a été envoyé depuis le panel.</p>",
+        eyebrow=_("Test SMTP"),
+        **_two_lines(_("EMAIL DE|TEST")),
+        body_html=f'<p style="margin:0">{_("Configuration SMTP fonctionnelle. Cet email a été envoyé depuis le panel.")}</p>',
     )
 
 
@@ -242,7 +272,7 @@ def send_test(to: str) -> dict:
     if not _cfg.get("server") or not _cfg.get("username"):
         return {"ok": False, "error": "MAIL_SERVER ou MAIL_USERNAME non configuré dans .env"}
     try:
-        msg = _build_msg(to, "[ACE EVO] Email de test", _html_test())
+        msg = _build_msg(to, f"[ACE EVO] {_('Email de test')}", _html_test())
         _smtp_send(msg, to)
         return {"ok": True, "to": to}
     except (smtplib.SMTPException, socket.timeout, OSError) as e:
@@ -253,18 +283,17 @@ def _html_new_registration(driver) -> str:
     url  = f"{_cfg['panel_url']}/drivers"
     date = driver.created_at.strftime("%d/%m/%Y %H:%M")
     body = f"""
-<p style="margin:0 0 10px">Un nouveau pilote attend une validation&nbsp;:</p>
+<p style="margin:0 0 10px">{_("Un nouveau pilote attend une validation :")}</p>
 <p style="margin:0"><strong>{_e(driver.ingame_name)}</strong><br>
 {_e(driver.email)}<br>
 {date} UTC</p>
 """
     return _layout(
-        eyebrow="Notification admin",
-        headline1="NOUVEAU",
-        headline2="PILOTE",
+        eyebrow=_("Notification admin"),
+        **_two_lines(_("NOUVEAU|PILOTE")),
         body_html=body,
-        features=[("icon-user-plus", "Nouvelle demande", "Compte en attente de validation admin")],
-        cta_url=url, cta_label="Voir les pilotes en attente",
+        features=[("icon-user-plus", _("Nouvelle demande"), _("Compte en attente de validation admin"))],
+        cta_url=url, cta_label=_("Voir les pilotes en attente"),
     )
 
 
@@ -272,179 +301,181 @@ def send_new_registration(driver):
     admins = _cfg.get("admin", [])
     if not admins:
         return
-    html    = _html_new_registration(driver)
-    subject = f"[ACE EVO] Nouvelle inscription — {driver.ingame_name}"
+    with _in_panel_language():
+        html    = _html_new_registration(driver)
+        subject = f"[ACE EVO] {_('Nouvelle inscription — %(nom)s', nom=driver.ingame_name)}"
     for admin in admins:
         _send(admin, subject, html)
 
 
 def _html_registration_received(driver) -> str:
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Votre demande d'inscription a bien été reçue. Un administrateur va examiner votre compte et vous recevrez un email dès qu'il sera validé.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Votre demande d'inscription a bien été reçue. Un administrateur va examiner votre compte et vous recevrez un email dès qu'il sera validé.")}</p>
 """
     return _layout(
-        eyebrow="Inscription",
-        headline1="DEMANDE",
-        headline2="REÇUE",
+        eyebrow=_("Inscription"),
+        **_two_lines(_("DEMANDE|REÇUE")),
         body_html=body,
-        features=[("icon-clock", "En attente", "Validation par un administrateur")],
+        features=[("icon-clock", _("En attente"), _("Validation par un administrateur"))],
     )
 
 
 def send_registration_received(driver):
-    _send(driver.email, "[ACE EVO] Demande d'inscription reçue", _html_registration_received(driver))
+    with _in_language(driver):
+        _send(driver.email, f"[ACE EVO] {_('Demande d’inscription reçue')}", _html_registration_received(driver))
 
 
 def _html_registration_approved(driver) -> str:
     url  = f"{_cfg['panel_url']}/login"
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Votre compte pilote a été validé. Vous pouvez dès maintenant vous connecter et vous inscrire aux événements.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Votre compte pilote a été validé. Vous pouvez dès maintenant vous connecter et vous inscrire aux événements.")}</p>
 """
     return _layout(
-        eyebrow="Bienvenue dans la communauté",
-        headline1="INSCRIPTION",
-        headline2="CONFIRMÉE",
+        eyebrow=_("Bienvenue dans la communauté"),
+        **_two_lines(_("INSCRIPTION|CONFIRMÉE")),
         body_html=body,
         features=[
-            ("icon-users",  "Compte créé",    "Votre compte est désormais actif et prêt à l'emploi"),
-            ("icon-flag",   "Accès complet",  "Vous avez accès à toutes les fonctionnalités du panel"),
-            ("icon-trophy", "Prêt à rouler",  "Rejoignez les sessions et affrontez la communauté !"),
+            ("icon-users",  _("Compte créé"),    _("Votre compte est désormais actif et prêt à l'emploi")),
+            ("icon-flag",   _("Accès complet"),  _("Vous avez accès à toutes les fonctionnalités du panel")),
+            ("icon-trophy", _("Prêt à rouler"),  _("Rejoignez les sessions et affrontez la communauté !")),
         ],
-        cta_url=url, cta_label="Accéder au panel",
+        cta_url=url, cta_label=_("Accéder au panel"),
     )
 
 
 def send_registration_approved(driver):
-    _send(driver.email, "[ACE EVO] Compte validé — Bienvenue !", _html_registration_approved(driver))
+    with _in_language(driver):
+        _send(driver.email, f"[ACE EVO] {_('Compte validé — Bienvenue !')}", _html_registration_approved(driver))
 
 
 def _html_registration_rejected(driver) -> str:
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Votre demande d'inscription a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Votre demande d'inscription a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur.")}</p>
 """
     return _layout(
-        eyebrow="Inscription",
-        headline1="DEMANDE",
-        headline2="REFUSÉE",
+        eyebrow=_("Inscription"),
+        **_two_lines(_("DEMANDE|REFUSÉE")),
         body_html=body,
-        features=[("icon-x-circle", "Non validée", "Contactez l'administrateur pour plus d'informations")],
+        features=[("icon-x-circle", _("Non validée"), _("Contactez l'administrateur pour plus d'informations"))],
     )
 
 
 def send_registration_rejected(driver):
-    _send(driver.email, "[ACE EVO] Inscription refusée", _html_registration_rejected(driver))
+    with _in_language(driver):
+        _send(driver.email, f"[ACE EVO] {_('Inscription refusée')}", _html_registration_rejected(driver))
 
 
 def _html_event_registration_confirmed(driver, event, car_display: str = "") -> str:
-    date_str = event.date.strftime("%d/%m/%Y à %H:%M") + " UTC"
     url = _cfg["panel_url"]
-    car = f"<br>Voiture&nbsp;: <strong>{_e(car_display)}</strong>" if car_display else ""
+    car = "<br>" + _("Voiture : %(voiture)s", voiture=f"<strong>{_e(car_display)}</strong>") if car_display else ""
+    title = f"<strong>{_e(event.title)}</strong>"
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0 0 10px">Votre inscription à <strong>{_e(event.title)}</strong> a été confirmée&nbsp;!</p>
-<p style="margin:0">{date_str}<br>{_e(event.circuit_display or event.circuit or "—")} &middot; {_e(event.mode_display)}{car}</p>
+{_hello(driver)}
+<p style="margin:0 0 10px">{_("Votre inscription à %(titre)s a été confirmée !", titre=title)}</p>
+<p style="margin:0">{_event_date(event)}<br>{_e(event.circuit_display or event.circuit or "—")} &middot; {_e(event.mode_display)}{car}</p>
 """
     return _layout(
-        eyebrow="Événement",
-        headline1="INSCRIPTION",
-        headline2="CONFIRMÉE",
+        eyebrow=_("Événement"),
+        **_two_lines(_("INSCRIPTION|CONFIRMÉE")),
         body_html=body,
-        features=[("icon-flag", "C'est parti", "Votre place est réservée pour cet événement")],
-        cta_url=url, cta_label="Accéder au panel",
+        features=[("icon-flag", _("C'est parti"), _("Votre place est réservée pour cet événement"))],
+        cta_url=url, cta_label=_("Accéder au panel"),
     )
 
 
 def send_event_registration_confirmed(driver, event, car_display: str = ""):
-    html = _html_event_registration_confirmed(driver, event, car_display)
-    _send(driver.email, f"[ACE EVO] Inscription confirmée — {event.title}", html)
+    with _in_language(driver):
+        html = _html_event_registration_confirmed(driver, event, car_display)
+        _send(driver.email, f"[ACE EVO] {_('Inscription confirmée — %(titre)s', titre=event.title)}", html)
 
 
 def _html_event_registration_rejected(driver, event) -> str:
+    title = f"<strong>{_e(event.title)}</strong>"
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Votre inscription à <strong>{_e(event.title)}</strong> a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Votre inscription à %(titre)s a été refusée. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur.", titre=title)}</p>
 """
     return _layout(
-        eyebrow="Événement",
-        headline1="INSCRIPTION",
-        headline2="REFUSÉE",
+        eyebrow=_("Événement"),
+        **_two_lines(_("INSCRIPTION|REFUSÉE")),
         body_html=body,
-        features=[("icon-x-circle", "Non retenue", "Contactez l'administrateur pour plus d'informations")],
+        features=[("icon-x-circle", _("Non retenue"), _("Contactez l'administrateur pour plus d'informations"))],
     )
 
 
 def send_event_registration_rejected(driver, event):
-    html = _html_event_registration_rejected(driver, event)
-    _send(driver.email, f"[ACE EVO] Inscription refusée — {event.title}", html)
+    with _in_language(driver):
+        html = _html_event_registration_rejected(driver, event)
+        _send(driver.email, f"[ACE EVO] {_('Inscription refusée — %(titre)s', titre=event.title)}", html)
 
 
 def _html_email_confirmation(driver, token: str) -> str:
     url  = f"{_cfg['panel_url']}/confirm-email/{token}"
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Merci de confirmer votre adresse email pour pouvoir vous inscrire aux événements. Ce lien est valable 48 heures.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Merci de confirmer votre adresse email pour pouvoir vous inscrire aux événements. Ce lien est valable 48 heures.")}</p>
 """
     return _layout(
-        eyebrow="Sécurité du compte",
-        headline1="CONFIRMEZ",
-        headline2="VOTRE EMAIL",
+        eyebrow=_("Sécurité du compte"),
+        **_two_lines(_("CONFIRMEZ|VOTRE EMAIL")),
         body_html=body,
-        features=[("icon-mail-check", "Une étape rapide", "Cliquez sur le bouton ci-dessous pour confirmer")],
-        cta_url=url, cta_label="Confirmer mon email",
+        features=[("icon-mail-check", _("Une étape rapide"), _("Cliquez sur le bouton ci-dessous pour confirmer"))],
+        cta_url=url, cta_label=_("Confirmer mon email"),
     )
 
 
 def send_email_confirmation(driver, token: str):
-    _send(driver.email, "[ACE EVO] Confirmez votre email", _html_email_confirmation(driver, token))
+    with _in_language(driver):
+        _send(driver.email, f"[ACE EVO] {_('Confirmez votre email')}", _html_email_confirmation(driver, token))
 
 
 def _html_password_reset(driver, token: str) -> str:
     url  = f"{_cfg['panel_url']}/reset-password/{token}"
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0">Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>
+{_hello(driver)}
+<p style="margin:0">{_("Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.")}</p>
 """
     return _layout(
-        eyebrow="Sécurité du compte",
-        headline1="RÉINITIALISATION",
-        headline2="MOT DE PASSE",
+        eyebrow=_("Sécurité du compte"),
+        **_two_lines(_("RÉINITIALISATION|MOT DE PASSE")),
         body_html=body,
-        features=[("icon-key", "Lien à usage unique", "Valable 1 heure, ignorez si non demandé")],
-        cta_url=url, cta_label="Réinitialiser mon mot de passe",
+        features=[("icon-key", _("Lien à usage unique"), _("Valable 1 heure, ignorez si non demandé"))],
+        cta_url=url, cta_label=_("Réinitialiser mon mot de passe"),
     )
 
 
 def send_password_reset(driver, token: str):
-    _send(driver.email, "[ACE EVO] Réinitialisation de mot de passe", _html_password_reset(driver, token))
+    with _in_language(driver):
+        _send(driver.email, f"[ACE EVO] {_('Réinitialisation de mot de passe')}", _html_password_reset(driver, token))
 
 
 def _html_event_reminder(driver, event, registration) -> str:
-    date_str = event.date.strftime("%d/%m/%Y à %H:%M") + " UTC"
-    car_info = registration.car_display or registration.assigned_car or "Non assignée"
-    pwd_line = f"<br>Mot de passe serveur&nbsp;: <strong>{_e(event.password)}</strong>" if event.password else ""
+    car_info = registration.car_display or registration.assigned_car or _("Non assignée")
+    pwd_line = ("<br>" + _("Mot de passe serveur : %(mdp)s", mdp=f"<strong>{_e(event.password)}</strong>")
+                if event.password else "")
     url  = _cfg["panel_url"]
     body = f"""
-<p style="margin:0 0 10px">Bonjour <strong>{_e(driver.ingame_name)}</strong>,</p>
-<p style="margin:0 0 10px"><strong>{_e(event.title)}</strong> commence bientôt&nbsp;!</p>
-<p style="margin:0">{date_str}<br>{_e(event.circuit_display or event.circuit)} &middot; {_e(event.mode_display)} &middot; {_e(event.weather_display)}<br>
-Voiture assignée&nbsp;: <strong>{_e(car_info)}</strong>{pwd_line}</p>
+{_hello(driver)}
+<p style="margin:0 0 10px">{_("%(titre)s commence bientôt !", titre=f"<strong>{_e(event.title)}</strong>")}</p>
+<p style="margin:0">{_event_date(event)}<br>{_e(event.circuit_display or event.circuit)} &middot; {_e(event.mode_display)} &middot; {_e(event.weather_display)}<br>
+{_("Voiture assignée : %(voiture)s", voiture=f"<strong>{_e(car_info)}</strong>")}{pwd_line}</p>
 """
     return _layout(
-        eyebrow="Rappel événement",
-        headline1="ÇA COMMENCE",
-        headline2="BIENTÔT",
+        eyebrow=_("Rappel événement"),
+        **_two_lines(_("ÇA COMMENCE|BIENTÔT")),
         body_html=body,
-        features=[("icon-bell", "Ne manquez pas le départ", "Retrouvez tous les détails sur le panel")],
-        cta_url=url, cta_label="Accéder au panel",
+        features=[("icon-bell", _("Ne manquez pas le départ"), _("Retrouvez tous les détails sur le panel"))],
+        cta_url=url, cta_label=_("Accéder au panel"),
     )
 
 
 def send_event_reminder(driver, event, registration):
-    html = _html_event_reminder(driver, event, registration)
-    _send(driver.email, f"[ACE EVO] Rappel — {event.title} commence bientôt", html)
+    with _in_language(driver):
+        html = _html_event_reminder(driver, event, registration)
+        _send(driver.email, f"[ACE EVO] {_('Rappel — %(titre)s commence bientôt', titre=event.title)}", html)
 
 
 # ── Prévisualisation admin (aucun envoi réel, données factices) ──────────────

@@ -36,6 +36,9 @@
 - Adresse `/api/live/state` retirée : plus aucune page ne s'en servait, et elle donnait aux pilotes connectés l'identifiant interne des autres joueurs.
 - Fichier des réglages abîmé (`data/settings.json` mal corrigé à la main, par exemple) : le panel ne l'écrase plus. Avant, la première écriture effaçait tous les autres réglages. Maintenant il garde une copie, n'écrit rien et affiche un message dans Paramètres.
 - Sauvegarde : une base de plus de 200 Mo se restaure (jusqu'à 2 Go). Chaque sauvegarde est vérifiée dès sa création avec les mêmes règles que la restauration.
+- Les mails du panel partent dans la langue du pilote (français, anglais, allemand, espagnol, italien) : celle de sa page à l'inscription, puis celle qu'il choisit dans le menu. Ils étaient tous en français. Pour un pilote dont la langue n'est pas encore connue, et pour les mails aux admins, c'est la langue par défaut du panel.
+- Langue par défaut choisie dans Paramètres : elle est maintenant prise en compte. Seule celle du fichier `.env` comptait.
+- Version texte des mails : plus de codes du type `&rarr;` ou `&#x27;`.
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026

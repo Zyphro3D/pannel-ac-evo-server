@@ -113,7 +113,8 @@ def _migrate_dotenv_to_settings():
 def get_locale():
     if "lang" in session:
         return session["lang"]
-    return request.accept_languages.best_match(Config.BABEL_SUPPORTED_LOCALES, Config.BABEL_DEFAULT_LOCALE)
+    from app.services.i18n import panel_lang
+    return request.accept_languages.best_match(Config.BABEL_SUPPORTED_LOCALES, panel_lang())
 
 
 def _seed_admin_accounts(db, cfg):

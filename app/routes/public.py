@@ -17,6 +17,7 @@ from app import limiter
 
 from app.models import Driver, Event, EventRegistration, Server, SessionResult, EventStatus, RegStatus, DriverStatus, LapRecord, LapArchive, TrackMeta
 from app.routes.auth import _validate_password
+from app.services.i18n import current_lang
 from app.services.database import db
 from app.services.process_manager import get_status, get_player_history
 from app.services.results_parser import get_parsed, group_sessions as _group_sessions
@@ -217,7 +218,7 @@ def register():
                 errors.append(_("Cet email est déjà utilisé."))
 
         if not errors:
-            driver = Driver(ingame_name=ingame, email=email)
+            driver = Driver(ingame_name=ingame, email=email, lang=current_lang())
             driver.set_password(pwd)
             db.session.add(driver)
             db.session.commit()
@@ -735,7 +736,7 @@ def join_finish(server_id):
         return redirect(url_for("public.join", server_id=server_id))
     session.pop("join_pending", None)
     driver = Driver(ingame_name=ingame, email=email, status=DriverStatus.APPROVED,
-                    steam_id=pending["steam_id"], steam_id_confirmed_at=_now_utc())
+                    steam_id=pending["steam_id"], steam_id_confirmed_at=_now_utc(), lang=current_lang())
     # Pas de mot de passe choisi : un mot de passe aléatoire, « mot de passe oublié » pour en définir un
     driver.set_password(secrets.token_urlsafe(32))
     db.session.add(driver)
