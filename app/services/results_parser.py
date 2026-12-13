@@ -622,8 +622,8 @@ def _canon(data) -> str:
     return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def same_session_exists(data: dict, parsed: dict, server_id: int | None) -> bool:
-    """Vrai si la même séance est déjà en base, reçue sous une autre forme (POST réécrit / fichier).
+def find_same_session(data: dict, parsed: dict, server_id: int | None):
+    """La même séance si elle est déjà en base, reçue sous une autre forme (POST réécrit / fichier), sinon None.
     Le format n'a ni identifiant ni horodatage de séance : on compare le JSON normalisé des
     derniers résultats du même serveur, même circuit et même type de séance."""
     from app.models import SessionResult
@@ -634,10 +634,10 @@ def same_session_exists(data: dict, parsed: dict, server_id: int | None) -> bool
     for r in rows:
         try:
             if _canon(json.loads(r.raw_json)) == canon:
-                return True
+                return r
         except Exception:
             continue
-    return False
+    return None
 
 
 def scan_results_dirs(aceserver_dir: str) -> int:
@@ -657,7 +657,7 @@ def scan_results_dirs(aceserver_dir: str) -> int:
         files = sorted(d.glob("result*.json"))
         if not files:
             continue
-        started = float(st.get("started_at") or 0)
+        started = float(st.get("run_started_at") or st.get("started_at") or 0)
         fresh = [f for f in files if started and f.stat().st_mtime >= started]
         old = [f for f in files if f not in fresh]
         for group, cfg, run in ((old, None, None), (fresh, st.get("config"), st.get("run_id"))):
@@ -720,7 +720,7 @@ def import_result_file(path: Path, source: str = "file",
         log.error("Résultat %s ignoré : champ %s au mauvais type", path, bad_field)
         return False
     parsed = parse_result_file(data)
-    if same_session_exists(data, parsed, server_id):
+    if find_same_session(data, parsed, server_id):
         # même séance déjà reçue par le POST de fin de séance (octets différents : le webhook
         # réécrit le JSON) : on retient l'empreinte du fichier pour ne plus le relire
         _DUPLICATE_FILES.add(raw_hash)
@@ -748,18 +748,19 @@ def import_result_file(path: Path, source: str = "file",
         invalidate_circuits_cache()
     except Exception:
         pass
-    _notify_session_summary(parsed, path, server_id)
+    notify_session_summary(parsed, server_id, path)
     return True
 
 
 _SUMMARY_MAX_AGE_S = 900   # au-delà, le fichier est un rattrapage (scan au démarrage) : pas de notification
 
 
-def _notify_session_summary(parsed: dict, path: Path, server_id: int | None) -> None:
+def notify_session_summary(parsed: dict, server_id: int | None, path: Path | None = None) -> None:
     """Annonce la fin d'une session sur Discord si l'option est activée.
 
     Garde-fous : option désactivée par défaut ; jamais pour un fichier ancien (le panel
-    réimporte les résultats manquants à chaque démarrage) ; jamais pour une session vide."""
+    réimporte les résultats manquants à chaque démarrage) ; jamais pour une session vide.
+    ``path`` : fichier importé ; None quand le jeu vient d'envoyer le résultat lui-même."""
     import os
     import time
     if os.environ.get("DISCORD_NOTIFY_SESSION_SUMMARY", "false").lower() != "true":
@@ -767,7 +768,7 @@ def _notify_session_summary(parsed: dict, path: Path, server_id: int | None) -> 
     if not parsed.get("standings"):
         return
     try:
-        if time.time() - path.stat().st_mtime > _SUMMARY_MAX_AGE_S:
+        if path is not None and time.time() - path.stat().st_mtime > _SUMMARY_MAX_AGE_S:
             return
     except OSError:
         return

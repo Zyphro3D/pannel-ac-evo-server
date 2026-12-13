@@ -74,6 +74,21 @@ _player_count_cache: dict[int, tuple[float, int | None]] = {}
 _PLAYER_COUNT_TTL = 8.0  # seconds
 
 
+# Mise à jour du jeu en cours : aucun serveur ne doit (re)démarrer pendant que SteamCMD écrit ses fichiers
+_game_update = threading.Event()
+
+
+@contextlib.contextmanager
+def game_update():
+    """Met en pause surveillance, roulement et démarrages le temps d'une mise à jour du jeu.
+    La pause est levée dans tous les cas, erreur comprise."""
+    _game_update.set()
+    try:
+        yield
+    finally:
+        _game_update.clear()
+
+
 def _rotation_lock(server_id: int) -> threading.Lock:
     with _rotation_locks_meta:
         if server_id not in _rotation_locks:
@@ -104,6 +119,9 @@ def _get_server(server_id: int) -> dict:
                 # shortcut: plantages gardés en mémoire, remis à zéro quand le panel redémarre ; passer en
                 # base si on veut un historique
                 "crash_times":         collections.deque(maxlen=100),
+                "crash_streak":        0,     # plantages d'affilée, sans 10 min de marche entre eux
+                "last_restart":        0.0,   # dernière relance tentée après un plantage, réussie ou non
+                "restart_at":          None,  # heure de la prochaine relance, None si aucun plantage en attente
                 "last_active_ts":      None,  # monotonic time last seen with players>0 (rotation idle timeout)
             }
         return _servers[server_id]
@@ -162,15 +180,20 @@ def get_server_raw_state(server_id: int) -> dict:
 def _write_state(pid: int, config_name: str, sc_b64: str, sd_b64: str,
                  auto_restart: bool, http_port: int = 8081, run_id: str = "",
                  server_id: int = 1):
-    import time as _t
     with _state_lock(server_id):
         sf       = _state_file(server_id)
         existing = _read_state(server_id)
         # Preserve started_at across state rewrites; set a new one only when launching a fresh process
         if pid and pid != existing.get("pid"):
-            started_at = _t.time()
+            started_at = time.time()
         else:
-            started_at = existing.get("started_at") or _t.time()
+            started_at = existing.get("started_at") or time.time()
+        # run_started_at : début de ce lancement (config et run_id). started_at bouge aussi quand un
+        # plantage est relancé ; un fichier de résultats d'avant le plantage reste rattaché au lancement.
+        same_run = bool(existing) and existing.get("run_id") == run_id
+        if not same_run:
+            started_at = time.time()
+        run_started_at = (existing.get("run_started_at") or existing.get("started_at") or started_at) if same_run else started_at
         _atomic_write(sf, json.dumps({
             "pid":          pid,
             "config":       config_name,
@@ -180,6 +203,7 @@ def _write_state(pid: int, config_name: str, sc_b64: str, sd_b64: str,
             "http_port":    http_port,
             "run_id":       run_id,
             "started_at":   started_at,
+            "run_started_at": run_started_at,
         }))
 
 
@@ -188,6 +212,21 @@ def _clear_state(server_id: int):
         sf = _state_file(server_id)
         if sf.exists():
             sf.unlink()
+
+
+def mark_restarted(server_id: int):
+    """Même lancement relancé (plantage, mise à jour du jeu, machine redémarrée) : la durée de marche
+    et la séance en cours repartent de zéro."""
+    with _state_lock(server_id):
+        state = _read_state(server_id)
+        if not state:
+            return
+        state.setdefault("run_started_at", state.get("started_at") or time.time())
+        state["started_at"] = time.time()
+        state.pop("session_changed_at", None)
+        state.pop("last_session_type", None)
+        _atomic_write(_state_file(server_id), json.dumps(state))
+    _is_running_cache.pop(server_id, None)
 
 
 def update_session_state(session_type: str, server_id: int = 1):
@@ -534,6 +573,8 @@ def _rotation_notify_discord(from_cfg: str, next_cfg: str, cfg_data: dict, serve
 def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
                              from_cfg: str = "", server_id: int = 1):
     """Passe à la prochaine config du roulement (container en cours ou arrêté)."""
+    if _game_update.is_set():
+        return
     configs_dir = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
     result = _rotation_load_and_build(next_cfg, configs_dir, server_id)
     if result is None:
@@ -624,6 +665,7 @@ def try_rotation_advance(session_type: str, config_name: str, server_id: int = 1
 
         state        = _read_state(server_id)
         auto_restart = state.get("auto_restart", False)
+        run_id       = state.get("run_id")
         log.info("Rotation (webhook): %r → %r (session=%r)", config_name, next_cfg, session_type)
 
     except Exception as e:
@@ -639,7 +681,7 @@ def try_rotation_advance(session_type: str, config_name: str, server_id: int = 1
         try:
             # Évite la double rotation si le watchdog a déjà avancé la config
             current = _read_state(server_id)
-            if current.get("config") != config_name:
+            if current.get("config") != config_name or current.get("run_id") != run_id:
                 log.info("Rotation (webhook): state déjà avancé par watchdog, skip")
                 return
             if _DEPLOY_MODE == "docker_split":
@@ -721,6 +763,56 @@ def get_crash_times(server_id: int = 1) -> list[float]:
     return list(_get_server(server_id)["crash_times"])
 
 
+# Attente avant chaque relance d'affilée : un plantage isolé repart aussitôt, un serveur qui plante en
+# boucle n'est plus relancé toutes les 10 s (480 fois en 1 h 25 le 13/12/2026).
+_CRASH_DELAYS  = (0, 10, 30, 60, 300)
+_CRASH_LOOP    = len(_CRASH_DELAYS)   # à partir de ce plantage d'affilée : « plante en boucle »
+_CRASH_RESET_S = 600                  # marche sans plantage qui remet le compte à zéro
+
+
+def in_crash_loop(server_id: int = 1) -> bool:
+    return _get_server(server_id)["crash_streak"] >= _CRASH_LOOP
+
+
+def _crash_reset(server_id: int):
+    """Démarrage ou arrêt demandé par quelqu'un : les plantages d'avant ne comptent plus."""
+    srv = _get_server(server_id)
+    srv["crash_streak"], srv["restart_at"] = 0, None
+    from app.services import discord_notifier
+    discord_notifier.forget_crash(server_id)
+
+
+def _crash_settled(server_id: int, state: dict):
+    """Serveur en marche depuis assez longtemps : la série de plantages est finie."""
+    srv = _get_server(server_id)
+    srv["restart_at"] = None
+    if srv["crash_streak"] and time.time() - (state.get("started_at") or 0) >= _CRASH_RESET_S:
+        looping = in_crash_loop(server_id)
+        srv["crash_streak"] = 0
+        if looping:
+            _watchdog_notify_recovered(server_id, ok=True)
+
+
+def _crash_restart_due(server_id: int, state: dict) -> bool:
+    """Appelée à chaque passage tant que le serveur est tombé. Compte et annonce le plantage une seule
+    fois, puis répond True quand l'attente avant la relance est écoulée."""
+    srv = _get_server(server_id)
+    now = time.time()
+    if srv["restart_at"] is None:
+        if now - max(state.get("started_at") or 0, srv["last_restart"]) >= _CRASH_RESET_S:
+            srv["crash_streak"] = 0
+        srv["crash_streak"] += 1
+        delay = _CRASH_DELAYS[min(srv["crash_streak"], len(_CRASH_DELAYS)) - 1]
+        srv["restart_at"] = now + delay
+        log.warning("Watchdog: serveur %d tombé (%d d'affilée), relance dans %d s",
+                    server_id, srv["crash_streak"], delay)
+        _watchdog_notify_crash(state.get("config", ""), restarting=True, server_id=server_id)
+    if now < srv["restart_at"]:
+        return False
+    srv["restart_at"], srv["last_restart"] = None, now
+    return True
+
+
 def _watchdog_notify_crash(config_name: str, restarting: bool, server_id: int):
     _get_server(server_id)["crash_times"].append(time.time())
     try:
@@ -731,7 +823,8 @@ def _watchdog_notify_crash(config_name: str, restarting: bool, server_id: int):
             _crash_srv = _db.session.get(_Server, server_id)
             discord_notifier.notify_crash(config_name, restarting=restarting,
                                           server_id=server_id,
-                                          server_name=_crash_srv.name if _crash_srv else "")
+                                          server_name=_crash_srv.name if _crash_srv else "",
+                                          looping=in_crash_loop(server_id))
     except Exception:
         pass
 
@@ -759,23 +852,53 @@ def _watchdog_handle_docker(container, state, server_id: int):
     except Exception:
         return True
     if container.status == "running":
+        _crash_settled(server_id, state)
         return True
 
-    if next_cfg is not None:
-        with _rotation_lock(server_id):
+    if _game_update.is_set():
+        return True
+    crashed = not _stopped_is_rotation(server_id, state, next_cfg)
+    if crashed and not _crash_restart_due(server_id, state):
+        return True
+
+    with _rotation_lock(server_id):
+        # Relu sous le verrou : arrêt demandé, démarrage ou mise à jour du jeu survenus depuis
+        current = _read_state(server_id)
+        if _game_update.is_set() or current.get("run_id") != state.get("run_id") or not current:
+            return True
+        if next_cfg is not None:
             _watchdog_rotate_docker(container, next_cfg, auto_restart,
                                     from_cfg=config_name, server_id=server_id)
-    else:
+            if crashed:
+                _crash_restarted(server_id, ok=_read_state(server_id).get("run_id") != state.get("run_id"))
+            return True
         log.warning("Watchdog: container aceserver stoppé, redémarrage…")
-        _watchdog_notify_crash(config_name, restarting=True, server_id=server_id)
         try:
             container.start()
+            mark_restarted(server_id)
             log.info("Watchdog: container aceserver redémarré")
-            _watchdog_notify_recovered(server_id, ok=True)
+            _crash_restarted(server_id, ok=True)
         except Exception as e:
             log.error("Watchdog: échec redémarrage container : %s", e)
-            _watchdog_notify_recovered(server_id, ok=False)
+            _crash_restarted(server_id, ok=False)
     return True
+
+
+_ROTATION_MIN_RUN_S = 120
+
+
+def _stopped_is_rotation(server_id: int, state: dict, next_cfg: str | None) -> bool:
+    """Arrêt normal de fin de séance, suivi du roulement. Un serveur tombé dans les 2 min qui suivent son
+    lancement a planté : sans ce tri, deux configs qui plantent se relançaient l'une l'autre sans pause."""
+    if _get_server(server_id)["restart_at"] is not None:
+        return False        # plantage déjà compté, en attente de relance
+    return next_cfg is not None and time.time() - (state.get("started_at") or 0) >= _ROTATION_MIN_RUN_S
+
+
+def _crash_restarted(server_id: int, ok: bool):
+    """En boucle, le message Discord ne passe au vert qu'après 10 min de marche (_crash_settled)."""
+    if not in_crash_loop(server_id):
+        _watchdog_notify_recovered(server_id, ok=ok)
 
 
 def _watchdog_handle_native(srv, state, server_id: int):
@@ -795,6 +918,10 @@ def _watchdog_handle_native(srv, state, server_id: int):
         except psutil.NoSuchProcess:
             pass
     if alive:
+        _crash_settled(server_id, state)
+        return
+    crashed = not _stopped_is_rotation(server_id, state, next_cfg)
+    if crashed and not _crash_restart_due(server_id, state):
         return
 
     exe    = Path(srv["exe_path"])
@@ -804,11 +931,12 @@ def _watchdog_handle_native(srv, state, server_id: int):
         with _rotation_lock(server_id):
             _watchdog_rotate_native(exe, next_cfg, auto_restart,
                                     from_cfg=config_name, server_id=server_id)
+        if crashed:
+            _crash_restarted(server_id, ok=_read_state(server_id).get("run_id") != run_id)
     else:
         sc = state.get("sc", "")
         sd = state.get("sd", "")
         log.warning("Watchdog: server crashed, restarting…")
-        _watchdog_notify_crash(config_name, restarting=auto_restart, server_id=server_id)
         try:
             with open(_log_file(server_id), "a", encoding="utf-8") as lf:
                 lf.write("\n[watchdog] Server crash detected — restarting…\n")
@@ -819,16 +947,18 @@ def _watchdog_handle_native(srv, state, server_id: int):
             _write_state(proc.pid, config_name, sc, sd, auto_restart,
                          run_id=run_id, server_id=server_id)
             log.info("Watchdog: restarted with PID %d", proc.pid)
-            _watchdog_notify_recovered(server_id, ok=True)
+            _crash_restarted(server_id, ok=True)
         else:
             log.error("Watchdog: restart failed")
-            _watchdog_notify_recovered(server_id, ok=False)
+            _crash_restarted(server_id, ok=False)
 
 
 def _watchdog_loop(server_id: int):
     srv = _get_server(server_id)
     log.info("Watchdog started (mode=%s, server=%d)", _DEPLOY_MODE, server_id)
     while not srv["watchdog_stop"].wait(timeout=10):
+        if _game_update.is_set():
+            continue
         try:
             if is_running(server_id):
                 _sample_player_history(server_id)
@@ -982,6 +1112,7 @@ def _resume_after_host_reboot(server_id: int) -> bool:
     except Exception as e:     # l'URL est un confort : la relance du serveur passe avant
         log.warning("Reprise : URL de résultats non refaite (server=%d) : %s", server_id, e)
     container.start()
+    mark_restarted(server_id)
     return True
 
 
@@ -1099,9 +1230,12 @@ def start_server(serverconfig_b64: str, seasondefinition_b64: str,
                  config_name: str, auto_restart: bool = False,
                  server_id: int = 1, http_port: int | None = None) -> dict:
     with _rotation_lock(server_id):
+        if _game_update.is_set():
+            return {"ok": False, "error": "game_update_running"}
         _is_running_cache.pop(server_id, None)  # invalidate cache before state change
         if is_running(server_id):
             return {"ok": False, "error": "server_already_running"}
+        _crash_reset(server_id)
 
         # Identifiant unique pour ce run — toutes les sessions de ce démarrage partageront ce run_id.
         # Généré ici (démarrage explicite admin/scheduler), jamais recalculé par le watchdog.
@@ -1147,6 +1281,7 @@ def start_server(serverconfig_b64: str, seasondefinition_b64: str,
 
 def stop_server(server_id: int = 1) -> dict:
     with _rotation_lock(server_id):
+        _crash_reset(server_id)
         _is_running_cache.pop(server_id, None)  # invalidate cache before state change
         if _DEPLOY_MODE == "docker_split":
             # Supprimer la config de lancement avant d'arrêter le container
@@ -1265,6 +1400,7 @@ def get_status(server_id: int = 1) -> dict:
         "auto_restart":       state.get("auto_restart", False),
         "players":            players,
         "started_at":         state.get("started_at")        if running else None,
+        "run_started_at":     (state.get("run_started_at") or state.get("started_at")) if running else None,
         "session_changed_at": state.get("session_changed_at") if running else None,
         "last_session_type":  state.get("last_session_type") if running else None,
         "rotation_countdown": rotation_countdown,

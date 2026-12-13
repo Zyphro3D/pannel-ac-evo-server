@@ -59,3 +59,37 @@ def admin_client():
     client.post("/login", data={"username": "superadmin", "password": os.environ["SUPERADMIN_PASSWORD"]})
     client.app = app
     return client
+
+
+@pytest.fixture
+def split(monkeypatch, tmp_path, admin_client):
+    """Mode docker_split sur un faux Docker. ``split(conteneur, …)`` installe les conteneurs."""
+    from app.services import process_manager as pm
+    from faux_docker import Client
+    monkeypatch.setattr(pm, "_DEPLOY_MODE", "docker_split")
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    monkeypatch.setenv("CONFIGS_DIR", admin_client.app.config["CONFIGS_DIR"])
+    monkeypatch.setattr(pm, "get_player_count", lambda sid=1: 0)
+    pm._is_running_cache.clear()
+    pm._player_count_cache.clear()
+    saved = dict(pm._servers)
+    pm._servers.clear()
+
+    def use(*conteneurs):
+        cli = Client(*conteneurs)
+        monkeypatch.setattr(pm, "_get_docker_client", lambda: cli)
+        return cli
+    yield use
+    pm._servers.clear()
+    pm._servers.update(saved)
+
+
+@pytest.fixture
+def en_marche():
+    """Note un serveur comme lancé par le panel."""
+    from app.services import process_manager as pm
+
+    def go(sid=1, cfg="default.json", run="run"):
+        pm._write_launch_config(sid, "x", "y")
+        pm._write_state(0, cfg, "x", "y", True, 8081, run, sid)
+    return go

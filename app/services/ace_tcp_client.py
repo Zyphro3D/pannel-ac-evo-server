@@ -1167,6 +1167,15 @@ def _get_admin_password(cfg: dict | None = None) -> str:
     return cfg.get("Server", {}).get("AdminPassword", "")
 
 
+_RE_WELCOME_FIELD = re.compile(r"\{(name|discord_url|site_url)\}")
+
+
+def _fill_welcome(text: str, values: dict) -> str:
+    """Remplace les seuls champs connus. Toute autre accolade reste telle quelle : avec str.format, une
+    accolade inconnue dans le message empêchait tout accueil."""
+    return _RE_WELCOME_FIELD.sub(lambda m: values[m.group(1)] or "", text)
+
+
 def _send_welcome(name: str, server_id: int):
     c    = _get_client(server_id)
     # Laisser au joueur le temps de charger et de sortir des menus : envoyé trop tôt,
@@ -1174,13 +1183,13 @@ def _send_welcome(name: str, server_id: int):
     time.sleep(max(0, c["welcome_delay"]))
     _fmt = {"name": name, "discord_url": c["welcome_discord"], "site_url": c["welcome_site"]}
     if c["msg_welcome"]:
-        send_chat(c["msg_welcome"].format_map(_fmt), server_id)
+        send_chat(_fill_welcome(c["msg_welcome"], _fmt), server_id)
     if c["welcome_discord"] and c["msg_discord"]:
         time.sleep(1)
-        send_chat(c["msg_discord"].format_map(_fmt), server_id)
+        send_chat(_fill_welcome(c["msg_discord"], _fmt), server_id)
     if c["welcome_site"] and c["msg_site"]:
         time.sleep(1)
-        send_chat(c["msg_site"].format_map(_fmt), server_id)
+        send_chat(_fill_welcome(c["msg_site"], _fmt), server_id)
     log.info("ace_tcp_client: bienvenue envoyé à %s (server=%d)", name, server_id)
 
 
@@ -1684,11 +1693,15 @@ def _log_tail_native(server_id: int):
             time.sleep(5)
 
 
+_LOG_RETRY_S = 2.0
+
+
 def _log_tail_docker(server_id: int):
     c    = _get_client(server_id)
     seen: set[str] = set()
     import docker as _docker
     _client_cache = None
+    resume_from = None      # fin de la lecture précédente, quand le journal s'est fermé sans erreur
     down_since = None       # début d'une coupure avec Docker : signalée, puis tours manqués relus au retour
     while c["running"]:
         try:
@@ -1706,13 +1719,20 @@ def _log_tail_docker(server_id: int):
                 t.daemon = True
                 t.start()
             for chunk in container.logs(stream=True, follow=True,
-                                        since=int(time.time()) - 5):
+                                        since=resume_from or int(time.time()) - 5):
                 if not c["running"]:
                     break
                 for line in chunk.decode('utf-8', errors='replace').splitlines():
                     _process_log_line(line, seen, server_id)
+            # Journal fermé par Docker : serveur arrêté. Reprendre où on s'est arrêté (relire les 5 dernières
+            # secondes enregistrait le dernier tour plusieurs fois), après une pause : il se referme aussitôt
+            # tant que le serveur est arrêté.
+            resume_from = time.time()
+            if c["running"]:
+                time.sleep(_LOG_RETRY_S)
         except Exception as e:
             _client_cache = None
+            resume_from = None
             log.debug("log_tail_docker error: %s", e)
             if down_since is None:
                 down_since = time.time()

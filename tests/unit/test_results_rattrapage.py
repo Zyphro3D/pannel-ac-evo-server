@@ -76,5 +76,5 @@ def test_post_apres_le_fichier_reconnu_comme_double(admin_client, tmp_path, monk
         _write(tmp_path, 4, "result_c.json", data)
         assert rp.scan_results_dirs(str(tmp_path)) == 1
         parsed = rp.parse_result_file(data)
-        assert rp.same_session_exists(json.loads(json.dumps(data)), parsed, 4)
-        assert not rp.same_session_exists(data, parsed, 5)        # autre serveur : pas un doublon
+        assert rp.find_same_session(json.loads(json.dumps(data)), parsed, 4)
+        assert not rp.find_same_session(data, parsed, 5)        # autre serveur : pas un doublon

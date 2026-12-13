@@ -8473,3 +8473,9 @@ msgstr "Errore di lettura della configurazione: %(e)s"
 
 msgid "Échec envoi — bot TCP non connecté"
 msgstr "Non inviato: bot TCP non connesso"
+
+msgid "Plante en boucle : nouvel essai toutes les 5 minutes."
+msgstr "Va in crash di continuo: nuovo tentativo ogni 5 minuti."
+
+msgid "Mise à jour du jeu en cours : réessayez quand elle est finie."
+msgstr "Aggiornamento del gioco in corso: riprova quando è finito."

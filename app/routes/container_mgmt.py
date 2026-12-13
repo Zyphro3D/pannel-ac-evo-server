@@ -189,17 +189,16 @@ def container_update():
     # arrêter TOUS ceux en cours d'exécution avant SteamCMD, pas seulement le serveur 1.
     running_ids = [srv.id for srv in Server.query.filter_by(is_enabled=True).all() if is_running(srv.id)]
 
-    def _gen():
-        try:
-            yield from steam_updater.run_update(
-                steamcmd, aceserver_dir, steam_user, steam_pass, steam_guard,
-                appid, running_ids,
-            )
-        finally:
-            _updating.release()
+    messages = steam_updater.detached(
+        steam_updater.run_update(
+            steamcmd, aceserver_dir, steam_user, steam_pass, steam_guard,
+            appid, running_ids,
+        ),
+        on_end=_updating.release,
+    )
 
     return Response(
-        stream_with_context(_gen()),
+        messages,
         mimetype="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

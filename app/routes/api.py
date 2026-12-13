@@ -27,7 +27,7 @@ from app.services import config_builder, discord_notifier
 from app.services.netutil import came_through_proxy, host_is_internal, ingest_token
 from app.models import SessionResult
 from app.services.database import db
-from app.services.results_parser import parse_result_file, result_type_error, same_session_exists, scan_and_import, get_parsed
+from app.services.results_parser import parse_result_file, result_type_error, find_same_session, notify_session_summary, scan_and_import, get_parsed
 from app.utils import admin_required_json as _admin_required_json
 
 log = logging.getLogger(__name__)
@@ -421,6 +421,7 @@ def results_ingest():
     current_run_id = _st.get("run_id")  or _raw_state.get("run_id")  or None
 
     imported = 0
+    just_ended = False      # la séance vient de finir : roulement et état de séance à mettre à jour
     data = request.get_json(silent=True)
     final_session_type = ""
 
@@ -432,8 +433,12 @@ def results_ingest():
         raw_str  = json.dumps(data)
         raw_hash = hashlib.sha256(raw_str.encode()).hexdigest()
         parsed   = parse_result_file(data)
-        if (SessionResult.query.filter_by(raw_json_hash=raw_hash).first()
-                or same_session_exists(data, parsed, sid)):     # déjà importé depuis le fichier results/
+        known = (SessionResult.query.filter_by(raw_json_hash=raw_hash).first()
+                 or find_same_session(data, parsed, sid))     # déjà importé depuis le fichier results/
+        if known:
+            # Fichier lu juste avant cet envoi, pour le lancement en cours : le roulement n'est pas encore
+            # parti. Après le roulement, run_id a changé : un envoi répété ne le déclenche pas deux fois.
+            just_ended = known.source == "file" and bool(current_run_id) and known.run_id == current_run_id
             log.info("Résultats webhook en double ignorés (hash=%s…)", raw_hash[:8])
         else:
             result = SessionResult(
@@ -456,6 +461,7 @@ def results_ingest():
                 invalidate_circuits_cache()
             except Exception:
                 pass
+            notify_session_summary(parsed, sid)
         final_session_type = parsed["session_type"]
     else:
         log.info("results/ingest: body vide, scan du dossier aceserver (run=%r)", current_run_id)
@@ -477,10 +483,11 @@ def results_ingest():
             if last_r:
                 final_session_type = last_r.session_type or ""
 
-    if imported and current_config:
+    just_ended = just_ended or bool(imported)
+    if just_ended and current_config:
         try_rotation_advance(final_session_type, current_config, server_id=sid)
 
-    if imported and final_session_type:
+    if just_ended and final_session_type:
         try:
             update_session_state(final_session_type, server_id=sid)
         except Exception as e:

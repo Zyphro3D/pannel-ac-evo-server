@@ -6,7 +6,9 @@ container_check_update().
 """
 import io
 import json
+import logging
 import os
+import queue
 import re
 import signal
 import subprocess
@@ -17,6 +19,8 @@ import urllib.request
 from pathlib import Path
 
 from app.services.process_manager import _atomic_write
+
+log = logging.getLogger(__name__)
 
 _STEAMCMD_URL = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz"
 _STEAMCMD_MAX_BYTES = 50 * 1024 * 1024   # l'archive officielle fait ~3 Mo ; garde-fou contre une réponse aberrante
@@ -319,28 +323,94 @@ def run_update(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: s
     tournent, pas seulement le serveur 1). Tous les serveurs partagent le même dossier de jeu
     (`aceserver_dir`) sur disque — en laisser un seul tourner pendant que SteamCMD écrase ses
     fichiers risquerait un plantage ou une corruption pour ce serveur."""
-    from app.services.process_manager import _get_aceserver_container
+    from app.services.process_manager import game_update
+
+    stopped = []        # serveurs arrêtés ici et pas encore relancés
+    with game_update():     # la surveillance ne doit pas les rallumer pendant l'écriture des fichiers
+        try:
+            ok = yield from _update_files(steamcmd, aceserver_dir, steam_user, steam_pass, steam_guard,
+                                          appid, server_ids, stopped)
+        except BaseException:
+            # Lecture abandonnée ou erreur imprévue : plus personne pour lire les messages, mais les
+            # serveurs repartent quand même.
+            for sid, c in stopped:
+                _restart_game_server(sid, c)
+            raise
+    if ok:
+        yield from _wait_game_data(aceserver_dir)
+
+
+def detached(messages, on_end):
+    """Exécute le générateur ``messages`` dans son propre thread et rend ses messages. Page fermée : la mise
+    à jour va au bout (avant, SteamCMD était tué en plein téléchargement) ; ``on_end`` est appelé à la fin."""
+    out: queue.Queue = queue.Queue()
+
+    def _work():
+        try:
+            for m in messages:
+                out.put(m)
+        except Exception as e:
+            log.exception("mise à jour du jeu interrompue")
+            out.put(f"data: {json.dumps({'msg': f'✗ Erreur : {e}', 'done': True, 'error': True})}\n\n")
+        finally:
+            on_end()
+            out.put(None)
+
+    threading.Thread(target=_work, daemon=True, name="game-update").start()
+
+    def _read():
+        while (m := out.get()) is not None:
+            yield m
+    return _read()
+
+
+def _restart_game_server(sid: int, container) -> str | None:
+    """Relance un serveur arrêté pour la mise à jour. Rend l'erreur, ou None."""
+    from app.services.process_manager import _launch_config_path, mark_restarted
+    if not _launch_config_path(sid).exists():
+        return None     # arrêté par un admin entre-temps : il reste arrêté
+    try:
+        container.start()
+        mark_restarted(sid)
+        return None
+    except Exception as e:
+        log.error("mise à jour du jeu : serveur %s non relancé : %s", sid, e)
+        return str(e)
+
+
+def _update_files(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: str,
+                  steam_guard: str, appid: str, server_ids: list, containers: list):
+    """Étapes 1 à 3 de run_update. ``containers`` est rempli au fil des arrêts et vidé au fil des relances.
+    Rend True s'il faut encore attendre les données du jeu."""
+    from app.services.process_manager import _get_aceserver_container, _rotation_lock
 
     def _msg(text, done=False, error=False):
         return f"data: {json.dumps({'msg': text, 'done': done, 'error': error})}\n\n"
 
     # 1 — Arrêt de tous les serveurs en cours (ils partagent les mêmes fichiers de jeu)
-    containers = []
+    had_servers = bool(server_ids)
     if not server_ids:
         yield _msg("ℹ Aucun serveur en cours — pas d'arrêt nécessaire")
     for sid in server_ids:
         c = _get_aceserver_container(sid)
         if c is None:
+            for s, k in containers:
+                _restart_game_server(s, k)
+            containers.clear()
             yield _msg(f"✗ Container introuvable pour le serveur {sid}", error=True, done=True)
-            return
+            return False
         yield _msg(f"⏹ Arrêt du serveur {sid}...")
         try:
-            c.stop(timeout=20)
+            with _rotation_lock(sid):      # attend la fin d'une relance déjà commencée
+                c.stop(timeout=20)
             containers.append((sid, c))
             yield _msg(f"✓ Serveur {sid} arrêté")
         except Exception as e:
+            for s, k in containers:
+                _restart_game_server(s, k)
+            containers.clear()
             yield _msg(f"✗ Impossible d'arrêter le serveur {sid} : {e}", error=True, done=True)
-            return
+            return False
 
     # 2 — SteamCMD (installé automatiquement s'il manque)
     steam_ok = False
@@ -394,25 +464,32 @@ def run_update(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: s
     # problème SteamCMD). On tente chaque serveur même si l'un d'eux échoue, pour ne pas
     # laisser les autres arrêtés inutilement.
     restart_failed = False
-    for sid, c in containers:
+    while containers:
+        sid, c = containers[0]
         yield _msg(f"🚀 Redémarrage du serveur {sid}...")
-        try:
-            c.start()
-        except Exception as e:
+        containers.pop(0)
+        if err := _restart_game_server(sid, c):
             restart_failed = True
-            yield _msg(f"✗ Erreur redémarrage du serveur {sid} : {e}", error=True)
+            yield _msg(f"✗ Erreur redémarrage du serveur {sid} : {err}", error=True)
     if restart_failed:
         yield _msg("✗ Au moins un serveur n'a pas pu redémarrer", error=True, done=True)
-        return
+        return False
     if not steam_ok:
         # Fin explicite en erreur : sans elle, l'étape 4 se terminait sur un « ✓ » vert
         yield _msg("✗ Le serveur de jeu n'a pas été installé ni mis à jour (voir ci-dessus)", error=True, done=True)
-        return
-    if not containers:
+        return False
+    if not had_servers:
         # Aucun serveur ne tournait (première installation) : rien à resynchroniser, les fichiers
         # véhicules/circuits viennent du téléchargement lui-même
         yield _msg("✓ Serveur ACE EVO installé et à jour", done=True)
-        return
+        return False
+    return True
+
+
+def _wait_game_data(aceserver_dir: str):
+    """Étape 4 de run_update."""
+    def _msg(text, done=False, error=False):
+        return f"data: {json.dumps({'msg': text, 'done': done, 'error': error})}\n\n"
 
     # 4 — Attente de la régénération des données (cars.json, events). Le serveur de jeu
     # met normalement plusieurs dizaines de secondes à réécrire ces fichiers après un

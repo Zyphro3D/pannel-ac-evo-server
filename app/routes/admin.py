@@ -506,7 +506,7 @@ def server():
             config_dirty = True
         try:
             cfg_path   = Path(current_app.config["CONFIGS_DIR"]) / running_config
-            started_at = running_status.get("started_at") or 0
+            started_at = running_status.get("run_started_at") or 0
             if cfg_path.exists() and cfg_path.stat().st_mtime > started_at:
                 config_dirty = True
         except Exception:

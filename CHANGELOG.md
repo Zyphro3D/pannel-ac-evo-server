@@ -11,6 +11,13 @@
 - Textes restés en français dans les autres langues : « Départ » dans l'éditeur de config, météo et mode sur l'accueil, tours de retard dans les résultats, erreurs du bouton admin du bot.
 - Couleurs trop pâles : catégories de voitures, meilleurs temps et bouton « Approuver » sont lisibles dans les deux thèmes.
 - Réseau coupé : le panel affiche « Erreur réseau » au lieu de ne rien faire.
+- Serveur qui plante en boucle : le panel ne le relance plus toutes les 10 secondes sans fin. Un plantage isolé repart aussitôt ; ensuite l'attente s'allonge (10 s, 30 s, 1 min), puis un essai toutes les 5 minutes. Sur Discord, un seul message « Plante en boucle », mis à jour, au lieu d'un message par plantage.
+- Mise à jour du jeu : les serveurs restent éteints jusqu'à la fin du téléchargement (le panel les rallumait au bout de 10 secondes). Fermer la page n'interrompt plus la mise à jour, et les serveurs redémarrent dans tous les cas.
+- Roulement : il passe à la config suivante même si le résultat a été lu dans le dossier du jeu avant d'être reçu.
+- Résumé Discord de fin de session : il n'était jamais envoyé quand le résultat arrivait directement du jeu.
+- Message d'accueil : une accolade inconnue dans le texte, comme {pseudo}, empêchait tout accueil.
+- Durée de marche : remise à zéro après un roulement ou un plantage.
+- Serveur arrêté : le dernier tour n'est plus enregistré plusieurs fois, et son journal n'est plus relu sans arrêt.
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026

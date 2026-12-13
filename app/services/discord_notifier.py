@@ -408,6 +408,9 @@ def _crash_embed(info: dict) -> dict:
         delay = max(1, int(info["recovered_ts"] - info["crash_ts"]))
         title, color = "✅ Relancé après plantage", _COLOR_GREEN
         desc = f"{info['circuit'] or info['config']} · de nouveau en ligne en **{delay} s**\n-# {nth}"
+        if info.get("looping"):
+            title = "✅ Ne plante plus"
+            desc = f"{info['circuit'] or info['config']} · en marche depuis 10 minutes\n-# {nth}"
     else:
         title, color = "💥 Plantage, la relance a échoué", _COLOR_RED
         desc = f"{where}\n-# {nth} · à relancer depuis le panneau" if where else f"-# {nth}"
@@ -416,16 +419,26 @@ def _crash_embed(info: dict) -> dict:
     return embed
 
 
-def notify_crash(config_name: str, restarting: bool = True, server_id: int | None = None, server_name: str = ""):
+def notify_crash(config_name: str, restarting: bool = True, server_id: int | None = None, server_name: str = "",
+                 looping: bool = False):
+    """``looping`` : plantages d'affilée. Un seul message pour toute la série, mis à jour à chaque plantage."""
     default = "💥 Plantage, redémarrage automatique" if restarting else "💥 Plantage du serveur"
     day = datetime.now(tz=_tz).strftime("%Y-%m-%d")
     with _crash_lock:
         key = (server_id or 0, day)
         _crash_counts[key] = _crash_counts.get(key, 0) + 1
+        serie = _crashes.get(server_id or 0)
+        if looping and serie and serie.get("looping"):
+            serie.update(count=_crash_counts[key], config=config_name or "", circuit=_circuit_of(config_name))
+            if serie["msg_id"]:
+                _edit_message(serie["url"], serie["msg_id"], {"embeds": [_crash_embed(serie)]})
+            return
         info = {"url": _resolve_url(server_id, "DISCORD_WEBHOOK_URL"), "msg_id": None,
                 "crash_ts": time.time(), "server_name": server_name, "config": config_name or "",
                 "circuit": _circuit_of(config_name), "count": _crash_counts[key], "outcome": None,
-                "title": _tmpl("DISCORD_MSG_SERVER_CRASH", default, config=config_name or "—")}
+                "looping": looping,
+                "title": "🔁 Plante en boucle : nouvel essai toutes les 5 minutes" if looping
+                         else _tmpl("DISCORD_MSG_SERVER_CRASH", default, config=config_name or "—")}
         if restarting:
             _crashes[server_id or 0] = info
     if not info["url"]:
@@ -440,6 +453,12 @@ def notify_crash(config_name: str, restarting: bool = True, server_id: int | Non
             _edit_message(info["url"], msg_id, {"embeds": [_crash_embed(info)]})
 
     _post_to(info["url"], payload, on_sent=_remember if restarting else None)
+
+
+def forget_crash(server_id: int | None = None):
+    """Arrêt ou démarrage demandé par quelqu'un : le prochain plantage aura son propre message."""
+    with _crash_lock:
+        _crashes.pop(server_id or 0, None)
 
 
 def notify_crash_recovered(server_id: int | None = None, ok: bool = True):

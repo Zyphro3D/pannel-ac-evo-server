@@ -47,6 +47,7 @@ def error_label(code) -> str:
         "aceserver_container_not_found": _("Conteneur introuvable."),
         "config_not_found":              _("Configuration introuvable ou illisible."),
         "launch_failed":                 _("Le serveur de jeu n'a pas pu être lancé."),
+        "game_update_running":           _("Mise à jour du jeu en cours : réessayez quand elle est finie."),
         "process_not_found":             _("Le serveur ne tournait pas."),
     }.get(code, str(code or _("Erreur")))
 
@@ -107,13 +108,15 @@ def _container_facts(srv) -> dict:
 
 
 def classify(facts: dict, wanted: bool, auto_restart: bool, responds: bool, crashes_recent: int,
-             listed: bool | None) -> tuple[str, str]:
+             listed: bool | None, looping: bool = False) -> tuple[str, str]:
     """(état, explication). États : ok, warning, starting, stopped, error.
     ``wanted`` : le serveur doit tourner (un arrêt volontaire efface son fichier d'état)."""
     if not facts["docker"]:
         return "error", _("Docker ne répond pas : état du serveur inconnu.")
     if not facts["exists"]:
         return "error", _("Conteneur introuvable.")
+    if looping and wanted:
+        return "error", _("Plante en boucle : nouvel essai toutes les 5 minutes.")
     if crashes_recent >= LOOP_COUNT and wanted:
         return "error", _("Plante en boucle : %(n)s plantages en 10 minutes.", n=crashes_recent)
     if facts["running"] and wanted:
@@ -215,7 +218,8 @@ def _server_row(srv, samples: dict) -> dict:
     crashes = pm.get_crash_times(srv.id)
     now = time.time()
     status, reason = classify(facts, bool(state), state.get("auto_restart", False), players is not None,
-                              sum(1 for t in crashes if now - t < LOOP_WINDOW_S), logs["listed"])
+                              sum(1 for t in crashes if now - t < LOOP_WINDOW_S), logs["listed"],
+                              looping=pm.in_crash_loop(srv.id))
     errors = logs["errors"] or (logs["tail"] if status == "error" else [])
     if status == "stopped" and srv.id in _action_errors:
         status, reason = "error", _("Démarrage refusé : %(err)s", err=_action_errors[srv.id])
