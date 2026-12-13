@@ -412,6 +412,13 @@ class Server(db.Model):
     # « Local Server » du lanceur Kunos 0.10 : lancé avec -no_lobby, hors liste publique (connexion directe)
     local_server          = db.Column(db.Boolean, default=False)
 
+    @staticmethod
+    def next_id() -> int:
+        """Numéro d'un nouveau serveur. SQLite redonne celui du dernier serveur supprimé, dont les résultats,
+        tours, bannissements et événements encore en base seraient alors attribués au nouveau."""
+        columns = [Server.id] + [t.c.server_id for t in db.metadata.tables.values() if "server_id" in t.c]
+        return 1 + max(db.session.query(db.func.max(c)).scalar() or 0 for c in columns)
+
 
 # ── CarMeta (métadonnées enrichies des véhicules) ─────────────────────────────
 

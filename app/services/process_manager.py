@@ -93,6 +93,18 @@ def game_update():
         _game_update.clear()
 
 
+def servers_to_stop(server_ids: list[int]) -> list[int]:
+    """À appeler pendant la pause de ``game_update`` : serveurs en marche, sans passer par l'état gardé en
+    mémoire. Le verrou laisse finir un démarrage commencé juste avant la pause."""
+    running = []
+    for sid in server_ids:
+        with _rotation_lock(sid):
+            _is_running_cache.pop(sid, None)
+            if is_running(sid):
+                running.append(sid)
+    return running
+
+
 def _rotation_lock(server_id: int) -> threading.Lock:
     with _rotation_locks_meta:
         if server_id not in _rotation_locks:
@@ -612,12 +624,13 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
 
 
 def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
-                             from_cfg: str = "", server_id: int = 1):
-    """Lance le serveur natif avec la prochaine config du roulement."""
+                             from_cfg: str = "", server_id: int = 1) -> bool:
+    """Lance le serveur natif avec la prochaine config du roulement.
+    False : cette config ne peut pas être lancée."""
     configs_dir = Path(os.environ.get("CONFIGS_DIR", str(exe.parent / "configs")))
     result = _rotation_load_and_build(next_cfg, configs_dir, server_id)
     if result is None:
-        return
+        return False
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
 
     if cfg_data.get("Event", {}).get("SelectedSessionTypeValue") == "GameModeType_RACE_WEEKEND":
@@ -635,6 +648,7 @@ def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
         _rotation_notify_discord(from_cfg, next_cfg, cfg_data, server_id)
     else:
         log.error("Rotation: failed to launch %r", next_cfg)
+    return True
 
 
 # ── Rotation webhook-driven ──────────────────────────────────────────────────
@@ -942,13 +956,14 @@ def _watchdog_handle_native(srv, state, server_id: int):
     exe    = Path(srv["exe_path"])
     run_id = state.get("run_id", "")
 
+    rotated = False
     if next_cfg is not None:
         with _rotation_lock(server_id):
-            _watchdog_rotate_native(exe, next_cfg, auto_restart,
-                                    from_cfg=config_name, server_id=server_id)
-        if crashed:
+            rotated = _watchdog_rotate_native(exe, next_cfg, auto_restart,
+                                              from_cfg=config_name, server_id=server_id) is not False
+        if rotated and crashed:
             _crash_restarted(server_id, ok=_read_state(server_id).get("run_id") != run_id)
-    else:
+    if not rotated and auto_restart:     # pas de roulement, ou config suivante impossible à lancer
         sc = state.get("sc", "")
         sd = state.get("sd", "")
         log.warning("Watchdog: server crashed, restarting…")

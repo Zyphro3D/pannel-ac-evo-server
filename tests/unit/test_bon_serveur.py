@@ -205,3 +205,30 @@ def test_vue_d_ensemble_propose_la_config_ouverte(split, admin_client, configs, 
     admin_client.post("/api/configs/select", json={"name": "default.json"})
     assert pm._read_state(1)["config"] == "autre.json"
     assert json.loads(pm._launch_config_path(1).read_text())["serverconfig"]
+
+
+def test_numero_d_un_serveur_supprime_jamais_redonne(split, admin_client, serveur, monkeypatch):
+    """Ses anciens résultats (et bannissements, tours, événements) allaient au serveur créé ensuite."""
+    from app.models import Server, SessionResult
+    from app.services import server_docker
+    from app.services.database import db
+    monkeypatch.setattr(server_docker, "create_server_container", lambda srv: {"ok": True})
+    monkeypatch.setattr(server_docker, "remove_server_container", lambda name: None)
+    monkeypatch.setattr(server_docker, "sync_compose_override", lambda: None)
+    split(Conteneur("ace-server"))
+    ancien = serveur("ancien")
+    with admin_client.app.app_context():
+        r = SessionResult(raw_json="{}", server_id=ancien)
+        db.session.add(r)
+        db.session.commit()
+        rid = r.id
+    admin_client.post(f"/servers/{ancien}/delete")
+    admin_client.post("/servers/create", data={"name": "Nouveau", "tcp_port": "9895", "http_port": "9995"})
+    with admin_client.app.app_context():
+        nouveau = Server.query.filter_by(name="Nouveau").one()
+        nid = nouveau.id
+        pm.stop_watchdog(nid)
+        db.session.delete(nouveau)
+        db.session.delete(db.session.get(SessionResult, rid))
+        db.session.commit()
+    assert nid > ancien

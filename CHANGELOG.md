@@ -12,14 +12,14 @@
 - Couleurs trop pâles : catégories de voitures, meilleurs temps et bouton « Approuver » sont lisibles dans les deux thèmes.
 - Réseau coupé : le panel affiche « Erreur réseau » au lieu de ne rien faire.
 - Serveur qui plante en boucle : le panel ne le relance plus toutes les 10 secondes sans fin. Un plantage isolé repart aussitôt ; ensuite l'attente s'allonge (10 s, 30 s, 1 min), puis un essai toutes les 5 minutes. Sur Discord, un seul message « Plante en boucle », mis à jour, au lieu d'un message par plantage.
-- Mise à jour du jeu : les serveurs restent éteints jusqu'à la fin du téléchargement (le panel les rallumait au bout de 10 secondes). Fermer la page n'interrompt plus la mise à jour, et les serveurs redémarrent dans tous les cas.
+- Mise à jour du jeu : les serveurs restent éteints jusqu'à la fin du téléchargement (le panel les rallumait au bout de 10 secondes). Fermer la page n'interrompt plus la mise à jour, et les serveurs redémarrent dans tous les cas. Un serveur désactivé mais encore en marche est arrêté lui aussi pendant la mise à jour, puis relancé.
 - Roulement : il passe à la config suivante même si le résultat a été lu dans le dossier du jeu avant d'être reçu.
 - Résumé Discord de fin de session : il n'était jamais envoyé quand le résultat arrivait directement du jeu.
 - Message d'accueil : une accolade inconnue dans le texte, comme {pseudo}, empêchait tout accueil.
 - Durée de marche : remise à zéro après un roulement ou un plantage.
 - Serveur arrêté : le dernier tour n'est plus enregistré plusieurs fois, et son journal n'est plus relu sans arrêt.
 - Serveur désactivé puis réactivé après un redémarrage du panel : ses boutons agissaient sur le serveur principal.
-- Serveur supprimé : le serveur créé ensuite ne démarre plus tout seul sur l'ancienne config.
+- Serveur supprimé : le serveur créé ensuite ne démarre plus tout seul sur l'ancienne config, et ne reprend plus ses résultats, ses tours ni ses bannissements.
 - Redémarrer : la config est vérifiée avant l'arrêt. Si elle est abîmée, le serveur reste en marche. Les trois boutons du panel font maintenant la même chose.
 - Vue d'ensemble : un bouton « Lancer » propose la config ouverte dans l'éditeur quand ce n'est pas celle du serveur.
 - Roulement : il suit une config renommée ou supprimée, et passe à la suivante si un fichier manque.
@@ -35,7 +35,7 @@
 - Connexion : la durée de la réponse ne permet plus de deviner quels identifiants existent.
 - Adresse `/api/live/state` retirée : plus aucune page ne s'en servait, et elle donnait aux pilotes connectés l'identifiant interne des autres joueurs.
 - Fichier des réglages abîmé (`data/settings.json` mal corrigé à la main, par exemple) : le panel ne l'écrase plus. Avant, la première écriture effaçait tous les autres réglages. Maintenant il garde une copie, n'écrit rien et affiche un message dans Paramètres.
-- Sauvegarde : une base de plus de 200 Mo se restaure (jusqu'à 2 Go). Chaque sauvegarde est vérifiée dès sa création avec les mêmes règles que la restauration.
+- Sauvegarde : une base de plus de 200 Mo se restaure (jusqu'à 2 Go). Chaque sauvegarde est vérifiée dès sa création avec les mêmes règles que la restauration. S'il y a trop d'images, la base et les réglages sont sauvegardés quand même et les images en trop sont laissées de côté.
 - Les mails du panel partent dans la langue du pilote (français, anglais, allemand, espagnol, italien) : celle de sa page à l'inscription, puis celle qu'il choisit dans le menu. Ils étaient tous en français. Pour un pilote dont la langue n'est pas encore connue, et pour les mails aux admins, c'est la langue par défaut du panel.
 - Langue par défaut choisie dans Paramètres : elle est maintenant prise en compte. Seule celle du fichier `.env` comptait.
 - Version texte des mails : plus de codes du type `&rarr;` ou `&#x27;`.

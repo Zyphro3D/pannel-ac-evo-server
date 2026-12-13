@@ -1410,6 +1410,7 @@ def server_create():
 
     # Crée l'entrée en DB
     srv = Server(
+        id             = Server.next_id(),
         name           = resolved["name"],
         slug           = resolved["slug"],
         tcp_port       = resolved["tcp_port"],

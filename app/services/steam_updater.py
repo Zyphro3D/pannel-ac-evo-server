@@ -316,11 +316,11 @@ def _install_failure(output: str, steam_user: str) -> str | None:
 
 
 def run_update(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: str,
-               steam_guard: str, appid: str, server_ids: list):
+               steam_guard: str, appid: str, server_ids):
     """Générateur de messages SSE (format `data: {...}\\n\\n`) pour la mise à jour SteamCMD.
 
     `server_ids` : identifiants des serveurs actuellement en cours d'exécution (tous ceux qui
-    tournent, pas seulement le serveur 1). Tous les serveurs partagent le même dossier de jeu
+    tournent, pas seulement le serveur 1), ou une fonction qui les donne, appelée pendant la pause. Tous les serveurs partagent le même dossier de jeu
     (`aceserver_dir`) sur disque — en laisser un seul tourner pendant que SteamCMD écrase ses
     fichiers risquerait un plantage ou une corruption pour ce serveur."""
     from app.services.process_manager import game_update
@@ -328,6 +328,8 @@ def run_update(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: s
     stopped = []        # serveurs arrêtés ici et pas encore relancés
     with game_update():     # la surveillance ne doit pas les rallumer pendant l'écriture des fichiers
         try:
+            if callable(server_ids):        # liste faite pendant la pause : plus rien ne peut démarrer ensuite
+                server_ids = server_ids()
             ok = yield from _update_files(steamcmd, aceserver_dir, steam_user, steam_pass, steam_guard,
                                           appid, server_ids, stopped)
         except BaseException:

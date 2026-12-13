@@ -111,3 +111,24 @@ def test_limite_d_envoi_couvre_celle_de_la_restauration():
     limites = next(v for v in vars(app_pkg).values()
                    if isinstance(v, dict) and "tools.backup_restore_upload" in v)
     assert limites["tools.backup_restore_upload"] >= backup.MAX_DB_BYTES + backup.MAX_TOTAL_BYTES
+
+
+@pytest.mark.parametrize("limite, valeur", [("MAX_ENTRIES", 8), ("MAX_TOTAL_BYTES", 40_000)])
+def test_trop_d_images_la_base_est_sauvegardee_quand_meme(admin_client, monkeypatch, tmp_path, limite, valeur):
+    """Trop d'images : la sauvegarde automatique était refusée en entier, base et réglages compris."""
+    media, configs = tmp_path / "media", tmp_path / "configs"
+    media.mkdir()
+    configs.mkdir()
+    for i in range(20):
+        (media / f"{i:02}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(5000))
+    vrais = backup._paths
+    monkeypatch.setattr(backup, "_paths", lambda: {**vrais(), "media": media, "configs": configs})
+    monkeypatch.setattr(backup, limite, valeur)
+    with admin_client.app.app_context():
+        f = backup.create_backup("auto")
+        try:
+            m = backup.validate(f)
+            images = [n for n in m["contents"] if n.startswith("media/")]
+            assert 0 < len(images) < 20 and m["media_skipped"] == 20 - len(images)
+        finally:
+            f.unlink()

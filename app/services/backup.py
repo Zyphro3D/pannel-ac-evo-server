@@ -117,6 +117,9 @@ def create_backup(kind: str = "manuelle", include_secrets: bool = True) -> Path:
                         z.write(f, f"configs/{f.name}"); manifest["contents"].append(f"configs/{f.name}")
                     elif f.is_file():
                         log.warning("sauvegarde : configuration ignorée (nom non pris en charge) : %s", f.name)
+            # Les images s'arrêtent aux limites de la restauration : la base et les réglages passent avant
+            entries, used, skipped = len(z.infolist()) + 1, sum(i.file_size for i in z.infolist()[1:]) + 1000, 0
+            used += sum(len(n) + 20 for n in manifest["contents"])     # le manifest, écrit à la fin, compte aussi
             if p["media"].is_dir():
                 for f in sorted(p["media"].rglob("*")):
                     if f.is_file() and f.suffix.lower() in _MEDIA_EXT and f.stat().st_size <= MAX_MEDIA_FILE:
@@ -124,7 +127,15 @@ def create_backup(kind: str = "manuelle", include_secrets: bool = True) -> Path:
                         if not _member_ok(arc):
                             log.warning("sauvegarde : image ignorée (nom non pris en charge) : %s", arc)
                             continue
+                        size = f.stat().st_size + len(arc.encode()) + 20
+                        if entries >= MAX_ENTRIES or used + size > MAX_TOTAL_BYTES:
+                            skipped += 1
+                            continue
+                        entries, used = entries + 1, used + size
                         z.write(f, arc); manifest["contents"].append(arc)
+            if skipped:
+                manifest["media_skipped"] = skipped
+                log.warning("sauvegarde : %d image(s) non incluse(s), limite de taille ou de nombre atteinte", skipped)
             z.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
         # Une sauvegarde que la restauration refuserait ne sert à rien : même contrôle, tout de suite.
         # Sauf celle d'avant restauration : l'état à remplacer est peut-être justement abîmé.

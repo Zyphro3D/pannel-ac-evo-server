@@ -185,16 +185,17 @@ def container_update():
 
     from app.models import Server
     from app.services import steam_updater
-    from app.services.process_manager import is_running
+    from app.services.process_manager import servers_to_stop
 
     # Tous les serveurs partagent le même dossier de jeu sur disque (aceserver_dir) — il faut
-    # arrêter TOUS ceux en cours d'exécution avant SteamCMD, pas seulement le serveur 1.
-    running_ids = [srv.id for srv in Server.query.filter_by(is_enabled=True).all() if is_running(srv.id)]
+    # arrêter TOUS ceux en cours d'exécution avant SteamCMD, pas seulement le serveur 1. Désactivés
+    # compris : désactiver un serveur le retire des pages, sans l'arrêter.
+    all_ids = [srv.id for srv in Server.query.order_by(Server.id).all()]
 
     messages = steam_updater.detached(
         steam_updater.run_update(
             steamcmd, aceserver_dir, steam_user, steam_pass, steam_guard,
-            appid, running_ids,
+            appid, lambda: servers_to_stop(all_ids),
         ),
         on_end=_updating.release,
     )

@@ -675,7 +675,7 @@ def _zone_from(data: dict, z: RpZone) -> str | None:
     sid = data.get("server_id", z.server_id)
     try:
         z.server_id = int(sid) if sid not in (None, "") else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return "server_id"
     return None
 
@@ -843,7 +843,9 @@ def staff_cars():
         label = str(data.get("label") or "").strip()[:80]
         try:
             price = int(data.get("price") or 0)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
+            return _err("price")
+        if price > 10**9:
             return _err("price")
         if not key or not label or price < 0:
             return _err("fields")

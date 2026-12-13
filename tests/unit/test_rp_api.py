@@ -741,3 +741,15 @@ def test_supprimer_pilote_previent_que_le_compte_rp_reste(rp, monkeypatch):
         with _ctx(rp):
             db.session.delete(db.session.get(Driver, did))
             db.session.commit()
+
+
+def test_staff_nombres_geants_refuses_proprement(rp):
+    """1e999 se lit « infini » : int() levait une erreur non rattrapée (page d'erreur au lieu du message)."""
+    c = rp[0] if isinstance(rp, tuple) else rp
+    for prix in ("1e999", "99999999999999999999"):
+        r = c.post("/admin/rp/api/cars", data='{"key":"car_geant","label":"X","price":%s}' % prix,
+                   content_type="application/json")
+        assert r.status_code == 400 and r.get_json()["error"] == "price"
+    r = c.post("/admin/rp/api/zones", data='{"kind":"landmark","name":"Z","x":0,"z":0,"r":25,"server_id":1e999}',
+               content_type="application/json")
+    assert r.status_code == 400 and r.get_json()["error"] == "server_id"

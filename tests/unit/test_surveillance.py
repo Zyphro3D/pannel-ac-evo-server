@@ -239,3 +239,44 @@ def test_duree_de_marche_apres_roulement_et_plantage(split, monkeypatch):
     pm.mark_restarted(1)
     st = json.loads(pm._state_file(1).read_text())
     assert st["started_at"] == h.t and st["run_started_at"] == run    # même lancement, relancé
+
+
+def test_mise_a_jour_arrete_aussi_les_serveurs_desactives_ou_en_train_de_demarrer(split, admin_client, en_marche, monkeypatch):
+    """Serveur désactivé mais encore en marche, ou dont l'état « arrêté » est encore en mémoire : SteamCMD
+    écrivait ses fichiers pendant qu'il tournait."""
+    from app.models import Server
+    from app.services.database import db
+    with admin_client.app.app_context():
+        s = Server(name="off", slug="off", tcp_port=9877, udp_port=9877, http_port=9977, container_name="c-off",
+                   active_config="default.json", is_enabled=False)
+        db.session.add(s)
+        db.session.commit()
+        sid = s.id
+    try:
+        split(Conteneur("ace-server"), Conteneur("c-off"))
+        en_marche(1)
+        en_marche(sid)
+        pm._is_running_cache[1] = (False, time.monotonic())
+        vus = []
+
+        def run_update(*a):
+            with pm.game_update():
+                vus.append(a[-1]() if callable(a[-1]) else a[-1])
+            yield "fin"
+        monkeypatch.setattr(su, "run_update", run_update)
+        admin_client.post("/api/container/update", json={"username": "u"}).get_data()
+        assert vus == [[1, sid]]
+    finally:
+        with admin_client.app.app_context():
+            db.session.delete(db.session.get(Server, sid))
+            db.session.commit()
+
+
+def test_roulement_natif_impossible_relance_la_config_en_cours(monkeypatch, tmp_path):
+    lances = []
+    monkeypatch.setattr(pm, "_rotation_next", lambda cfg, sid: "b.json")
+    monkeypatch.setattr(pm, "_rotation_load_and_build", lambda *a: None)
+    monkeypatch.setattr(pm, "_launch", lambda exe, sc, sd, sid, cfg: lances.append(cfg))
+    etat = {"pid": 0, "config": "a.json", "auto_restart": True, "run_id": "r", "started_at": time.time() - 900}
+    pm._watchdog_handle_native({"exe_path": str(tmp_path / "x.exe")}, etat, 77)
+    assert lances == ["a.json"]
