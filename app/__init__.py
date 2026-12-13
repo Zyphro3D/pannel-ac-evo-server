@@ -66,13 +66,13 @@ _ENV_SETTINGS_DRIFT: list[str] = []
 
 def _load_settings(app):
     """Charge data/settings.json dans os.environ + app.config au démarrage."""
-    import json as _json
     global _ENV_SETTINGS_DRIFT
     _ENV_SETTINGS_DRIFT = []
     if not _SETTINGS_PATH.exists():
         return
+    from app.services import settings_store
     try:
-        data = _json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
+        data = settings_store.read()
         count = 0
         for k, v in data.items():
             if k not in _SETTINGS_SKIP_KEYS:
@@ -343,7 +343,7 @@ def _sync_track_meta(db):
 _BIG_BODY_ENDPOINTS = {
     "admin.mods_upload":           3 * 1024 ** 3 + 64 * 1024 ** 2,   # mod (3 Go) + couverture
     "admin.mods_pack_upload":      3 * 1024 ** 3 + 64 * 1024 ** 2,   # pack client d'un serveur (3 Go)
-    "tools.backup_restore_upload": 1024 ** 3 + 64 * 1024 ** 2,       # backup.MAX_TOTAL_BYTES + marge
+    "tools.backup_restore_upload": 3 * 1024 ** 3 + 64 * 1024 ** 2,   # backup.MAX_DB_BYTES + MAX_TOTAL_BYTES + marge
 }
 
 

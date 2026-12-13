@@ -34,6 +34,8 @@
 - Pilote promu admin : quand il change son mot de passe, son compte admin suit. L'ancien ouvrait encore le compte admin.
 - Connexion : la durée de la réponse ne permet plus de deviner quels identifiants existent.
 - Adresse `/api/live/state` retirée : plus aucune page ne s'en servait, et elle donnait aux pilotes connectés l'identifiant interne des autres joueurs.
+- Fichier des réglages abîmé (`data/settings.json` mal corrigé à la main, par exemple) : le panel ne l'écrase plus. Avant, la première écriture effaçait tous les autres réglages. Maintenant il garde une copie, n'écrit rien et affiche un message dans Paramètres.
+- Sauvegarde : une base de plus de 200 Mo se restaure (jusqu'à 2 Go). Chaque sauvegarde est vérifiée dès sa création avec les mêmes règles que la restauration.
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026

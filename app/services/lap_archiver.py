@@ -12,34 +12,22 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+from app.services import settings_store
+
 log = logging.getLogger(__name__)
 
 _LAST_RUN_KEY = "__lap_archive_last_run"
 
 
 def _get_last_run_date() -> str:
-    from app import _SETTINGS_PATH
-    if not _SETTINGS_PATH.exists():
-        return ""
-    try:
-        data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        return data.get(_LAST_RUN_KEY, "")
-    except Exception:
-        return ""
+    return settings_store.get(_LAST_RUN_KEY, "")
 
 
 def _set_last_run_date(date_str: str) -> None:
-    from app import _SETTINGS_PATH
-    from app.services.process_manager import _atomic_write
-    data = {}
-    if _SETTINGS_PATH.exists():
-        try:
-            data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
-            log.warning("_set_last_run_date: settings.json illisible, on repart d'un dict vide : %s", e)
-    data[_LAST_RUN_KEY] = date_str
-    _SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(_SETTINGS_PATH, json.dumps(data, indent=2, ensure_ascii=False))
+    try:
+        settings_store.update({_LAST_RUN_KEY: date_str})
+    except settings_store.SettingsUnreadable:
+        pass   # déjà signalé dans le journal ; l'archivage se refait au prochain passage, sans effet
 
 
 def archive_old_laps(app):

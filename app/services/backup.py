@@ -19,13 +19,15 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from app.services import settings_store
 from app.services.i18n import _
 
 log = logging.getLogger(__name__)
 
 MAX_ENTRIES      = 5000
 MAX_MEMBER_BYTES = 200 * 1024 * 1024
-MAX_TOTAL_BYTES  = 1024 * 1024 * 1024
+MAX_TOTAL_BYTES  = 1024 * 1024 * 1024       # hors base de données
+MAX_DB_BYTES     = 2 * 1024 * 1024 * 1024
 MAX_MEDIA_FILE   = 50 * 1024 * 1024
 # Les seuls types d'image que le panel accepte à l'envoi (admin._validate_image_upload) : un SVG
 # servi depuis /media pourrait porter du script.
@@ -95,13 +97,20 @@ def create_backup(kind: str = "manuelle", include_secrets: bool = True) -> Path:
             dst.close()
         finally:
             src.close()
+        settings_ok = True
+        if include_secrets:
+            try:
+                settings_store.read()
+            except settings_store.SettingsUnreadable:
+                settings_ok = False           # la restauration refuserait toute l'archive
+                log.warning("sauvegarde : settings.json illisible, réglages non inclus")
         manifest = {"format": 1, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "panel_version": _panel_version(), "kind": kind, "includes_settings": bool(include_secrets),
+                    "panel_version": _panel_version(), "kind": kind, "includes_settings": bool(include_secrets and settings_ok),
                     "contents": []}
         part = out.with_suffix(".part")
         with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             z.write(snap, "db/ace_evo.db"); manifest["contents"].append("db/ace_evo.db")
-            if include_secrets and p["settings"].exists():
+            if include_secrets and settings_ok and p["settings"].exists():
                 z.write(p["settings"], "settings.json"); manifest["contents"].append("settings.json")
             if p["configs"].is_dir():
                 for f in sorted(p["configs"].glob("*.json")):
@@ -118,6 +127,15 @@ def create_backup(kind: str = "manuelle", include_secrets: bool = True) -> Path:
                             continue
                         z.write(f, arc); manifest["contents"].append(arc)
             z.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
+        # Une sauvegarde que la restauration refuserait ne sert à rien : même contrôle, tout de suite.
+        # Sauf celle d'avant restauration : l'état à remplacer est peut-être justement abîmé.
+        try:
+            validate(part)
+        except BackupError as e:
+            if kind != "avant-restauration":
+                part.unlink(missing_ok=True)
+                raise
+            log.warning("sauvegarde de sécurité gardée malgré un défaut : %s", e)
         os.replace(part, out)
         os.chmod(out, 0o600)
         return out
@@ -199,9 +217,10 @@ def validate(path: Path) -> dict:
                 continue
             if not _member_ok(i.filename):
                 raise BackupError(_("Fichier non autorisé dans l'archive : %(f)s", f=i.filename))
-            if i.file_size > MAX_MEMBER_BYTES:
+            is_db = i.filename == "db/ace_evo.db"
+            if i.file_size > (MAX_DB_BYTES if is_db else MAX_MEMBER_BYTES):
                 raise BackupError(_("Fichier trop gros dans l'archive : %(f)s", f=i.filename))
-            total += i.file_size
+            total += 0 if is_db else i.file_size
         if total > MAX_TOTAL_BYTES:
             raise BackupError(_("Archive trop volumineuse une fois décompressée."))
         names = {i.filename for i in infos}
@@ -253,7 +272,7 @@ def _filtered_settings(raw: bytes) -> bytes:
     from app.routes.admin import _ENV_SECTIONS
     allowed = ({k for _s, _l, keys in _ENV_SECTIONS for k in keys} | _EXTRA_SETTINGS_KEYS) - _SETTINGS_SKIP_KEYS
     try:
-        data = json.loads(raw.decode("utf-8"))
+        data = json.loads(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError):
         raise BackupError(_("Les réglages (settings.json) de la sauvegarde sont illisibles."))
     if not isinstance(data, dict):

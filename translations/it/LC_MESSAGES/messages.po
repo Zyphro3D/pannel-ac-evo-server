@@ -8486,3 +8486,6 @@ msgstr "Docker ha rifiutato l'arresto: il server è ancora attivo."
 #, python-format
 msgid "Lancer « %(c)s »"
 msgstr "Avvia «%(c)s»"
+
+msgid "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."
+msgstr "Il file delle impostazioni (data/settings.json) è illeggibile. Non verrà scritto nulla finché non viene corretto, o sostituito ripristinando un backup."

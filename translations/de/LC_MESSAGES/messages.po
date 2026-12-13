@@ -8491,3 +8491,6 @@ msgstr "Docker hat das Stoppen verweigert: Der Server läuft weiter."
 #, python-format
 msgid "Lancer « %(c)s »"
 msgstr "„%(c)s“ starten"
+
+msgid "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."
+msgstr "Die Einstellungsdatei (data/settings.json) ist nicht lesbar. Es wird nichts hineingeschrieben, bis sie korrigiert oder durch das Wiederherstellen einer Sicherung ersetzt wird."

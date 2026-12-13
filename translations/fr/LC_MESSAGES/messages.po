@@ -8163,3 +8163,6 @@ msgstr "Docker a refusé l'arrêt : le serveur tourne toujours."
 #, python-format
 msgid "Lancer « %(c)s »"
 msgstr "Lancer « %(c)s »"
+
+msgid "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."
+msgstr "Le fichier des réglages (data/settings.json) est illisible. Rien n'y est écrit tant qu'il n'est pas corrigé, ou remplacé en restaurant une sauvegarde."

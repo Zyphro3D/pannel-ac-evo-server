@@ -696,16 +696,15 @@ _CHECKBOXES = {"ACE_BOT_IS_ADMIN", "SESSION_COOKIE_SECURE", "MAIL_USE_TLS", "REQ
 
 
 from app import _SETTINGS_PATH, _SETTINGS_SKIP_KEYS, _SETTINGS_BOOL_KEYS, _APPCONFIG_RESERVED_KEYS, _APP_VERSION
+from app.services import settings_store
 
 
 def _read_env_file():
     """Lit la config depuis data/settings.json, avec fallback sur os.environ."""
-    values = {}
-    if _SETTINGS_PATH.exists():
-        try:
-            values = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
-            _log.warning("_read_env_file: settings.json illisible, fallback sur os.environ : %s", e)
+    try:
+        values = settings_store.read()
+    except settings_store.SettingsUnreadable:
+        values = {}
     all_keys = {k for _, _, keys in _ENV_SECTIONS for k in keys}
     for k in all_keys:
         if k not in values and k in os.environ:
@@ -717,17 +716,16 @@ def _write_env_file(new_values: dict):
     """Écrit la config dans data/settings.json (merge avec l'existant), en écriture atomique
     (fichier temporaire + os.replace) pour éviter de tronquer tous les settings sur un crash
     en cours d'écriture."""
-    from app.services.process_manager import _atomic_write
-    to_write = {k: v for k, v in new_values.items() if k not in _SETTINGS_SKIP_KEYS}
-    existing = {}
-    if _SETTINGS_PATH.exists():
-        try:
-            existing = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
-            _log.warning("_write_env_file: settings.json illisible, on repart d'un dict vide : %s", e)
-    existing.update(to_write)
-    _SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(_SETTINGS_PATH, json.dumps(existing, indent=2, ensure_ascii=False))
+    settings_store.update({k: v for k, v in new_values.items() if k not in _SETTINGS_SKIP_KEYS})
+
+
+@admin_bp.app_errorhandler(settings_store.SettingsUnreadable)
+def _settings_unreadable(e):
+    """Réglage refusé parce que settings.json est abîmé : on le dit, au lieu d'une page d'erreur."""
+    if is_htmx():
+        return _toast("error", str(e))
+    flash(str(e), "error")
+    return redirect(url_for("admin.settings"))
 
 
 # ── Bandeau "nouveautés .env" après une mise à jour ──────────────────────────
@@ -767,26 +765,11 @@ _LAST_SEEN_VERSION_KEY = "__last_seen_version"
 
 
 def _get_last_seen_version() -> str:
-    if not _SETTINGS_PATH.exists():
-        return "0.0.0"
-    try:
-        data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        return data.get(_LAST_SEEN_VERSION_KEY, "0.0.0")
-    except Exception:
-        return "0.0.0"
+    return settings_store.get(_LAST_SEEN_VERSION_KEY, "0.0.0")
 
 
 def _set_last_seen_version(version: str) -> None:
-    from app.services.process_manager import _atomic_write
-    data = {}
-    if _SETTINGS_PATH.exists():
-        try:
-            data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
-            _log.warning("_set_last_seen_version: settings.json illisible, on repart d'un dict vide : %s", e)
-    data[_LAST_SEEN_VERSION_KEY] = version
-    _SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(_SETTINGS_PATH, json.dumps(data, indent=2, ensure_ascii=False))
+    settings_store.update({_LAST_SEEN_VERSION_KEY: version})
 
 
 def _version_tuple(v: str) -> tuple:
@@ -827,26 +810,11 @@ def _get_dismissed_env_drift() -> dict:
     """Clés .env dont la dérive a déjà été vue et ignorée par l'admin, avec la
     valeur .env exacte à laquelle correspond ce "vu" — si .env change encore
     ensuite, c'est une nouvelle dérive et elle réapparaît normalement."""
-    if not _SETTINGS_PATH.exists():
-        return {}
-    try:
-        data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        return data.get(_DISMISSED_ENV_DRIFT_KEY, {})
-    except Exception:
-        return {}
+    return settings_store.get(_DISMISSED_ENV_DRIFT_KEY, {})
 
 
 def _set_dismissed_env_drift(dismissed: dict) -> None:
-    from app.services.process_manager import _atomic_write
-    data = {}
-    if _SETTINGS_PATH.exists():
-        try:
-            data = json.loads(_SETTINGS_PATH.read_text(encoding="utf-8"))
-        except Exception as e:
-            _log.warning("_set_dismissed_env_drift: settings.json illisible, on repart d'un dict vide : %s", e)
-    data[_DISMISSED_ENV_DRIFT_KEY] = dismissed
-    _SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(_SETTINGS_PATH, json.dumps(data, indent=2, ensure_ascii=False))
+    settings_store.update({_DISMISSED_ENV_DRIFT_KEY: dismissed})
 
 
 def get_env_settings_drift() -> list[tuple[str, str]]:
@@ -993,6 +961,11 @@ def settings():
         flash(_("Paramètres sauvegardés"), "success")
         saved = True
         return redirect(url_for("admin.settings", tab=tab))
+
+    try:
+        settings_store.read()
+    except settings_store.SettingsUnreadable as e:
+        flash(str(e), "error")
 
     media_banners = []
     media_dir = Path(__file__).parent.parent.parent / "media" / "banner"
