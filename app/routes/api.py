@@ -20,7 +20,7 @@ from app.services.process_manager import (
     start_server, stop_server, get_status, get_server_logs,
     set_auto_restart, _ensure_race_weekend_file, try_rotation_advance,
     update_session_state, get_player_history, get_container_stats,
-    get_server_raw_state,
+    get_server_raw_state, game_update_running,
 )
 from app.services.rotation_manager import get_rotation, save_rotation
 from app.services import config_builder, discord_notifier
@@ -143,6 +143,8 @@ def _launch(name: str, config: dict, server_id: int, auto_restart: bool | None, 
     le laisser éteint. Rend (résultat, serveur)."""
     if auto_restart is None:
         auto_restart = _default_auto_restart(server_id)
+    if game_update_running():       # l'arrêter ici l'empêcherait de repartir à la fin de la mise à jour
+        return {"ok": False, "error": "game_update_running"}, None
 
     if config["Event"].get("SelectedSessionTypeValue") == "GameModeType_RACE_WEEKEND":
         try:

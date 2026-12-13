@@ -519,6 +519,8 @@ def build_config_from_event(event) -> dict:
     cfg["Server"]["ServerName"]     = event.title
     cfg["Server"]["MaxPlayers"]     = event.max_drivers
     cfg["Server"]["DriverPassword"] = event.password or ""
+    # Lu par inject_global_server_settings : le mot de passe de l'événement passe avant le mot de passe global
+    cfg["Server"]["OwnDriverPassword"] = bool(event.password)
 
     cfg["Event"]["SelectedSessionTypeValue"] = event.mode
     cfg["Event"]["SelectedWeatherTypeValue"] = event.weather
@@ -546,15 +548,19 @@ def build_config_from_event(event) -> dict:
     cfg["Event"]["Cars"] = car_list
 
     sess = cfg["Sessions"]
-    sess["PracticeSession"]["Length"]   = (event.practice_minutes   or 60) * 60
-    sess["QualifyingSession"]["Length"] = (event.qualifying_minutes or 30) * 60
-    sess["WarmupSession"]["Length"]     = (event.warmup_minutes     or 10) * 60
-    sess["RaceSession"]["Length"]       = (event.race_minutes       or 60) * 60
+    # Week-end de course : 0 minute = séance sautée, sauf la course. Ailleurs, 0 = durée par défaut.
+    weekend = event.mode == "GameModeType_RACE_WEEKEND"
 
-    if event.mode == "GameModeType_RACE_WEEKEND":
-        sess["QualifyingSession"]["IsVisible"] = True
-        sess["WarmupSession"]["IsVisible"]     = True
-        sess["RaceSession"]["IsVisible"]       = True
+    def seconds(minutes, default, can_skip):
+        return (default if minutes is None or (minutes <= 0 and not can_skip) else max(0, minutes)) * 60
+    sess["PracticeSession"]["Length"]   = seconds(event.practice_minutes,   60, weekend)
+    sess["QualifyingSession"]["Length"] = seconds(event.qualifying_minutes, 30, weekend)
+    sess["WarmupSession"]["Length"]     = seconds(event.warmup_minutes,     10, weekend)
+    sess["RaceSession"]["Length"]       = seconds(event.race_minutes,       60, False)
+
+    if weekend:
+        for key in ("PracticeSession", "QualifyingSession", "WarmupSession", "RaceSession"):
+            sess[key]["IsVisible"] = sess[key]["Length"] > 0
 
     return cfg
 
@@ -641,6 +647,8 @@ def inject_global_server_settings(config: dict) -> dict:
         val = _os.environ.get(env_key, "").strip()
         if not val:
             continue
+        if json_key == "DriverPassword" and srv.get("OwnDriverPassword") and srv.get("DriverPassword"):
+            continue        # événement avec son propre mot de passe : même valeur pour le jeu et pour le bot
         if isinstance(default, int):
             try:
                 srv[json_key] = int(val)

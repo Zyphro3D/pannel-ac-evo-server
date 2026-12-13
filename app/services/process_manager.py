@@ -78,6 +78,10 @@ _PLAYER_COUNT_TTL = 8.0  # seconds
 _game_update = threading.Event()
 
 
+def game_update_running() -> bool:
+    return _game_update.is_set()
+
+
 @contextlib.contextmanager
 def game_update():
     """Met en pause surveillance, roulement et démarrages le temps d'une mise à jour du jeu.

@@ -1,4 +1,3 @@
-import os
 import time
 import threading
 import logging
@@ -23,9 +22,11 @@ def _loop(app):
 
                 for event in published:
                     delta_min = (event.date - now).total_seconds() / 60
+                    # panel éteint pendant l'événement : au retour, ni rappel ni lancement d'une course finie
+                    over = now >= event.date + timedelta(minutes=event.total_minutes or 60)
 
                     # ── Rappels email pré-événement ───────────────────────────
-                    if not event.email_sent and delta_min <= event.notify_before:
+                    if not over and not event.email_sent and delta_min <= event.notify_before:
                         from sqlalchemy.orm import selectinload as _sl
                         regs = (EventRegistration.query
                                 .filter_by(event_id=event.id, status=RegStatus.CONFIRMED, notified=False)
@@ -48,7 +49,7 @@ def _loop(app):
                         log.info("Discord 30min envoyé pour '%s'", event.title)
 
                     # ── Lancement automatique ─────────────────────────────────
-                    if event.auto_launch and not event.launched and event.date <= now:
+                    if event.auto_launch and not event.launched and event.date <= now and not over:
                         _launch_event(app, event, db)
 
                     # ── Auto-terminer les événements expirés (1h de grâce) ────
@@ -69,43 +70,23 @@ def _loop(app):
 
 def _launch_event(app, event, db):
     try:
-        from app.services.server_config import build_config_from_event, save_event_config, deploy_config
-        from app.services.config_builder import build_launch_args
-        from app.services.process_manager import start_server, stop_server, is_running
+        from app.routes.api import _launch
+        from app.services.server_config import build_config_from_event, save_event_config
+        from app.services.process_manager import is_running
         from app.services import discord_notifier
-        from app.models import Server
 
         server_id = int(event.server_id or 1)
-
-        # Arrêter le serveur en cours si besoin
-        if is_running(server_id):
-            log.info("Auto-launch: arrêt du serveur en cours avant lancement de '%s'", event.title)
-            stop_server(server_id)
-            time.sleep(3)
-
-        # Ports et nom propres au serveur (multi-serveur), comme _do_start dans api.py
-        server = db.session.get(Server, server_id)
-        if server is None:
-            log.error("Auto-launch: serveur %d introuvable pour '%s'", server_id, event.title)
-            return
 
         # Construire et sauvegarder la config
         cfg         = build_config_from_event(event)
         config_name = save_event_config(event, cfg)
 
-        # Déploie la config dans server-{id}/ avec les bons ports/ResultsPostUrl
-        deploy_config(config_name, server_id)
-
-        # Mot de passe admin global : seulement dans les arguments de lancement, après
-        # l'écriture de la config (il n'est jamais persisté dans les configs partagées).
-        cfg["Server"]["AdminPassword"] = os.environ.get("SERVER_ADMIN_PASSWORD", "").strip()
-
-        sc_b64, sd_b64 = build_launch_args(
-            cfg, tcp_listener=server.tcp_port, udp_listener=server.udp_port, server_name=server.name,
-            server_id=server_id)
-
-        result = start_server(sc_b64, sd_b64, config_name, auto_restart=True, server_id=server_id,
-                              http_port=server.http_port)
+        # Même chemin que les boutons du panel : réglages globaux (mots de passe) appliqués au lancement,
+        # jamais écrits dans la config partagée ; le serveur en cours n'est arrêté qu'une fois tout prêt.
+        running = is_running(server_id)
+        if running:
+            log.info("Auto-launch: arrêt du serveur en cours avant lancement de '%s'", event.title)
+        result, server = _launch(config_name, cfg, server_id, True, restart=running)
         if result["ok"]:
             event.launched = True
             db.session.commit()

@@ -24,6 +24,10 @@
 - Vue d'ensemble : un bouton « Lancer » propose la config ouverte dans l'éditeur quand ce n'est pas celle du serveur.
 - Roulement : il suit une config renommée ou supprimée, et passe à la suivante si un fichier manque.
 - Arrêt refusé par Docker : le panel le dit, au lieu d'afficher « arrêté ».
+- Événement lancé automatiquement : le serveur prend le mot de passe de l'événement, sinon le mot de passe pilote des Paramètres. Avant, il s'ouvrait à tous, ou refusait le bot du panel. Un événement laissé sans mot de passe demandera donc celui des Paramètres, s'il y en a un.
+- Événement terminé pendant que le panel était éteint : il n'est plus lancé au retour.
+- Événement reporté : les rappels, l'annonce Discord et le lancement automatique repartent pour la nouvelle date.
+- Week-end de course : des essais, une qualification ou une chauffe à 0 minute restent à 0 (le panel mettait 60, 30 et 10 minutes).
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026

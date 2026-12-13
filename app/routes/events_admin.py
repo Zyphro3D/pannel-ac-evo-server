@@ -20,6 +20,7 @@ events_admin_bp = Blueprint("events_admin", __name__)
 
 
 def _event_from_form(event, form):
+    old_date = event.date
     event.title         = form.get("title", "").strip()
     event.description   = form.get("description", "").strip()
     event.circuit       = form.get("circuit", "")
@@ -44,15 +45,24 @@ def _event_from_form(event, form):
         event.date = naive_local.replace(tzinfo=panel_tz).astimezone(timezone.utc).replace(tzinfo=None)
     except (ValueError, KeyError):
         pass
+    # Événement reporté : rappels, annonce et lancement automatique repartent pour la nouvelle date
+    if old_date and event.date > old_date and event.date > datetime.now(timezone.utc).replace(tzinfo=None):
+        event.launched = event.email_sent = event.discord_notified = False
+        for reg in event.registrations:
+            reg.notified = False
     # Durées de session (heures + minutes → total minutes)
-    def _total_min(h_key, m_key, default):
+    weekend = event.mode == "GameModeType_RACE_WEEKEND"
+
+    def _total_min(h_key, m_key, default, can_skip=False):
+        if h_key not in form and m_key not in form:
+            return default      # bloc masqué pour ce mode
         h = max(0, int(form.get(h_key, 0) or 0))
         m = max(0, min(59, int(form.get(m_key, 0) or 0)))
         total = h * 60 + m
-        return total if total > 0 else default
-    event.practice_minutes   = _total_min("practice_h",   "practice_m",   60)
-    event.qualifying_minutes = _total_min("qualifying_h", "qualifying_m", 30)
-    event.warmup_minutes     = _total_min("warmup_h",     "warmup_m",     10)
+        return total if total > 0 or can_skip else default      # week-end : 0 = séance sautée
+    event.practice_minutes   = _total_min("practice_h",   "practice_m",   60, weekend)
+    event.qualifying_minutes = _total_min("qualifying_h", "qualifying_m", 30, weekend)
+    event.warmup_minutes     = _total_min("warmup_h",     "warmup_m",     10, weekend)
     event.race_minutes       = _total_min("race_h",       "race_m",       60)
     # Voitures autorisées + réglages ballast/restrictor par voiture
     allowed_names = form.getlist("allowed_cars")
