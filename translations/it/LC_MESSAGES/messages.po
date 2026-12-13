@@ -8479,3 +8479,10 @@ msgstr "Va in crash di continuo: nuovo tentativo ogni 5 minuti."
 
 msgid "Mise à jour du jeu en cours : réessayez quand elle est finie."
 msgstr "Aggiornamento del gioco in corso: riprova quando è finito."
+
+msgid "Docker a refusé l'arrêt : le serveur tourne toujours."
+msgstr "Docker ha rifiutato l'arresto: il server è ancora attivo."
+
+#, python-format
+msgid "Lancer « %(c)s »"
+msgstr "Avvia «%(c)s»"

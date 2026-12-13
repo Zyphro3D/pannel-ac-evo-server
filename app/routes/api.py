@@ -123,19 +123,26 @@ def server_container_stats():
     return jsonify({"available": True, **stats})
 
 
-def _do_start(auto_restart: bool | None = None, server_id: int = 1, config_name: str | None = None) -> dict:
-    """Démarre le serveur sur ``config_name``, ou sur la config active du serveur de la session."""
+def _do_start(auto_restart: bool | None = None, server_id: int = 1, config_name: str | None = None,
+              restart: bool = False) -> dict:
+    """Démarre le serveur sur ``config_name``, ou sur la config active du serveur de la session.
+    ``restart`` : arrête d'abord celui qui tourne. Seule fonction de redémarrage du panel."""
     name   = config_name or get_active_config_name()
-    config = load_config_by_name(name) if config_name else None
-    if config_name and config is None:
+    config = load_config_by_name(name) if config_name else load_config()
+    if config is None:
         return {"ok": False, "error": "config_not_found"}
-    st = get_status(server_id)
+    result, server = _launch(name, config, server_id, auto_restart, restart)
+    if result.get("ok"):
+        discord_notifier.safe_notify(discord_notifier.notify_start, config, name,
+                                     server_id=server_id, server_name=server.name or "")
+    return result
+
+
+def _launch(name: str, config: dict, server_id: int, auto_restart: bool | None, restart: bool):
+    """Prépare tout AVANT d'arrêter le serveur en marche : une config illisible ou refusée ne doit pas
+    le laisser éteint. Rend (résultat, serveur)."""
     if auto_restart is None:
         auto_restart = _default_auto_restart(server_id)
-    if st["running"] and st["config"] != name:
-        stop_server(server_id)
-    if config is None:
-        config = load_config()
 
     if config["Event"].get("SelectedSessionTypeValue") == "GameModeType_RACE_WEEKEND":
         try:
@@ -150,25 +157,35 @@ def _do_start(auto_restart: bool | None = None, server_id: int = 1, config_name:
     from app.models import Server as _Server
     server = db.session.get(_Server, server_id)
     if server is None:
-        return {"ok": False, "error": "Serveur introuvable"}
-    tcp_port    = server.tcp_port
-    udp_port    = server.udp_port
-    server_name = server.name
+        return {"ok": False, "error": "Serveur introuvable"}, None
 
     # Déploie la config dans server-{id}/ avec les bons ports (tracking + rotation)
     deploy_config(name, server_id)
 
     serverconfig_b64, seasondefinition_b64 = config_builder.build_launch_args(
-        config, tcp_listener=tcp_port, udp_listener=udp_port, server_name=server_name,
+        config, tcp_listener=server.tcp_port, udp_listener=server.udp_port, server_name=server.name,
         server_id=server_id)
-    result = start_server(serverconfig_b64, seasondefinition_b64, name,
-                          auto_restart=auto_restart, server_id=server_id, http_port=server.http_port)
 
-    if result.get("ok"):
-        discord_notifier.safe_notify(discord_notifier.notify_start, config, name,
-                                     server_id=server_id, server_name=server_name or "")
+    st = get_status(server_id)
+    if restart or (st["running"] and st["config"] != name):
+        stopped = stop_server(server_id)
+        if not stopped.get("ok") and stopped.get("error") != "process_not_found":   # rien à arrêter : on démarre
+            return stopped, server
+    return start_server(serverconfig_b64, seasondefinition_b64, name, auto_restart=auto_restart,
+                        server_id=server_id, http_port=server.http_port), server
 
-    return result
+
+def running_config_name(server_id: int) -> str:
+    """Config du dernier lancement ; la config active si son fichier n'existe plus."""
+    name = get_server_raw_state(server_id).get("config")
+    return name if name in list_configs() else get_active_config_name(server_id)
+
+
+def _action_json(result: dict):
+    if not result.get("ok"):
+        from app.services import overview
+        result = {**result, "detail": overview.error_label(result.get("error"))}
+    return jsonify(result)
 
 
 def _default_auto_restart(server_id: int) -> bool:
@@ -189,7 +206,7 @@ def server_start():
     except Exception as e:
         log.exception("Server action failed")
         result = {"ok": False, "error": str(e)}
-    return jsonify(result)
+    return _action_json(result)
 
 
 @api_bp.route("/server/auto-restart", methods=["POST"])
@@ -205,7 +222,7 @@ def server_auto_restart():
 @login_required
 @_admin_required_json
 def server_stop():
-    return jsonify(_do_stop(_current_server_id()))
+    return _action_json(_do_stop(_current_server_id()))
 
 
 def _do_stop(sid: int) -> dict:
@@ -225,13 +242,12 @@ def _do_stop(sid: int) -> dict:
 def server_restart():
     sid = _current_server_id()
     prev_auto_restart = get_status(sid).get("auto_restart", False)
-    stop_server(sid)
     try:
-        result = _do_start(auto_restart=prev_auto_restart, server_id=sid)
+        result = _do_start(auto_restart=prev_auto_restart, server_id=sid, restart=True)
     except Exception as e:
         log.exception("Server action failed")
         result = {"ok": False, "error": str(e)}
-    return jsonify(result)
+    return _action_json(result)
 
 
 @api_bp.route("/servers/<int:server_id>/<any(start, stop, restart):action>", methods=["POST"])
@@ -240,7 +256,7 @@ def server_restart():
 def servers_action(server_id, action):
     """Vue d'ensemble : agit sur un serveur précis, sans changer celui choisi dans la session.
     Le redémarrage garde la configuration en cours (la config active peut être une autre, ouverte
-    pour modification ou remplacée par le roulement)."""
+    pour modification ou remplacée par le roulement), sauf si ``use_active`` demande la config active."""
     from app.models import Server as _Server
     from app.services import overview
     srv = db.session.get(_Server, server_id)
@@ -250,25 +266,17 @@ def servers_action(server_id, action):
         if action == "stop":
             result = _do_stop(server_id)
         else:
-            state = get_server_raw_state(server_id)
-            name  = state.get("config")
-            if name not in list_configs():
-                name = get_active_config_name(server_id)
-            auto = _default_auto_restart(server_id)
-            # Config vérifiée avant l'arrêt : illisible, elle laisserait le serveur éteint
-            if not name or load_config_by_name(name) is None:
+            use_active = bool((request.get_json(silent=True) or {}).get("use_active"))
+            name = get_active_config_name(server_id) if use_active else running_config_name(server_id)
+            if not name:
                 result = {"ok": False, "error": "config_not_found"}
             else:
-                if action == "restart":
-                    stop_server(server_id)
-                result = _do_start(auto_restart=auto, server_id=server_id, config_name=name)
+                result = _do_start(server_id=server_id, config_name=name, restart=(action == "restart"))
     except Exception as e:
         log.exception("Server action failed")
         result = {"ok": False, "error": str(e)}
     overview.note_action(server_id, result)
-    if not result.get("ok"):
-        result = {**result, "detail": overview.error_label(result.get("error"))}
-    return jsonify(result)
+    return _action_json(result)
 
 
 # ── Config active ─────────────────────────────────────────────────────────────
@@ -583,41 +591,19 @@ def rotation_start():
     for _cfg_name in rot["configs"]:
         deploy_config(_cfg_name, sid)
 
-    if get_status(sid)["running"]:
-        stop_server(sid)
-
-    if cfg_data.get("Event", {}).get("SelectedSessionTypeValue") == "GameModeType_RACE_WEEKEND":
-        try:
-            exe = Path(current_app.config["ACESERVER_EXE_PATH"])
-            _ensure_race_weekend_file(exe)
-        except Exception as e:
-            log.warning("_ensure_race_weekend_file failed: %s", e)
-
-    inject_global_server_settings(cfg_data)
-
-    # Ports et nom propres au serveur (multi-serveur), comme _do_start : sans ça,
-    # le port/nom global de SERVER_TCP_PORT/SERVER_NAME écrase le port/nom du serveur
-    # réellement sélectionné (sid) dès qu'on démarre un roulement sur un serveur != 1.
-    from app.models import Server as _Server
-    _rot_start_srv = db.session.get(_Server, sid)
-
-    sc, sd = config_builder.build_launch_args(
-        cfg_data,
-        tcp_listener=_rot_start_srv.tcp_port if _rot_start_srv else None,
-        udp_listener=_rot_start_srv.udp_port if _rot_start_srv else None,
-        server_name=_rot_start_srv.name     if _rot_start_srv else None,
-        server_id=sid,
-    )
-    result  = start_server(sc, sd, first_cfg, auto_restart=_default_auto_restart(sid), server_id=sid,
-                           http_port=_rot_start_srv.http_port if _rot_start_srv else None)
+    try:
+        result, srv = _launch(first_cfg, cfg_data, sid, None, restart=get_status(sid)["running"])
+    except Exception as e:
+        log.exception("Server action failed")
+        result, srv = {"ok": False, "error": str(e)}, None
 
     if result.get("ok"):
         discord_notifier.safe_notify(
             discord_notifier.notify_rotation_start, rot["configs"], bool(rot.get("cycle")),
-            server_id=sid, server_name=_rot_start_srv.name if _rot_start_srv else "",
+            server_id=sid, server_name=srv.name or "",
         )
 
-    return jsonify(result)
+    return _action_json(result)
 
 
 @api_bp.route("/rotation", methods=["GET"])

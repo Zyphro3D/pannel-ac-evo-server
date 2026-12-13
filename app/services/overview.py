@@ -47,6 +47,7 @@ def error_label(code) -> str:
         "aceserver_container_not_found": _("Conteneur introuvable."),
         "config_not_found":              _("Configuration introuvable ou illisible."),
         "launch_failed":                 _("Le serveur de jeu n'a pas pu être lancé."),
+        "docker_stop_failed":            _("Docker a refusé l'arrêt : le serveur tourne toujours."),
         "game_update_running":           _("Mise à jour du jeu en cours : réessayez quand elle est finie."),
         "process_not_found":             _("Le serveur ne tournait pas."),
     }.get(code, str(code or _("Erreur")))
@@ -228,7 +229,7 @@ def _server_row(srv, samples: dict) -> dict:
         "up": up, "can_start": facts["docker"] and facts["exists"] and not up,
         "players": players, "names": ace_tcp_client.online_names(srv.id) if players else [],
         "info": get_running_server_info(srv.id) if up else None,
-        "config": config, "track": _track(config),
+        "config": config, "active_config": get_active_config_name(srv.id), "track": _track(config),
         "next_config": get_next_config(state.get("config", ""), srv.id) if up else None,
         "auto_restart": state.get("auto_restart", False), "uptime_s": facts["uptime_s"],
         "bot": ace_tcp_client.is_connected(srv.id), "listed": logs["listed"], "errors": errors,

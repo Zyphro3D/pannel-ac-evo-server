@@ -9,8 +9,8 @@
     {%- for v in hours %}<i style="--v:{{ '%.3f' % (v / top) }}" title="{% if loop.last %}{{ _('Dernière heure') }}{% else %}−{{ 24 - loop.index0 }} h{% endif %} : {{ v }}"></i>{% endfor -%}
   </div>
 {%- endmacro %}
-{% macro action(s, name, label, cls) %}
-<button type="button" id="ov-{{ name }}-{{ s.id }}" class="{{ cls }} btn-sm" data-on="click:overviewAction:el"
+{% macro action(s, name, label, cls, active=false) %}
+<button type="button" id="ov-{{ name }}{{ '-active' if active }}-{{ s.id }}" class="{{ cls }} btn-sm" data-on="click:overviewAction:el"{% if active %} data-active="1"{% endif %}
         data-id="{{ s.id }}" data-action="{{ name }}" data-name="{{ s.name }}" data-players="{{ s.players or 0 }}"
         aria-label="{{ label }} {{ s.name }}">{{ label }}</button>
 {% endmacro %}
@@ -96,6 +96,10 @@
       <div class="ov-actions">
         {% if s.can_start %}{{ action(s, 'start', _('Démarrer'), 'btn-primary') }}{% endif %}
         {% if s.up %}{{ action(s, 'restart', _('Redémarrer'), 'btn-secondary') }}{% endif %}
+        {# La config ouverte dans l'éditeur peut être une autre que celle du dernier lancement #}
+        {% if s.active_config and s.active_config != s.config and (s.up or s.can_start) %}
+        {{ action(s, 'restart' if s.up else 'start', _('Lancer « %(c)s »', c=s.active_config|replace('.json', '')), 'btn-ghost', true) }}
+        {% endif %}
         {% if s.up or s.status in ('error', 'starting') %}{{ action(s, 'stop', _('Arrêter'), 'btn-secondary') }}{% endif %}
         <form method="POST" action="{{ url_for('admin.select_server', server_id=s.id) }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

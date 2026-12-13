@@ -353,17 +353,41 @@ def _reset_docker_client():
         _docker_client = None
 
 
+def _container_name(server_id: int) -> str:
+    """Nom du conteneur de CE serveur. Serveur pas encore enregistré (désactivé au démarrage du panel) :
+    lu en base, jamais celui du serveur 1 (« Arrêter » coupait alors le serveur principal)."""
+    name = _get_server(server_id)["container_name"]
+    if name or server_id == 1:
+        return name or _DOCKER_CONTAINER_NAME
+    from app.models import Server
+    from app.services.database import db
+    with _db_context():
+        srv = db.session.get(Server, server_id)
+        if srv is None or not srv.container_name:
+            raise LookupError(f"serveur {server_id} sans conteneur connu")
+        return srv.container_name
+
+
+def _find_container(server_id: int):
+    """Conteneur du serveur, None s'il n'existe pas. Docker injoignable : l'erreur remonte."""
+    import docker as _docker
+    try:
+        return _get_docker_client().containers.get(_container_name(server_id))
+    except _docker.errors.NotFound:
+        return None
+    except LookupError:
+        raise
+    except Exception:
+        _reset_docker_client()
+        raise
+
+
 def _get_aceserver_container(server_id: int = 1):
     """Retourne l'objet Container Docker du serveur ACE EVO, ou None."""
-    srv  = _get_server(server_id)
-    name = srv["container_name"] or _DOCKER_CONTAINER_NAME
     try:
-        return _get_docker_client().containers.get(name)
+        return _find_container(server_id)
     except Exception as e:
-        import docker as _docker
-        if not isinstance(e, _docker.errors.NotFound):
-            _reset_docker_client()
-        log.debug("Container '%s' introuvable : %s", name, e)
+        log.debug("Container du serveur %s introuvable : %s", server_id, e)
         return None
 
 
@@ -571,14 +595,15 @@ def _rotation_notify_discord(from_cfg: str, next_cfg: str, cfg_data: dict, serve
 
 
 def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
-                             from_cfg: str = "", server_id: int = 1):
-    """Passe à la prochaine config du roulement (container en cours ou arrêté)."""
+                             from_cfg: str = "", server_id: int = 1) -> bool:
+    """Passe à la prochaine config du roulement (container en cours ou arrêté).
+    False : cette config ne peut pas être lancée, le serveur n'a pas été touché."""
     if _game_update.is_set():
-        return
+        return True
     configs_dir = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
     result = _rotation_load_and_build(next_cfg, configs_dir, server_id)
     if result is None:
-        return
+        return False
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
 
     try:
@@ -596,6 +621,7 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
     except Exception as e:
         log.error("Rotation: failed to start container for %r: %s", next_cfg, e)
         _launch_config_path(server_id).unlink(missing_ok=True)
+    return True
 
 
 def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
@@ -866,12 +892,14 @@ def _watchdog_handle_docker(container, state, server_id: int):
         current = _read_state(server_id)
         if _game_update.is_set() or current.get("run_id") != state.get("run_id") or not current:
             return True
-        if next_cfg is not None:
-            _watchdog_rotate_docker(container, next_cfg, auto_restart,
-                                    from_cfg=config_name, server_id=server_id)
+        if next_cfg is not None and _watchdog_rotate_docker(container, next_cfg, auto_restart,
+                                                            from_cfg=config_name, server_id=server_id) is not False:
             if crashed:
                 _crash_restarted(server_id, ok=_read_state(server_id).get("run_id") != state.get("run_id"))
             return True
+        if not auto_restart:
+            return True
+        # pas de roulement, ou config suivante impossible à lancer : on relance celle qui tournait
         log.warning("Watchdog: container aceserver stoppé, redémarrage…")
         try:
             container.start()
@@ -1000,6 +1028,28 @@ def _start_watchdog(server_id: int):
     t.start()
 
 
+def forget_server(server_id: int):
+    """Serveur supprimé : efface son état et son lancement. SQLite redonne son numéro au prochain serveur
+    créé, qui démarrait tout seul sur l'ancienne config."""
+    with _rotation_lock(server_id):     # laisse finir un passage du watchdog
+        _launch_config_path(server_id).unlink(missing_ok=True)
+        _clear_state(server_id)
+        _crash_reset(server_id)
+    for cache in (_is_running_cache, _player_count_cache):
+        cache.pop(server_id, None)
+    with _servers_lock:
+        _servers.pop(server_id, None)
+
+
+def rename_config_in_state(old_name: str, new_name: str, server_id: int):
+    """Config renommée pendant que le serveur tourne dessus : sans ça, le roulement ne la retrouve plus."""
+    with _state_lock(server_id):
+        state = _read_state(server_id)
+        if state.get("config") == old_name:
+            state["config"] = new_name
+            _atomic_write(_state_file(server_id), json.dumps(state))
+
+
 def stop_watchdog(server_id: int):
     """Arrête définitivement le watchdog d'un serveur (ex: suppression du serveur)."""
     with _servers_lock:
@@ -1025,7 +1075,7 @@ def _check_docker_restart_policy(server_id: int) -> None:
             return
         policy = container.attrs.get("HostConfig", {}).get("RestartPolicy", {}).get("Name", "no")
         if policy != "no":
-            name = _get_server(server_id)["container_name"] or _DOCKER_CONTAINER_NAME
+            name = _container_name(server_id)
             msg = (
                 f"Le container '{name}' a la politique "
                 f"restart='{policy}' au lieu de 'no'. "
@@ -1033,7 +1083,8 @@ def _check_docker_restart_policy(server_id: int) -> None:
                 f"une politique Docker active peut provoquer un double lancement du serveur. "
                 f"Corrigez restart: \"no\" dans votre docker-compose.yml puis relancez docker compose up -d."
             )
-            _get_server(server_id)["system_warnings"].append(msg)
+            if msg not in _get_server(server_id)["system_warnings"]:     # serveur réactivé : déjà signalé
+                _get_server(server_id)["system_warnings"].append(msg)
             log.warning("CONFIG: %s", msg)
     except Exception as e:
         log.debug("Impossible de vérifier la politique restart : %s", e)
@@ -1123,7 +1174,7 @@ def init_watchdog(exe_path: str, server_id: int = 1,
         _app = app
     srv = _get_server(server_id)
     srv["exe_path"]       = exe_path
-    srv["container_name"] = container_name or _DOCKER_CONTAINER_NAME
+    srv["container_name"] = container_name or (_DOCKER_CONTAINER_NAME if server_id == 1 else "")
     srv["http_host"]      = http_host or _ACESERVER_HOST
     if _DEPLOY_MODE == "docker":
         threading.Thread(
@@ -1211,7 +1262,9 @@ def get_player_count(server_id: int = 1) -> int | None:
         # Serveurs ajoutés : http_port est le port publié sur la machine ; dans son conteneur, le jeu
         # écoute toujours sur 8081 (server_docker). Le serveur 1 publie le port sur lequel il écoute.
         port      = state.get("http_port", 8081) if server_id == 1 else 8081
-        http_host = _get_server(server_id)["http_host"] or _ACESERVER_HOST
+        http_host = _get_server(server_id)["http_host"] or (_ACESERVER_HOST if server_id == 1 else "")
+        if not http_host:
+            return None         # serveur désactivé, jamais enregistré : ne pas compter les joueurs du serveur 1
         url       = f"http://{http_host}:{port}/"
     else:
         port = state.get("http_port", 8081)
@@ -1285,13 +1338,19 @@ def stop_server(server_id: int = 1) -> dict:
         _is_running_cache.pop(server_id, None)  # invalidate cache before state change
         if _DEPLOY_MODE == "docker_split":
             # Supprimer la config de lancement avant d'arrêter le container
-            _launch_config_path(server_id).unlink(missing_ok=True)
+            lcp    = _launch_config_path(server_id)
+            launch = lcp.read_text(encoding="utf-8") if lcp.exists() else None
+            lcp.unlink(missing_ok=True)
             try:
-                container = _get_aceserver_container(server_id)
+                container = _find_container(server_id)
                 if container:
                     container.stop(timeout=10)
             except Exception as e:
+                # Le serveur tourne toujours : garder son état, sinon le panel l'affichait arrêté
                 log.warning("stop_server docker_split : %s", e)
+                if launch is not None:
+                    _atomic_write(lcp, launch)
+                return {"ok": False, "error": "docker_stop_failed"}
             _clear_state(server_id)
             return {"ok": True, "error": None}
 

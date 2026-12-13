@@ -19,6 +19,9 @@ def test_une_file_de_roulement_par_serveur(tmp_path, monkeypatch):
     sur la file du serveur 1 (GT3)."""
     from app.services import rotation_manager as rm
     monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    monkeypatch.setenv("CONFIGS_DIR", str(tmp_path))
+    for n in ("cota.json", "imola.json", "nordschleife.json"):
+        (tmp_path / n).write_text("{}")
     monkeypatch.setattr("app.services.server_config._valid_config_name", lambda n: n.endswith(".json"))
     rm.save_rotation({"enabled": True, "cycle": True, "configs": ["cota.json", "imola.json"]}, 1)
 

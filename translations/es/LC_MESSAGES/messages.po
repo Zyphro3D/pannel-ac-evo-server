@@ -8519,3 +8519,10 @@ msgstr "Se cierra en bucle: nuevo intento cada 5 minutos."
 
 msgid "Mise à jour du jeu en cours : réessayez quand elle est finie."
 msgstr "Actualización del juego en curso: inténtalo de nuevo cuando termine."
+
+msgid "Docker a refusé l'arrêt : le serveur tourne toujours."
+msgstr "Docker rechazó la parada: el servidor sigue en marcha."
+
+#, python-format
+msgid "Lancer « %(c)s »"
+msgstr "Lanzar «%(c)s»"

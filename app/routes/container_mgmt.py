@@ -106,11 +106,13 @@ def container_info():
 @login_required
 @admin_required
 def container_restart():
+    """Serveur 1, sur la config de son dernier lancement."""
     try:
-        from app.services.process_manager import _get_docker_client
-        client = _get_docker_client()
-        c = client.containers.get(_container_name())
-        c.restart(timeout=15)
+        from app.routes.api import _do_start, running_config_name
+        from app.services.overview import error_label
+        result = _do_start(server_id=1, config_name=running_config_name(1), restart=True)
+        if not result["ok"]:
+            return jsonify({"ok": False, "error": error_label(result.get("error"))})
         return jsonify({"ok": True})
     except Exception as e:
         log.error("container_restart error: %s", e)

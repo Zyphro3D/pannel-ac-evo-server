@@ -8156,3 +8156,10 @@ msgstr "Plante en boucle : nouvel essai toutes les 5 minutes."
 
 msgid "Mise à jour du jeu en cours : réessayez quand elle est finie."
 msgstr "Mise à jour du jeu en cours : réessayez quand elle est finie."
+
+msgid "Docker a refusé l'arrêt : le serveur tourne toujours."
+msgstr "Docker a refusé l'arrêt : le serveur tourne toujours."
+
+#, python-format
+msgid "Lancer « %(c)s »"
+msgstr "Lancer « %(c)s »"

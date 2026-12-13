@@ -1476,24 +1476,26 @@ def server_create():
     from app.services.server_docker import sync_compose_override
     sync_compose_override()
 
-    # Démarre le watchdog pour ce nouveau serveur
-    from flask import current_app as _ca
-    from app.services.process_manager import init_watchdog
-    init_watchdog(
-        _ca.config["ACESERVER_EXE_PATH"],
-        server_id      = srv.id,
-        container_name = srv.container_name,
-        http_host      = srv.container_name,
-    )
-
-    # Démarre le bot TCP pour ce nouveau serveur
-    from app.services import ace_tcp_client
-    ace_tcp_client.start_for_server(srv, _ca.config)
+    _register_server(srv)
 
     if is_htmx():
         return htmx_redirect(url_for("admin.servers_list"))
     flash(_("Serveur '%(name)s' créé avec succès.", name=resolved["name"]), "success")
     return redirect(url_for("admin.servers_list"))
+
+
+def _register_server(srv):
+    """Serveur créé ou réactivé : surveillance et bot, comme au démarrage du panel (qui n'enregistre que
+    les serveurs activés)."""
+    from app.services.process_manager import init_watchdog
+    init_watchdog(
+        current_app.config["ACESERVER_EXE_PATH"],
+        server_id      = srv.id,
+        container_name = srv.container_name,
+        http_host      = srv.container_name,
+    )
+    from app.services import ace_tcp_client
+    ace_tcp_client.start_for_server(srv, current_app.config)
 
 
 @admin_bp.route("/servers/<int:server_id>/toggle", methods=["POST"])
@@ -1507,6 +1509,8 @@ def server_toggle(server_id):
         return flash_or_toast("error", _("Serveur introuvable."), "admin.servers_list")
     srv.is_enabled = not srv.is_enabled
     db.session.commit()
+    if srv.is_enabled:
+        _register_server(srv)
     msg = _("Serveur '%(name)s' activé.", name=srv.name) if srv.is_enabled else _("Serveur '%(name)s' désactivé.", name=srv.name)
     if is_htmx():
         try:
@@ -1624,6 +1628,7 @@ def server_delete(server_id):
     delete_server_runtime_dir(server_id)
     from app.services.rotation_manager import delete_rotation
     delete_rotation(server_id)
+    process_manager.forget_server(server_id)
 
     name = srv.name
     db.session.delete(srv)

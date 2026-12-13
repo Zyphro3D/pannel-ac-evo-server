@@ -17,8 +17,11 @@ Format JSON :
   }
 """
 import json
+import logging
 import os
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 _DEFAULT_ROTATION = {"enabled": False, "cycle": False, "configs": [], "idle_timeout_minutes": 0}
 
@@ -49,8 +52,7 @@ def save_rotation(data: dict, server_id: int):
     configs = [str(c) for c in data.get("configs", [])]
     valid_configs = [c for c in configs if _valid_config_name(c)]
     if len(valid_configs) != len(configs):
-        import logging
-        logging.getLogger(__name__).warning(
+        log.warning(
             "save_rotation: nom(s) de config invalide(s) ignoré(s) : %s",
             set(configs) - set(valid_configs),
         )
@@ -84,9 +86,18 @@ def get_next_config(current_config: str, server_id: int) -> str | None:
     if not configs:
         return None
     if current_config not in configs:
-        return configs[0]
-    idx = configs.index(current_config)
-    next_idx = idx + 1
-    if next_idx >= len(configs):
-        return configs[0] if rot.get("cycle") else None
-    return configs[next_idx]
+        after = configs
+    else:
+        idx = configs.index(current_config)
+        after = configs[idx + 1:] + (configs[:idx + 1] if rot.get("cycle") else [])
+    # Fichier disparu ou illisible : passer au suivant au lieu de bloquer le roulement
+    return next((c for c in after if _readable(c)), None)
+
+
+def _readable(config_name: str) -> bool:
+    try:
+        path = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs")) / config_name
+        return isinstance(json.loads(path.read_text(encoding="utf-8")), dict)
+    except (OSError, ValueError):
+        log.warning("roulement : config %s absente ou illisible, ignorée", config_name)
+        return False

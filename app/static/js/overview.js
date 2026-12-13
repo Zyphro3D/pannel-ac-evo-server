@@ -49,7 +49,7 @@ async function refreshOverview() {
 }
 
 async function overviewAction(el) {
-  const { id, action, name, players } = el.dataset;
+  const { id, action, name, players, active } = el.dataset;
   if (_ovBusy.has(id)) return;
   if (action !== 'start') {
     let msg = name + '\n' + (action === 'stop' ? I18N.confirmStop : I18N.confirmRestart);
@@ -61,7 +61,7 @@ async function overviewAction(el) {
   _ovBusy.set(id, { action, label: busy[action] });
   _ovApplyBusy();
   try {
-    const r = await fetch(`/api/servers/${id}/${action}`, { method: 'POST', headers: _csrfHeaders() });
+    const r = await fetch(`/api/servers/${id}/${action}`, { method: 'POST', headers: _csrfHeaders(), body: JSON.stringify({ use_active: !!active }) });
     const d = await r.json();
     showToast(name + ' : ' + (d.ok ? done[action] : (d.detail || d.error || I18N.error)), d.ok ? 'success' : 'error');
   } catch (_) {

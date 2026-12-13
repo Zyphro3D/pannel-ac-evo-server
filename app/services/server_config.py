@@ -236,6 +236,7 @@ def delete_config(name: str) -> dict:
     for srv in Server.query.filter_by(active_config=name).all():
         srv.active_config = remaining[0]
     db.session.commit()
+    _replace_in_rotations(name, None)
 
     return {"ok": True}
 
@@ -257,8 +258,29 @@ def rename_config(old_name: str, new_name: str) -> dict:
     for srv in Server.query.filter_by(active_config=old_name).all():
         srv.active_config = new_name
     db.session.commit()
+    _replace_in_rotations(old_name, new_name)
+
+    # Serveurs lancés sur cette config : leur état et leur copie déployée portent l'ancien nom
+    from app.services.process_manager import rename_config_in_state
+    for (sid,) in db.session.query(Server.id).all():
+        copy = _configs_base() / f"server-{sid}" / old_name
+        if copy.exists():
+            copy.replace(copy.with_name(new_name))
+        rename_config_in_state(old_name, new_name, sid)
 
     return {"ok": True, "name": new_name}
+
+
+def _replace_in_rotations(old_name: str, new_name: str | None) -> None:
+    """Config renommée ou supprimée (None) : la file de roulement de chaque serveur suit."""
+    from app.models import Server
+    from app.services.database import db
+    from app.services.rotation_manager import get_rotation, save_rotation
+    for (sid,) in db.session.query(Server.id).all():
+        rot = get_rotation(sid)
+        if old_name in rot["configs"]:
+            rot["configs"] = [new_name if c == old_name else c for c in rot["configs"] if new_name or c != old_name]
+            save_rotation(rot, sid)
 
 
 # ── Réparation de la config ──────────────────────────────────────────────────

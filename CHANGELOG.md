@@ -18,6 +18,12 @@
 - Message d'accueil : une accolade inconnue dans le texte, comme {pseudo}, empêchait tout accueil.
 - Durée de marche : remise à zéro après un roulement ou un plantage.
 - Serveur arrêté : le dernier tour n'est plus enregistré plusieurs fois, et son journal n'est plus relu sans arrêt.
+- Serveur désactivé puis réactivé après un redémarrage du panel : ses boutons agissaient sur le serveur principal.
+- Serveur supprimé : le serveur créé ensuite ne démarre plus tout seul sur l'ancienne config.
+- Redémarrer : la config est vérifiée avant l'arrêt. Si elle est abîmée, le serveur reste en marche. Les trois boutons du panel font maintenant la même chose.
+- Vue d'ensemble : un bouton « Lancer » propose la config ouverte dans l'éditeur quand ce n'est pas celle du serveur.
+- Roulement : il suit une config renommée ou supprimée, et passe à la suivante si un fichier manque.
+- Arrêt refusé par Docker : le panel le dit, au lieu d'afficher « arrêté ».
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026

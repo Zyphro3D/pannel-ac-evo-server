@@ -54,6 +54,12 @@ def test_le_bot_ne_compte_pas_comme_joueur(monkeypatch, bot, clients, attendu):
 
 
 @pytest.fixture
+def api_do_start():
+    from app.routes import api
+    return api._do_start      # le vrai, pris avant que deux_serveurs ne le remplace
+
+
+@pytest.fixture
 def deux_serveurs(admin_client, monkeypatch):
     """Deux serveurs en base ; lancement et arrêt remplacés par un enregistrement des appels."""
     from app.models import Server
@@ -71,7 +77,7 @@ def deux_serveurs(admin_client, monkeypatch):
     monkeypatch.setattr(api, "get_active_config_name", lambda server_id=None: "ouverte.json")
     monkeypatch.setattr(api, "load_config_by_name", lambda n: {"Event": {}})
     monkeypatch.setattr(api, "stop_server", lambda s: appels.append(("stop", s)) or {"ok": True})
-    monkeypatch.setattr(api, "_do_start", lambda **k: appels.append(("start", k["server_id"], k["config_name"])) or {"ok": True})
+    monkeypatch.setattr(api, "_do_start", lambda **k: appels.append(("restart" if k["restart"] else "start", k["server_id"], k["config_name"])) or {"ok": True})
     monkeypatch.setattr(api, "get_server_raw_state", lambda s: {"config": "en-cours.json", "auto_restart": True})
     yield sid, appels
     overview._action_errors.clear()
@@ -85,14 +91,18 @@ def test_redemarrer_garde_la_config_en_cours_et_le_serveur_choisi(admin_client, 
     with admin_client.session_transaction() as s:
         s["current_server_id"] = 1
     assert admin_client.post(f"/api/servers/{sid}/restart").get_json()["ok"]
-    assert appels == [("stop", sid), ("start", sid, "en-cours.json")]
+    assert appels == [("restart", sid, "en-cours.json")]
+    appels.clear()
+    assert admin_client.post(f"/api/servers/{sid}/restart", json={"use_active": True}).get_json()["ok"]
+    assert appels == [("restart", sid, "ouverte.json")]        # #6710 : config ouverte dans l'éditeur
     with admin_client.session_transaction() as s:
         assert s["current_server_id"] == 1
 
 
-def test_config_illisible_le_serveur_reste_en_marche(admin_client, deux_serveurs, monkeypatch):
+def test_config_illisible_le_serveur_reste_en_marche(admin_client, api_do_start, deux_serveurs, monkeypatch):
     from app.routes import api
     sid, appels = deux_serveurs
+    monkeypatch.setattr(api, "_do_start", api_do_start)
     monkeypatch.setattr(api, "load_config_by_name", lambda n: None)
     d = admin_client.post(f"/api/servers/{sid}/restart").get_json()
     assert d["ok"] is False and d["detail"] and appels == []
@@ -180,6 +190,7 @@ def test_port_interroge_dans_le_conteneur(monkeypatch, sid, port):
     monkeypatch.setattr(pm, "_DEPLOY_MODE", "docker_split")
     monkeypatch.setattr(pm, "_read_state", lambda s: {"http_port": 8095})
     monkeypatch.setattr(pm.urllib.request, "urlopen", lambda url, **k: vus.append(url) or io.BytesIO(b'{"clients": 0}'))
+    monkeypatch.setitem(pm._get_server(sid), "http_host", f"hote-{sid}")
     pm._player_count_cache.pop(sid, None)
     assert pm.get_player_count(sid) == 0
     pm._player_count_cache.pop(sid, None)
