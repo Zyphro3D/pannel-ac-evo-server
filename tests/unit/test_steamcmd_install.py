@@ -111,3 +111,29 @@ def test_login_refused_is_failure():
            "ERROR! Failed to request app info update, not online or not logged in to Steam.\n")
     assert "Invalid Password" in steam_updater._install_failure(out, "florian")
     assert "pas connecté" in steam_updater._install_failure("ERROR! Failed to request app info update, not online or not logged in to Steam.", "x")
+
+
+_STEAM_RATE = "Error! App '4564210' state is 0x202 after update job."
+
+
+def test_telechargement_rate_n_est_pas_annonce_comme_un_succes(tmp_path, monkeypatch):
+    """Vu le 13/12/2026 : Steam refuse un fichier (401), SteamCMD sort quand même avec le code 0."""
+    exe = _fake_run(monkeypatch, tmp_path, [_STEAM_RATE])
+    evs = _events(steam_updater.run_update(exe, str(tmp_path), "florian", "pw", "", "4564210", []))
+    assert evs[-1]["done"] and evs[-1]["error"]
+    assert any("0x202" in e["msg"] for e in evs)
+
+
+def test_jeu_absent_malgre_un_texte_inconnu_de_steamcmd(tmp_path, monkeypatch):
+    (tmp_path / "steamapps").mkdir()
+    (tmp_path / "steamapps" / "appmanifest_4564210.acf").write_text('"StateFlags" "514"\n"buildid"\t\t"0"\n')
+    saved = []
+    monkeypatch.setattr(steam_updater, "_save_last_check", saved.append)
+    exe = _fake_run(monkeypatch, tmp_path, ["texte inattendu"])
+    evs = _events(steam_updater.run_update(exe, str(tmp_path), "florian", "pw", "", "4564210", []))
+    assert evs[-1]["error"] and not saved
+
+
+def test_seconde_tentative_reussie():
+    assert steam_updater._install_failure(_STEAM_RATE + "\nSuccess! App '4564210' fully installed.", "florian") is None
+    assert steam_updater._install_failure("Success! App '4564210' fully installed.\n" + _STEAM_RATE, "florian")

@@ -42,6 +42,7 @@
 - Noms des voitures : le panel ne relit plus en entier le paquet du jeu (plus de 4 secondes, page bloquée pendant ce temps) pour une voiture absente de la liste. Cette lecture ne trouvait plus rien avec les versions actuelles du jeu.
 - Pages Mods et Véhicules : les messages d'erreur s'affichent comme du simple texte, comme dans le reste du panel.
 - Résultats de course : la place de départ est juste. Elle était décalée d'un rang, et la pole ne s'affichait pas. En championnat, le bonus de pole allait au 2e de la grille ; les points des manches déjà courues sont recalculés. Si la pole ne peut pas être déterminée, personne ne reçoit le bonus.
+- Mise à jour du jeu : un téléchargement refusé par Steam était annoncé comme réussi. Le panel essaie maintenant une seconde fois, et affiche l'échec s'il se répète.
 - Résultats de course : seul le serveur de jeu peut en envoyer, grâce au jeton que le panel lui donne. Sous Windows, Docker Desktop cache l'adresse des visiteurs : sur un panel ouvert sur Internet sans reverse proxy, n'importe qui pouvait envoyer un faux résultat.
 - Réglages mail (Paramètres → Notifications) : pris en compte dès l'enregistrement. Il fallait redémarrer le panel, et le bouton de test répondait « non configuré ».
 - Paramètres : enregistrer un bloc ne décoche plus les cases des autres blocs du même onglet. Changer le webhook Discord coupait le TLS des mails, le jeu de rôle et le résumé de fin de session ; changer un réglage du panel pouvait couper la confirmation des adresses mail. Vérifiez vos cases dans Paramètres après la mise à jour.

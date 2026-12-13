@@ -304,15 +304,21 @@ def _install_failure(output: str, steam_user: str) -> str | None:
         return f"✗ Steam a refusé la connexion du compte « {steam_user} » : {login.group(1)}"
     if "not online or not logged in to Steam" in output:
         return "✗ SteamCMD n'est pas connecté à Steam : rien n'a été téléchargé"
-    m = re.search(r"ERROR! Failed to install app '\d+' \(([^)]*)\)", output)
-    if not m:
+    # Seul le dernier résultat compte : app_update est lancé deux fois
+    results = list(re.finditer(r"Success! App '\d+'|Error! App '\d+' state is (?P<state>0x[0-9a-f]+)"
+                               r"|ERROR! Failed to install app '\d+' \((?P<why>[^)]*)\)", output, re.I))
+    if not results or results[-1].group(0).startswith("Success"):
         return None
-    if m.group(1) == "No subscription":
+    m = results[-1]
+    if m.group("state"):
+        return (f"✗ Steam n'a pas pu tout télécharger (état {m.group('state')}) : réessayez dans quelques minutes, "
+                "et vérifiez l'espace disque si cela se répète")
+    if m.group("why") == "No subscription":
         if steam_user == "anonymous":
             return ("✗ Le compte anonyme n'a pas accès au serveur ACE EVO : "
                     "saisissez un compte Steam (identifiant, mot de passe, code Steam Guard si demandé)")
         return f"✗ Le compte Steam « {steam_user} » n'a pas accès au serveur ACE EVO (No subscription)"
-    return f"✗ SteamCMD n'a pas pu installer le serveur : {m.group(1)}"
+    return f"✗ SteamCMD n'a pas pu installer le serveur : {m.group('why')}"
 
 
 def run_update(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass: str,
@@ -436,6 +442,7 @@ def _update_files(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass
             f"force_install_dir {aceserver_dir}",
             login_line,
             f"app_update {appid}",
+            f"app_update {appid}",      # Steam refuse parfois un fichier au hasard (401) ; sans effet si tout est là
             "quit",
         ]
         output = []
@@ -450,10 +457,11 @@ def _update_files(steamcmd: str, aceserver_dir: str, steam_user: str, steam_pass
                     # SteamCMD sort avec le code 0 même quand app_update échoue : sans ce contrôle,
                     # le panel annonçait un succès alors que rien n'avait été téléchargé.
                     yield _msg(failure, error=True)
+                elif event["rc"] == 0 and (installed := _read_installed_buildid(aceserver_dir, appid)) == "0":
+                    yield _msg("✗ Steam n'a pas installé le serveur de jeu : réessayez dans quelques minutes", error=True)
                 elif event["rc"] == 0:
                     steam_ok = True
                     yield _msg("✓ SteamCMD terminé avec succès")
-                    installed = _read_installed_buildid(aceserver_dir, appid)
                     if installed:
                         _save_last_check(installed)
                 else:
