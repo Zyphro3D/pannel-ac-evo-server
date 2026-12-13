@@ -1060,18 +1060,6 @@ def get_leaderboard(server_id: int = 1) -> list[dict]:
         return list(c["leaderboard"].values())
 
 
-def update_driver_info(steam_id: str, name: str | None = None,
-                       num: str | None = None, server_id: int = 1):
-    """Met à jour les infos d'un pilote (nom/numéro) depuis les logs."""
-    c = _get_client(server_id)
-    with c["lb_lock"]:
-        entry = c["leaderboard"].setdefault(steam_id, {'steam_id': steam_id})
-        if name:
-            entry['name'] = name
-        if num:
-            entry['num'] = num
-
-
 # ── Message de bienvenue automatique ─────────────────────────────────────────
 
 _RE_DRIVER_LOG = re.compile(

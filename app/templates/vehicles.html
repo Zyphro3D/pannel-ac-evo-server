@@ -105,20 +105,6 @@
 <script nonce="{{ csp_nonce }}">
 const _csrf = '{{ csrf_token() }}';
 
-function _vehToast(type, msg) {
-  const zone = document.getElementById('toast-zone');
-  if (!zone) return;
-  const div = document.createElement('div');
-  div.innerHTML = `<div x-data="toast" data-ms="4500"
-    x-show="show"  x-transition
-    class="toast toast-${type}" role="alert">
-    <span>${msg}</span>
-    <button @click="show = false" class="toast-close">✕</button>
-  </div>`;
-  zone.prepend(div.firstElementChild);
-  if (window.Alpine) Alpine.initTree(zone.firstElementChild);
-}
-
 function _bindUploadInputs(root) {
   (root || document).querySelectorAll('.veh-file-input').forEach(input => {
     if (input._bound) return;
@@ -132,7 +118,7 @@ function _bindUploadInputs(root) {
       });
       const data = await res.json();
       if (!data.ok) {
-        _vehToast('error', data.error || '{{ _("Erreur upload") }}');
+        showToast(data.error || {{ _("Erreur upload") | tojson }}, 'error');
         return;
       }
       const card = document.getElementById('veh-' + input.dataset.slug);
@@ -145,7 +131,7 @@ function _bindUploadInputs(root) {
         wrap.insertBefore(img, wrap.firstChild);
       }
       img.src = '/media/' + data.image_path + '?t=' + Date.now();
-      _vehToast('success', '{{ _("Image mise à jour") }}');
+      showToast({{ _("Image mise à jour") | tojson }}, 'success');
     });
   });
 }
@@ -190,11 +176,11 @@ async function _saveModTags() {
   });
   const data = await res.json();
   if (!data.ok) {
-    _vehToast('error', data.error || '{{ _("Erreur") }}');
+    showToast(data.error || {{ _("Erreur") | tojson }}, 'error');
     return;
   }
   _closeModTagsModal();
-  _vehToast('success', '{{ _("Tags mis à jour") }}');
+  showToast({{ _("Tags mis à jour") | tojson }}, 'success');
   setTimeout(() => location.reload(), 700);
 }
 </script>

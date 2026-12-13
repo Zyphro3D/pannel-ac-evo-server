@@ -100,7 +100,6 @@ textarea { resize: vertical; }
   .race-sidebar-nav { flex-direction: row; gap: 4px; }
   .race-content { padding: 16px 16px 32px; }
   .lb-sum-driver { display: none; }
-  .lb-best-car { display: none; }
 }
 @media (max-width: 600px) {
   .form-row { grid-template-columns: 1fr; }
@@ -650,21 +649,6 @@ button.htmx-request,
   gap: 10px;
   padding: 14px 8px 4px;
   border-top: 1px solid var(--border);
-}
-.brand-logo {
-  width: 34px; height: 34px;
-  border-radius: 8px;
-  background: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--condensed);
-  font-weight: 900;
-  font-style: normal;
-  font-size: 0.95rem;
-  color: #fff;
-  flex-shrink: 0;
-  box-shadow: 0 3px 10px rgb(var(--red-rgb) / .3);
 }
 .brand-txt {
   font-family: var(--condensed);
@@ -1331,14 +1315,6 @@ button.htmx-request,
   color: var(--dim);
   white-space: nowrap;
   text-align: right;
-}
-.lb-more {
-  text-align: center;
-  padding: 9px !important;
-  color: var(--dim);
-  font-size: 0.78rem;
-  font-style: italic;
-  border-top: 1px solid var(--border);
 }
 /* Aperçu classement (vue d'ensemble) */
 .lb-summary { display: flex; flex-direction: column; gap: 8px; }
@@ -2192,7 +2168,7 @@ body::before {
 }
 
 /* Message joueur dans le live admin (historique chat) */
-.live-chat-recv { color: var(--dim); }
+
 
 /* ═══════════════════════════════════════════════════════════════
    RESULT DETAIL — colonnes manquantes
@@ -2202,70 +2178,6 @@ body::before {
 .rd-grid { text-align: center; width: 64px; }
 .lap-time { font-family: var(--mono); }
 .lap-flags { display: flex; gap: 4px; align-items: center; }
-
-/* ═══════════════════════════════════════════════════════════════
-   LIVE ADMIN
-   ═══════════════════════════════════════════════════════════════ */
-.live-page { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-.live-header {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
-}
-.live-title    { font-size: 1.5rem; font-weight: 800; margin: 0 0 4px; }
-.live-subtitle { font-size: 1rem; color: var(--dim); margin: 0; }
-.live-badge    { display: flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 600; color: var(--dim); }
-.live-grid     { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.live-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); overflow: hidden;
-}
-.live-card-events { max-height: 420px; display: flex; flex-direction: column; }
-.live-card-title {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 16px; font-size: 1rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.06em;
-  border-bottom: 1px solid var(--border); background: rgb(var(--fg-rgb) / 0.02);
-}
-.live-count {
-  background: var(--accent); color: #fff; font-size: 1rem;
-  font-weight: 800; padding: 2px 7px; border-radius: 10px; letter-spacing: 0;
-}
-.live-drivers { overflow-y: auto; max-height: 360px; }
-.live-driver-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px; border-bottom: 1px solid rgb(var(--fg-rgb) / 0.04);
-  font-size: 1rem;
-}
-.live-driver-num  { font-family: var(--mono); font-size: 1rem; color: var(--dim); width: 28px; flex-shrink: 0; }
-.live-driver-info { flex: 1; min-width: 0; }
-.live-driver-name { font-weight: 600; display: block; }
-.live-driver-car  { font-size: 1rem; color: var(--dim); display: block; }
-.live-driver-time { font-family: var(--mono); font-size: 1rem; color: var(--accent); white-space: nowrap; }
-.live-driver-since{ font-size: 1rem; color: var(--dim); flex-shrink: 0; }
-.live-empty { text-align: center; padding: 32px 16px; color: var(--dim); font-size: 1rem; }
-.live-feed { overflow-y: auto; flex: 1; }
-.live-event-row {
-  display: flex; align-items: baseline; gap: 8px;
-  padding: 7px 16px; border-bottom: 1px solid rgb(var(--fg-rgb) / 0.03);
-  font-size: 1rem;
-}
-.live-event-ts   { font-family: var(--mono); font-size: 1rem; color: var(--dim); flex-shrink: 0; }
-.live-event-icon { flex-shrink: 0; }
-.live-event-text { color: var(--dim); flex: 1; }
-.live-chat-card  { margin-top: 0; }
-.live-chat-form  { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.live-chat-input { flex: 1; min-width: 180px; }
-.live-chat-hint  { font-size: 1rem; color: var(--dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
-.live-chat-log   { padding: 10px 16px; max-height: 180px; overflow-y: auto; }
-.live-chat-row   { font-size: 1rem; color: var(--dim); padding: 2px 0; font-family: var(--mono); }
-.live-chat-sent    { color: var(--green); }
-.live-chat-error   { color: var(--accent); }
-.live-chat-sending { color: var(--dim); opacity: 0.6; }
-.live-cmd-select   { flex-shrink: 0; }
-
-@media (max-width: 760px) {
-  .live-grid { grid-template-columns: 1fr; }
-}
 
 /* ═══════════════════════════════════════════════════════════════
    SERVER ADMIN — dashboard & config
@@ -4141,11 +4053,6 @@ body::before {
   width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.4rem; font-weight: 800; color: var(--dim);
-}
-.cir-toggle {
-  margin: 6px 10px 10px;
-  font-size: .72rem;
-  width: calc(100% - 20px);
 }
 
 

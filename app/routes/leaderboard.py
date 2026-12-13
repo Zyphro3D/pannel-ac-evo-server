@@ -2,7 +2,6 @@ import json
 import logging
 import time
 from flask import Blueprint, redirect, url_for, request, render_template
-from flask_login import current_user
 from app.models import LapArchive, LapRecord, SessionResult, TrackMeta
 from app.services.database import db
 from app.services.results_parser import lap_is_valid

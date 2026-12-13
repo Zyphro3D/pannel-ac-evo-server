@@ -36,7 +36,6 @@ def player_page():
     from flask import render_template
     if not enabled():
         abort(404)
-    from . import texts
     return render_template("rp/player.html", has_steam=bool(_me()), consent_version=CONSENT_VERSION,
                            currency=economy.currency(), discord=bool(os.environ.get("RP_DISCORD_PUBLIC_KEY")))
 

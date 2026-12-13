@@ -28,15 +28,6 @@ def _configs_base() -> Path:
         return Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
 
 
-# ── Runtime : dossier de configs déployées par serveur ───────────────────────
-
-def _runtime_dir(server_id: int) -> Path:
-    """Dossier server-{id}/ contenant les copies déployées pour ce serveur."""
-    d = _configs_base() / f"server-{server_id}"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
-
-
 def _results_post_url(server_id: int) -> str:
     """URL du webhook d'ingestion de résultats, avec le server_id pour que le
     panel sache quel serveur a envoyé le résultat (cf. api.py:results_ingest)."""

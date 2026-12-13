@@ -95,7 +95,6 @@ class PlayerRules:
         self.unowned_since: float | None = None
         self.unowned_warned = False
         self.unowned_fined_at: float | None = None
-        self.earned: list[tuple[float, int]] = []
 
     def owned_ok(self, car: str | None, owned: set[str], enforce: bool) -> bool:
         return not enforce or (bool(car) and car in owned)  # voiture inconnue (champ vide) = pas à lui
@@ -158,12 +157,3 @@ class PlayerRules:
             out.append(dict(kind="fine", amount=int(cfg["unowned_fine"]), points=0, reason="unowned",
                             params=dict(car=car)))
         return out
-
-    def may_earn(self, amount: int, now: float) -> int:
-        """part d'un gain autorisée par le plafond horaire (le reste est perdu)."""
-        self.earned = [(t, a) for t, a in self.earned if now - t < 3600]
-        room = max(0, int(self.cfg["earn_cap_hour"]) - sum(a for _, a in self.earned))
-        got = min(room, amount)
-        if got:
-            self.earned.append((now, got))
-        return got

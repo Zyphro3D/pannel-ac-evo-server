@@ -1,8 +1,7 @@
 """Outils d'administration : journal d'audit, remise à zéro du fair-play, exports CSV,
 sauvegarde / restauration, santé du serveur (v2.1.0)."""
-import json
 import logging
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from flask import Blueprint, current_app, jsonify, render_template, redirect, send_file, url_for, request, flash
 from flask_babel import _

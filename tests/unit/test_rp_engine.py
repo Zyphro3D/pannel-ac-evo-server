@@ -124,14 +124,6 @@ def test_voiture_non_possedee_avertissement_puis_amende():
     assert pr.on_events([], {}, "car_b", {"car_a"}, False, 9000) == []  # contrôle désactivé
 
 
-def test_plafond_de_gains():
-    pr = rules.PlayerRules(rules.config({"earn_cap_hour": 1000}))
-    assert pr.may_earn(800, 0) == 800
-    assert pr.may_earn(800, 10) == 200
-    assert pr.may_earn(800, 20) == 0
-    assert pr.may_earn(800, 3700) == 800
-
-
 def test_livraison_complete_avec_choc():
     a, b, reward, deadline = missions.plan("delivery", ZONES, random.Random(1))
     assert (a.id, b.id) == (4, 5) and reward == 600 + round(300 * 2.0)

@@ -1,4 +1,3 @@
-import json
 import logging
 import os
 import re
@@ -1148,28 +1147,6 @@ def account_toggle(account_id):
     acc.is_active = not acc.is_active
     db.session.commit()
     return jsonify({"ok": True, "active": acc.is_active})
-
-
-@admin_bp.route("/accounts/<int:account_id>/delete", methods=["POST"])
-@_admin_required
-@_superadmin_required
-def account_delete(account_id):
-    acc = db.session.get(AdminAccount, account_id)
-    if not acc:
-        flash(_("Compte introuvable."), "error")
-        return redirect(url_for("admin.settings", tab="accounts"))
-    if current_user.is_admin and current_user.id == acc.id:
-        flash(_("Impossible de supprimer votre propre compte."), "error")
-        return redirect(url_for("admin.settings", tab="accounts"))
-    if acc.role == "superadmin":
-        remaining = AdminAccount.query.filter_by(role="superadmin").count()
-        if remaining <= 1:
-            flash(_("Impossible : il doit rester au moins un superadmin."), "error")
-            return redirect(url_for("admin.settings", tab="accounts"))
-    db.session.delete(acc)
-    db.session.commit()
-    flash(_("Compte supprimé."), "success")
-    return redirect(url_for("admin.settings", tab="accounts"))
 
 
 @admin_bp.route("/accounts/role", methods=["POST"])

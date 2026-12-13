@@ -195,20 +195,6 @@
 <script nonce="{{ csp_nonce }}">
 const _csrf = '{{ csrf_token() }}';
 
-function _modToast(type, msg) {
-  const zone = document.getElementById('toast-zone');
-  if (!zone) return;
-  const div = document.createElement('div');
-  div.innerHTML = `<div x-data="toast" data-ms="5000"
-    x-show="show"  x-transition
-    class="toast toast-${type}" role="alert">
-    <span>${msg}</span>
-    <button @click="show = false" class="toast-close">✕</button>
-  </div>`;
-  zone.prepend(div.firstElementChild);
-  if (window.Alpine) Alpine.initTree(zone.firstElementChild);
-}
-
 const _modInput = document.getElementById('mod-file-input');
 const _modZone  = document.getElementById('mod-drop-zone');
 
@@ -317,11 +303,11 @@ document.getElementById('mod-upload-all-btn').addEventListener('click', async ()
   _stagedMods = remaining;
   btn.disabled = false;
   if (remaining.length === 0) {
-    _modToast('success', {{ _("Tous les mods ont été ajoutés") | tojson }});
+    showToast({{ _("Tous les mods ont été ajoutés") | tojson }}, 'success');
     setTimeout(() => location.reload(), 900);
   } else {
     _renderStagingList();
-    _modToast('error', {{ _("Certains mods n'ont pas pu être ajoutés") | tojson }});
+    showToast({{ _("Certains mods n'ont pas pu être ajoutés") | tojson }}, 'error');
   }
 });
 
@@ -344,13 +330,13 @@ document.querySelectorAll('.mod-cover-input').forEach(input => {
       });
       const data = await res.json();
       if (!data.ok) {
-        _modToast('error', data.error || {{ _("Erreur upload") | tojson }});
+        showToast(data.error || {{ _("Erreur upload") | tojson }}, 'error');
         return;
       }
-      _modToast('success', {{ _("Image mise à jour") | tojson }});
+      showToast({{ _("Image mise à jour") | tojson }}, 'success');
       setTimeout(() => location.reload(), 800);
     } catch (e) {
-      _modToast('error', {{ _("Erreur réseau pendant l'upload") | tojson }});
+      showToast({{ _("Erreur réseau pendant l'upload") | tojson }}, 'error');
     }
   });
 });
@@ -360,17 +346,17 @@ document.querySelectorAll('.pack-input').forEach(input => {
     if (!input.files.length) return;
     const body = new FormData();
     body.append('file', input.files[0]);
-    _modToast('success', {{ _("Envoi du pack…") | tojson }});
+    showToast({{ _("Envoi du pack…") | tojson }}, 'success');
     try {
       const res = await fetch('{{ url_for("admin.mods_pack_upload", server_id=0) }}'.replace('/0/', '/' + input.dataset.server + '/'), {
         method: 'POST', headers: { 'X-CSRFToken': _csrf }, body,
       });
       const data = await res.json();
-      if (!data.ok) { _modToast('error', data.error || {{ _("Erreur") | tojson }}); return; }
-      _modToast('success', {{ _("Pack enregistré") | tojson }});
+      if (!data.ok) { showToast(data.error || {{ _("Erreur") | tojson }}, 'error'); return; }
+      showToast({{ _("Pack enregistré") | tojson }}, 'success');
       setTimeout(() => location.reload(), 800);
     } catch (e) {
-      _modToast('error', {{ _("Erreur réseau pendant l'upload") | tojson }});
+      showToast({{ _("Erreur réseau pendant l'upload") | tojson }}, 'error');
     }
   });
 });
@@ -382,8 +368,8 @@ document.querySelectorAll('.pack-link-form').forEach(form => {
       method: 'POST', headers: { 'X-CSRFToken': _csrf }, body: new FormData(form),
     });
     const data = await res.json();
-    if (!data.ok) { _modToast('error', data.error || {{ _("Erreur") | tojson }}); return; }
-    _modToast('success', {{ _("Lien enregistré") | tojson }});
+    if (!data.ok) { showToast(data.error || {{ _("Erreur") | tojson }}, 'error'); return; }
+    showToast({{ _("Lien enregistré") | tojson }}, 'success');
   });
 });
 
@@ -394,7 +380,7 @@ document.querySelectorAll('.pack-delete-btn').forEach(btn => {
       method: 'POST', headers: { 'X-CSRFToken': _csrf },
     });
     const data = await res.json();
-    if (!data.ok) { _modToast('error', data.error || {{ _("Erreur") | tojson }}); return; }
+    if (!data.ok) { showToast(data.error || {{ _("Erreur") | tojson }}, 'error'); return; }
     location.reload();
   });
 });
@@ -408,10 +394,10 @@ document.querySelectorAll('.mod-servers').forEach(box => {
         method: 'POST', headers: { 'X-CSRFToken': _csrf }, body,
       });
       const data = await res.json();
-      if (!data.ok) { _modToast('error', data.error || {{ _("Erreur") | tojson }}); return; }
-      _modToast('success', {{ _("Serveurs enregistrés : pris en compte au prochain démarrage de chaque serveur") | tojson }});
+      if (!data.ok) { showToast(data.error || {{ _("Erreur") | tojson }}, 'error'); return; }
+      showToast({{ _("Serveurs enregistrés : pris en compte au prochain démarrage de chaque serveur") | tojson }}, 'success');
     } catch (e) {
-      _modToast('error', {{ _("Erreur réseau") | tojson }});
+      showToast({{ _("Erreur réseau") | tojson }}, 'error');
     }
   });
 });
@@ -424,11 +410,11 @@ document.querySelectorAll('.mod-delete-btn').forEach(btn => {
     });
     const data = await res.json();
     if (!data.ok) {
-      _modToast('error', data.error || {{ _("Erreur suppression") | tojson }});
+      showToast(data.error || {{ _("Erreur suppression") | tojson }}, 'error');
       return;
     }
     document.getElementById(btn.dataset.row)?.remove();
-    _modToast('success', {{ _("Mod supprimé") | tojson }});
+    showToast({{ _("Mod supprimé") | tojson }}, 'success');
     setTimeout(() => location.reload(), 800);
   });
 });

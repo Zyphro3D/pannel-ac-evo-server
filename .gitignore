@@ -40,7 +40,7 @@ venv/
 env/
 
 # Babel compilé — inclus dans le repo pour éviter l'étape de compilation manuelle
-# Régénérer avec : python compile_mo.py
+# Régénérer avec : pybabel compile -d translations
 
 # aceserver — binaires et fichiers runtime du jeu (installés via SteamCMD, pas versionnés)
 aceserver/*.exe
@@ -97,6 +97,7 @@ ROADBOOK.md
 docker-compose.override.yml
 
 # CSS compilé par le build Docker — le fichier local peut diverger du build
+# (panel lancé hors Docker : npm ci && npm run build)
 app/static/css/tailwind.min.css
 
 # Dépendances Node.js — installées dans l'image Docker, pas dans le repo

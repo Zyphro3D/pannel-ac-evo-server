@@ -329,54 +329,6 @@ msgstr "Embed title — Server started. Variables: {config}, {mode}, {circuit}"
 msgid "Titre embed — Serveur arrêté. Variables : {config}"
 msgstr "Embed title — Server stopped. Variables: {config}"
 
-#: app/routes/admin.py:617
-#, python-brace-format
-msgid "Titre embed — Crash détecté. Variables : {config}"
-msgstr "Embed title — Crash detected. Variables: {config}"
-
-#: app/routes/admin.py:618
-#, python-brace-format
-msgid ""
-"Titre embed — Connexion joueur. Variables : {name}, {num}, {car}, "
-"{steam_id}"
-msgstr ""
-"Embed title — Player connection. Variables: {name}, {num}, {car}, "
-"{steam_id}"
-
-#: app/routes/admin.py:619
-#, python-brace-format
-msgid ""
-"Titre embed — Déconnexion joueur. Variables : {name}, {duration}, "
-"{steam_id}"
-msgstr ""
-"Embed title — Player disconnection. Variables: {name}, {duration}, "
-"{steam_id}"
-
-#: app/routes/admin.py:620
-#, python-brace-format
-msgid ""
-"Titre embed — Changement de véhicule. Variables : {name}, {num}, "
-"{old_car}, {new_car}"
-msgstr ""
-"Embed title — Vehicle change. Variables: {name}, {num}, {old_car}, "
-"{new_car}"
-
-#: app/routes/admin.py:621
-#, python-brace-format
-msgid ""
-"Titre embed — Meilleur tour serveur. Variables : {name}, {lap}, {car}, "
-"{circuit}"
-msgstr "Embed title — Server best lap. Variables: {name}, {lap}, {car}, {circuit}"
-
-#: app/routes/admin.py:622
-#, python-brace-format
-msgid ""
-"Titre embed — Action admin. Variables : {action}, {target}, {admin}, "
-"{detail}"
-msgstr ""
-"Embed title — Admin action. Variables: {action}, {target}, {admin}, "
-"{detail}"
-
 #: app/routes/admin.py:623
 #, python-brace-format
 msgid "Titre embed — Fin de session. Variables : {session}, {circuit}"
@@ -522,10 +474,6 @@ msgstr "You cannot delete your own account."
 #: app/routes/admin.py:1107 app/routes/admin.py:1140
 msgid "Impossible : il doit rester au moins un superadmin."
 msgstr "Impossible: at least one superadmin must remain."
-
-#: app/routes/admin.py:1111
-msgid "Compte supprimé."
-msgstr "Account deleted."
 
 #: app/routes/admin.py:1127
 msgid "Rôle invalide"
@@ -1064,10 +1012,6 @@ msgstr "Car"
 #: app/services/race_labels.py:67
 msgid "Objet"
 msgstr "Object"
-
-#: app/templates/access.html:2 app/templates/access.html:7
-msgid "Accès au serveur"
-msgstr "Server access"
 
 #: app/templates/access.html:9
 msgid ""
@@ -2834,10 +2778,6 @@ msgstr "Refresh"
 msgid "Configuration"
 msgstr "Configuration"
 
-#: app/templates/server.html:111
-msgid "Programmation"
-msgstr "Scheduling"
-
 #: app/templates/server.html:112 app/templates/server.html:374
 msgid "Événement"
 msgstr "Event"
@@ -3138,12 +3078,6 @@ msgstr "Pit window width (s)"
 #: app/templates/server.html:554
 msgid "Sanctions personnalisées"
 msgstr "Custom penalties"
-
-#: app/templates/server.html:556
-msgid ""
-"S'applique à toutes les sessions de la config. Désactivé : règles d'usine"
-" du jeu."
-msgstr "Applies to all sessions of the config. Off: the game's factory rules."
 
 #: app/templates/server.html:560
 msgid "Roues dehors pour une coupure"
@@ -7008,9 +6942,6 @@ msgstr "Connected players:"
 msgid "Joueurs connectés"
 msgstr "Connected players"
 
-msgid "Serveurs occupés :"
-msgstr "Servers in use:"
-
 msgid "Serveurs en marche"
 msgstr "Servers running"
 
@@ -7026,12 +6957,6 @@ msgstr "Needs attention"
 msgid "Machine"
 msgstr "Machine"
 
-msgid "Mémoire libre :"
-msgstr "Free memory:"
-
-msgid "Disque libre :"
-msgstr "Free disk:"
-
 msgid "Pic 24 h :"
 msgstr "24 h peak:"
 
@@ -7040,9 +6965,6 @@ msgstr "Next:"
 
 msgid "Au démarrage :"
 msgstr "On start:"
-
-msgid "Liste du jeu"
-msgstr "In-game list"
 
 msgid "visible"
 msgstr "visible"
@@ -7143,10 +7065,6 @@ msgstr "Visible in game"
 msgid "Sans relance auto"
 msgstr "No auto restart"
 
-#: app/routes/admin.py:593
-msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-msgstr "Maximum number of simultaneous players (1–128, default 8)"
-
 #: app/templates/rp/player.html
 msgid "Jeu de rôle"
 msgstr "Roleplay"
@@ -7226,10 +7144,6 @@ msgstr "Statement"
 #: app/templates/rp/player.html app/templates/rp/staff.html
 msgid "Amendes"
 msgstr "Fines"
-
-#: app/templates/rp/player.html
-msgid "Garage et concession"
-msgstr "Garage and dealership"
 
 #: app/templates/rp/player.html
 msgid "Lier ZCoach"
@@ -7504,10 +7418,6 @@ msgid "Limite (radar, km/h)"
 msgstr "Limit (speed camera, km/h)"
 
 #: app/templates/rp/staff.html
-msgid "Prix au litre (station)"
-msgstr "Price per litre (station)"
-
-#: app/templates/rp/staff.html
 msgid "Position d'un joueur en ligne"
 msgstr "Position of an online player"
 
@@ -7606,10 +7516,6 @@ msgstr "Repair: flat fee"
 #: app/templates/rp/staff.html
 msgid "Réparation : par dégât"
 msgstr "Repair: per damage"
-
-#: app/templates/rp/staff.html
-msgid "Dépannage hors garage"
-msgstr "Towing outside a garage"
 
 msgid "Dépannage : forfait"
 msgstr "Towing: flat fee"

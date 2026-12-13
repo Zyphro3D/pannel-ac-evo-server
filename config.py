@@ -133,7 +133,7 @@ class Config:
     # "docker_split" = panel contrôle le container aceserver (recommandé en prod)
     # "docker"       = Wine dans le même container
     # "native"       = Windows subprocess (legacy)
-    DEPLOY_MODE = os.environ.get("DEPLOY_MODE", "docker_split")
+    # Lu directement dans l'environnement par les services (DEPLOY_MODE) ; l'image Docker le fixe.
 
     # ── Cookies / Session ─────────────────────────────────────────────────────
     SESSION_COOKIE_HTTPONLY  = True

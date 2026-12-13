@@ -152,10 +152,6 @@ def invalidate_cache() -> None:
         _cache, _cache_at = None, 0.0
 
 
-def for_player(ranking: list[dict], steam_id: str):
-    return next((p for p in ranking if p["player_id"] == steam_id), None)
-
-
 # ── Refus de participation (préparé) ─────────────────────────────────────────
 
 def enforce() -> bool:

@@ -57,8 +57,6 @@ services:
       # SteamCMD : installé automatiquement par le panel dans ce volume au premier besoin
       # (plus rien à installer sur l'hôte, ce qui rend l'installation identique sous Windows)
       - steamcmd:/opt/steamcmd
-      # Session Steam (connexion SteamCMD) conservée entre les redémarrages du container
-      - steam_session:/root/Steam
       # HTTPS intégré (Let's Encrypt) — décommentez et adaptez SSL_CERTFILE/SSL_KEYFILE dans .env
       # - /etc/letsencrypt:/etc/letsencrypt:ro
       # Fichier override Docker Compose — le panel le régénère à chaque création/suppression de serveur
@@ -114,7 +112,6 @@ volumes:
   panel_data:
   wine_prefix:
   steamcmd:
-  steam_session:
 
 networks:
   dockerproxy:

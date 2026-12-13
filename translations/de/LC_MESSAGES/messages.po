@@ -335,52 +335,6 @@ msgstr "Embed-Titel — Server gestartet. Variablen: {config}, {mode}, {circuit}
 msgid "Titre embed — Serveur arrêté. Variables : {config}"
 msgstr "Embed-Titel — Server gestoppt. Variablen: {config}"
 
-#: app/routes/admin.py:617
-#, python-brace-format
-msgid "Titre embed — Crash détecté. Variables : {config}"
-msgstr "Embed-Titel — Absturz erkannt. Variablen: {config}"
-
-#: app/routes/admin.py:618
-#, python-brace-format
-msgid ""
-"Titre embed — Connexion joueur. Variables : {name}, {num}, {car}, "
-"{steam_id}"
-msgstr ""
-"Embed-Titel — Spielerverbindung. Variablen: {name}, {num}, {car}, "
-"{steam_id}"
-
-#: app/routes/admin.py:619
-#, python-brace-format
-msgid ""
-"Titre embed — Déconnexion joueur. Variables : {name}, {duration}, "
-"{steam_id}"
-msgstr "Embed-Titel — Spielertrennung. Variablen: {name}, {duration}, {steam_id}"
-
-#: app/routes/admin.py:620
-#, python-brace-format
-msgid ""
-"Titre embed — Changement de véhicule. Variables : {name}, {num}, "
-"{old_car}, {new_car}"
-msgstr ""
-"Embed-Titel — Fahrzeugwechsel. Variablen: {name}, {num}, {old_car}, "
-"{new_car}"
-
-#: app/routes/admin.py:621
-#, python-brace-format
-msgid ""
-"Titre embed — Meilleur tour serveur. Variables : {name}, {lap}, {car}, "
-"{circuit}"
-msgstr "Embed-Titel — Server-Bestzeit. Variablen: {name}, {lap}, {car}, {circuit}"
-
-#: app/routes/admin.py:622
-#, python-brace-format
-msgid ""
-"Titre embed — Action admin. Variables : {action}, {target}, {admin}, "
-"{detail}"
-msgstr ""
-"Embed-Titel — Admin-Aktion. Variablen: {action}, {target}, {admin}, "
-"{detail}"
-
 #: app/routes/admin.py:623
 #, python-brace-format
 msgid "Titre embed — Fin de session. Variables : {session}, {circuit}"
@@ -531,10 +485,6 @@ msgstr "Sie können Ihr eigenes Konto nicht löschen."
 #: app/routes/admin.py:1107 app/routes/admin.py:1140
 msgid "Impossible : il doit rester au moins un superadmin."
 msgstr "Unmöglich: Es muss mindestens ein Superadmin verbleiben."
-
-#: app/routes/admin.py:1111
-msgid "Compte supprimé."
-msgstr "Konto gelöscht."
 
 #: app/routes/admin.py:1127
 msgid "Rôle invalide"
@@ -1077,10 +1027,6 @@ msgstr "Fahrzeug"
 #: app/services/race_labels.py:67
 msgid "Objet"
 msgstr "Objekt"
-
-#: app/templates/access.html:2 app/templates/access.html:7
-msgid "Accès au serveur"
-msgstr "Serverzugriff"
 
 #: app/templates/access.html:9
 msgid ""
@@ -2858,10 +2804,6 @@ msgstr "Aktualisieren"
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: app/templates/server.html:111
-msgid "Programmation"
-msgstr "Planung"
-
 #: app/templates/server.html:112 app/templates/server.html:374
 msgid "Événement"
 msgstr "Veranstaltung"
@@ -3162,12 +3104,6 @@ msgstr "Breite des Boxenfensters (s)"
 #: app/templates/server.html:554
 msgid "Sanctions personnalisées"
 msgstr "Eigene Strafen"
-
-#: app/templates/server.html:556
-msgid ""
-"S'applique à toutes les sessions de la config. Désactivé : règles d'usine"
-" du jeu."
-msgstr "Gilt für alle Sitzungen der Konfiguration. Aus: Werksregeln des Spiels."
 
 #: app/templates/server.html:560
 msgid "Roues dehors pour une coupure"
@@ -7073,9 +7009,6 @@ msgstr "Verbundene Spieler:"
 msgid "Joueurs connectés"
 msgstr "Verbundene Spieler"
 
-msgid "Serveurs occupés :"
-msgstr "Belegte Server:"
-
 msgid "Serveurs en marche"
 msgstr "Laufende Server"
 
@@ -7091,12 +7024,6 @@ msgstr "Zu beobachten"
 msgid "Machine"
 msgstr "Rechner"
 
-msgid "Mémoire libre :"
-msgstr "Freier Speicher:"
-
-msgid "Disque libre :"
-msgstr "Freier Festplattenplatz:"
-
 msgid "Pic 24 h :"
 msgstr "Höchstwert 24 h:"
 
@@ -7105,9 +7032,6 @@ msgstr "Danach:"
 
 msgid "Au démarrage :"
 msgstr "Beim Start:"
-
-msgid "Liste du jeu"
-msgstr "Serverliste im Spiel"
 
 msgid "visible"
 msgstr "sichtbar"
@@ -7208,10 +7132,6 @@ msgstr "Im Spiel sichtbar"
 msgid "Sans relance auto"
 msgstr "Kein autom. Neustart"
 
-#: app/routes/admin.py:593
-msgid "Nombre maximum de joueurs simultanés (1–128, défaut 8)"
-msgstr "Maximale Anzahl gleichzeitiger Spieler (1–128, Standard 8)"
-
 #: app/templates/rp/player.html
 msgid "Jeu de rôle"
 msgstr "Rollenspiel"
@@ -7291,10 +7211,6 @@ msgstr "Kontoauszug"
 #: app/templates/rp/player.html app/templates/rp/staff.html
 msgid "Amendes"
 msgstr "Bußgelder"
-
-#: app/templates/rp/player.html
-msgid "Garage et concession"
-msgstr "Garage und Autohaus"
 
 #: app/templates/rp/player.html
 msgid "Lier ZCoach"
@@ -7569,10 +7485,6 @@ msgid "Limite (radar, km/h)"
 msgstr "Limit (Blitzer, km/h)"
 
 #: app/templates/rp/staff.html
-msgid "Prix au litre (station)"
-msgstr "Preis pro Liter (Tankstelle)"
-
-#: app/templates/rp/staff.html
 msgid "Position d'un joueur en ligne"
 msgstr "Position eines Online-Spielers"
 
@@ -7671,10 +7583,6 @@ msgstr "Reparatur: Pauschale"
 #: app/templates/rp/staff.html
 msgid "Réparation : par dégât"
 msgstr "Reparatur: pro Schaden"
-
-#: app/templates/rp/staff.html
-msgid "Dépannage hors garage"
-msgstr "Abschleppen außerhalb der Garage"
 
 msgid "Dépannage : forfait"
 msgstr "Abschleppen: Pauschale"

@@ -7,7 +7,6 @@ media/** (images). Les mods (plusieurs Go) et les résultats bruts du serveur de
 Restauration : le zip est d'abord validé (noms de fichiers autorisés, tailles, intégrité de la base), une
 sauvegarde de sécurité de l'état actuel est faite, puis les fichiers sont remplacés. Un redémarrage du
 panel est nécessaire ensuite (la base est rouverte, les caches vidés)."""
-import io
 import json
 import logging
 import os

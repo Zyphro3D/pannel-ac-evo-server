@@ -5,7 +5,6 @@ la table health_sample ; la page « Santé » en tire courbes et indicateurs."""
 import logging
 import os
 import shutil
-import threading
 import time
 from datetime import timedelta
 from pathlib import Path

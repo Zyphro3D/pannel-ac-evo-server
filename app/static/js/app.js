@@ -62,20 +62,6 @@ async function doRepairConfig() {
 if (document.getElementById('modal-config-error')) checkConfig();
 
 /* ── Config file management ── */
-async function switchConfig(name) {
-  const r = await fetch('/api/configs/select', {
-    method: 'POST',
-    headers: _csrfHeaders(),
-    body: JSON.stringify({ name }),
-  });
-  const d = await r.json();
-  if (d.ok) {
-    window.location.reload();
-  } else {
-    showToast(I18N.error + ': ' + d.error, 'error');
-  }
-}
-
 async function editConfig(name, editUrl) {
   const r = await fetch('/api/configs/select', {
     method: 'POST',
@@ -193,9 +179,6 @@ function openRenameModal() {
   document.getElementById('modal-rename-new').value = current.replace(/\.json$/i, '');
   window.dispatchEvent(new CustomEvent('open-modal-rename'));
   setTimeout(() => document.getElementById('modal-rename-new').select(), 50);
-}
-function closeRenameModal() {
-  window.dispatchEvent(new CustomEvent('close-modal-rename'));
 }
 async function submitRename() {
   const oldName = document.getElementById('modal-rename-old').value;
@@ -316,7 +299,6 @@ function updateStatusUI(running, runningConfig, autoRestart, players, rotationCo
   _rotRunningCfg = runningConfig || '';
   updateRotationStatus();
   const sameConfig  = running && runningConfig === _activeConfig;
-  const otherConfig = running && runningConfig !== _activeConfig;
 
   // Only update server-status dots (not the timing widget dot)
   const statusDotIds = ['main-status-dot', 'status-dot'];

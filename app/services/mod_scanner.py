@@ -565,17 +565,6 @@ def save_mod_cover(filename: str, file_storage, ext: str) -> dict:
     return {"ok": True, "coverImage": dest.name}
 
 
-def delete_mod_cover(filename: str) -> bool:
-    kspkg = _resolve_kspkg(filename)
-    if kspkg is None:
-        return False
-    existing = _find_cover(kspkg)
-    if existing is None:
-        return False
-    existing.unlink()
-    return True
-
-
 def list_mods() -> list[dict]:
     """List every .kspkg in the shared mods library, self-healing the sidecar
     manifest (missing or car_name mismatch) as it goes."""

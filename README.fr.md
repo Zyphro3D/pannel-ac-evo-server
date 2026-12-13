@@ -289,7 +289,6 @@ Volumes persistants :
   panel_data                      (base de données SQLite)
   wine_prefix                     (prefix Wine du serveur principal, runtime Visual C++ compris)
   steamcmd                        (SteamCMD, installé automatiquement par le panel)
-  steam_session                   (fichiers de travail de SteamCMD)
 ```
 
 **Structure du dossier `aceserver/` :**

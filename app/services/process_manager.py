@@ -421,23 +421,6 @@ def _prewarm_wine(server_id: int):
         log.info("Wine prefix ready (server=%d)", server_id)
 
 
-def _wait_for_wineboot(timeout: int = 90):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        running = False
-        for proc in psutil.process_iter(["cmdline"]):
-            try:
-                if "wineboot" in " ".join(proc.cmdline()):
-                    running = True
-                    break
-            except (psutil.AccessDenied, psutil.NoSuchProcess):
-                pass
-        if not running:
-            return
-        time.sleep(3)
-    log.warning("wineboot didn't finish within %ds, launching anyway", timeout)
-
-
 def _extra_server_flags() -> list[str]:
     """Options facultatives du serveur de jeu. LIVE_COLLISIONS : journal ``gameplay`` en « debug »
     (une douzaine de lignes par session), qui fait écrire chaque contact au serveur.

@@ -10,7 +10,7 @@ from flask_login import login_required, current_user
 from app import limiter
 
 from app.services.server_config import (
-    load_config, apply_server_patch, load_cars, load_events,
+    load_config, apply_server_patch, load_cars,
     list_configs, get_active_config_name, set_active_config,
     create_config, delete_config, check_config, repair_config,
     get_running_server_info, load_config_by_name, rename_config,
@@ -389,15 +389,6 @@ def config_repair():
 @_admin_required_json
 def get_cars():
     return jsonify(load_cars())
-
-
-@api_bp.route("/events/<mode>")
-@login_required
-@_admin_required_json
-def get_events(mode):
-    if mode not in ("practice", "race"):
-        return jsonify({"ok": False, "error": "invalid mode"}), 400
-    return jsonify(load_events(mode))
 
 
 # ── Résultats de session ──────────────────────────────────────────────────────

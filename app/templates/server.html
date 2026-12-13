@@ -121,7 +121,6 @@
        x-data="{ open: false }"
        x-show="open" x-transition
        @open-modal-rename.window="open = true"
-       @close-modal-rename.window="open = false"
        @click.self="open = false"
        style="display:none">
     <div class="modal-box" @click.stop>

@@ -445,21 +445,6 @@ class TrackMeta(db.Model):
     is_active    = db.Column(db.Boolean, default=True)
 
 
-# ── Mod (mods véhicules/circuits téléchargeables) ─────────────────────────────
-
-class Mod(db.Model):
-    __tablename__ = "mod"
-
-    id           = db.Column(db.Integer, primary_key=True)
-    mod_type     = db.Column(db.String(20),  nullable=False)               # "car" | "circuit"
-    name         = db.Column(db.String(150), nullable=False)
-    version      = db.Column(db.String(40),  default="")
-    source_url   = db.Column(db.String(500), default="")
-    status       = db.Column(db.String(20),  default="available")          # available|installed|updating|error
-    installed_at = db.Column(db.DateTime,    nullable=True)
-    created_at   = db.Column(db.DateTime,    default=_utcnow)
-
-
 # ── Flask-Login user_loader ───────────────────────────────────────────────────
 
 from app import login_manager

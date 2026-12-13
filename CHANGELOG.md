@@ -39,6 +39,9 @@
 - Les mails du panel partent dans la langue du pilote (français, anglais, allemand, espagnol, italien) : celle de sa page à l'inscription, puis celle qu'il choisit dans le menu. Ils étaient tous en français. Pour un pilote dont la langue n'est pas encore connue, et pour les mails aux admins, c'est la langue par défaut du panel.
 - Langue par défaut choisie dans Paramètres : elle est maintenant prise en compte. Seule celle du fichier `.env` comptait.
 - Version texte des mails : plus de codes du type `&rarr;` ou `&#x27;`.
+- Noms des voitures : le panel ne relit plus en entier le paquet du jeu (plus de 4 secondes, page bloquée pendant ce temps) pour une voiture absente de la liste. Cette lecture ne trouvait plus rien avec les versions actuelles du jeu.
+- Pages Mods et Véhicules : les messages d'erreur s'affichent comme du simple texte, comme dans le reste du panel.
+- Nettoyage : code, styles et textes qui ne servaient plus. L'adresse `/api/events/<mode>` est retirée. Le volume Docker `steam_session`, inutilisé, n'est plus créé ; le vôtre peut rester, il est ignoré.
 - Publication : les tests automatiques doivent passer avant chaque version.
 
 ### v2.11.1 — 12/12/2026
