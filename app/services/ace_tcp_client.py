@@ -808,12 +808,14 @@ def _connect_loop(server_id: int):
         sock = None
         spectator = c["spectator"]
         try:
+            # Demande prête AVANT d'ouvrir la connexion : la première lecture du paquet du jeu prend 0,8 s et le serveur
+            # ferme au bout de 0,5 s une connexion muette (tous les bots en spectateur, prod du 12/12/2026).
+            _active_cfg = _read_active_config(server_id)
+            _conn_req = _build_connection_request(c, _active_cfg)
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(10)
             sock.connect((c["host"], c["port"]))
             sock.settimeout(None)
-            _active_cfg = _read_active_config(server_id)
-            _conn_req = _build_connection_request(c, _active_cfg)
             sock.sendall(_conn_req)
             log.info("ace_tcp_client: connecté à %s:%d (steam=%s, server=%d)%s",
                      c["host"], c["port"], c["steam_id"], server_id, " en spectateur" if spectator else "")

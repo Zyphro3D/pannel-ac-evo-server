@@ -1,5 +1,11 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Bot : après un démarrage du panel, il arrivait en spectateur sur tous les serveurs (pas de classement en direct, messages sous « LoadingPlayer »). Il lisait le paquet du jeu après avoir ouvert la connexion, et le serveur la fermait avant de recevoir sa demande.
+
 ### v2.11.1 — 12/12/2026
 
 **Corrections**
