@@ -983,5 +983,28 @@ def save_server_form(current_srv, form) -> list[dict]:
     current_srv.discord_webhook_main   = form.get("srv_discord_main",   "").strip()
     current_srv.discord_webhook_pilots = form.get("srv_discord_pilots", "").strip()
     current_srv.discord_webhook_race   = form.get("srv_discord_race",   "").strip()
+    _save_per_server_settings(current_srv, form)
     db.session.commit()
     return errors
+
+
+def _save_per_server_settings(current_srv, form) -> None:
+    """Réglages propres à ce serveur (préfixe ``ps_``) : mots de passe du jeu, contrôle d'accès,
+    seuils de classement, bot. Seuls les champs PRÉSENTS dans le formulaire sont touchés : un écran
+    n'en porte qu'une partie, et il ne doit pas effacer ceux des autres écrans.
+
+    Les cases à cocher sont doublées d'un champ caché « false », comme la page Paramètres : absente
+    du formulaire, la case appartient à un autre écran et garde sa valeur."""
+    from app.services import server_settings
+    from app.routes.admin import _CHECKBOXES
+    valeurs = {}
+    for key in server_settings.PER_SERVER_KEYS:
+        champ = f"ps_{key}"
+        if champ not in form:
+            continue
+        if key in _CHECKBOXES:
+            valeurs[key] = "true" if "true" in form.getlist(champ) else "false"
+        else:
+            valeurs[key] = form.get(champ, "").strip()
+    if valeurs:
+        server_settings.set_many(current_srv.id, valeurs)

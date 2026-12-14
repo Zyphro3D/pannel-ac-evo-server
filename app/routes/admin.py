@@ -988,6 +988,49 @@ def settings():
                            mail_preview_types=mailer.PREVIEW_TYPES)
 
 
+@admin_bp.route("/settings/propager", methods=["POST"])
+@_admin_required
+@_superadmin_required
+def propagate_server_settings():
+    """« Propager » : recopie un ou plusieurs réglages d'un serveur vers d'autres serveurs.
+
+    Le modèle est « par serveur par défaut, propagation explicite » (14/12/2026) : rien ne se
+    partage tout seul, c'est ce bouton qui aligne les serveurs quand on le veut.
+    ``keys`` vide = tous les réglages par serveur de la source."""
+    from app.services import server_settings
+    try:
+        source_id = int(request.form.get("source_id", "0"))
+    except ValueError:
+        source_id = 0
+    keys = [k for k in request.form.getlist("keys") if k in server_settings.PER_SERVER_KEYS] or None
+    if request.form.getlist("keys") and keys is None:
+        return _toast("error", _("Réglage inconnu.")), 400
+
+    ids_connus = {s.id for s in Server.query.all()}
+    try:
+        targets = {int(t) for t in request.form.getlist("targets")}
+    except ValueError:
+        return _toast("error", _("Serveur cible invalide.")), 400
+    if source_id not in ids_connus:
+        return _toast("error", _("Serveur source introuvable.")), 400
+    inconnus = targets - ids_connus
+    if inconnus or not targets:
+        return _toast("error", _("Choisissez au moins un serveur existant.")), 400
+
+    touches = server_settings.propagate(source_id, targets, keys)
+    db.session.commit()
+    _audit.record("settings.propagate", target=str(source_id),
+                  detail={"targets": sorted(targets), "keys": keys or "tous"})
+    # Le serveur de jeu ne relit ces réglages qu'au démarrage DEPUIS LE PANEL : un « docker restart »
+    # à la main repart avec les anciens (todo #6913).
+    msg = _("%(n)d serveur(s) alignés. Chacun les prendra à son prochain démarrage depuis le panel.",
+            n=touches)
+    if is_htmx():
+        return _toast("success", msg)
+    flash(msg, "success")
+    return redirect(url_for("admin.settings", tab=request.form.get("_tab", "server")))
+
+
 def _validate_image_upload(allowed_exts=None, field="file"):
     """Valide un upload image : taille, extension, signature magic bytes.
     Retourne (file_object, ext) si valide, ou (None, response_json) si invalide.

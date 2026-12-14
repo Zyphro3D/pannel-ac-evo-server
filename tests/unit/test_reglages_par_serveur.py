@@ -211,3 +211,50 @@ def test_chaque_option_doublon_dit_ou_se_regle_le_vrai_reglage():
     assert launch_options.SHADOWED
     for nom, ou in launch_options.SHADOWED.items():
         assert ou.strip(), f"{nom} : il faut dire où se règle ce paramètre"
+
+
+# ── Enregistrer et propager depuis le panel ───────────────────────────────────
+
+def test_enregistrer_un_reglage_pour_le_serveur_courant(deux_serveurs, admin_client):
+    from app.services import server_settings as ss
+    r = admin_client.post("/settings", data={
+        "_tab": "server", "_server_form": "db",
+        "ps_SERVER_ADMIN_PASSWORD": "pw-du-1",
+        "ps_ACE_BOT_NAME": "Commissaire",
+        "ps_ACCESS_CONTROL_ENABLED": "true",
+    }, follow_redirects=False)
+    assert r.status_code in (200, 302)
+    with deux_serveurs.app_context():
+        sid = 1
+        assert ss.get(sid, "SERVER_ADMIN_PASSWORD") == "pw-du-1"
+        assert ss.get(sid, "ACE_BOT_NAME") == "Commissaire"
+        assert ss.get_bool(sid, "ACCESS_CONTROL_ENABLED") is True
+
+
+def test_propager_depuis_le_panel(deux_serveurs, admin_client):
+    from app.services import server_settings as ss
+    from app.services.database import db
+    with deux_serveurs.app_context():
+        ss.set_many(1, {"ACE_BOT_NAME": "Commissaire"})
+        db.session.commit()
+    r = admin_client.post("/settings/propager", data={
+        "source_id": "1", "keys": "ACE_BOT_NAME", "targets": "2",
+    })
+    assert r.status_code in (200, 302)
+    with deux_serveurs.app_context():
+        assert ss.get(2, "ACE_BOT_NAME") == "Commissaire"
+
+
+def test_propager_sans_cible_ne_fait_rien(deux_serveurs, admin_client):
+    r = admin_client.post("/settings/propager", data={"source_id": "1", "keys": "ACE_BOT_NAME"})
+    assert r.status_code == 400
+
+
+def test_propager_refuse_un_serveur_inconnu(deux_serveurs, admin_client):
+    from app.models import ServerSetting
+    r = admin_client.post("/settings/propager", data={
+        "source_id": "1", "keys": "ACE_BOT_NAME", "targets": "999",
+    })
+    assert r.status_code == 400
+    with deux_serveurs.app_context():
+        assert ServerSetting.query.filter_by(server_id=999).count() == 0
