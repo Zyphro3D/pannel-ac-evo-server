@@ -8,6 +8,9 @@
   l'installateur. Un bandeau le rappelle tant qu'il n'a pas été changé, et le fichier disparaît dès
   qu'il l'est. Les installateurs n'écrivent plus aucun secret dans un fichier, et acceptent
   `--port`, `--url`, `--superadmin-password` et `--admin-password` pour imposer ces valeurs.
+- Docker : l'image ne contient plus le dossier `data/` du poste qui la construit. Il ne portait que
+  des réglages de mise au point ; depuis la clé de session générée, il porterait aussi cette clé,
+  la même pour tout le monde.
 - Comptes : mot de passe administrateur perdu, sans accès au panneau — `python3 mot-de-passe.py
   superadmin` sur la machine du panneau (ou `docker compose exec panel …`) en remet un et l'affiche.
   La seule issue était de réécrire le fichier de réglages et de repartir d'une base vide.

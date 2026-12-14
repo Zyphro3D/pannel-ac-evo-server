@@ -1,12 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ ! -f /panel/.env ]; then
-    echo "ERREUR : fichier /panel/.env introuvable." >&2
-    echo "Copiez .env.example en .env et renseignez les valeurs avant de démarrer." >&2
-    exit 1
-fi
-
 if [ -d /panel/docker-compose.override.yml ]; then
     echo "ERREUR : docker-compose.override.yml est un DOSSIER au lieu d'un fichier." >&2
     echo "Corrigez sur le host puis relancez :" >&2
@@ -50,7 +44,10 @@ if [ "$(id -u)" -eq 0 ] && id "$PANEL_USER" >/dev/null 2>&1 && [ "${PANEL_RUN_AS
         setpriv --reuid="$PANEL_USER" --regid="$PANEL_USER" --init-groups test -w "$p" || blocked="$blocked $p"
     done
     for v in SSL_CERTFILE SSL_KEYFILE; do
-        f="$(grep -m1 "^$v=" /panel/.env 2>/dev/null | cut -d= -f2- | tr -d '\r"' || true)"
+        # Variable d'environnement d'abord : le .env est facultatif depuis que le panel génère
+        # lui-même ses secrets, et il n'est plus monté dans le conteneur.
+        f="${!v:-}"
+        [ -n "$f" ] || f="$(grep -m1 "^$v=" /panel/.env 2>/dev/null | cut -d= -f2- | tr -d '\r"' || true)"
         [ -z "$f" ] || setpriv --reuid="$PANEL_USER" --regid="$PANEL_USER" --init-groups test -r "$f" || blocked="$blocked $f"
     done
     if [ -z "$blocked" ]; then

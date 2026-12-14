@@ -72,6 +72,9 @@ services:
       # premier accès (data/premier-acces.txt). Aucun effet une fois les comptes créés en base.
       SUPERADMIN_PASSWORD: "${SUPERADMIN_PASSWORD:-}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      # Même valeur que le port publié ci-dessus : sans .env, le panel écouterait 4300 pendant que
+      # Docker publierait le port demandé, et rien ne répondrait.
+      PANEL_PORT: "${PANEL_PORT:-4300}"
     env_file:
       # Facultatif : le panel démarre sans aucun .env (clé de session et mot de passe du premier
       # accès générés dans data/). Ce fichier ne sert plus qu'à imposer des valeurs de départ.

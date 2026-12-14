@@ -146,6 +146,26 @@ def test_compose_demarre_sans_env():
     assert "- ./.env:/panel/.env" not in texte, "le .env n'est plus monté dans le conteneur"
 
 
+def test_entrypoint_demarre_sans_env():
+    """Le conteneur refusait de démarrer sans /panel/.env : il n'est plus monté, donc plus là."""
+    texte = (RACINE / "entrypoint.sh").read_text(encoding="utf-8")
+    assert "/panel/.env introuvable" not in texte
+
+
+def test_le_port_du_panel_arrive_dans_le_conteneur():
+    """Le port publié vient de PANEL_PORT : sans .env, le panel écoutait 4300 pendant que Docker
+    publiait le port demandé, et rien ne répondait."""
+    texte = (RACINE / "docker-compose.yml").read_text(encoding="utf-8")
+    assert 'PANEL_PORT: "${PANEL_PORT:-4300}"' in texte
+
+
+def test_image_sans_donnees_du_panel():
+    """data/ porte maintenant la clé de session : une image publiée avec ce dossier donnerait la
+    même clé à tout le monde."""
+    lignes = (RACINE / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert "data/" in lignes
+
+
 @pytest.mark.parametrize("script", ["install.sh", "install.ps1"])
 def test_les_installeurs_n_ecrivent_plus_de_secret(script):
     texte = (RACINE / script).read_text(encoding="utf-8")
