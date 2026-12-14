@@ -496,9 +496,35 @@ def _car_dict(car: dict, selected: bool, ballast: float, restrictor: float) -> d
     }
 
 
+# Ce que le formulaire d'un événement règle lui-même : jamais repris de la configuration importée.
+_EVENT_FORM_FIELDS = {"SelectedSessionTypeValue", "SelectedWeatherTypeValue", "SelectedTrackValue", "Cars",
+                      "ShowOnlySelected", "ShowOnlyOfficial"}
+_BASE_SERVER_FIELDS = ("SelectedServerTypeValue", "SelectedTuningTypeValue", "ExtraParameters")
+
+
+def event_base_from_config(name: str) -> str:
+    """Copie JSON des réglages d'une configuration que le formulaire d'événement ne montre pas ; "" si elle est
+    absente ou illisible. Une copie : l'événement ne change pas si la configuration est modifiée ou effacée."""
+    if name not in list_configs():
+        return ""
+    cfg = load_config_by_name(name)
+    if cfg is None:
+        return ""
+    return json.dumps({
+        "name": name,
+        "Server": {k: cfg["Server"][k] for k in _BASE_SERVER_FIELDS if k in cfg["Server"]},
+        "Event": {k: v for k, v in cfg["Event"].items() if k not in _EVENT_FORM_FIELDS},
+        "Sessions": {s: {k: v for k, v in sess.items() if k not in ("Length", "IsVisible")}
+                     for s, sess in cfg["Sessions"].items()},
+    }, ensure_ascii=False)
+
+
 def build_config_from_event(event) -> dict:
     """Construit un dict de config complet à partir d'un Event de la DB."""
     cfg = _default_config()
+    if event.base_config:
+        base = json.loads(event.base_config)
+        cfg = _deep_merge(cfg, {k: base[k] for k in ("Server", "Event", "Sessions")})
 
     cfg["Server"]["ServerName"]     = event.title
     cfg["Server"]["MaxPlayers"]     = event.max_drivers

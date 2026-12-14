@@ -7,6 +7,15 @@
   quels, figés au dernier démarrage lancé par un administrateur : contrôle d'accès, mots de passe
   globaux, ports et options de lancement pouvaient rester périmés des semaines sans rien signaler.
   La configuration relancée est désormais relue dans la bibliothèque, donc dans sa version du jour.
+- Réglages du serveur : les mots de passe, les places d'une nouvelle configuration, la liste d'engagés et le dossier des
+  résultats étaient présentés sous « Ce serveur seulement » alors qu'ils valent pour tous les serveurs. Ils ont leur propre
+  bloc « Réglages communs — Tous les serveurs », avec son propre bouton d'enregistrement.
+- Événements : importer une configuration reprend aussi ce que le formulaire ne montre pas (adhérence, météo variable,
+  aides, dégâts, type de serveur, départ, règles de course, options de lancement). Ces réglages revenaient en silence aux
+  valeurs d'origine au lancement. Les événements déjà créés ne changent pas : refaire l'import pour en profiter.
+- Réglages généraux : le champ « SECRET_KEY » est retiré. Il annonçait un enregistrement qui n'avait jamais lieu ; la clé
+  reste dans le fichier .env et n'est plus envoyée à la page.
+- Réglages : les anciens textes de mails laissés vides par une ancienne version sont retirés du fichier au démarrage.
 - Paramètres : le titre, la bannière et le logo du panneau s'appliquent dès l'enregistrement. Ils
   restaient figés sur la valeur du démarrage : la page réaffichait bien la nouvelle valeur, mais
   toutes les pages gardaient l'ancienne jusqu'au redémarrage du panneau.

@@ -190,8 +190,8 @@ msgstr ""
 "le configurazioni)"
 
 #: app/routes/admin.py:593
-msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
-msgstr "Posti di una nuova configurazione (1–128, default 8); poi ogni configurazione ha la propria impostazione"
+msgid "Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Posti di una nuova configurazione (1–500, default 8); poi ogni configurazione ha la propria impostazione"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -8597,3 +8597,21 @@ msgstr "Trovi tutti i dettagli sul pannello"
 #, python-format
 msgid "Rappel — %(titre)s commence bientôt"
 msgstr "Promemoria — %(titre)s inizia presto"
+
+msgid "Réglages communs"
+msgstr "Impostazioni comuni"
+
+msgid "Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page."
+msgstr "Queste impostazioni valgono per tutti i server, qualunque sia il server selezionato in alto nella pagina."
+
+msgid "Aussi repris de la configuration :"
+msgstr "Ripreso anche dalla configurazione:"
+
+msgid "Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement."
+msgstr "Aderenza, meteo variabile, aiuti, danni, tipo di server, partenza, regole di gara e opzioni di avvio."
+
+msgid "Course au nombre de tours : la durée de course saisie ici ne compte pas."
+msgstr "Gara a numero di giri: la durata di gara inserita qui non conta."
+
+msgid "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"
+msgstr "Non riprendere più queste impostazioni (ritorno ai valori predefiniti)"

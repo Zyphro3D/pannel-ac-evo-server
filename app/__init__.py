@@ -72,6 +72,10 @@ def _load_settings(app):
         return
     from app.services import settings_store
     try:
+        try:
+            settings_store.drop_empty("MAIL_TPL_")   # textes de mails d'une ancienne version, plus lus nulle part
+        except OSError as e:
+            _log.getLogger(__name__).warning("Anciens textes de mails non retirés : %s", e)
         data = settings_store.read()
         count = 0
         for k, v in data.items():

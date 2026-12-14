@@ -416,8 +416,8 @@ def test_default_locale_effet(admin_client):
 
 
 def test_secret_key_pas_appliquee_a_chaud(admin_client):
-    """Clé structurelle : écrite dans le fichier mais volontairement PAS appliquée à chaud
-    (sinon toutes les sessions ouvertes sautent). Comportement voulu, documenté dans le code."""
+    """Clé structurelle : reste dans .env, jamais écrite par le panneau ni appliquée à chaud
+    (sinon toutes les sessions ouvertes sautent)."""
     from app import _SETTINGS_SKIP_KEYS
     assert "SECRET_KEY" in _SETTINGS_SKIP_KEYS
 

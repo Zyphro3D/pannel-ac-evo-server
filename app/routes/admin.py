@@ -71,7 +71,7 @@ def _migrate_db(db):
     allowed_tables = {"event", "driver", "session_result"}
     allowed_columns = {
         "practice_minutes", "qualifying_minutes", "warmup_minutes", "race_minutes",
-        "allowed_cars", "reset_token", "reset_token_expires", "is_public",
+        "allowed_cars", "reset_token", "reset_token_expires", "is_public", "base_config",
         "auto_launch", "launched", "discord_notified", "cars_config",
         "config_name", "run_id", "server_id", "raw_json_hash",
     }
@@ -88,6 +88,7 @@ def _migrate_db(db):
         ("event",  "launched",            "INTEGER DEFAULT 0"),
         ("event",  "discord_notified",    "INTEGER DEFAULT 0"),
         ("event",  "cars_config",         "TEXT    DEFAULT '{}'"),
+        ("event",  "base_config",         "TEXT    DEFAULT ''"),
         ("session_result", "config_name",    "TEXT"),
         ("session_result", "run_id",         "TEXT"),
         ("session_result", "server_id",      "INTEGER"),
@@ -589,7 +590,7 @@ _ENV_SECTIONS = [
     ("panel", "Panel", [
         "PANEL_TITLE", "PANEL_BANNER_IMG", "PANEL_LOGO_IMG", "PANEL_URL",
         "PANEL_TIMEZONE", "DEFAULT_LOCALE",
-        "SECRET_KEY", "SESSION_COOKIE_SECURE", "RESULTS_INGEST_SECRET",
+        "SESSION_COOKIE_SECURE", "RESULTS_INGEST_SECRET",
         "REQUIRE_EMAIL_CONFIRMATION", "LAP_HISTORY_RETENTION_MONTHS",
     ]),
     ("accounts", _l("Comptes"), []),  # Géré via AdminAccount en base de données
@@ -623,7 +624,6 @@ _ENV_DESCS = {
     "PANEL_LOGO_IMG":   _l("Logo sur la bannière (ex: logo.png)"),
     "PANEL_URL":        _l("URL publique du panel (liens dans les emails)"),
     "PANEL_TIMEZONE":   _l("Fuseau horaire (ex: Europe/Paris)"),
-    "SECRET_KEY":       _l("Clé de session Flask — générer avec python -c \"import secrets; print(secrets.token_hex(32))\""),
     "SESSION_COOKIE_SECURE": _l("true si HTTPS, false si HTTP local"),
     "RESULTS_INGEST_SECRET": _l("Secret HMAC du webhook résultats (/api/results/ingest)"),
     "REQUIRE_EMAIL_CONFIRMATION": _l("Exige que les pilotes confirment leur email (lien envoyé à l'inscription) avant de pouvoir s'inscrire à un événement. Les comptes existants ne sont pas affectés rétroactivement."),
@@ -634,7 +634,7 @@ _ENV_DESCS = {
     "ACESERVER_DIR":    _l("Dossier d'installation ACE EVO"),
     "CONFIGS_DIR":      _l("Dossier des fichiers de configuration JSON"),
     "SERVER_NAME":            _l("Nom du serveur affiché dans la liste des serveurs ACE EVO (commun à toutes les configs)"),
-    "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
+    "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
     "SERVER_TCP_PORT":        _l("Port TCP du serveur de jeu (défaut 9700) — doit correspondre aux règles firewall"),
     "SERVER_UDP_PORT":        _l("Port UDP du serveur de jeu (défaut 9700) — généralement identique au port TCP"),
     "SERVER_DRIVER_PASSWORD": _l("Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."),
@@ -684,7 +684,7 @@ _ENV_DESCS = {
     "RP_DISCORD_PUBLIC_KEY": _l("Clé publique de l'application Discord (vérification des commandes reçues)."),
     "RP_DISCORD_BOT_TOKEN":  _l("Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."),
 }
-_SENSITIVE = {"SECRET_KEY", "MAIL_PASSWORD", "MAIL_USERNAME",
+_SENSITIVE = {"MAIL_PASSWORD", "MAIL_USERNAME",
               "DISCORD_WEBHOOK_URL", "DISCORD_PILOTS_WEBHOOK_URL", "DISCORD_RACE_WEBHOOK_URL",
               "DISCORD_MENTION_MAIN", "DISCORD_MENTION_PILOTS", "DISCORD_MENTION_RACE",
               "RESULTS_INGEST_SECRET",
@@ -876,7 +876,7 @@ def settings():
     if request.method == "POST":
         tab = request.form.get("_tab", "panel")
 
-        # ── Sauvegarde des champs par-serveur (DB) + env vars du même formulaire ─
+        # ── Sauvegarde des champs par-serveur (DB) ───────────────────────────
         if request.form.get("_server_form") == "db" and current_srv:
             from app.services.server_config import save_server_form
             _errors = save_server_form(current_srv, request.form)
@@ -889,29 +889,6 @@ def settings():
                              port=_err["port"], name=_err["name"])
                 flash(_msg, "error")
                 _port_errors.append(_msg)
-            # Sauvegarde aussi les champs env vars du même formulaire
-            _env_keys_in_server_form = [
-                "SERVER_MAX_PLAYERS", "SERVER_DRIVER_PASSWORD", "SERVER_ADMIN_PASSWORD",
-                "SERVER_ENTRY_LIST_PATH", "SERVER_RESULTS_PATH",
-            ]
-            new_vals = {}
-            for k in _env_keys_in_server_form:
-                val = request.form.get(k)
-                if val is not None:
-                    stripped = val.strip()
-                    if stripped == "" and k in _SKIP_IF_EMPTY:
-                        pass
-                    else:
-                        new_vals[k] = stripped
-            if new_vals:
-                _changed = [_k for _k, _v in new_vals.items() if os.environ.get(_k, "") != _v]
-                with _env_write_lock:
-                    _write_env_file(new_vals)
-                    for _k, _v in new_vals.items():
-                        os.environ[_k] = _v
-                        if _k not in _APPCONFIG_RESERVED_KEYS:
-                            current_app.config[_k] = _v
-                _audit.record("settings.save", target="server", detail={"changed": _changed})
             if is_htmx():
                 if _port_errors:
                     return _toast("error", " — ".join(_port_errors))

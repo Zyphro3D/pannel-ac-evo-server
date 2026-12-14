@@ -189,8 +189,8 @@ msgstr ""
 "toutes les configs)"
 
 #: app/routes/admin.py:593
-msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
-msgstr "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgid "Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -8274,3 +8274,21 @@ msgstr "Retrouvez tous les détails sur le panel"
 #, python-format
 msgid "Rappel — %(titre)s commence bientôt"
 msgstr "Rappel — %(titre)s commence bientôt"
+
+msgid "Réglages communs"
+msgstr "Réglages communs"
+
+msgid "Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page."
+msgstr "Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page."
+
+msgid "Aussi repris de la configuration :"
+msgstr "Aussi repris de la configuration :"
+
+msgid "Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement."
+msgstr "Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement."
+
+msgid "Course au nombre de tours : la durée de course saisie ici ne compte pas."
+msgstr "Course au nombre de tours : la durée de course saisie ici ne compte pas."
+
+msgid "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"
+msgstr "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"

@@ -154,7 +154,7 @@
           <input type="hidden" name="_tab" value="panel">
           <div class="settings-card-head settings-anchor" id="securite"><h2>{{ _('Sécurité') }}</h2></div>
           <div class="settings-fields">
-            {% for k in ['SECRET_KEY', 'RESULTS_INGEST_SECRET'] %}
+            {% for k in ['RESULTS_INGEST_SECRET'] %}
             <label class="settings-field">
               <span>
                 <strong>{{ k }}</strong>
@@ -365,10 +365,6 @@
               <span><strong>{{ _('Nom du serveur') }}</strong><em>{{ _('Nom affiché dans la liste des serveurs ACE EVO') }}</em></span>
               <input class="form-control" type="text" name="srv_name" value="{{ current_srv.name }}" placeholder="ACE EVO Server">
             </label>
-            <label class="settings-field">
-              <span><strong>SERVER_MAX_PLAYERS</strong><em>{{ env_descs.get('SERVER_MAX_PLAYERS', '') }}</em></span>
-              <input class="form-control" type="number" name="SERVER_MAX_PLAYERS" min="1" max="128" value="{{ env_values.get('SERVER_MAX_PLAYERS', '') }}" placeholder="8">
-            </label>
           </div>
 
           <div class="settings-card-head !mb-1 settings-anchor" id="srv-reseau">
@@ -382,34 +378,6 @@
             <label class="settings-field">
               <span><strong>{{ _('Port HTTP API') }}</strong><em>{{ _('Port de l\'API HTTP du serveur de jeu (état, joueurs)') }}</em></span>
               <input class="form-control" type="number" name="srv_http_port" min="1024" max="65535" value="{{ current_srv.http_port }}">
-            </label>
-          </div>
-
-          <div class="settings-card-head !mb-1 settings-anchor" id="srv-mots-de-passe">
-            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Mots de passe') }}</h2>
-          </div>
-          <div class="settings-fields mb-5">
-            <label class="settings-field">
-              <span><strong>SERVER_DRIVER_PASSWORD</strong><em>{{ env_descs.get('SERVER_DRIVER_PASSWORD', '') }}</em></span>
-              <input class="form-control" type="password" name="SERVER_DRIVER_PASSWORD" value="{{ env_values.get('SERVER_DRIVER_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = accès libre') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>SERVER_ADMIN_PASSWORD</strong><em>{{ env_descs.get('SERVER_ADMIN_PASSWORD', '') }}</em></span>
-              <input class="form-control" type="password" name="SERVER_ADMIN_PASSWORD" value="{{ env_values.get('SERVER_ADMIN_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = pas de mot de passe admin') }}">
-            </label>
-          </div>
-
-          <div class="settings-card-head !mb-1 settings-anchor" id="srv-chemins">
-            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Chemins') }}</h2>
-          </div>
-          <div class="settings-fields">
-            <label class="settings-field">
-              <span><strong>SERVER_ENTRY_LIST_PATH</strong><em>{{ env_descs.get('SERVER_ENTRY_LIST_PATH', '') }}</em></span>
-              <input class="form-control" type="text" name="SERVER_ENTRY_LIST_PATH" value="{{ env_values.get('SERVER_ENTRY_LIST_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>SERVER_RESULTS_PATH</strong><em>{{ env_descs.get('SERVER_RESULTS_PATH', '') }}</em></span>
-              <input class="form-control" type="text" name="SERVER_RESULTS_PATH" value="{{ env_values.get('SERVER_RESULTS_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
             </label>
           </div>
 
@@ -438,6 +406,57 @@
         </form>
       </section>
       {% endif %}
+
+      {# Réglages communs : écrits dans settings.json et injectés dans la config de chaque serveur au lancement #}
+      <section class="settings-dashboard-grid mt-6">
+        <form method="post" action="{{ url_for('admin.settings', tab='server') }}"
+              hx-post="{{ url_for('admin.settings', tab='server') }}"
+              hx-target="#toast-zone" hx-swap="afterbegin"
+              class="settings-card settings-card-full settings-card-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="_tab" value="server">
+          <div class="settings-card-head settings-anchor" id="srv-communs">
+            <h2>{{ _('Réglages communs') }} <span class="scope-chip scope-all">{{ _('Tous les serveurs') }}</span></h2>
+          </div>
+          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mb-5 !text-[0.83rem] leading-[1.6]">
+            {{ _("Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page.") }}
+          </div>
+          <div class="settings-card-head !mb-1 settings-anchor" id="srv-mots-de-passe">
+            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Mots de passe') }}</h2>
+          </div>
+          <div class="settings-fields mb-5">
+            <label class="settings-field">
+              <span><strong>SERVER_DRIVER_PASSWORD</strong><em>{{ env_descs.get('SERVER_DRIVER_PASSWORD', '') }}</em></span>
+              <input class="form-control" type="password" name="SERVER_DRIVER_PASSWORD" value="{{ env_values.get('SERVER_DRIVER_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = accès libre') }}">
+            </label>
+            <label class="settings-field">
+              <span><strong>SERVER_ADMIN_PASSWORD</strong><em>{{ env_descs.get('SERVER_ADMIN_PASSWORD', '') }}</em></span>
+              <input class="form-control" type="password" name="SERVER_ADMIN_PASSWORD" value="{{ env_values.get('SERVER_ADMIN_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = pas de mot de passe admin') }}">
+            </label>
+          </div>
+
+          <div class="settings-card-head !mb-1 settings-anchor" id="srv-chemins">
+            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Chemins') }}</h2>
+          </div>
+          <div class="settings-fields">
+            <label class="settings-field">
+              <span><strong>SERVER_ENTRY_LIST_PATH</strong><em>{{ env_descs.get('SERVER_ENTRY_LIST_PATH', '') }}</em></span>
+              <input class="form-control" type="text" name="SERVER_ENTRY_LIST_PATH" value="{{ env_values.get('SERVER_ENTRY_LIST_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
+            </label>
+            <label class="settings-field">
+              <span><strong>SERVER_RESULTS_PATH</strong><em>{{ env_descs.get('SERVER_RESULTS_PATH', '') }}</em></span>
+              <input class="form-control" type="text" name="SERVER_RESULTS_PATH" value="{{ env_values.get('SERVER_RESULTS_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
+            </label>
+          </div>
+          <div class="settings-fields mb-5 mt-5">
+            <label class="settings-field">
+              <span><strong>SERVER_MAX_PLAYERS</strong><em>{{ env_descs.get('SERVER_MAX_PLAYERS', '') }}</em></span>
+              <input class="form-control" type="number" name="SERVER_MAX_PLAYERS" min="1" max="500" value="{{ env_values.get('SERVER_MAX_PLAYERS', '') }}" placeholder="8">
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
+        </form>
+      </section>
 
       {# Infrastructure ACE #}
       <section class="settings-dashboard-grid mt-6">

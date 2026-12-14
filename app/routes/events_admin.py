@@ -73,6 +73,11 @@ def _event_from_form(event, form):
     except (ValueError, TypeError) as e:
         log.warning("cars_config_json invalide pour event id=%s: %s", getattr(event, 'id', '?'), e)
         event.cars_config = "{}"
+    # Réglages repris de la configuration importée ; sans nouvel import, ceux déjà repris restent
+    if form.get("base_config_clear") == "1":
+        event.base_config = ""
+    elif form.get("base_config_name"):
+        event.base_config = event_base_from_config(form["base_config_name"]) or event.base_config or ""
     # Visibilité — getlist car hidden+checkbox envoient deux valeurs pour le même name
     event.is_public   = "1" in form.getlist("is_public")
     # Lancement automatique → publie automatiquement l'événement
@@ -95,7 +100,7 @@ def events_list():
     return render_template("events_admin.html", events=events)
 
 
-from app.services.server_config import annotate_cars as _cars_context
+from app.services.server_config import annotate_cars as _cars_context, event_base_from_config
 
 
 @events_admin_bp.route("/events/create", methods=["GET", "POST"])

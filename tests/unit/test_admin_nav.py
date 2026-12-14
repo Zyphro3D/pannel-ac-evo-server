@@ -56,4 +56,4 @@ def test_ancien_onglet_evenement_redirige(admin_client):
 def test_reglages_du_serveur_indiquent_leur_portee(admin_client):
     page = admin_client.get("/settings?tab=server").get_data(as_text=True)
     assert page.count('class="scope-chip"') == 1                  # la carte du serveur choisi
-    assert page.count('class="scope-chip scope-all"') == 3        # infrastructure, Steam, serveur de jeu
+    assert page.count('class="scope-chip scope-all"') == 4        # réglages communs, infrastructure, Steam, serveur de jeu

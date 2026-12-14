@@ -242,6 +242,9 @@ class Event(db.Model):
     allowed_cars       = db.Column(db.Text, default="[]")
     # Réglages par voiture : JSON {car_name: {ballast, restrictor}}
     cars_config        = db.Column(db.Text, default="{}")
+    # Réglages repris d'une configuration et absents du formulaire (adhérence, aides, règles de course…) :
+    # copie JSON {name, Server, Event, Sessions}, vide = réglages d'origine (server_config.event_base_from_config)
+    base_config        = db.Column(db.Text, default="")
 
     registrations = db.relationship("EventRegistration", back_populates="event",
                                     lazy="select", cascade="all, delete-orphan")
@@ -283,6 +286,17 @@ class Event(db.Model):
             "GameModeType_RACE_WEEKEND": "Race Weekend",
             "GameModeType_FREEROAM":     "Freeroam",
         }.get(self.mode, self.mode)
+
+    @property
+    def base_info(self) -> dict:
+        """Configuration dont viennent les réglages repris : {name, laps} ; {} sans configuration."""
+        import json
+        try:
+            base = json.loads(self.base_config or "{}")
+            race = base.get("Sessions", {}).get("RaceSession", {})
+            return {"name": base["name"], "laps": race.get("Laps") if race.get("RaceByLaps") else None}
+        except (ValueError, KeyError, AttributeError):
+            return {}
 
     @property
     def weather_display(self) -> str:
