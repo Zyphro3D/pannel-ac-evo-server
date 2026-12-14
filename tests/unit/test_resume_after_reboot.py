@@ -58,6 +58,8 @@ def _launch_file(tmp_path, monkeypatch, url):
     import json
     from app.services.encoder import encode_serverconfig
     monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    (tmp_path / "vide").mkdir(exist_ok=True)       # bibliothèque sans la config : force le repli
+    monkeypatch.setenv("CONFIGS_DIR", str(tmp_path / "vide"))
     lcp = pm._launch_config_path(2)
     lcp.write_text(json.dumps({"serverconfig": encode_serverconfig({"server_name": "Trackday", "results_post_url": url}),
                                "seasondefinition": "SD", "extra_args": ["-x"]}))
@@ -85,6 +87,8 @@ def test_reprise_refait_l_url_de_resultats_du_serveur_relance(tmp_path, monkeypa
 
 def test_reprise_fichier_de_lancement_illisible_le_serveur_repart_quand_meme(tmp_path, monkeypatch):
     monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    (tmp_path / "vide").mkdir(exist_ok=True)       # bibliothèque sans la config : force le repli
+    monkeypatch.setenv("CONFIGS_DIR", str(tmp_path / "vide"))
     pm._launch_config_path(2).write_text("pas du json")
     c = _Container("exited", _iso(BOOT + 11))
     _setup(monkeypatch, c)
@@ -133,3 +137,68 @@ def test_arret_du_panel_coupe_tous_les_watchdogs(monkeypatch):
     stops = [pm._get_server(i)["watchdog_stop"] for i in (1, 2)]
     pm.stop_all_watchdogs()
     assert all(s.is_set() for s in stops)
+
+
+# ── Réglages du panel réappliqués à la relance ──────────────────────────────────────────────
+
+def _bibliotheque(tmp_path, monkeypatch, nom="trackday.json", **serveur):
+    """Bibliothèque de configs + fichier de lancement du dernier démarrage par l'admin."""
+    import copy, json
+    from app.services import config_builder as cb
+    from app.services.server_config import _default_config
+    configs = tmp_path / "configs"
+    configs.mkdir(exist_ok=True)
+    cfg = copy.deepcopy(_default_config())
+    cfg["Server"].update(serveur)
+    (configs / nom).write_text(json.dumps(cfg), encoding="utf-8")
+    monkeypatch.setenv("CONFIGS_DIR", str(configs))
+    monkeypatch.setenv("ACESERVER_DIR", str(tmp_path))
+    sc, sd = cb.build_launch_args(cfg)
+    lcp = pm._launch_config_path(2)
+    lcp.write_text(json.dumps({"serverconfig": sc, "seasondefinition": sd, "extra_args": []}))
+    return lcp
+
+
+def _reprise(monkeypatch, config="trackday.json"):
+    c = _Container("exited", _iso(BOOT + 11))
+    monkeypatch.setattr(pm, "_read_state", lambda sid: {"config": config})
+    monkeypatch.setattr(pm, "_get_aceserver_container", lambda sid: c)
+    monkeypatch.setattr(pm, "_host_boot_time", lambda: BOOT)
+    return c
+
+
+def test_reprise_reapplique_le_mot_de_passe_admin_des_parametres(tmp_path, monkeypatch, admin_client):
+    """Un réglage changé dans Paramètres doit valoir à la relance après coupure de la machine.
+    Avant, la reprise rejouait le fichier de lancement figé au dernier démarrage par l'admin :
+    un serveur pouvait garder des semaines un mot de passe ou un port périmé, sans rien signaler."""
+    lcp = _bibliotheque(tmp_path, monkeypatch, AdminPassword="ancien")
+    monkeypatch.setenv("SERVER_ADMIN_PASSWORD", "nouveau")      # changé dans Paramètres depuis
+    monkeypatch.setattr(pm, "_app", admin_client.app)
+    c = _reprise(monkeypatch)
+    assert pm._resume_after_host_reboot(2) and c.started
+    assert _read_launch(lcp)[1]["admin_password"] == "nouveau"
+
+
+def test_reprise_reapplique_le_controle_d_acces(tmp_path, monkeypatch, admin_client):
+    """Contrôle d'accès activé pendant que le serveur tournait : le fichier d'engagés doit être
+    généré et cité dans les arguments de lancement à la relance."""
+    lcp = _bibliotheque(tmp_path, monkeypatch)
+    assert _read_launch(lcp)[1]["entry_list_path"] == ""
+    monkeypatch.setattr(pm, "_app", admin_client.app)
+    from app.services import access_control
+    monkeypatch.setattr(access_control, "enabled", lambda: True)
+    monkeypatch.setattr(access_control, "prepare_file", lambda: "/aceserver/entry_list_access.json")
+    c = _reprise(monkeypatch)
+    assert pm._resume_after_host_reboot(2) and c.started
+    assert _read_launch(lcp)[1]["entry_list_path"] == "/aceserver/entry_list_access.json"
+
+
+def test_reprise_config_introuvable_le_serveur_repart_avec_l_ancien_fichier(tmp_path, monkeypatch, admin_client):
+    """Config retirée de la bibliothèque : on ne sait plus reconstruire, mais le serveur repart
+    (l'ancien fichier de lancement est rejoué, URL de résultats refaite comme avant)."""
+    lcp = _bibliotheque(tmp_path, monkeypatch)
+    avant = _read_launch(lcp)[1]["server_name"]
+    monkeypatch.setattr(pm, "_app", admin_client.app)
+    c = _reprise(monkeypatch, config="disparue.json")
+    assert pm._resume_after_host_reboot(2) and c.started
+    assert _read_launch(lcp)[1]["server_name"] == avant

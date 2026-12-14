@@ -543,8 +543,11 @@ def _rotation_next(config_name: str, server_id: int) -> str | None:
         return None
 
 
-def _rotation_load_and_build(next_cfg: str, configs_dir: Path, server_id: int):
+def _load_and_build_config(next_cfg: str, configs_dir: Path, server_id: int,
+                           disable_cycle: bool = True):
     """Charge la config, déploie et construit les args de lancement.
+    disable_cycle : le roulement est piloté par le panel, le cycle interne du jeu est coupé ;
+    une simple relance (reprise, plantage) garde au contraire le réglage de la config.
     Retourne (cfg_data, sc_b64, sd_b64, new_run_id, _srv) ou None en cas d'erreur.
     """
     try:
@@ -552,7 +555,8 @@ def _rotation_load_and_build(next_cfg: str, configs_dir: Path, server_id: int):
     except Exception as e:
         log.error("Rotation: cannot load config %r: %s", next_cfg, e)
         return None
-    cfg_data.setdefault("Server", {})["IsCycleEnabled"] = False
+    if disable_cycle:
+        cfg_data.setdefault("Server", {})["IsCycleEnabled"] = False
     try:
         from app.services import config_builder
         from app.models import Server as _Server
@@ -600,7 +604,7 @@ def _watchdog_rotate_docker(container, next_cfg: str, auto_restart: bool,
     if _game_update.is_set():
         return True
     configs_dir = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
-    result = _rotation_load_and_build(next_cfg, configs_dir, server_id)
+    result = _load_and_build_config(next_cfg, configs_dir, server_id)
     if result is None:
         return False
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
@@ -628,7 +632,7 @@ def _watchdog_rotate_native(exe: Path, next_cfg: str, auto_restart: bool,
     """Lance le serveur natif avec la prochaine config du roulement.
     False : cette config ne peut pas être lancée."""
     configs_dir = Path(os.environ.get("CONFIGS_DIR", str(exe.parent / "configs")))
-    result = _rotation_load_and_build(next_cfg, configs_dir, server_id)
+    result = _load_and_build_config(next_cfg, configs_dir, server_id)
     if result is None:
         return False
     cfg_data, sc_b64, sd_b64, new_run_id, _srv = result
@@ -902,6 +906,7 @@ def _watchdog_handle_docker(container, state, server_id: int):
             return True
         # pas de roulement, ou config suivante impossible à lancer : on relance celle qui tournait
         log.warning("Watchdog: container aceserver stoppé, redémarrage…")
+        _rebuild_launch_config(server_id)      # repartir avec les réglages courants du panel
         try:
             container.start()
             mark_restarted(server_id)
@@ -1140,6 +1145,33 @@ def _refresh_launch_results_url(server_id: int) -> bool:
     return True
 
 
+def _rebuild_launch_config(server_id: int) -> bool:
+    """Réécrit le fichier de lancement depuis la config courante, avant de relancer le container.
+
+    L'entrypoint rejoue ce fichier tel quel : une relance par le panel (reprise après coupure de
+    la machine, redémarrage après plantage) repartait donc avec les réglages figés au dernier
+    démarrage par l'admin — contrôle d'accès, mots de passe globaux, ports, options de lancement.
+    Un serveur pouvait garder des semaines un réglage périmé sans que rien ne le signale.
+    False : rien n'a pu être reconstruit, l'appelant rejoue l'ancien fichier.
+    Appelée seulement depuis les relances docker_split, seul mode à avoir un fichier de lancement."""
+    config_name = _read_state(server_id).get("config", "")
+    if not config_name:
+        return False
+    try:
+        configs_dir = Path(os.environ.get("CONFIGS_DIR", "/aceserver/configs"))
+        result = _load_and_build_config(config_name, configs_dir, server_id, disable_cycle=False)
+        if result is None:
+            return False
+        _, sc_b64, sd_b64, _run_id, _srv = result
+        _write_launch_config(server_id, sc_b64, sd_b64, config_name)
+        log.info("Relance : réglages du panel réappliqués (server=%d, config=%s)",
+                 server_id, config_name)
+        return True
+    except Exception as e:     # relancer le serveur passe avant : l'ancien fichier fera l'affaire
+        log.warning("Relance : fichier de lancement non reconstruit (server=%d) : %s", server_id, e)
+        return False
+
+
 def _resume_after_host_reboot(server_id: int) -> bool:
     """Relance un serveur de jeu arrêté par un redémarrage de la machine.
 
@@ -1160,10 +1192,11 @@ def _resume_after_host_reboot(server_id: int) -> bool:
     if boot is None or finished is None or not (boot - 5 <= finished <= boot + _REBOOT_EXIT_MARGIN):
         return False
     log.warning("Reprise : serveur %d arrêté par le redémarrage de la machine, relance", server_id)
-    try:
-        _refresh_launch_results_url(server_id)
-    except Exception as e:     # l'URL est un confort : la relance du serveur passe avant
-        log.warning("Reprise : URL de résultats non refaite (server=%d) : %s", server_id, e)
+    if not _rebuild_launch_config(server_id):
+        try:
+            _refresh_launch_results_url(server_id)
+        except Exception as e:     # l'URL est un confort : la relance du serveur passe avant
+            log.warning("Reprise : URL de résultats non refaite (server=%d) : %s", server_id, e)
     container.start()
     mark_restarted(server_id)
     return True

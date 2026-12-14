@@ -183,7 +183,7 @@ def test_config_disparue_le_roulement_passe_au_suivant(split, configs):
 def test_config_suivante_refusee_on_relance_celle_en_cours(split, configs, en_marche, monkeypatch):
     configs("a.json", "b.json")
     rm.save_rotation({"enabled": True, "cycle": True, "configs": ["a.json", "b.json"]}, 1)
-    monkeypatch.setattr(pm, "_rotation_load_and_build", lambda *a: None)
+    monkeypatch.setattr(pm, "_load_and_build_config", lambda *a: None)
     c = Conteneur("ace-server", status="exited")
     split(c)
     en_marche(1, "a.json")

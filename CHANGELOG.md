@@ -2,6 +2,11 @@
 
 ### À venir
 
+- Serveurs : un serveur relancé par le panneau repart avec les réglages courants — après une
+  coupure de la machine comme après un plantage. Les arguments de lancement étaient rejoués tels
+  quels, figés au dernier démarrage lancé par un administrateur : contrôle d'accès, mots de passe
+  globaux, ports et options de lancement pouvaient rester périmés des semaines sans rien signaler.
+  La configuration relancée est désormais relue dans la bibliothèque, donc dans sa version du jour.
 - Paramètres : le titre, la bannière et le logo du panneau s'appliquent dès l'enregistrement. Ils
   restaient figés sur la valeur du démarrage : la page réaffichait bien la nouvelle valeur, mais
   toutes les pages gardaient l'ancienne jusqu'au redémarrage du panneau.
