@@ -562,10 +562,10 @@ def _load_and_build_config(next_cfg: str, configs_dir: Path, server_id: int,
         from app.models import Server as _Server
         from app.services.database import db as _db
         from app.services.server_config import deploy_config as _deploy_config
-        from app.services.server_config import inject_global_server_settings
+        from app.services.server_config import inject_server_settings
         # Comme _do_start et rotation_start : sans ça, le serveur relancé par la rotation
         # perd les mots de passe globaux (un serveur privé redevient ouvert).
-        inject_global_server_settings(cfg_data)
+        inject_server_settings(cfg_data, server_id=server_id)
         with _db_context():
             _srv = _db.session.get(_Server, server_id)
             _deploy_config(next_cfg, server_id)

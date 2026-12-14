@@ -778,6 +778,10 @@ def create_app():
         _migrate_lap_record_sectors(db)
         _seed_admin_accounts(db, app.config)
         _seed_servers(db)
+        # Modèle par serveur : chaque serveur part avec les valeurs globales d'aujourd'hui,
+        # donc rien ne change de visible au passage à cette version.
+        from app.services import server_settings as _server_settings
+        _server_settings.seed_from_globals(db)
         _sync_car_meta(db)
         _sync_track_meta(db)
         _migrate_dotenv_to_settings()   # one-time : exporte .env → settings.json

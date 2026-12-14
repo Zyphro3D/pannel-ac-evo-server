@@ -105,6 +105,8 @@ def _get_client(server_id: int) -> dict:
                 "msg_site":              DEFAULT_BOT_MSG_SITE,
                 "track_cache":           {"track_value": "", "session_type": "", "circuit": "", "fetched_at": 0.0},
                 "manual_admin":          False,
+                "is_admin":              False,    # ACE_BOT_IS_ADMIN de CE serveur, lu au démarrage
+                                                   # (les fils du bot n'ont pas de contexte d'appli)
                 # Contacts pour Discord (option DISCORD_NOTIFY_CONTACTS) : regroupés par minute
                 "contacts":              None,
                 "contacts_buffer":       [],
@@ -828,7 +830,7 @@ def _connect_loop(server_id: int):
             # S'élève admin dès la connexion si configuré (même config déjà lue ci-dessus),
             # ou si une élévation manuelle a déjà été demandée sur ce serveur : chaque
             # reconnexion repart sans droits admin.
-            _pwd = _get_admin_password(_active_cfg)
+            _pwd = _get_admin_password(_active_cfg, server_id)
             if not _pwd and c.get("manual_admin") and _active_cfg:
                 _pwd = _active_cfg.get("Server", {}).get("AdminPassword", "")
             if _pwd:
@@ -1145,12 +1147,14 @@ def _get_car_model(c: dict, cfg: dict | None = None) -> str:
     return c["car_model"]
 
 
-def _get_admin_password(cfg: dict | None = None) -> str:
-    """Lit le mot de passe admin en temps réel depuis l'env et la config active."""
-    if os.environ.get("ACE_BOT_IS_ADMIN", "false").lower() != "true":
+def _get_admin_password(cfg: dict | None = None, server_id: int = 1) -> str:
+    """Le mot de passe admin que ce bot doit envoyer : celui de la config active du serveur, et
+    seulement si « bot admin » est activé POUR CE SERVEUR (valeur lue au démarrage du bot : ce code
+    tourne dans un fil sans contexte d'application, donc sans accès à la base)."""
+    if not _get_client(server_id)["is_admin"]:
         return ""
     if cfg is None:
-        cfg = _read_active_config()
+        cfg = _read_active_config(server_id)
     if not cfg:
         return ""
     return cfg.get("Server", {}).get("AdminPassword", "")
@@ -1746,7 +1750,8 @@ def start(host: str, port: int, steam_id: str,
           server_id: int      = 1,
           server_name: str    = "",
           bot_name: str       = "",
-          welcome_delay: int  = DEFAULT_BOT_WELCOME_DELAY):
+          welcome_delay: int  = DEFAULT_BOT_WELCOME_DELAY,
+          is_admin: bool      = False):
     """Démarre le client TCP (+ tail de logs : tours, chat, connexions, bienvenue) en arrière-plan."""
     c = _get_client(server_id)
     c["host"]            = host
@@ -1765,6 +1770,7 @@ def start(host: str, port: int, steam_id: str,
     c["on_event"]        = on_event
     c["bot_name"]        = bot_name.strip()[:40]
     c["welcome_delay"]   = welcome_delay
+    c["is_admin"]        = bool(is_admin)
     c["running"]         = True
 
     threading.Thread(target=_connect_loop, args=(server_id,),
@@ -1842,7 +1848,13 @@ def _int_or(value, default: int) -> int:
 
 
 def start_for_server(srv, cfg: dict):
-    """Démarre le bot TCP pour un objet Server de la DB, si ACE_BOT_STEAM_ID est configuré."""
+    """Démarre le bot TCP pour un objet Server de la DB, si ACE_BOT_STEAM_ID est configuré.
+
+    Le bot tournait déjà par serveur (une connexion TCP par container) ; sa CONFIGURATION l'est
+    maintenant aussi (modèle validé le 14/12/2026) : chaque serveur peut avoir son nom de bot, ses
+    messages d'accueil et son compte Steam. ``cfg`` sert de repli pour ce qui n'est pas réglé ici."""
+    from app.services import server_settings
+    cfg = server_settings.overlay(srv.id, cfg)
     steam_id = cfg.get("ACE_BOT_STEAM_ID", "")
     if not steam_id or _get_client(srv.id)["running"]:
         return
@@ -1868,6 +1880,7 @@ def start_for_server(srv, cfg: dict):
         msg_site       = cfg.get("ACE_BOT_MSG_SITE",    DEFAULT_BOT_MSG_SITE),
         bot_name       = cfg.get("ACE_BOT_NAME", ""),
         welcome_delay  = _int_or(cfg.get("ACE_BOT_WELCOME_DELAY"), DEFAULT_BOT_WELCOME_DELAY),
+        is_admin       = str(cfg.get("ACE_BOT_IS_ADMIN", "false")).strip().lower() == "true",
         deploy_mode    = _DEPLOY_MODE,
         log_file       = str(_log_file(srv.id)),
         container_name = srv.container_name,
@@ -1877,19 +1890,22 @@ def start_for_server(srv, cfg: dict):
     guard.start()
 
 
-def apply_bot_settings(cfg) -> None:
+def apply_bot_settings(base_cfg) -> None:
     """Applique aux bots en marche les réglages enregistrés dans Paramètres (messages, délai,
     nom), sans redémarrer le panel. Un nouveau nom part tout de suite sur une connexion déjà
     associée ; un nom vidé ne s'efface qu'à la reconnexion suivante (le serveur garde le dernier)."""
+    from app.services import server_settings
     for server_id, c in list(_clients.items()):
         if not c["running"]:
             continue
+        cfg = server_settings.overlay(server_id, base_cfg)      # chaque bot a ses propres messages
         c["welcome_discord"] = cfg.get("DISCORD_INVITE_URL", "")
         c["welcome_site"]    = cfg.get("PANEL_URL", "")
         c["msg_welcome"]     = cfg.get("ACE_BOT_MSG_WELCOME", DEFAULT_BOT_MSG_WELCOME)
         c["msg_discord"]     = cfg.get("ACE_BOT_MSG_DISCORD", DEFAULT_BOT_MSG_DISCORD)
         c["msg_site"]        = cfg.get("ACE_BOT_MSG_SITE",    DEFAULT_BOT_MSG_SITE)
         c["welcome_delay"]   = _int_or(cfg.get("ACE_BOT_WELCOME_DELAY"), DEFAULT_BOT_WELCOME_DELAY)
+        c["is_admin"]        = str(cfg.get("ACE_BOT_IS_ADMIN", "false")).strip().lower() == "true"
         name = (cfg.get("ACE_BOT_NAME", "") or "").strip()[:40]
         if name == c["bot_name"]:
             continue

@@ -186,11 +186,14 @@ def test_reprise_reapplique_le_controle_d_acces(tmp_path, monkeypatch, admin_cli
     assert _read_launch(lcp)[1]["entry_list_path"] == ""
     monkeypatch.setattr(pm, "_app", admin_client.app)
     from app.services import access_control
-    monkeypatch.setattr(access_control, "enabled", lambda: True)
-    monkeypatch.setattr(access_control, "prepare_file", lambda: "/aceserver/entry_list_access.json")
+    monkeypatch.setattr(access_control, "enabled", lambda server_id=None: True)
+    monkeypatch.setattr(access_control, "prepare_file",
+                        lambda server_id=None: f"/aceserver/entry_list_access-{server_id}.json")
     c = _reprise(monkeypatch)
     assert pm._resume_after_host_reboot(2) and c.started
-    assert _read_launch(lcp)[1]["entry_list_path"] == "/aceserver/entry_list_access.json"
+    # Le fichier d'engagés est celui DE CE SERVEUR (modèle par serveur) : le serveur 2 ne repart
+    # pas avec le filtre du serveur 1.
+    assert _read_launch(lcp)[1]["entry_list_path"] == "/aceserver/entry_list_access-2.json"
 
 
 def test_reprise_config_introuvable_le_serveur_repart_avec_l_ancien_fichier(tmp_path, monkeypatch, admin_client):

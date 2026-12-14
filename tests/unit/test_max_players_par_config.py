@@ -3,9 +3,9 @@ from unittest.mock import patch
 
 
 def test_global_max_players_no_longer_overrides_config(monkeypatch):
-    from app.services.server_config import inject_global_server_settings
+    from app.services.server_config import inject_server_settings
     monkeypatch.setenv("SERVER_MAX_PLAYERS", "20")
-    cfg = inject_global_server_settings({"Server": {"MaxPlayers": 12}})
+    cfg = inject_server_settings({"Server": {"MaxPlayers": 12}})
     assert cfg["Server"]["MaxPlayers"] == 12
 
 

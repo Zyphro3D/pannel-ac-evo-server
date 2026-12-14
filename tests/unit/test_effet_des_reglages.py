@@ -141,7 +141,7 @@ def test_lap_history_retention_effet(admin_client):
 def _config_injectee():
     """Config serveur telle qu'elle partira au jeu, après injection des réglages globaux."""
     from app.services import server_config
-    return server_config.inject_global_server_settings({"Server": {"MaxPlayers": 12}})["Server"]
+    return server_config.inject_server_settings({"Server": {"MaxPlayers": 12}})["Server"]
 
 
 @pytest.mark.parametrize("key,val,json_key,attendu", [

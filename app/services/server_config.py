@@ -45,7 +45,7 @@ def deploy_config(config_name: str, server_id: int) -> None:
 
     Relit la source depuis le disque plutôt que de réutiliser un dict déjà en
     mémoire (appelant potentiellement différent) — doit donc réappliquer
-    inject_global_server_settings() elle-même. Sans ça, le fichier déployé (celui
+    inject_server_settings() elle-même. Sans ça, le fichier déployé (celui
     que lit le bot pour s'élever admin) ne recevait jamais SERVER_ADMIN_PASSWORD
     ni les autres réglages globaux, même si les arguments de lancement du jeu
     (construits séparément depuis le dict déjà injecté) l'avaient bien."""
@@ -61,7 +61,7 @@ def deploy_config(config_name: str, server_id: int) -> None:
     runtime.mkdir(parents=True, exist_ok=True)
     dst  = runtime / config_name
     data = json.loads(src.read_text(encoding="utf-8"))
-    inject_global_server_settings(data)
+    inject_server_settings(data, server_id=server_id)
     data.setdefault("Server", {})["ResultsPostUrl"] = _results_post_url(server_id)
     try:
         from app.models import Server
@@ -333,15 +333,29 @@ def _strip_global_secrets(raw: dict) -> dict:
     """Retire des configs partagées les mots de passe globaux (page Paramètres, superadmin) que
     les anciennes versions y recopiaient : l'API de config les servait à tout admin.
     AdminPassword n'est jamais propre à une config ; DriverPassword peut l'être (événement),
-    on ne le retire que s'il vaut le mot de passe global. Les deux sont réinjectés au lancement
-    (inject_global_server_settings) et dans la copie déployée server-{id}/ que lit le bot."""
+    on ne le retire que s'il vaut le mot de passe d'un serveur. Les deux sont réinjectés au lancement
+    (inject_server_settings) et dans la copie déployée server-{id}/ que lit le bot.
+
+    Depuis le modèle par serveur, le mot de passe trouvé dans une config partagée peut être celui de
+    n'importe quel serveur : on les compare tous, sinon celui du serveur 2 restait servi à tout admin."""
     srv = raw.get("Server") if isinstance(raw, dict) else None
     if isinstance(srv, dict):
         srv.pop("AdminPassword", None)
-        glob_pw = os.environ.get("SERVER_DRIVER_PASSWORD", "").strip()
-        if glob_pw and srv.get("DriverPassword") == glob_pw:
+        if srv.get("DriverPassword") and srv["DriverPassword"] in _driver_passwords():
             srv["DriverPassword"] = ""
     return raw
+
+
+def _driver_passwords() -> set[str]:
+    """Tous les mots de passe pilote en vigueur : le global et celui de chaque serveur."""
+    pws = {os.environ.get("SERVER_DRIVER_PASSWORD", "").strip()}
+    try:
+        from app.models import ServerSetting
+        pws |= {(r.value or "").strip() for r in
+                ServerSetting.query.filter_by(key="SERVER_DRIVER_PASSWORD").all()}
+    except Exception:                 # hors contexte d'appli : le global suffit
+        pass
+    return {p for p in pws if p}
 
 
 def default_config() -> dict:
@@ -529,7 +543,7 @@ def build_config_from_event(event) -> dict:
     cfg["Server"]["ServerName"]     = event.title
     cfg["Server"]["MaxPlayers"]     = event.max_drivers
     cfg["Server"]["DriverPassword"] = event.password or ""
-    # Lu par inject_global_server_settings : le mot de passe de l'événement passe avant le mot de passe global
+    # Lu par inject_server_settings : le mot de passe de l'événement passe avant le mot de passe global
     cfg["Server"]["OwnDriverPassword"] = bool(event.password)
 
     cfg["Event"]["SelectedSessionTypeValue"] = event.mode
@@ -637,7 +651,9 @@ _INT_FIELDS: dict[str, tuple[int, int]] = {
     "HttpPort":   (1, 65535),
 }
 
-# Mapping : variable d'environnement globale → (clé JSON, valeur par défaut)
+# Mapping : clé du réglage → (clé JSON, valeur par défaut). Les quatre dernières sont propres à
+# chaque serveur depuis le modèle « par serveur » (server_settings) ; nom et ports viennent déjà
+# de la table server (deploy_config, build_launch_args).
 _GLOBAL_FIELDS: dict[str, tuple[str, object]] = {
     "SERVER_NAME":            ("ServerName",     "ACE EVO Server"),
     "SERVER_TCP_PORT":        ("TcpPort",         9700),
@@ -649,12 +665,16 @@ _GLOBAL_FIELDS: dict[str, tuple[str, object]] = {
 }
 
 
-def inject_global_server_settings(config: dict) -> dict:
-    """Injecte les paramètres globaux (env vars) dans config['Server']."""
-    import os as _os
+def inject_server_settings(config: dict, server_id: int | None = None) -> dict:
+    """Injecte dans config['Server'] les réglages de CE serveur (mots de passe, fichier d'engagés,
+    dossier de résultats), avec repli sur la valeur globale quand le serveur n'a rien de propre.
+
+    Sans ``server_id`` (aperçu d'une config de la bibliothèque, hors d'un serveur), on retombe sur
+    les valeurs globales : c'est le comportement d'avant le modèle par serveur."""
+    from app.services import server_settings
     srv = config.setdefault("Server", {})
     for env_key, (json_key, default) in _GLOBAL_FIELDS.items():
-        val = _os.environ.get(env_key, "").strip()
+        val = server_settings.get(server_id, env_key, "").strip()
         if not val:
             continue
         if json_key == "DriverPassword" and srv.get("OwnDriverPassword") and srv.get("DriverPassword"):
@@ -667,6 +687,7 @@ def inject_global_server_settings(config: dict) -> dict:
         else:
             srv[json_key] = val
     return config
+
 
 
 def apply_server_patch(patch: dict, is_superadmin: bool = False) -> dict:

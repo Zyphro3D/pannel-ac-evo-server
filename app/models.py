@@ -434,6 +434,24 @@ class Server(db.Model):
         return 1 + max(db.session.query(db.func.max(c)).scalar() or 0 for c in columns)
 
 
+
+class ServerSetting(db.Model):
+    """Un réglage propre à UN serveur (modèle validé le 14/12/2026 : par serveur par défaut,
+    propagation explicite vers les autres).
+
+    La clé est celle du réglage global correspondant (SERVER_ADMIN_PASSWORD, ACCESS_CONTROL_ENABLED,
+    ACE_BOT_NAME…) : aucune ligne ici = le serveur suit encore la valeur globale, ce qui garde
+    l'ancien comportement tant que la migration n'a pas semé les valeurs.
+    Toujours lue par app/services/server_settings.py, jamais directement : c'est lui qui applique
+    le repli global et connaît les clés autorisées."""
+    __tablename__ = "server_setting"
+
+    server_id  = db.Column(db.Integer, primary_key=True)
+    key        = db.Column(db.String(64), primary_key=True)
+    value      = db.Column(db.Text, default="")
+    updated_at = db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow)
+
+
 # ── CarMeta (métadonnées enrichies des véhicules) ─────────────────────────────
 
 class CarMeta(db.Model):

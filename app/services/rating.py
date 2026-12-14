@@ -16,7 +16,6 @@ Règles :
 Refus de participation (préparé, désactivé par défaut) : RATING_ENFORCE=true et RATING_MIN_TO_JOIN=N
 ajoutent à la liste noire du serveur de jeu les pilotes DÉFINITIFS (au moins RATING_MIN_RACES courses)
 dont le niveau est sous N. Les pilotes provisoires ne sont jamais refusés."""
-import os
 import threading
 import time
 
@@ -154,28 +153,26 @@ def invalidate_cache() -> None:
 
 # ── Refus de participation (préparé) ─────────────────────────────────────────
 
-def enforce() -> bool:
-    return os.environ.get("RATING_ENFORCE", "false").lower() == "true"
+def enforce(server_id: int | None = None) -> bool:
+    """Le refus par classement est-il activé sur CE serveur ? (modèle par serveur, repli global)"""
+    from app.services import server_settings
+    return server_settings.get_bool(server_id, "RATING_ENFORCE", False)
 
 
-def _int_env(name: str, default: int) -> int:
-    try:
-        return max(0, int(os.environ.get(name, default)))
-    except ValueError:
-        return default
+def min_to_join(server_id: int | None = None) -> int:
+    from app.services import server_settings
+    return max(0, server_settings.get_int(server_id, "RATING_MIN_TO_JOIN", 0))
 
 
-def min_to_join() -> int:
-    return _int_env("RATING_MIN_TO_JOIN", 0)
+def min_races(server_id: int | None = None) -> int:
+    from app.services import server_settings
+    return max(0, server_settings.get_int(server_id, "RATING_MIN_RACES", PROVISIONAL_RACES))
 
 
-def min_races() -> int:
-    return _int_env("RATING_MIN_RACES", PROVISIONAL_RACES)
-
-
-def blocked_ids(ranking: list[dict]) -> list[str]:
-    """SteamID des pilotes définitifs sous le seuil ; vide si le refus n'est pas activé."""
-    if not enforce() or min_to_join() <= 0:
+def blocked_ids(ranking: list[dict], server_id: int | None = None) -> list[str]:
+    """SteamID des pilotes définitifs sous le seuil de CE serveur ; vide si le refus n'y est pas activé."""
+    seuil = min_to_join(server_id)
+    if not enforce(server_id) or seuil <= 0:
         return []
-    need = max(min_races(), PROVISIONAL_RACES)
-    return sorted(p["player_id"] for p in ranking if p["races"] >= need and p["rating"] < min_to_join())
+    need = max(min_races(server_id), PROVISIONAL_RACES)
+    return sorted(p["player_id"] for p in ranking if p["races"] >= need and p["rating"] < seuil)
