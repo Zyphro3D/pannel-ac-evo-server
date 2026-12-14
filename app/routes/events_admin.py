@@ -104,13 +104,20 @@ def event_create():
     tracks = load_tracks("practice")
     cars   = load_cars()
     car_categories, pi_min, pi_max = _cars_context(cars)
+    event = None
     if request.method == "POST":
         event = _event_from_form(Event(), request.form)
-        db.session.add(event)
-        db.session.commit()
-        flash(_("Événement créé."), "success")
-        return redirect(url_for("events_admin.events_list"))
-    return render_template("event_form.html", event=None, action="create",
+        # Titre et date sont « required » dans le formulaire, donc vérifiés par le navigateur
+        # seulement. Sans ce contrôle, un envoi direct partait en erreur 500 (contrainte NOT NULL
+        # sur event.date) : _event_from_form laisse la date à None quand elle est illisible.
+        if not event.title or event.date is None:
+            flash(_("Titre et date sont obligatoires : l'événement n'a pas été créé."), "error")
+        else:
+            db.session.add(event)
+            db.session.commit()
+            flash(_("Événement créé."), "success")
+            return redirect(url_for("events_admin.events_list"))
+    return render_template("event_form.html", event=event, action="create",
                            tracks=tracks, cars=cars,
                            car_categories=car_categories, pi_min=pi_min, pi_max=pi_max,
                            configs=list_configs(), servers=_servers())
