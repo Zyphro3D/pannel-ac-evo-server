@@ -2,6 +2,16 @@
 
 ### À venir
 
+- Paramètres : le titre, la bannière et le logo du panneau s'appliquent dès l'enregistrement. Ils
+  restaient figés sur la valeur du démarrage : la page réaffichait bien la nouvelle valeur, mais
+  toutes les pages gardaient l'ancienne jusqu'au redémarrage du panneau.
+- Paramètres : renseigner l'identifiant Steam du bot sur un panneau démarré sans bot n'empêche plus
+  l'enregistrement des tours, du tchat et des résultats. Le bot parlait, mais abandonnait en silence
+  tout accès à la base jusqu'au redémarrage du panneau.
+- Tests : chacun des 72 réglages des pages Paramètres, Sauvegarde et Accès a désormais son épreuve
+  d'effet réel (enregistré, relu, conséquence constatée), avec un garde-fou qui refuse un nouveau
+  réglage sans épreuve.
+
 **Corrections**
 
 - Bot : avec une config sans aucune voiture choisie (toutes autorisées, comme la config d'origine du panel), il arrivait en spectateur. Il prend maintenant une voiture du jeu.

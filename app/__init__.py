@@ -412,9 +412,6 @@ def _register_jinja(app):
         "app_version":       _APP_VERSION,
         "git_hash":          _GIT_HASH,
         "static_version":    _STATIC_VERSION,
-        "panel_title":       Config.PANEL_TITLE,
-        "panel_banner_img":  Config.PANEL_BANNER_IMG,
-        "panel_logo_img":    Config.PANEL_LOGO_IMG,
         "github_url":        Config.PANEL_GITHUB_URL,
     })
     app.jinja_env.filters["from_json"] = lambda s: _json.loads(s) if s else []
@@ -580,6 +577,16 @@ def _register_request_hooks(app):
         return response
 
     @app.context_processor
+    def _inject_identite_panel():
+        """Titre, bannière et logo relus à CHAQUE rendu. En globals jinja, ils étaient figés à la
+        valeur du démarrage : les enregistrer dans Paramètres ne changeait rien aux pages tant que
+        le panel n'avait pas redémarré (la page les réaffichait pourtant bien)."""
+        cfg = app.config
+        return {"panel_title":      cfg.get("PANEL_TITLE", "AC EVO Panel"),
+                "panel_banner_img": cfg.get("PANEL_BANNER_IMG", ""),
+                "panel_logo_img":   cfg.get("PANEL_LOGO_IMG", "")}
+
+    @app.context_processor
     def _inject_rp():
         from app.rp import enabled as _rp_enabled
         return {"rp_enabled": _rp_enabled()}  # lien « Jeu de rôle » du menu
@@ -716,9 +723,12 @@ def _start_services(app):
     from app.services import maintenance
     maintenance.init(app)
 
+    # init_app ne fait que donner la référence à l'application : toujours l'appeler, même sans bot
+    # configuré. Sinon, activer le bot depuis Paramètres le faisait parler sans rien enregistrer
+    # (tours, tchat, résultats) jusqu'au redémarrage du panel.
+    from app.services import ace_tcp_client
+    ace_tcp_client.init_app(app)
     if app.config.get("ACE_BOT_STEAM_ID", ""):
-        from app.services import ace_tcp_client
-        ace_tcp_client.init_app(app)
         with app.app_context():
             from app.models import Server as _BotServer
             for _srv in _BotServer.query.filter_by(is_enabled=True).order_by(_BotServer.id).all():
