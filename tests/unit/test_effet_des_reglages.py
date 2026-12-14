@@ -374,16 +374,26 @@ def test_backup_auto_et_keep_effet(admin_client):
 
 
 def test_acces_et_classement_effet(admin_client):
+    """Ces cinq réglages sont propres à chaque serveur depuis le 14/12/2026 : ils s'enregistrent
+    sur l'écran « Qui peut entrer » du serveur, et c'est la valeur DE CE SERVEUR qui agit."""
     from app.services import access_control, rating
-    admin_client.post("/access/settings", data={
-        "ACCESS_CONTROL_ENABLED": ["false", "true"], "ACCESS_APPROVED_ONLY": ["false", "true"],
-        "RATING_ENFORCE": ["false", "true"], "RATING_MIN_TO_JOIN": "60", "RATING_MIN_RACES": "7",
+    r = admin_client.post("/settings", data={
+        "_tab": "ent", "_server_form": "db",
+        "ps_ACCESS_CONTROL_ENABLED": ["false", "true"], "ps_ACCESS_APPROVED_ONLY": ["false", "true"],
+        "ps_RATING_ENFORCE": ["false", "true"], "ps_RATING_MIN_TO_JOIN": "60",
+        "ps_RATING_MIN_RACES": "7",
     }, follow_redirects=True)
-    assert access_control.enabled() is True, "ACCESS_CONTROL_ENABLED sans effet"
-    assert access_control.approved_only() is True, "ACCESS_APPROVED_ONLY sans effet"
-    assert rating.enforce() is True, "RATING_ENFORCE sans effet"
-    assert rating.min_to_join() == 60, "RATING_MIN_TO_JOIN sans effet"
-    assert rating.min_races() == 7, "RATING_MIN_RACES sans effet"
+    assert r.status_code == 200
+    sid = 1
+    with admin_client.app.app_context():
+        assert access_control.enabled(sid) is True, "ACCESS_CONTROL_ENABLED sans effet"
+        assert access_control.approved_only(sid) is True, "ACCESS_APPROVED_ONLY sans effet"
+        assert rating.enforce(sid) is True, "RATING_ENFORCE sans effet"
+        assert rating.min_to_join(sid) == 60, "RATING_MIN_TO_JOIN sans effet"
+        assert rating.min_races(sid) == 7, "RATING_MIN_RACES sans effet"
+    # L'ancien formulaire de la page Accès ne pose plus de second réglage : il renvoie à l'écran.
+    r = admin_client.post("/access/settings", data={"ACCESS_CONTROL_ENABLED": ["false", "true"]})
+    assert r.status_code == 302 and "tab=ent" in r.headers["Location"]
 
 
 # ── Panel : suite ────────────────────────────────────────────────────────────

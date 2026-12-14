@@ -886,6 +886,10 @@ _CHAMP_OPTIONS = {
     "DEFAULT_LOCALE": {"choix": [("fr", "Français"), ("en", "English"), ("es", "Español"),
                                  ("de", "Deutsch"), ("it", "Italiano")]},
 }
+# Réglages présentés par une case à cocher : le formulaire envoie « false » (champ caché) et
+# « true » (la case). _CHECKBOXES ne couvre que la page Paramètres d'origine ; celui-ci couvre
+# aussi les réglages des pages Accès et Sauvegarde, devenus des champs comme les autres.
+_BOOLEENS = frozenset(k for k, o in _CHAMP_OPTIONS.items() if o.get("type") == "bool")
 
 
 # Les écrans de la maquette validée (settings_map) remplacent les anciens onglets. Les anciens noms

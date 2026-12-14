@@ -337,30 +337,13 @@ def access_page():
 @events_admin_bp.route("/access/settings", methods=["POST"])
 @_superadmin_required
 def access_settings():
-    """Active ou désactive le contrôle d'accès (réglage global du panel, comme Paramètres)."""
-    import os
-    from app.routes.admin import _write_env_file, _env_write_lock
-    new_vals = {
-        # champ caché « false » + case à cocher « true » : coché, le navigateur envoie les deux valeurs
-        "ACCESS_CONTROL_ENABLED": "true" if "true" in request.form.getlist("ACCESS_CONTROL_ENABLED") else "false",
-        "ACCESS_APPROVED_ONLY":   "true" if "true" in request.form.getlist("ACCESS_APPROVED_ONLY") else "false",
-    }
-    if "RATING_MIN_TO_JOIN" in request.form:           # bloc ELO du formulaire (absent des anciens formulaires)
-        def _int(key, lo, hi, default):
-            try:
-                return str(max(lo, min(hi, int(request.form.get(key, default) or default))))
-            except ValueError:
-                return str(default)
-        new_vals["RATING_ENFORCE"] = "true" if "true" in request.form.getlist("RATING_ENFORCE") else "false"
-        new_vals["RATING_MIN_TO_JOIN"] = _int("RATING_MIN_TO_JOIN", 0, 5000, 0)
-        new_vals["RATING_MIN_RACES"] = _int("RATING_MIN_RACES", 5, 500, 5)
-    with _env_write_lock:
-        _write_env_file(new_vals)
-        for k, v in new_vals.items():
-            os.environ[k] = v
-            current_app.config[k] = (v == "true")
-    flash(_("Contrôle d'accès enregistré. Il s'applique au prochain démarrage du serveur de jeu."), "success")
-    return redirect(url_for("events_admin.access_page"))
+    """Ancien formulaire de cette page : le contrôle d'accès et le niveau exigé sont devenus propres
+    à chaque serveur (modèle validé le 14/12/2026). Il se règle sur l'écran « Qui peut entrer » du
+    serveur, et à cet endroit seulement — écrire ici aurait posé une seconde valeur, globale, qui
+    ne sert plus que de repli. La route reste, pour qu'un vieil onglet ouvert dise où aller."""
+    flash(_("Le contrôle d'accès se règle maintenant serveur par serveur, dans « Qui peut entrer »."),
+          "warning")
+    return redirect(url_for("admin.settings", tab="ent"))
 
 
 @events_admin_bp.route("/access/rules", methods=["POST"])

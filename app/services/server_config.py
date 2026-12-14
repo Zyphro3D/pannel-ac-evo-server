@@ -996,13 +996,13 @@ def _save_per_server_settings(current_srv, form) -> None:
     Les cases à cocher sont doublées d'un champ caché « false », comme la page Paramètres : absente
     du formulaire, la case appartient à un autre écran et garde sa valeur."""
     from app.services import server_settings
-    from app.routes.admin import _CHECKBOXES
+    from app.routes.admin import _BOOLEENS
     valeurs = {}
     for key in server_settings.PER_SERVER_KEYS:
         champ = f"ps_{key}"
         if champ not in form:
             continue
-        if key in _CHECKBOXES:
+        if key in _BOOLEENS:
             valeurs[key] = "true" if "true" in form.getlist(champ) else "false"
         else:
             valeurs[key] = form.get(champ, "").strip()
