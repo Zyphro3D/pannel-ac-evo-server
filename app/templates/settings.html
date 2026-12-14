@@ -503,16 +503,12 @@
               class="settings-card settings-card-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="_tab" value="server">
-          <div class="settings-card-head settings-anchor" id="infra"><h2>{{ _('Infrastructure ACE EVO') }} <span class="scope-chip scope-all">{{ _('Tous les serveurs') }}</span></h2></div>
+          <div class="settings-card-head settings-anchor" id="infra"><h2>{{ _('Dossiers et adresse du serveur de jeu') }}</h2></div>
           <div class="settings-fields">
-            {% for k in ['ACESERVER_TCP_HOST', 'ACESERVER_TCP_PORT', 'ACESERVER_DIR', 'CONFIGS_DIR'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}" placeholder="{{ _('Valeur par défaut') }}">
-            </label>
+            {# ACESERVER_TCP_PORT est retiré de l'écran : le relevé l'a constaté sans effet (le bot
+               rejoint le conteneur par son nom et son port interne). #}
+            {% for k in ['ACESERVER_TCP_HOST', 'ACESERVER_DIR', 'CONFIGS_DIR'] %}
+            {{ champ(k, **(champ_options.get(k, {}))) }}
             {% endfor %}
           </div>
           <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
@@ -529,13 +525,7 @@
             {{ _("Le mot de passe est saisi au moment de la mise à jour et n'est jamais stocké. Ce champ pré-remplit simplement le formulaire. Le compte doit posséder ACE EVO dans sa bibliothèque Steam.") }}
           </div>
           <div class="settings-fields">
-            <label class="settings-field">
-              <span>
-                <strong>STEAM_USERNAME</strong>
-                <em>{{ env_descs.get('STEAM_USERNAME', '') }}</em>
-              </span>
-              <input class="form-control" type="text" name="STEAM_USERNAME" value="{{ env_values.get('STEAM_USERNAME', '') }}" placeholder="{{ _('ex: moncomptesteam') }}">
-            </label>
+            {{ champ('STEAM_USERNAME') }}
           </div>
           <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
         </form>
@@ -1098,17 +1088,7 @@
             {% for k in ['MAIL_SERVER', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM', 'MAIL_ADMIN'] %}
             {{ champ(k, **(champ_options.get(k, {}))) }}
             {% endfor %}
-            <label class="settings-field">
-              <span>
-                <strong>MAIL_USE_TLS</strong>
-                {% if 'MAIL_USE_TLS' in env_descs %}<em>{{ env_descs['MAIL_USE_TLS'] }}</em>{% endif %}
-              </span>
-              <div>
-                <input type="hidden" name="MAIL_USE_TLS" value="false">
-                <input type="checkbox" name="MAIL_USE_TLS" value="true" class="switch"
-                       {% if env_values.get('MAIL_USE_TLS', 'true') == 'true' %}checked{% endif %}>
-              </div>
-            </label>
+            {{ champ('MAIL_USE_TLS', **champ_options['MAIL_USE_TLS']) }}
           </div>
           <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
         </form>
