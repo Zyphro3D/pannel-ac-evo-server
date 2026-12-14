@@ -11,9 +11,11 @@ def test_carte_rp_affichee_sans_reafficher_le_jeton(admin_client):
     data["RP_DISCORD_BOT_TOKEN"] = "jeton-secret-de-test"
     p.write_text(json.dumps(data), encoding="utf-8")
     os.environ["RP_DISCORD_BOT_TOKEN"] = "jeton-secret-de-test"
-    page = admin_client.get("/settings?tab=notifications").get_data(as_text=True)
-    assert 'id="rp"' in page and 'name="RP_ENABLED"' in page and 'name="RP_CURRENCY"' in page
+    page = admin_client.get("/settings?tab=rp").get_data(as_text=True)
+    assert 'id="rp"' in page and 'name="RP_ENABLED"' in page
     assert "jeton-secret-de-test" not in page
+    # La monnaie a quitté cette page (Jeu de rôle → Barèmes) : un seul endroit par réglage.
+    assert 'name="RP_CURRENCY"' not in page
 
 
 def test_enregistrement_garde_le_jeton_si_vide(admin_client):

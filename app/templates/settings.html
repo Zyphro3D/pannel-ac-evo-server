@@ -1,6 +1,87 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Paramètres') }} — {{ panel_title }}{% endblock %}
 
+{# ── Un réglage = un champ, sous son nom en clair ───────────────────────────────
+   Florian, 14/12/2026 : « noms en clair uniquement ». Le nom vient de la carte des réglages
+   (settings_map, issue du relevé de la phase 2) ; la clé technique n'est plus affichée.
+   Un réglage propre au serveur choisi porte le préfixe « ps_ » et son bouton « Propager ». #}
+{% macro champ(k, type='text', min=None, choix=None, defaut='') %}
+  {% set par_serveur = k in ps_keys %}
+  {% set nom_du_champ = ('ps_' ~ k) if par_serveur else k %}
+  {% set valeur = (ps_values.get(k, '') if par_serveur else env_values.get(k, defaut)) %}
+  <label class="settings-field {% if k in avances %}is-advanced{% endif %}">
+    <span>
+      <strong>{{ noms_clairs.get(k, k) }}</strong>
+      {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
+    </span>
+    <div class="settings-field-control">
+      {% if type == 'bool' %}
+        <input type="hidden" name="{{ nom_du_champ }}" value="false">
+        <input type="checkbox" name="{{ nom_du_champ }}" value="true" class="switch"
+               {% if (valeur or defaut) == 'true' %}checked{% endif %}>
+      {% elif choix %}
+        <select class="form-control" name="{{ nom_du_champ }}">
+          {% for val, libelle in choix %}
+          <option value="{{ val }}" {% if valeur == val %}selected{% endif %}>{{ libelle }}</option>
+          {% endfor %}
+        </select>
+      {% elif type == 'number' %}
+        <input class="form-control" type="number" {% if min is not none %}min="{{ min }}"{% endif %}
+               name="{{ nom_du_champ }}" value="{{ valeur }}">
+      {% elif k in skip_if_empty %}
+        {# Secret jamais réaffiché : laissé vide, il garde sa valeur (le renvoyer dans la page le
+           montrerait en clair dans la source à qui ouvre l'écran). #}
+        <input class="form-control" type="password" name="{{ nom_du_champ }}" value=""
+               autocomplete="new-password"
+               placeholder="{{ _('Enregistré — laisser vide pour le garder') if valeur else _('Non défini') }}">
+      {% elif k in sensitive %}
+        <input class="form-control" type="password" name="{{ nom_du_champ }}" value="{{ valeur }}"
+               autocomplete="new-password" placeholder="{{ _('Non défini') }}">
+      {% else %}
+        <input class="form-control" type="text" name="{{ nom_du_champ }}" value="{{ valeur }}"
+               placeholder="{{ _('Valeur par défaut') }}">
+      {% endif %}
+      {% if par_serveur and tous_les_serveurs|length > 1 %}
+        <button type="button" class="btn-ghost btn-xs js-propager" data-cle="{{ k }}"
+                data-nom="{{ noms_clairs.get(k, k) }}"
+                title="{{ _('Copier ce réglage vers d\'autres serveurs') }}">⇄</button>
+      {% endif %}
+    </div>
+  </label>
+{% endmacro %}
+
+{# Une carte = un groupe de réglages d'un écran. Les réglages rares (« Avancé » du relevé) sont
+   repliés : la plainte de Florian était « trop de paramètres », pas « pas assez ». #}
+{% macro carte(ecran_id, titre, cles, ancre='', par_serveur=false) %}
+<form method="post" action="{{ url_for('admin.settings', tab=ecran_id) }}"
+      hx-post="{{ url_for('admin.settings', tab=ecran_id) }}"
+      hx-target="#toast-zone" hx-swap="afterbegin"
+      class="settings-card settings-card-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="_tab" value="{{ ecran_id }}">
+  {% if par_serveur %}<input type="hidden" name="_server_form" value="db">{% endif %}
+  <div class="settings-card-head settings-anchor" id="{{ ancre or ecran_id }}">
+    <h2>{{ titre }}</h2>
+    {% if par_serveur %}
+      <span class="scope-chip">{{ current_srv.name if current_srv else _('Ce serveur') }}</span>
+    {% endif %}
+  </div>
+  <div class="settings-fields">
+    {% for k in cles if k not in avances %}{{ champ(k, **(champ_options.get(k, {}))) }}{% endfor %}
+  </div>
+  {% set rares = cles | select('in', avances) | list %}
+  {% if rares %}
+  <details class="settings-advanced">
+    <summary>{{ _('Avancé') }} <span class="settings-advanced-count">{{ rares|length }}</span></summary>
+    <div class="settings-fields">
+      {% for k in rares %}{{ champ(k, **(champ_options.get(k, {}))) }}{% endfor %}
+    </div>
+  </details>
+  {% endif %}
+  <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
+</form>
+{% endmacro %}
+
 {% macro env_form(section_id, section_label, keys, title=None) %}
 <form method="post" action="{{ url_for('admin.settings', tab=section_id) }}"
       hx-post="{{ url_for('admin.settings', tab=section_id) }}"
@@ -66,14 +147,30 @@
 
   <div class="settings-layout">
     <aside class="settings-sidebar">
-      {{ nav_item(_('Réglages généraux'), url_for('admin.settings', tab='panel'), tab in ['panel', 'locale', 'security', 'media'], icon='panel') }}
-      {{ nav_item(_('Réglages du serveur'), url_for('admin.settings', tab='server'), tab in ['server', 'gameconfig', 'conteneur'], icon='server') }}
-      {{ nav_item(_('Notifications'), url_for('admin.settings', tab='notifications'), tab in ['notifications', 'bot', 'discord', 'mail'], icon='bell') }}
-      <a href="{{ url_for('admin.settings', tab='accounts') }}" class="settings-side-link {% if tab in ['accounts', 'users', 'events', 'live'] %}active{% endif %}">
-        <span class="settings-side-icon i-users"></span>
-        <span>{{ _('Comptes admin') }}</span>
-        {% if pending_pilots_count > 0 %}<b>{{ pending_pilots_count }}</b>{% endif %}
-      </a>
+      {# Menu de la maquette validée le 14/12/2026 : trois espaces, un réglage à un seul endroit.
+         Les écrans qui sont déjà des pages à part (configuration de course, événement, championnat,
+         contenu, roulement, barèmes du jeu de rôle) figurent ici avec un renvoi vers leur page. #}
+      {% for espace in espaces %}
+        <div class="settings-side-group">
+          <span class="settings-side-group-title">{{ espace.nom }}</span>
+          <em class="settings-side-group-desc">{{ espace.desc }}</em>
+        </div>
+        {% for e in espace.ecrans %}
+          {% if e.ici %}
+            <a href="{{ url_for('admin.settings', tab=e.id) }}"
+               class="settings-side-link {% if ecran == e.id %}active{% endif %}">
+              <span>{{ e.nom }}</span>
+              {% if e.id == 'sec' and pending_pilots_count > 0 %}<b>{{ pending_pilots_count }}</b>{% endif %}
+            </a>
+          {% else %}
+            <a href="{{ url_for(e.route) if e.route else '#' }}" class="settings-side-link is-elsewhere"
+               title="{{ _('Se règle sur sa propre page : %(page)s', page=e.renvoi) }}">
+              <span>{{ e.nom }}</span>
+              <span class="settings-side-away" aria-hidden="true">↗</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
 
       <div class="settings-global-status">
         <span>{{ _('Statut global') }}</span>
@@ -86,117 +183,28 @@
     <main class="settings-main">
 
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {# ── PANEL ── Identité, langue, sécurité, médias ────────────────────── #}
+      {# ── LE PANNEAU ── Apparence, comptes et sécurité, entretien ───────────── #}
+      {# Découpage de la maquette validée le 14/12/2026 : chaque réglage sur UN écran.
+         « Confirmer l'adresse mail » était introuvable sous « Sécurité » : il est passé dans
+         « Qui peut entrer », avec le reste de ce qui filtre les arrivées. #}
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {% if tab in ['panel', 'locale', 'security', 'media'] %}
+      {% if ecran in ['app', 'maint'] %}
 
       <section class="settings-dashboard-grid">
-        {# Identité visuelle #}
-        <form method="post" action="{{ url_for('admin.settings', tab='panel') }}"
-              hx-post="{{ url_for('admin.settings', tab='panel') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="panel">
-          <div class="settings-card-head settings-anchor" id="identite"><h2>{{ _('Identité visuelle') }}</h2></div>
-          <div class="settings-fields">
-            {% for k in ['PANEL_TITLE', 'PANEL_URL', 'PANEL_BANNER_IMG', 'PANEL_LOGO_IMG'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}"
-                     placeholder="{{ _('Valeur par défaut') }}">
-            </label>
-            {% endfor %}
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
-
-        {# Langue & Fuseau #}
-        <form method="post" action="{{ url_for('admin.settings', tab='panel') }}"
-              hx-post="{{ url_for('admin.settings', tab='panel') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="panel">
-          <div class="settings-card-head settings-anchor" id="langue"><h2>{{ _('Langue & Fuseau') }}</h2></div>
-          <div class="settings-fields">
-            {% for k in ['DEFAULT_LOCALE', 'PANEL_TIMEZONE'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}"
-                     placeholder="{{ _('Valeur par défaut') }}">
-            </label>
-            {% endfor %}
-            <label class="settings-field">
-              <span>
-                <strong>LAP_HISTORY_RETENTION_MONTHS</strong>
-                {% if 'LAP_HISTORY_RETENTION_MONTHS' in env_descs %}<em>{{ env_descs['LAP_HISTORY_RETENTION_MONTHS'] }}</em>{% endif %}
-              </span>
-              <input class="form-control" type="number" min="1" name="LAP_HISTORY_RETENTION_MONTHS"
-                     value="{{ env_values.get('LAP_HISTORY_RETENTION_MONTHS', '6') }}">
-            </label>
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
-
-        {# Sécurité #}
-        <form method="post" action="{{ url_for('admin.settings', tab='panel') }}"
-              hx-post="{{ url_for('admin.settings', tab='panel') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="panel">
-          <div class="settings-card-head settings-anchor" id="securite"><h2>{{ _('Sécurité') }}</h2></div>
-          <div class="settings-fields">
-            {% for k in ['RESULTS_INGEST_SECRET'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              {% if k in sensitive %}
-              <input class="form-control" type="password" name="{{ k }}" value="{{ env_values.get(k, '') }}"
-                     autocomplete="new-password" placeholder="{{ _('Non défini') }}">
-              {% else %}
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}"
-                     placeholder="{{ _('Valeur par défaut') }}">
-              {% endif %}
-            </label>
-            {% endfor %}
-            <label class="settings-field">
-              <span>
-                <strong>SESSION_COOKIE_SECURE</strong>
-                {% if 'SESSION_COOKIE_SECURE' in env_descs %}<em>{{ env_descs['SESSION_COOKIE_SECURE'] }}</em>{% endif %}
-              </span>
-              <div>
-                <input type="hidden" name="SESSION_COOKIE_SECURE" value="false">
-                <input type="checkbox" name="SESSION_COOKIE_SECURE" value="true" class="switch"
-                       {% if env_values.get('SESSION_COOKIE_SECURE', 'true') == 'true' %}checked{% endif %}>
-              </div>
-            </label>
-            <label class="settings-field">
-              <span>
-                <strong>REQUIRE_EMAIL_CONFIRMATION</strong>
-                {% if 'REQUIRE_EMAIL_CONFIRMATION' in env_descs %}<em>{{ env_descs['REQUIRE_EMAIL_CONFIRMATION'] }}</em>{% endif %}
-              </span>
-              <div>
-                <input type="hidden" name="REQUIRE_EMAIL_CONFIRMATION" value="false">
-                <input type="checkbox" name="REQUIRE_EMAIL_CONFIRMATION" value="true" class="switch"
-                       {% if env_values.get('REQUIRE_EMAIL_CONFIRMATION', 'false') == 'true' %}checked{% endif %}>
-              </div>
-            </label>
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
+        {% if ecran == 'app' %}
+          {{ carte('app', _('Apparence du panneau'),
+                   ['PANEL_TITLE', 'PANEL_URL', 'PANEL_BANNER_IMG', 'PANEL_LOGO_IMG'], 'identite') }}
+          {{ carte('app', _('Langue et fuseau horaire'), ['DEFAULT_LOCALE', 'PANEL_TIMEZONE'], 'langue') }}
+        {% endif %}
+        {% if ecran == 'maint' %}
+          {{ carte('maint', _('Conservation des données'),
+                   ['LAP_HISTORY_RETENTION_MONTHS', 'AUDIT_RETENTION_DAYS'], 'conservation') }}
+          {{ carte('maint', _('Réception des résultats'), ['RESULTS_INGEST_SECRET'], 'resultats') }}
+        {% endif %}
       </section>
 
-      {# Médias #}
+      {# Médias (bannière et logo) : avec l'apparence #}
+      {% if ecran == 'app' %}
       <section class="settings-dashboard-grid mt-6">
         <div class="settings-card settings-card-wide">
           <div class="settings-card-head settings-anchor" id="medias">
@@ -235,8 +243,11 @@
         </div>
         {% endif %}
       </section>
+      {% endif %}
 
-      {% if current_user.is_superadmin %}
+      {# Mise à jour du panneau : un écran d'ACTION, rangé avec l'entretien (ce n'est pas un réglage,
+         seuls ses deux chemins en sont, dans « Fichier d'installation »). #}
+      {% if ecran == 'maint' and current_user.is_superadmin %}
       {# Mise à jour du panel : manifeste signé vérifié ici, appliquée par l'agent de la machine #}
       <section class="settings-dashboard-grid mt-6" id="panel-update">
         <div class="settings-card settings-card-full">
@@ -336,12 +347,27 @@
       {% endif %}
 
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {# ── SERVEUR ── Config jeu, infra ACE, mise à jour Steam ────────────── #}
+      {# ── LES SERVEURS ── Ce serveur, qui peut entrer, bot en jeu ──────────── #}
+      {# Modèle validé le 14/12/2026 : TOUT est propre au serveur choisi ; plus d'écran
+         « réglages communs ». Le bouton « Propager » (⇄) aligne les autres serveurs quand
+         c'est voulu — c'est ce qui règle définitivement l'écrasement d'un serveur par un autre. #}
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {% elif tab in ['server', 'gameconfig', 'conteneur'] %}
+      {% elif ecran in ['srv', 'ent', 'env'] %}
 
-      {# ── Paramètres spécifiques au serveur sélectionné (DB) ── #}
-      {% if current_srv %}
+      {% if ecran in ['srv', 'ent'] and tous_les_serveurs|length > 1 %}
+      <div class="settings-server-picker">
+        <span>{{ _('Serveur réglé :') }}</span>
+        <strong>{{ current_srv.name if current_srv else '—' }}</strong>
+        <em>{{ _('Changez de serveur avec le sélecteur en haut de page ; chaque serveur a ses propres réglages.') }}</em>
+        <button type="button" class="btn-secondary btn-sm js-propager" data-cle=""
+                data-nom="{{ _('tous les réglages de cet écran') }}" data-ecran="{{ ecran }}">
+          ⇄ {{ _('Propager cet écran') }}
+        </button>
+      </div>
+      {% endif %}
+
+      {# ── Ce serveur : identité, réseau, mots de passe du jeu, Discord ── #}
+      {% if ecran == 'srv' and current_srv %}
       <section class="settings-dashboard-grid">
         <form method="post" action="{{ url_for('admin.settings', tab='server') }}"
               hx-post="{{ url_for('admin.settings', tab='server') }}"
@@ -407,58 +433,69 @@
       </section>
       {% endif %}
 
-      {# Réglages communs : écrits dans settings.json et injectés dans la config de chaque serveur au lancement #}
+      {# Mots de passe du jeu et dossiers : propres à CE serveur depuis le modèle par serveur.
+         Les colonnes Server.admin_password / driver_password existaient sans jamais être lues ;
+         elles fusionnent ici avec les anciens réglages globaux, en un seul vrai mot de passe
+         par serveur (une saisie ne part plus dans la config de tous les serveurs). #}
+      {% if ecran == 'srv' %}
       <section class="settings-dashboard-grid mt-6">
-        <form method="post" action="{{ url_for('admin.settings', tab='server') }}"
-              hx-post="{{ url_for('admin.settings', tab='server') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-full settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="server">
-          <div class="settings-card-head settings-anchor" id="srv-communs">
-            <h2>{{ _('Réglages communs') }} <span class="scope-chip scope-all">{{ _('Tous les serveurs') }}</span></h2>
-          </div>
-          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mb-5 !text-[0.83rem] leading-[1.6]">
-            {{ _("Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page.") }}
-          </div>
-          <div class="settings-card-head !mb-1 settings-anchor" id="srv-mots-de-passe">
-            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Mots de passe') }}</h2>
-          </div>
-          <div class="settings-fields mb-5">
-            <label class="settings-field">
-              <span><strong>SERVER_DRIVER_PASSWORD</strong><em>{{ env_descs.get('SERVER_DRIVER_PASSWORD', '') }}</em></span>
-              <input class="form-control" type="password" name="SERVER_DRIVER_PASSWORD" value="{{ env_values.get('SERVER_DRIVER_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = accès libre') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>SERVER_ADMIN_PASSWORD</strong><em>{{ env_descs.get('SERVER_ADMIN_PASSWORD', '') }}</em></span>
-              <input class="form-control" type="password" name="SERVER_ADMIN_PASSWORD" value="{{ env_values.get('SERVER_ADMIN_PASSWORD', '') }}" autocomplete="new-password" placeholder="{{ _('Vide = pas de mot de passe admin') }}">
-            </label>
-          </div>
-
-          <div class="settings-card-head !mb-1 settings-anchor" id="srv-chemins">
-            <h2 class="!text-[0.85rem] tracking-[.08em] !text-dim">{{ _('Chemins') }}</h2>
-          </div>
-          <div class="settings-fields">
-            <label class="settings-field">
-              <span><strong>SERVER_ENTRY_LIST_PATH</strong><em>{{ env_descs.get('SERVER_ENTRY_LIST_PATH', '') }}</em></span>
-              <input class="form-control" type="text" name="SERVER_ENTRY_LIST_PATH" value="{{ env_values.get('SERVER_ENTRY_LIST_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>SERVER_RESULTS_PATH</strong><em>{{ env_descs.get('SERVER_RESULTS_PATH', '') }}</em></span>
-              <input class="form-control" type="text" name="SERVER_RESULTS_PATH" value="{{ env_values.get('SERVER_RESULTS_PATH', '') }}" placeholder="{{ _('Laisser vide si non utilisé') }}">
-            </label>
-          </div>
-          <div class="settings-fields mb-5 mt-5">
-            <label class="settings-field">
-              <span><strong>SERVER_MAX_PLAYERS</strong><em>{{ env_descs.get('SERVER_MAX_PLAYERS', '') }}</em></span>
-              <input class="form-control" type="number" name="SERVER_MAX_PLAYERS" min="1" max="500" value="{{ env_values.get('SERVER_MAX_PLAYERS', '') }}" placeholder="8">
-            </label>
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
+        {{ carte('srv', _('Mots de passe du jeu'),
+                 ['SERVER_ADMIN_PASSWORD', 'SERVER_DRIVER_PASSWORD'], 'srv-mots-de-passe', true) }}
+        {{ carte('srv', _('Dossiers du serveur de jeu'),
+                 ['SERVER_RESULTS_PATH'], 'srv-chemins', true) }}
       </section>
+      {% endif %}
 
-      {# Infrastructure ACE #}
+      {# ── Qui peut entrer : filtrage des arrivées, pour CE serveur ── #}
+      {% if ecran == 'ent' %}
+      <section class="settings-dashboard-grid">
+        {{ carte('ent', _('Qui peut entrer sur ce serveur'),
+                 ['ACCESS_CONTROL_ENABLED', 'ACCESS_APPROVED_ONLY', 'SERVER_ENTRY_LIST_PATH'],
+                 'acces', true) }}
+        {{ carte('ent', _('Niveau exigé (classement ELO)'),
+                 ['RATING_ENFORCE', 'RATING_MIN_TO_JOIN', 'RATING_MIN_RACES'], 'elo', true) }}
+        {{ carte('ent', _('Inscription des pilotes'), ['REQUIRE_EMAIL_CONFIRMATION'], 'inscription') }}
+      </section>
+      <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mt-4 !text-[0.83rem] leading-[1.6]">
+        {{ _('Les bannissements, lests et restricteurs par joueur se gèrent dans la page Accès ; ils valent pour tous les serveurs.') }}
+        {{ _('Un serveur relancé à la main (hors du panneau) repart avec ses anciens réglages : relancez-le depuis le panneau.') }}
+      </div>
+      {% endif %}
+
+      {# Installation : ce que le panneau ne sait pas écrire lui-même (posé à l'installation, dans le
+         fichier .env). Affiché en lecture, avec son nom en clair : il faut pouvoir constater une
+         valeur sans ouvrir un fichier sur le serveur. Les secrets ne sont jamais réaffichés. #}
+      {% if ecran == 'env' %}
+      <section class="settings-dashboard-grid">
+        <div class="settings-card settings-card-full">
+          <div class="settings-card-head settings-anchor" id="fichier-installation">
+            <h2>{{ _("Fichier d'installation") }}</h2>
+          </div>
+          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mb-4 !text-[0.83rem] leading-[1.6]">
+            {{ _("Ces valeurs sont posées à l'installation, dans le fichier .env du panneau, et ne se changent pas depuis cette page : il faut modifier le fichier puis redémarrer le panneau.") }}
+          </div>
+          <dl class="settings-env-list">
+            {% for r in reglages_env %}
+            <div class="settings-env-row" data-reglage="{{ r.cle }}">
+              <dt>
+                <strong>{{ r.nom }}</strong>
+                {% if r.aide %}<em>{{ r.aide }}</em>{% endif %}
+              </dt>
+              <dd>
+                {% if r.cle in sensitive or r.cle in skip_if_empty or 'PASSWORD' in r.cle or r.cle == 'SECRET_KEY' %}
+                  <span class="settings-env-secret">{{ _('Défini') if env_values.get(r.cle) else _('Non défini') }}</span>
+                {% else %}
+                  <code>{{ env_values.get(r.cle) or _('Valeur par défaut') }}</code>
+                {% endif %}
+              </dd>
+            </div>
+            {% endfor %}
+          </dl>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if ecran == 'env' %}
       <section class="settings-dashboard-grid mt-6">
         <form method="post" action="{{ url_for('admin.settings', tab='server') }}"
               hx-post="{{ url_for('admin.settings', tab='server') }}"
@@ -487,7 +524,7 @@
               class="settings-card settings-card-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="_tab" value="server">
-          <div class="settings-card-head settings-anchor" id="steam"><h2>{{ _('Compte Steam (SteamCMD)') }} <span class="scope-chip scope-all">{{ _('Tous les serveurs') }}</span></h2></div>
+          <div class="settings-card-head settings-anchor" id="steam"><h2>{{ _('Compte Steam (SteamCMD)') }}</h2></div>
           <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mb-2 !text-[0.83rem] leading-[1.6]">
             {{ _("Le mot de passe est saisi au moment de la mise à jour et n'est jamais stocké. Ce champ pré-remplit simplement le formulaire. Le compte doit posséder ACE EVO dans sa bibliothèque Steam.") }}
           </div>
@@ -504,11 +541,15 @@
         </form>
       </section>
 
-      {# Mise à jour Steam / conteneur #}
+      {% endif %}
+
+      {# Installer ou mettre à jour le serveur de jeu : un écran d'ACTION, rangé ici parce qu'il
+         touche l'installation (ses réglages, eux, sont au-dessus). #}
+      {% if ecran == 'env' %}
       <section class="settings-dashboard-grid mt-6">
         <div class="settings-card settings-card-full">
           <div class="settings-card-head settings-anchor" id="serveur-de-jeu">
-            <h2>{{ _('Serveur de jeu') }} <span class="scope-chip scope-all">{{ _('Tous les serveurs') }}</span></h2>
+            <h2>{{ _('Serveur de jeu') }}</h2>
           </div>
           <div id="ctr-status-block" class="grid-2col mb-6">
             <div class="bg-surface2 rounded-lg px-4 py-3.5">
@@ -859,11 +900,13 @@
       ctrModalOpen('install');   // installation neuve : fenêtre ouverte d'office, il ne reste que les identifiants Steam
       {% endif %}
       </script>
+      {% endif %}
 
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {# ── NOTIFICATIONS ── Discord, Mail, Bot TCP ────────────────────────── #}
+      {# ── Discord, e-mails, bot en jeu ───────────────────────────────────────── #}
+      {# Trois écrans là où tout tenait sous « Notifications » (plainte de Florian le 14/12). #}
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {% elif tab in ['notifications', 'bot', 'discord', 'mail'] %}
+      {% elif ecran in ['dis', 'mail', 'bot', 'rp'] %}
       <style>
         .dc-field { display:flex; flex-direction:column; gap:6px; margin-bottom:20px; }
         .dc-field:last-child { margin-bottom:0; }
@@ -875,6 +918,7 @@
         .dc-channel-head { font-family:var(--condensed); font-size:.75rem; font-weight:900; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); border-bottom:1px solid rgb(var(--fg-rgb) / .07); padding-bottom:10px; margin-bottom:18px; }
       </style>
 
+      {% if ecran == 'dis' %}
       {# Discord — Webhooks + Mentions #}
       <section class="settings-dashboard-grid">
         <div class="settings-card settings-card-form">
@@ -1038,7 +1082,10 @@
         </form>
       </section>
 
-      {# Mail + Bot #}
+      {% endif %}
+
+      {# E-mails : réglages d'envoi, essai et aperçu #}
+      {% if ecran == 'mail' %}
       <section class="settings-dashboard-grid mt-6">
         <form method="post" action="{{ url_for('admin.settings', tab='notifications') }}"
               hx-post="{{ url_for('admin.settings', tab='notifications') }}"
@@ -1049,17 +1096,7 @@
           <div class="settings-card-head settings-anchor" id="mail"><h2>{{ _('Mail (SMTP)') }}</h2></div>
           <div class="settings-fields">
             {% for k in ['MAIL_SERVER', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM', 'MAIL_ADMIN'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              {% if k in sensitive %}
-              <input class="form-control" type="password" name="{{ k }}" value="{{ env_values.get(k, '') }}" autocomplete="new-password" placeholder="{{ _('Non défini') }}">
-              {% else %}
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}" placeholder="{{ _('Valeur par défaut') }}">
-              {% endif %}
-            </label>
+            {{ champ(k, **(champ_options.get(k, {}))) }}
             {% endfor %}
             <label class="settings-field">
               <span>
@@ -1076,43 +1113,7 @@
           <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
         </form>
 
-        <form method="post"
-              hx-post="{{ url_for('admin.settings', tab='notifications') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="notifications">
-          <div class="settings-card-head settings-anchor" id="rp"><h2>{{ _('Jeu de rôle (RP)') }}</h2></div>
-          <div class="settings-fields">
-            {% for k, defaut in [('RP_ENABLED', 'false'), ('RP_REQUIRE_CONNECTED', 'true')] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              <div>
-                <input type="hidden" name="{{ k }}" value="false">
-                <input type="checkbox" name="{{ k }}" value="true" class="switch"
-                       {% if env_values.get(k, defaut) == 'true' %}checked{% endif %}>
-              </div>
-            </label>
-            {% endfor %}
-            {% for k in ['RP_CURRENCY', 'RP_DISCORD_APP_ID', 'RP_DISCORD_PUBLIC_KEY', 'RP_DISCORD_BOT_TOKEN'] %}
-            <label class="settings-field">
-              <span>
-                <strong>{{ k }}</strong>
-                {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
-              </span>
-              {% if k in sensitive %}
-              <input class="form-control" type="password" name="{{ k }}" value="" autocomplete="new-password" placeholder="{{ _('Défini : laisser vide pour le garder') if env_values.get(k) else _('Non défini') }}">
-              {% else %}
-              <input class="form-control" type="text" name="{{ k }}" value="{{ env_values.get(k, '') }}" placeholder="{{ _('Valeur par défaut') }}">
-              {% endif %}
-            </label>
-            {% endfor %}
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
+
 
         <div class="settings-card">
           <div class="settings-card-head"><h2>{{ _('Mail — Test et aperçu') }}</h2></div>
@@ -1148,70 +1149,73 @@
           </form>
         </div>
 
-        <form method="post" action="{{ url_for('admin.settings', tab='notifications') }}"
-              hx-post="{{ url_for('admin.settings', tab='notifications') }}"
-              hx-target="#toast-zone" hx-swap="afterbegin"
-              class="settings-card settings-card-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="_tab" value="notifications">
-          <div class="settings-card-head settings-anchor" id="bot"><h2>{{ _('Bot TCP') }}</h2></div>
-          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 mb-4 !text-[0.83rem] leading-[1.6]">
-            {{ _('Le bot est un client fantôme qui se connecte silencieusement au serveur ACE EVO via TCP (port 9700). Il écoute les événements de session en temps réel (leaderboard, passages de secteurs, connexions/déconnexions) et les transmet au panel sans passer par le webhook de fin de session.') }}<br><br>
-            <strong>{{ _('Steam ID') }}</strong> — {{ _('Compte Steam dédié recommandé (pas votre compte personnel). Le Steam ID 64-bit se trouve sur') }} <a href="https://www.steamidfinder.com" target="_blank" rel="noopener">steamidfinder.com</a>.
-          </div>
-          <div class="settings-fields">
-            <label class="settings-field">
-              <span><strong>ACE_BOT_STEAM_ID</strong><em>{{ env_descs.get('ACE_BOT_STEAM_ID', '') }}</em></span>
-              <input class="form-control" type="text" name="ACE_BOT_STEAM_ID" value="{{ env_values.get('ACE_BOT_STEAM_ID', '') }}" placeholder="{{ _('Laisser vide pour désactiver') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>ACE_BOT_IS_ADMIN</strong><em>{{ env_descs.get('ACE_BOT_IS_ADMIN', '') }}</em></span>
-              <div>
-                <input type="hidden" name="ACE_BOT_IS_ADMIN" value="false">
-                <input type="checkbox" name="ACE_BOT_IS_ADMIN" value="true" id="bot-is-admin-cb"
-                       {% if env_values.get('ACE_BOT_IS_ADMIN', 'false') == 'true' %}checked{% endif %}
-                       class="switch">
-                <div id="bot-admin-warn" style="margin-top:6px;font-size:0.78rem;color:var(--st-amber);{% if bot_admin_password_set or env_values.get('ACE_BOT_IS_ADMIN','false') != 'true' %}display:none{% endif %}">
-                  ⚠ {{ _('AdminPassword vide dans la config serveur — le bot se connectera sans droits admin.') }}
-                  <a href="{{ url_for('admin.settings', tab='server') }}" class="text-inherit underline">{{ _('Configurer') }}</a>
-                </div>
-                <script nonce="{{ csp_nonce }}">
-                document.getElementById('bot-is-admin-cb').addEventListener('change', function() {
-                  document.getElementById('bot-admin-warn').style.display =
-                    (this.checked && !{{ 'true' if bot_admin_password_set else 'false' }}) ? '' : 'none';
-                });
-                </script>
-              </div>
-            </label>
-            <label class="settings-field">
-              <span><strong>ACE_BOT_NAME</strong><em>{{ env_descs.get('ACE_BOT_NAME', '') }}</em></span>
-              <input class="form-control" type="text" name="ACE_BOT_NAME" maxlength="40" value="{{ env_values.get('ACE_BOT_NAME', '') }}" placeholder="{{ _('Laisser vide : LoadingPlayer') }}">
-            </label>
-            <label class="settings-field">
-              <span><strong>ACE_BOT_WELCOME_DELAY</strong><em>{{ env_descs.get('ACE_BOT_WELCOME_DELAY', '') }}</em></span>
-              <input class="form-control" type="number" min="0" max="300" name="ACE_BOT_WELCOME_DELAY" value="{{ env_values.get('ACE_BOT_WELCOME_DELAY', '20') }}">
-            </label>
-            <label class="settings-field settings-field--stack">
-              <span><strong>ACE_BOT_MSG_WELCOME</strong><em>{{ env_descs.get('ACE_BOT_MSG_WELCOME', '') }}</em></span>
-              <input class="form-control" type="text" name="ACE_BOT_MSG_WELCOME" value="{{ env_values.get('ACE_BOT_MSG_WELCOME', _('Bienvenue {name} !')) }}" placeholder="{{ _('Bienvenue {name} !') }}">
-            </label>
-            <label class="settings-field settings-field--stack">
-              <span><strong>ACE_BOT_MSG_DISCORD</strong><em>{{ env_descs.get('ACE_BOT_MSG_DISCORD', '') }}</em></span>
-              <input class="form-control" type="text" name="ACE_BOT_MSG_DISCORD" value="{{ env_values.get('ACE_BOT_MSG_DISCORD', _('Rejoins le discord : {discord_url}')) }}" placeholder="{{ _('Rejoins le discord : {discord_url}') }}">
-            </label>
-            <label class="settings-field settings-field--stack">
-              <span><strong>ACE_BOT_MSG_SITE</strong><em>{{ env_descs.get('ACE_BOT_MSG_SITE', '') }}</em></span>
-              <input class="form-control" type="text" name="ACE_BOT_MSG_SITE" value="{{ env_values.get('ACE_BOT_MSG_SITE', _('Retrouve tes resultats et evenements sur : {site_url}')) }}" placeholder="{{ _('Retrouve tes resultats et evenements sur : {site_url}') }}">
-            </label>
-          </div>
-          <button type="submit" class="btn btn-primary settings-save-btn">{{ _('Enregistrer les modifications') }}</button>
-        </form>
       </section>
+      {% endif %}
+
+      {% if ecran == 'bot' and tous_les_serveurs|length > 1 %}
+      <div class="settings-server-picker">
+        <span>{{ _('Serveur réglé :') }}</span>
+        <strong>{{ current_srv.name if current_srv else '—' }}</strong>
+        <em>{{ _('Changez de serveur avec le sélecteur en haut de page ; chaque serveur a son propre bot.') }}</em>
+        <button type="button" class="btn-secondary btn-sm js-propager" data-cle=""
+                data-nom="{{ _('tous les réglages de cet écran') }}" data-ecran="bot">
+          ⇄ {{ _('Propager cet écran') }}
+        </button>
+      </div>
+      {% endif %}
+
+      {# ── Bot en jeu : un bot PAR SERVEUR (nom, compte Steam, messages propres à ce serveur).
+         Le bot tournait déjà par serveur ; seule sa configuration était commune. #}
+      {% if ecran == 'bot' %}
+      <section class="settings-dashboard-grid">
+        <div class="settings-card settings-card-full">
+          <div class="settings-card-head settings-anchor" id="bot">
+            <h2>{{ _('Bot en jeu') }}</h2>
+            <span class="scope-chip">{{ current_srv.name if current_srv else _('Ce serveur') }}</span>
+          </div>
+          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 !text-[0.83rem] leading-[1.6]">
+            {{ _('Le bot se connecte en silence au serveur de jeu et lui sert d\'oreille : tours, tchat, arrivées et départs remontent au panneau. Chaque serveur a son propre bot, avec ses messages.') }}<br><br>
+            <strong>{{ _('Steam ID') }}</strong> — {{ _('Compte Steam dédié recommandé (pas votre compte personnel). Le Steam ID 64-bit se trouve sur') }} <a href="https://www.steamidfinder.com" target="_blank" rel="noopener">steamidfinder.com</a>.
+            {% if not bot_admin_password_set %}
+            <br><br>⚠ {{ _('Aucun mot de passe administrateur n\'est défini pour ce serveur : le bot se connectera sans droits admin.') }}
+            <a href="{{ url_for('admin.settings', tab='srv') }}#srv-mots-de-passe" class="text-inherit underline">{{ _('Le définir') }}</a>
+            {% endif %}
+          </div>
+        </div>
+        {{ carte('bot', _('Le bot de ce serveur'),
+                 ['ACE_BOT_STEAM_ID', 'ACE_BOT_NAME', 'ACE_BOT_IS_ADMIN', 'ACE_BOT_WELCOME_DELAY'],
+                 'bot-identite', true) }}
+        {{ carte('bot', _('Ses messages d\'accueil'),
+                 ['ACE_BOT_MSG_WELCOME', 'ACE_BOT_MSG_DISCORD', 'ACE_BOT_MSG_SITE'],
+                 'bot-messages', true) }}
+      </section>
+      {% endif %}
+
+      {# ── Jeu de rôle : activation et bot Discord. Le reste (barèmes, catalogue, zones) est sur sa
+         propre page ; tri du 14/12/2026 : l'économie est globale, l'activation et les zones sont
+         propres au serveur. #}
+      {% if ecran == 'rp' %}
+      <section class="settings-dashboard-grid">
+        {{ carte('rp', _('Jeu de rôle'), ['RP_ENABLED', 'RP_REQUIRE_CONNECTED'], 'rp') }}
+        {{ carte('rp', _('Bot Discord du jeu de rôle'),
+                 ['RP_DISCORD_APP_ID', 'RP_DISCORD_PUBLIC_KEY', 'RP_DISCORD_BOT_TOKEN'], 'rp-discord') }}
+        <div class="settings-card">
+          <div class="settings-card-head"><h2>{{ _('Barèmes, véhicules et zones') }}</h2></div>
+          <div class="settings-card-copy bg-surface2 rounded-lg px-4 py-3.5 !text-[0.83rem] leading-[1.6]">
+            {{ _("L'économie du jeu de rôle (barèmes, monnaie, catalogue de véhicules, saisons) vaut pour tous les serveurs : c'est un seul monde partagé. Les zones, elles, appartiennent au serveur qui tourne cette carte.") }}
+          </div>
+          <a class="btn-secondary btn-sm mt-4" href="{{ url_for('rp_pages.staff_page') }}">{{ _('Ouvrir le jeu de rôle') }}</a>
+        </div>
+      </section>
+      {% endif %}
 
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {# ── COMPTES ── Gestion des administrateurs ──────────────────────────── #}
+      {# ── Comptes et sécurité ── Gestion des administrateurs ────────────────── #}
       {# ═══════════════════════════════════════════════════════════════════════ #}
-      {% elif tab in ['accounts', 'users', 'events', 'live'] %}
+      {% elif ecran == 'sec' %}
+      <section class="settings-dashboard-grid mb-6">
+        {{ carte('sec', _('Sécurité du panneau'), ['SESSION_COOKIE_SECURE'], 'securite') }}
+      </section>
       <div x-data="comptesAdmin">
 
       <section>
@@ -1383,11 +1387,71 @@
       {% endif %}
     </main>
   </div>
+
+  {# ── « Propager » : copier le(s) réglage(s) de ce serveur vers d'autres ─────────
+     Le modèle est par serveur ; rien ne se partage tout seul. Ce dialogue est le seul
+     endroit où un réglage passe d'un serveur à un autre, et il demande lesquels. #}
+  {% if tous_les_serveurs|length > 1 %}
+  <dialog id="propager-dlg" class="modal">
+    <form method="post" action="{{ url_for('admin.propagate_server_settings') }}" id="propager-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source_id" value="{{ current_srv.id if current_srv else '' }}">
+      <input type="hidden" name="_tab" value="{{ ecran }}">
+      <div id="propager-cles"></div>
+      <div class="modal-head"><h3 class="modal-title">{{ _('Propager vers d\'autres serveurs') }}</h3></div>
+      <p class="settings-card-copy !text-[0.83rem] leading-[1.6] mb-4">
+        {{ _('À copier :') }} <strong id="propager-quoi"></strong><br>
+        {{ _('Depuis') }} <strong>{{ current_srv.name if current_srv else '—' }}</strong>.
+        {{ _('Chaque serveur choisi prendra cette valeur à son prochain démarrage depuis le panneau.') }}
+      </p>
+      <div class="settings-fields mb-4">
+        {% for srv in tous_les_serveurs if not current_srv or srv.id != current_srv.id %}
+        <label class="settings-field">
+          <span><strong>{{ srv.name }}</strong></span>
+          <div><input type="checkbox" name="targets" value="{{ srv.id }}" class="switch"></div>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" class="btn-secondary" id="propager-annuler">{{ _('Annuler') }}</button>
+        <button type="submit" class="btn btn-primary">{{ _('Propager') }}</button>
+      </div>
+    </form>
+  </dialog>
+  <script nonce="{{ csp_nonce }}">
+  (function () {
+    const dlg = document.getElementById('propager-dlg');
+    if (!dlg) return;
+    const quoi = document.getElementById('propager-quoi');
+    const cles = document.getElementById('propager-cles');
+    // Un bouton par réglage (data-cle) ou un bouton pour tout l'écran (data-cle vide) : dans ce
+    // dernier cas, on envoie les clés des champs « ps_ » présents sur l'écran.
+    document.querySelectorAll('.js-propager').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const une = btn.dataset.cle;
+        let liste = une ? [une] : Array.from(
+          document.querySelectorAll('[name^="ps_"]'),
+          function (el) { return el.name.slice(3); });
+        liste = liste.filter(function (k, i) { return liste.indexOf(k) === i; });
+        cles.innerHTML = '';
+        liste.forEach(function (k) {
+          const h = document.createElement('input');
+          h.type = 'hidden'; h.name = 'keys'; h.value = k;
+          cles.appendChild(h);
+        });
+        quoi.textContent = btn.dataset.nom || '';
+        dlg.showModal();
+      });
+    });
+    document.getElementById('propager-annuler').addEventListener('click', function () { dlg.close(); });
+  })();
+  </script>
+  {% endif %}
 </div>
 {% endblock %}
 
 {% block scripts %}
-{% if tab == 'accounts' %}
+{% if ecran == 'sec' %}
 <script nonce="{{ csp_nonce }}">
 async function toggleAccount(id, isActive) {
   const csrf = document.querySelector('meta[name=csrf-token]')?.content || '';
@@ -1435,7 +1499,7 @@ document.querySelectorAll('.role-select').forEach((sel) => {
 });
 </script>
 {% endif %}
-{% if tab in ['panel', 'locale', 'security', 'media'] %}
+{% if ecran == 'app' %}   {# le script des médias (bannière, logo) #}
 <script nonce="{{ csp_nonce }}">
 async function uploadFile(file) {
   if (!file) return;

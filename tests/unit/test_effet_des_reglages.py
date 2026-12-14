@@ -445,7 +445,7 @@ def test_aceserver_tcp_host_et_port_effet(admin_client):
 def test_steam_username_effet(admin_client):
     _save(admin_client, "server", STEAM_USERNAME="compte-banc")
     assert os.environ["STEAM_USERNAME"] == "compte-banc"
-    assert _relu(admin_client, "server", "STEAM_USERNAME") == "compte-banc"
+    assert _relu(admin_client, "env", "STEAM_USERNAME") == "compte-banc"
 
 
 # ── Jeu de rôle ──────────────────────────────────────────────────────────────

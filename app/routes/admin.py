@@ -442,7 +442,7 @@ def server():
         # Installation neuve : on propose tout de suite le téléchargement du serveur de jeu,
         # l'utilisateur n'a qu'à saisir ses identifiants Steam (bandeau ensuite s'il ferme la fenêtre).
         session["install_prompted"] = True
-        return redirect(url_for("admin.settings", tab="server", install=1))
+        return redirect(url_for("admin.settings", tab="env", install=1))
     sid           = session.get("current_server_id", 1)
     configs       = list_configs()
     active_config = get_active_config_name()
@@ -865,6 +865,39 @@ def dismiss_env_drift():
     return "", 200
 
 
+# Comment présenter chaque réglage : case à cocher, nombre, liste de choix, valeur par défaut.
+# Tout le reste est un champ texte (ou un mot de passe si la clé est sensible).
+_CHAMP_OPTIONS = {
+    **{k: {"type": "bool"} for k in _CHECKBOXES},
+    **{k: {"type": "bool"} for k in ("ACCESS_CONTROL_ENABLED", "ACCESS_APPROVED_ONLY",
+                                      "RATING_ENFORCE", "BACKUP_AUTO")},
+    "SESSION_COOKIE_SECURE":  {"type": "bool", "defaut": "true"},
+    "MAIL_USE_TLS":           {"type": "bool", "defaut": "true"},
+    "RP_REQUIRE_CONNECTED":   {"type": "bool", "defaut": "true"},
+    "LAP_HISTORY_RETENTION_MONTHS": {"type": "number", "min": 1, "defaut": "6"},
+    "MAIL_PORT":              {"type": "number", "min": 1},
+    "ACE_BOT_WELCOME_DELAY":  {"type": "number", "min": 0},
+    "RATING_MIN_TO_JOIN":     {"type": "number", "min": 0},
+    "RATING_MIN_RACES":       {"type": "number", "min": 0},
+    "BACKUP_KEEP":            {"type": "number", "min": 1},
+    "AUDIT_RETENTION_DAYS":   {"type": "number", "min": 1},
+    "SERVER_MAX_PLAYERS":     {"type": "number", "min": 1},
+    "registration_grace_s":   {"type": "number", "min": 0},
+    "DEFAULT_LOCALE": {"choix": [("fr", "Français"), ("en", "English"), ("es", "Español"),
+                                 ("de", "Deutsch"), ("it", "Italiano")]},
+}
+
+
+# Les écrans de la maquette validée (settings_map) remplacent les anciens onglets. Les anciens noms
+# restent acceptés : des liens, des favoris et des pages du panneau les utilisent encore.
+_ECRAN_PAR_ONGLET = {
+    "panel": "app", "locale": "app", "media": "app", "security": "sec",
+    "accounts": "sec", "users": "sec", "events": "sec", "live": "sec",
+    "server": "srv", "gameconfig": "srv", "conteneur": "srv",
+    "notifications": "dis", "discord": "dis", "mail": "mail", "bot": "bot",
+}
+
+
 @admin_bp.route("/settings", methods=["GET", "POST"])
 @_admin_required
 @_superadmin_required
@@ -872,6 +905,7 @@ def settings():
     env_values, env_path = _read_env_file()
     saved = False
     tab = request.args.get("tab", "panel")
+    ecran = _ECRAN_PAR_ONGLET.get(tab, tab)
     sid = session.get("current_server_id", 1)
     current_srv = db.session.get(Server, sid) or Server.query.order_by(Server.id).first()
 
@@ -970,11 +1004,23 @@ def settings():
         bot_admin_password_set = False
 
     mail_cfg = {k: v for k, v in mailer._cfg.items() if k != "password"}
+    from app.services import server_settings, settings_map
     return render_template("settings.html",
+                           ecran=ecran,
+                           espaces=settings_map.espaces(),
+                           champ_options=_CHAMP_OPTIONS,
+                           reglages_env=[r for r in settings_map.reglages("env") if r["lecture_seule"]],
+                           noms_clairs={r["cle"]: r["nom"] for r in settings_map.reglages()},
+                           avances={r["cle"] for r in settings_map.reglages() if r["avance"]},
+                           ps_keys=server_settings.PER_SERVER_KEYS,
+                           ps_values=server_settings.resolved(sid),
+                           ps_stored=server_settings.stored(sid),
+                           tous_les_serveurs=Server.query.order_by(Server.sort_order, Server.id).all(),
                            env_values=env_values,
                            env_sections=_ENV_SECTIONS,
                            env_descs=_ENV_DESCS,
                            sensitive=_SENSITIVE,
+                           skip_if_empty=_SKIP_IF_EMPTY,
                            env_path=env_path,
                            tab=tab,
                            saved=saved,

@@ -14,7 +14,7 @@ def test_menu_en_4_groupes_avec_explications(admin_client):
     page = admin_client.get("/servers").get_data(as_text=True)
     for title in ("Serveur", "Courses et pilotes", "Contenu du jeu", "Panel"):
         assert f'<div class="admin-grp">{title} <b>' in page
-    assert "Réglages du serveur<small>nom, ports, mots de passe, Discord</small>" in page
+    assert "Ce serveur<small>nom, ports, mots de passe du jeu, Discord</small>" in page
     assert "Où régler… ?" in page and "admin-nav.js" in page
 
 
@@ -43,7 +43,7 @@ def test_admin_simple_ne_voit_pas_les_reglages_superadmin(admin_client):
     with admin_client.app.test_request_context("/"):
         groups = {g["id"]: [i["label"] for i in g["items"]] for g in admin_nav.admin_menu(False, "GT3")}
         labels = [e["label"] for e in admin_nav.settings_index(False)]
-    assert "Réglages du serveur" not in groups["server"] and "Serveurs" not in groups["panel"]
+    assert "Ce serveur" not in groups["server"] and "Serveurs" not in groups["panel"]
     assert groups["panel"] == ["Vue d'ensemble", "Santé et journal"]
     assert not any("Webhooks" in label for label in labels)
 
@@ -53,7 +53,9 @@ def test_ancien_onglet_evenement_redirige(admin_client):
     assert resp.status_code == 302 and resp.headers["Location"].endswith("/events")
 
 
-def test_reglages_du_serveur_indiquent_leur_portee(admin_client):
-    page = admin_client.get("/settings?tab=server").get_data(as_text=True)
-    assert page.count('class="scope-chip"') == 1                  # la carte du serveur choisi
-    assert page.count('class="scope-chip scope-all"') == 4        # réglages communs, infrastructure, Steam, serveur de jeu
+def test_reglages_du_serveur_sont_tous_de_ce_serveur(admin_client):
+    """Modèle validé le 14/12/2026 : plus de « réglages communs ». Tout l'écran parle du serveur
+    choisi, et rien n'annonce plus « tous les serveurs »."""
+    page = admin_client.get("/settings?tab=srv").get_data(as_text=True)
+    assert page.count('class="scope-chip scope-all"') == 0
+    assert page.count('class="scope-chip"') >= 1                  # chaque carte dit de quel serveur il s'agit

@@ -17,7 +17,7 @@ def test_installation_neuve_propose_le_telechargement_du_serveur(admin_client):
     # Une seule fois par session : ensuite la page s'affiche, avec le bandeau
     r = admin_client.get(_url(admin_client, "admin.server"))
     assert r.status_code == 200 and b"game-server-missing-banner" in r.data
-    page = admin_client.get(_url(admin_client, "admin.settings", tab="server", install=1)).data
+    page = admin_client.get(_url(admin_client, "admin.settings", tab="env", install=1)).data
     assert b"ctrModalOpen('install')" in page
 
 
@@ -29,7 +29,7 @@ def test_serveur_installe_ni_redirection_ni_bandeau(admin_client):
             s.pop("install_prompted", None)
         r = admin_client.get(_url(admin_client, "admin.server"))
         assert r.status_code == 200 and b"game-server-missing-banner" not in r.data
-        page = admin_client.get(_url(admin_client, "admin.settings", tab="server", install=1)).data
+        page = admin_client.get(_url(admin_client, "admin.settings", tab="env", install=1)).data
         assert b"ctrModalOpen('install')" not in page
     finally:
         exe.unlink()

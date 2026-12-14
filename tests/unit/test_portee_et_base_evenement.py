@@ -14,14 +14,18 @@ def _formulaires(html):
     return re.findall(r"<form\b.*?</form>", html, flags=re.S)
 
 
-def test_reglages_communs_hors_du_bloc_ce_serveur(admin_client):
-    html = admin_client.get("/settings?tab=server").get_data(as_text=True)
+def test_plus_aucun_reglage_commun_sur_lecran_du_serveur(admin_client):
+    """Modèle validé le 14/12/2026 : les cinq réglages autrefois globaux (mots de passe, fichier
+    d'engagés, dossier de résultats) sont devenus propres au serveur choisi. Ils sont donc postés
+    sous « ps_<clé> », et plus aucun formulaire ne les annonce comme valant pour tous les serveurs."""
+    html = "".join(admin_client.get(f"/settings?tab={t}").get_data(as_text=True) for t in ("srv", "ent"))
     formulaires = _formulaires(html)
-    propre = next(f for f in formulaires if 'name="_server_form"' in f)
-    assert "Ce serveur seulement" in propre and 'name="srv_name"' in propre
-    assert not [k for k in COMMUNS if f'name="{k}"' in propre], "un réglage commun est présenté comme propre au serveur"
-    commun = [f for f in formulaires if all(f'name="{k}"' in f for k in COMMUNS)]
-    assert len(commun) == 1 and "Tous les serveurs" in commun[0]
+    propre = next(f for f in formulaires if 'name="_server_form"' in f and 'name="srv_name"' in f)
+    assert not [k for k in COMMUNS if f'name="{k}"' in propre]
+    for k in ("SERVER_ADMIN_PASSWORD", "SERVER_DRIVER_PASSWORD", "SERVER_ENTRY_LIST_PATH",
+              "SERVER_RESULTS_PATH"):
+        assert f'name="ps_{k}"' in html, k
+    assert "Tous les serveurs" not in html
 
 
 def test_enregistrer_un_serveur_ne_touche_pas_les_reglages_communs(admin_client, monkeypatch):
