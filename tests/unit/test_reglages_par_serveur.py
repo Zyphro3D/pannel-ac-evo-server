@@ -186,3 +186,28 @@ def test_controle_dacces_par_serveur(deux_serveurs, monkeypatch):
         chemin = access_control.prepare_file(1)
         assert chemin and Path(chemin).name == "entry_list_access-1.json"
         assert json.loads(Path(chemin).read_text())["version"] == 1
+
+
+# ── Un réglage = un seul endroit : le json, pas les options de lancement ──────
+
+def test_une_option_qui_double_une_case_est_refusee():
+    """Les options de lancement passent APRÈS -serverconfig sur la ligne de commande : elles
+    écrasaient en silence la case correspondante de la config de course. Le json fait foi."""
+    from app.services import launch_options
+    assert launch_options.parse("-mandatory_pitstop_refuel -dynamic_weather") == {}
+    assert launch_options.flags({"Server": {"ExtraParameters": "-never_ending_sessions"}}) == []
+    noms = {o["name"] for o in launch_options.catalog()["options"]}
+    assert "mandatory_pitstop_refuel" not in noms      # plus proposée dans « les options »
+    assert "ram_limit_mb" in noms                      # une option sans case, elle, reste
+
+
+def test_le_nettoyage_retire_une_option_doublon_deja_enregistree():
+    from app.services import launch_options
+    assert launch_options.normalize("-ram_limit_mb=2048 -dynamic_weather") == "-ram_limit_mb=2048"
+
+
+def test_chaque_option_doublon_dit_ou_se_regle_le_vrai_reglage():
+    from app.services import launch_options
+    assert launch_options.SHADOWED
+    for nom, ou in launch_options.SHADOWED.items():
+        assert ou.strip(), f"{nom} : il faut dire où se règle ce paramètre"

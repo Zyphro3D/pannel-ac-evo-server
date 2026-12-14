@@ -17,14 +17,32 @@ _INT = re.compile(r"^-?\d{1,10}$")
 _FLOAT = re.compile(r"^-?\d{1,10}(?:\.\d{1,6})?$")
 _TRUE, _FALSE = ("true", "1", "yes", "on"), ("false", "0", "no", "off")
 
+# Options qui doublent une case du panel. Le serveur reçoit « -serverconfig <json> » PUIS ces
+# options : posées sur la ligne de commande, elles écrasaient en silence le réglage de la config de
+# course, sans que rien ne le montre dans le panel (deux chemins pour un même paramètre, relevé de
+# la phase 2). Principe tranché le 14/12/2026 : **le json fait foi**, et « les options » ne propose
+# plus ce qui a une case. Elles ne sont ni affichées, ni acceptées, ni envoyées au serveur ; une
+# config qui en portait encore est nettoyée à son prochain enregistrement.
+SHADOWED = {
+    "mandatory_pitstop_start_ms":  "Config de course → Course → Arrêt obligatoire (fenêtre)",
+    "mandatory_pitstop_end_ms":    "Config de course → Course → Arrêt obligatoire (fenêtre)",
+    "mandatory_pitstop_refuel":    "Config de course → Course → Arrêt obligatoire (ravitaillement)",
+    "mandatory_pitstop_tyrechange": "Config de course → Course → Arrêt obligatoire (pneus)",
+    "dynamic_weather":             "Config de course → Météo (comportement)",
+    "never_ending_sessions":       "Config de course → Durée des séances",
+}
+
 
 @lru_cache(maxsize=1)
 def catalog() -> dict:
-    """{"groups": [...], "options": [...]} ; vide si le fichier manque (rien ne passe alors)."""
+    """{"groups": [...], "options": [...]} ; vide si le fichier manque (rien ne passe alors).
+    Sans les options qui doublent une case du panel (SHADOWED)."""
     try:
-        return json.loads(_CATALOG.read_text(encoding="utf-8"))
+        data = json.loads(_CATALOG.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"groups": [], "options": []}
+    data["options"] = [o for o in data.get("options", []) if o.get("name") not in SHADOWED]
+    return data
 
 
 def _by_name() -> dict:
