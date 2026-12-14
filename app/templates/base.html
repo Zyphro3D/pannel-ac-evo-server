@@ -378,6 +378,15 @@
         <a href="{{ url_for('admin.settings', tab='panel') }}#panel-update" class="btn-secondary btn-sm ml-2">{{ _('Voir la mise à jour') }}</a>
       </div>
     {% endif %}
+    {% if premier_acces_en_clair %}
+      <div class="flash flash-warning mx-4 mt-4" id="premier-acces-banner">
+        <strong>{{ _('Mot de passe du premier accès encore en clair') }}</strong>
+        — {{ _('il a été généré au premier démarrage et reste lisible dans data/premier-acces.txt. Changez-le : le fichier disparaîtra.') }}
+        <div class="mt-2">
+          <a href="{{ url_for('admin.settings', tab='accounts') }}" class="btn-secondary btn-sm">{{ _('Changer le mot de passe') }}</a>
+        </div>
+      </div>
+    {% endif %}
     {% if env_settings_drift %}
       <div class="flash flash-warning mx-4 mt-4" id="env-drift-banner">
         <strong>{{ _('Réglages .env ignorés') }}</strong>

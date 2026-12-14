@@ -14,6 +14,7 @@ from flask_login import current_user, login_required, login_user
 
 from app.models import AdminAccount, Driver, DriverStatus, Event, Server, CarMeta, TrackMeta
 from app.routes.auth import _validate_password
+from app.services import premier_acces
 from app.services.database import db
 from app.services.server_config import (
     load_config, load_cars, load_events,
@@ -1196,6 +1197,7 @@ def account_edit(account_id):
     acc.role = role
     if password:
         acc.set_password(password)   # change le jeton de session : ses sessions ouvertes tombent
+        premier_acces.oublier(acc.username)
     db.session.commit()
     if password and acc is current_user._get_current_object():
         login_user(acc)              # son propre mot de passe : on garde la session en cours

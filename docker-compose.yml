@@ -49,8 +49,6 @@ services:
       - panel_data:/panel/data
       # Images véhicules et circuits uploadées manuellement
       - ./media:/panel/media
-      # Fichier de configuration .env — monté pour que la page Paramètres lise/écrive les vraies valeurs
-      - ./.env:/panel/.env
       # Mise à jour du panel depuis le panel : demande déposée ici, appliquée par l'agent de la machine
       # (install.sh / install.ps1), qui y écrit l'avancement — le panel n'a aucun droit Docker de plus
       - ./update:/panel/update
@@ -69,8 +67,16 @@ services:
           create_host_path: false
     environment:
       DOCKER_HOST: tcp://dockerproxy:2375
+      # Mots de passe des comptes du 1er démarrage : fournis par l'environnement de la commande
+      # (install.sh --superadmin-password) ou par .env. Vides = le panel génère le mot de passe du
+      # premier accès (data/premier-acces.txt). Aucun effet une fois les comptes créés en base.
+      SUPERADMIN_PASSWORD: "${SUPERADMIN_PASSWORD:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
     env_file:
-      - .env
+      # Facultatif : le panel démarre sans aucun .env (clé de session et mot de passe du premier
+      # accès générés dans data/). Ce fichier ne sert plus qu'à imposer des valeurs de départ.
+      - path: .env
+        required: false
     networks:
       - dockerproxy
       - default

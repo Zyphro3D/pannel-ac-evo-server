@@ -2,6 +2,17 @@
 
 ### À venir
 
+- Installation : plus aucun fichier de réglages à remplir. Le panneau démarre sans `.env` : il génère
+  sa clé de session au premier démarrage et la conserve (`data/secret.key`), et crée le compte
+  superadmin avec un mot de passe généré, déposé dans `data/premier-acces.txt` et affiché par
+  l'installateur. Un bandeau le rappelle tant qu'il n'a pas été changé, et le fichier disparaît dès
+  qu'il l'est. Les installateurs n'écrivent plus aucun secret dans un fichier, et acceptent
+  `--port`, `--url`, `--superadmin-password` et `--admin-password` pour imposer ces valeurs.
+- Comptes : mot de passe administrateur perdu, sans accès au panneau — `python3 mot-de-passe.py
+  superadmin` sur la machine du panneau (ou `docker compose exec panel …`) en remet un et l'affiche.
+  La seule issue était de réécrire le fichier de réglages et de repartir d'une base vide.
+- Comptes : sans mot de passe fourni, le panneau ne crée plus de compte « admin » en plus du
+  superadmin. Un compte de moins à surveiller ; les comptes existants ne changent pas.
 - Serveurs : un serveur relancé par le panneau repart avec les réglages courants — après une
   coupure de la machine comme après un plantage. Les arguments de lancement étaient rejoués tels
   quels, figés au dernier démarrage lancé par un administrateur : contrôle d'accès, mots de passe
