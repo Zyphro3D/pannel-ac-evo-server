@@ -7,7 +7,7 @@
 <h1 align="center">AC EVO Server Panel</h1>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Elastic%202.0-lightgrey" alt="Licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-lightgrey" alt="Licence"></a>
   <img src="https://img.shields.io/github/v/release/Zyphro3D/pannel-ac-evo-server" alt="Dernière release">
   <img src="https://img.shields.io/github/last-commit/Zyphro3D/pannel-ac-evo-server" alt="Dernier commit">
   <img src="https://img.shields.io/github/issues/Zyphro3D/pannel-ac-evo-server" alt="Issues ouvertes">
@@ -29,19 +29,19 @@
   <a href="#mise-à-jour">Mise à jour</a> •
   <a href="#changelog">Changelog</a> •
   <a href="CONTRIBUTING.md">Contribuer</a> •
-  <a href="https://patreon.com/Zyphro">Soutenir sur Patreon</a>
+  <a href="https://ko-fi.com/zyphro3d">Soutenir sur Ko-fi</a>
 </p>
 
 ---
 
 <p align="center">
   <strong>Le code source est public : utilisez-le et modifiez-le librement.</strong><br>
-  Si le panel tourne sur votre serveur et vous fait gagner du temps, vous pouvez soutenir Zyphro sur Patreon<br>
+  Si le panel tourne sur votre serveur et vous fait gagner du temps, vous pouvez soutenir Zyphro sur Ko-fi<br>
   (versions en avance, et votre mot dans les prochaines fonctionnalités).
 </p>
 
 <p align="center">
-  <a href="https://patreon.com/Zyphro"><strong>Soutenir Zyphro sur Patreon</strong></a>
+  <a href="https://ko-fi.com/zyphro3d"><strong>Soutenir Zyphro sur Ko-fi</strong></a>
 </p>
 
 ---
@@ -428,14 +428,14 @@ Voir [CHANGELOG.md](CHANGELOG.md) pour l'historique complet des versions.
 ## Soutenir le projet
 
 Le panel est développé sur le temps libre, distribué gratuitement, et maintenu activement.
-Si vous l'utilisez pour vos courses ou votre club, le soutien sur Patreon aide à financer les prochaines fonctionnalités.
+Si vous l'utilisez pour vos courses ou votre club, un don libre sur Ko-fi fait plaisir — rien n'y est réservé aux donateurs.
 
-<a href="https://patreon.com/Zyphro"><strong>Soutenir Zyphro sur Patreon</strong></a>
+<a href="https://ko-fi.com/zyphro3d"><strong>Soutenir Zyphro sur Ko-fi</strong></a>
 
 ---
 
 ## Licence
 
-[Elastic License 2.0](LICENSE) — vous pouvez utiliser, copier, modifier et redistribuer le panel, y compris pour un club ou une communauté qui encaisse des inscriptions. Il est interdit de le proposer à des tiers comme service hébergé ou géré (revendre l’accès au panel) et de retirer les mentions de licence. © 2026 Florian Praturlon. Les versions publiées jusqu’à la v2.3.0 restent sous CC BY-NC 4.0 pour celles et ceux qui les ont reçues.
+[PolyForm Noncommercial 1.0.0](LICENSE) — vous pouvez utiliser, copier, modifier et redistribuer le panel pour tout usage **non commercial**, en conservant les mentions de licence. Tout usage commercial est interdit. © 2026 Florian Praturlon. Les versions publiées jusqu’à la v2.3.0 restent sous CC BY-NC 4.0, et celles jusqu’à la v2.11.2 sous Elastic License 2.0, pour celles et ceux qui les ont reçues.
 
 > **Crédits Wine** : approche Docker inspirée de [VandaLpr/acevo-docker-server](https://github.com/VandaLpr/acevo-docker-server).

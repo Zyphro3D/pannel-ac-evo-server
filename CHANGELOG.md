@@ -1,5 +1,12 @@
 # Changelog
 
+### Non publié
+
+**Licence et soutien**
+
+- Le panel passe sous **PolyForm Noncommercial 1.0.0** : usage personnel, club ou communauté, étude et modification libres, tout usage commercial interdit. L'ancienne licence Elastic 2.0 autorisait un usage commercial interne (un club qui encaisse des inscriptions, par exemple) : ce n'est plus le cas. Les versions déjà publiées gardent la licence sous laquelle vous les avez reçues.
+- Le panel est gratuit et sans option payante. Le soutien passe par un don libre sur [Ko-fi](https://ko-fi.com/zyphro3d), sans contrepartie : aucune fonction n'est réservée aux donateurs. La page Patreon est fermée.
+
 ### v2.11.2 — 13/12/2026
 
 **Corrections**

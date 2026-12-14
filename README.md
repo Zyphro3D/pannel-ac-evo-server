@@ -7,7 +7,7 @@
 <h1 align="center">AC EVO Server Panel</h1>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Elastic%202.0-lightgrey" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-lightgrey" alt="License"></a>
   <img src="https://img.shields.io/github/v/release/Zyphro3D/pannel-ac-evo-server" alt="Latest release">
   <img src="https://img.shields.io/github/last-commit/Zyphro3D/pannel-ac-evo-server" alt="Last commit">
   <img src="https://img.shields.io/github/issues/Zyphro3D/pannel-ac-evo-server" alt="Open issues">
@@ -29,19 +29,19 @@
   <a href="#update">Update</a> •
   <a href="#changelog">Changelog</a> •
   <a href="CONTRIBUTING.md">Contributing</a> •
-  <a href="https://patreon.com/Zyphro">Support on Patreon</a>
+  <a href="https://ko-fi.com/zyphro3d">Support on Ko-fi</a>
 </p>
 
 ---
 
 <p align="center">
   <strong>The source code is public: use it and modify it as you wish.</strong><br>
-  If the panel runs on your server and saves you time, you can support Zyphro on Patreon<br>
+  If the panel runs on your server and saves you time, you can support Zyphro on Ko-fi<br>
   (early access to versions, and a say in upcoming features).
 </p>
 
 <p align="center">
-  <a href="https://patreon.com/Zyphro"><strong>Support Zyphro on Patreon</strong></a>
+  <a href="https://ko-fi.com/zyphro3d"><strong>Support Zyphro on Ko-fi</strong></a>
 </p>
 
 ---
@@ -428,14 +428,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the complete version history.
 ## Supporting the project
 
 The panel is developed in spare time, distributed openly, and actively maintained.
-If you use it for your races or your club, support on Patreon helps fund upcoming features.
+If you use it for your races or your club, a free tip on Ko-fi is welcome — nothing here is reserved for donors.
 
-<a href="https://patreon.com/Zyphro"><strong>Support Zyphro on Patreon</strong></a>
+<a href="https://ko-fi.com/zyphro3d"><strong>Support Zyphro on Ko-fi</strong></a>
 
 ---
 
 ## License
 
-[Elastic License 2.0](LICENSE) — you can use, copy, modify and redistribute the panel, including for a club or a community that collects registration fees. It is forbidden to offer it to third parties as a hosted or managed service (reselling access to the panel) and to remove the license notices. © 2026 Florian Praturlon. Versions published up to v2.3.0 remain under CC BY-NC 4.0 for those who received them.
+[PolyForm Noncommercial 1.0.0](LICENSE) — you can use, copy, modify and redistribute the panel for any **noncommercial** purpose, and you must keep the license notices. Any commercial use is forbidden. © 2026 Florian Praturlon. Versions published up to v2.3.0 remain under CC BY-NC 4.0, and versions up to v2.11.2 under Elastic License 2.0, for those who received them.
 
 > **Wine credits**: Docker approach inspired by [VandaLpr/acevo-docker-server](https://github.com/VandaLpr/acevo-docker-server).

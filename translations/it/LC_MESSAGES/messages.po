@@ -1353,12 +1353,12 @@ msgid "Signaler un bug"
 msgstr "Segnala un bug"
 
 #: app/templates/base.html:386
-msgid "Licence Elastic 2.0"
-msgstr "Licenza Elastic 2.0"
+msgid "Licence PolyForm Noncommercial 1.0.0"
+msgstr "Licenza PolyForm Noncommercial 1.0.0"
 
 #: app/templates/base.html:394
-msgid "Sous licence Elastic 2.0"
-msgstr "Sotto licenza Elastic 2.0"
+msgid "Sous licence PolyForm Noncommercial 1.0.0"
+msgstr "Sotto licenza PolyForm Noncommercial 1.0.0"
 
 #: app/templates/base.html:396
 msgid ""
