@@ -8,6 +8,9 @@
 - Paramètres : renseigner l'identifiant Steam du bot sur un panneau démarré sans bot n'empêche plus
   l'enregistrement des tours, du tchat et des résultats. Le bot parlait, mais abandonnait en silence
   tout accès à la base jusqu'au redémarrage du panneau.
+- Tests : la sauvegarde automatique du panneau (BACKUP_AUTO, BACKUP_KEEP) est maintenant éprouvée :
+  création, pas de doublon dans les 23 h, rétention respectée, rien du tout quand elle est coupée.
+  La maintenance périodique n'avait aucune épreuve.
 - Tests : chacun des 72 réglages des pages Paramètres, Sauvegarde et Accès a désormais son épreuve
   d'effet réel (enregistré, relu, conséquence constatée), avec un garde-fou qui refuse un nouveau
   réglage sans épreuve.

@@ -553,3 +553,53 @@ def test_aucun_reglage_sans_epreuve_d_effet():
     texte = Path(__file__).read_text(encoding="utf-8")
     manquantes = sorted(k for k in cles if k not in texte)
     assert not manquantes, f"réglages sans épreuve d'effet : {', '.join(manquantes)}"
+
+
+# ── Maintenance périodique (purges + sauvegarde automatique) ─────────────────
+
+def test_sauvegarde_automatique_cree_et_respecte_la_retention(admin_client):
+    """La tâche de fond « panel-maintenance » porte BACKUP_AUTO et BACKUP_KEEP. Elle n'avait aucune
+    épreuve : on vérifie qu'elle crée bien une sauvegarde, qu'elle n'en refait pas une dans la même
+    journée, et qu'elle n'en garde que le nombre demandé."""
+    from app.services import backup, maintenance
+    _save(admin_client, "panel", PANEL_TITLE="Sauvegarde auto")   # une valeur à retrouver dedans
+    os.environ["BACKUP_AUTO"] = "true"
+    os.environ["BACKUP_KEEP"] = "2"
+    with admin_client.app.app_context():
+        dossier = backup.backups_dir()
+        dossier.mkdir(parents=True, exist_ok=True)
+        for vieux in dossier.glob("*.zip"):
+            vieux.unlink()
+        maintenance.run_daily_tasks()
+        autos = [b for b in backup.list_backups() if b["auto"]]
+        assert len(autos) == 1, "BACKUP_AUTO activé mais aucune sauvegarde automatique créée"
+        maintenance.run_daily_tasks()                              # deuxième passage le même jour
+        assert len([b for b in backup.list_backups() if b["auto"]]) == 1, \
+            "une deuxième sauvegarde automatique a été créée dans les 23 h"
+
+        # trois automatiques en place, rétention à 2 : la plus ancienne doit partir
+        import shutil
+        source = dossier / autos[0]["name"]
+        for n in ("panel-backup-20200101-000000-auto.zip", "panel-backup-20200102-000000-auto.zip"):
+            shutil.copy(source, dossier / n)
+        backup.prune_auto(2)
+        restantes = [b["name"] for b in backup.list_backups() if b["auto"]]
+        assert len(restantes) == 2, f"BACKUP_KEEP=2 mais il reste {len(restantes)} sauvegardes : {restantes}"
+        assert "panel-backup-20200101-000000-auto.zip" not in restantes, \
+            "la plus ancienne sauvegarde automatique n'a pas été retirée"
+
+        for f in dossier.glob("*.zip"):
+            f.unlink()
+
+
+def test_sauvegarde_automatique_desactivee_ne_cree_rien(admin_client):
+    from app.services import backup, maintenance
+    os.environ["BACKUP_AUTO"] = "false"
+    with admin_client.app.app_context():
+        dossier = backup.backups_dir()
+        dossier.mkdir(parents=True, exist_ok=True)
+        for vieux in dossier.glob("*.zip"):
+            vieux.unlink()
+        maintenance.run_daily_tasks()
+        assert not [b for b in backup.list_backups() if b["auto"]], \
+            "BACKUP_AUTO désactivé mais une sauvegarde automatique a quand même été créée"
