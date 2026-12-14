@@ -21,9 +21,10 @@ def test_enregistrement_garde_le_jeton_si_vide(admin_client):
     os.environ["RP_DISCORD_BOT_TOKEN"] = "jeton-secret-de-test"
     r = admin_client.post("/settings?tab=notifications", data={
         "_tab": "notifications", "RP_ENABLED": "true", "RP_REQUIRE_CONNECTED": "false",
-        "RP_CURRENCY": "€", "RP_DISCORD_BOT_TOKEN": ""})
+        "RP_DISCORD_BOT_TOKEN": ""})
     assert r.status_code in (200, 302)
     saved = json.loads(Path(app_pkg._SETTINGS_PATH).read_text(encoding="utf-8"))
     assert saved.get("RP_ENABLED") == "true" and saved.get("RP_REQUIRE_CONNECTED") == "false"
-    assert saved.get("RP_CURRENCY") == "€"
     assert saved.get("RP_DISCORD_BOT_TOKEN") == "jeton-secret-de-test"
+    # La monnaie n'est plus un champ de cette page (Jeu de rôle → Barèmes) : rien n'y est écrit.
+    assert "RP_CURRENCY" not in saved

@@ -460,11 +460,18 @@ def test_rp_enabled_effet(admin_client):
         "RP_ENABLED activé mais la page du jeu de rôle reste en 404"
 
 
-def test_rp_currency_effet(admin_client):
+def test_rp_currency_effet(admin_client, monkeypatch):
+    """La monnaie ne se règle plus que dans Jeu de rôle → Barèmes (doublon retiré de la page
+    Paramètres le 14/12/2026). L'ancienne variable reste un repli pour qui l'avait renseignée."""
     from app.rp import economy
-    _save(admin_client, "notifications", RP_CURRENCY="BNC")
+    from app.services import panel_state
     with admin_client.app.app_context():
-        assert economy.currency() == "BNC", "RP_CURRENCY enregistré mais la monnaie affichée ne change pas"
+        panel_state.set(economy.CURRENCY_KEY, "")
+        monkeypatch.setenv("RP_CURRENCY", "BNC")
+        assert economy.currency() == "BNC", "RP_CURRENCY n'est plus lu en repli"
+        assert economy.save_currency("ZYP") == "ZYP"
+        assert economy.currency() == "ZYP", "la monnaie des Barèmes doit l'emporter"
+        panel_state.set(economy.CURRENCY_KEY, "")
 
 
 def test_rp_require_connected_effet(admin_client):

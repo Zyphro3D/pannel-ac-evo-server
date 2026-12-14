@@ -614,7 +614,7 @@ _ENV_SECTIONS = [
         "DISCORD_MSG_BEST_LAP", "DISCORD_MSG_ADMIN_ACTION", "DISCORD_MSG_SESSION_SUMMARY",
         "MAIL_SERVER", "MAIL_PORT", "MAIL_USE_TLS", "MAIL_USERNAME",
         "MAIL_PASSWORD", "MAIL_FROM", "MAIL_ADMIN",
-        "RP_ENABLED", "RP_CURRENCY", "RP_REQUIRE_CONNECTED",
+        "RP_ENABLED", "RP_REQUIRE_CONNECTED",
         "RP_DISCORD_APP_ID", "RP_DISCORD_PUBLIC_KEY", "RP_DISCORD_BOT_TOKEN",
     ]),
 ]
@@ -678,7 +678,9 @@ _ENV_DESCS = {
     "MAIL_ADMIN":       _l("Adresse(s) admin pour les notifications (séparées par virgule)"),
     "DEFAULT_LOCALE":   _l("Langue par défaut : fr, en, es, de, it"),
     "RP_ENABLED":       _l("Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."),
-    "RP_CURRENCY":      _l("Nom de la monnaie du jeu de rôle (« cr » par défaut)."),
+    # RP_CURRENCY n'est plus un champ de cette page : la monnaie se règle dans Jeu de rôle → Barèmes,
+    # qui l'emportait déjà (doublon du relevé de la phase 2). La variable reste lue en repli pour les
+    # installations qui l'avaient renseignée (app/rp/economy.py:currency).
     "RP_REQUIRE_CONNECTED": _l("Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."),
     "RP_DISCORD_APP_ID":     _l("Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."),
     "RP_DISCORD_PUBLIC_KEY": _l("Clé publique de l'application Discord (vérification des commandes reçues)."),

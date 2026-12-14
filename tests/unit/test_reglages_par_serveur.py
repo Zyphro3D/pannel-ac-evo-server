@@ -258,3 +258,35 @@ def test_propager_refuse_un_serveur_inconnu(deux_serveurs, admin_client):
     assert r.status_code == 400
     with deux_serveurs.app_context():
         assert ServerSetting.query.filter_by(server_id=999).count() == 0
+
+
+# ── Jeu de rôle : global d'un côté, par serveur de l'autre ────────────────────
+
+def test_la_monnaie_rp_ne_se_regle_plus_a_deux_endroits(admin_client):
+    """Doublon du relevé : Paramètres ET onglet Barèmes réglaient la monnaie, le second l'emportant.
+    Elle ne se règle plus que dans le jeu de rôle (Barèmes) ; l'ancienne valeur reste un repli."""
+    from app.routes.admin import _ENV_SECTIONS
+    toutes = {k for _s, _l, keys in _ENV_SECTIONS for k in keys}
+    assert "RP_CURRENCY" not in toutes
+
+
+def test_les_zones_rp_sont_propres_a_un_serveur(admin_client):
+    """Tri du 14/12 : l'économie RP est un monde partagé (global), les zones tiennent à la carte
+    que tourne le serveur (par serveur)."""
+    from app.rp import live
+    from app.rp.models import RpZone
+    from app.services.database import db
+    with admin_client.app.app_context():
+        RpZone.query.delete()
+        db.session.add_all([
+            RpZone(kind="radar", name="Radar du 2", x=0.0, z=0.0, r=25.0, server_id=2),
+            RpZone(kind="station", name="Station partout", x=50.0, z=0.0, r=25.0, server_id=None),
+        ])
+        db.session.commit()
+        toutes = live.zones(refresh=True)
+        pour_1 = [z for z in toutes if z.params.get("_server") in (None, 1)]
+        pour_2 = [z for z in toutes if z.params.get("_server") in (None, 2)]
+        assert [z.name for z in pour_1] == ["Station partout"]
+        assert sorted(z.name for z in pour_2) == ["Radar du 2", "Station partout"]
+        RpZone.query.delete()
+        db.session.commit()
