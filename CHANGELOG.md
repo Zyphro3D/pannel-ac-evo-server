@@ -1,5 +1,11 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Bot : avec une config sans aucune voiture choisie (toutes autorisées, comme la config d'origine du panel), il arrivait en spectateur. Il prend maintenant une voiture du jeu.
+
 ### v2.11.2 — 13/12/2026
 
 **Corrections**

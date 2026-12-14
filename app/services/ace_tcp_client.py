@@ -292,11 +292,12 @@ def _with_car_id(final_state: bytes, steam_id: str) -> bytes:
 
 
 def _bot_car(cfg: dict | None = None, steam_id: str = "", server_id: int = 1) -> dict | None:
-    """Voiture autorisée par la config et son empreinte, lues dans le paquet du jeu ; None si aucune n'y est."""
+    """Voiture autorisée par la config et son empreinte, lues dans le paquet du jeu ; None si aucune n'y est.
+    Liste vide = toutes les voitures autorisées par le jeu : la première du paquet convient."""
+    if not cfg:
+        return None
     cars = ((cfg or {}).get("Event", {}) or {}).get("Cars", []) or []
     allowed = [x.get("name", "") for x in cars if x.get("is_selected") or x.get("IsSelected")] or [x.get("name", "") for x in cars]
-    if not allowed:
-        return None
     try:
         found = kspkg_reader.find_preset(allowed, server_id)
         if found is None:

@@ -208,3 +208,13 @@ def test_refused_car_falls_back_to_spectator(pkg, monkeypatch, accept):
         c["running"] = False
         g.s.close()
         th.join(3)
+
+
+def test_empty_car_list_means_every_car(pkg):
+    """aucune voiture dans la config = toutes autorisées par le jeu (config d'origine du panel) : le bot n'en présentait
+    aucune, le serveur le refusait et il revenait en spectateur (essai d'installation neuve du 14/12/2026)."""
+    assert t._bot_car({"Event": {"Cars": []}})["sha"] == _sha("x")
+    assert t._bot_car({"Event": {}})["sha"] == _sha("x")
+    assert t._bot_car(None) is None      # config illisible : rien à supposer
+    c = t._build_connection_request({"steam_id": "1", "car_model": "z"}, {"Event": {"Cars": []}})
+    assert c.endswith(t._field_str(9, "preset_x_mech_1") + t._field_bytes(12, _sha("x")))
