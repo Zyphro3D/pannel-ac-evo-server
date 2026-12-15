@@ -1,51 +1,94 @@
 # Changelog
 
-### À venir
+### v2.11.3 — à paraître
 
+**Nouveautés**
+
+- Réglages : les pages de réglages sont réorganisées en trois espaces — Le panneau, Les serveurs,
+  Courses et événements — et seize écrans. Chaque réglage porte son nom en clair (la clé technique
+  n'est plus affichée), ce qui sert rarement est replié sous « Avancé », et la recherche
+  « Où régler… ? » conduit à l'écran qui porte le réglage. Discord, les e-mails, le bot et le jeu de
+  rôle ont chacun leur écran : tout tenait sous « Notifications ». « Confirmer l'adresse mail »,
+  qu'on cherchait sous Sécurité, est dans « Qui peut entrer ». Un écran « Fichier d'installation »
+  montre en lecture les valeurs posées à l'installation.
+- Serveurs : chaque serveur a maintenant ses propres réglages — mots de passe du jeu, liste
+  d'engagés, dossier des résultats, contrôle d'accès, niveau exigé au classement et bot. Les écrans
+  d'un serveur montrent les valeurs de CE serveur ; un bouton « Propager », par réglage ou par
+  écran, recopie un réglage vers les serveurs choisis quand on veut les aligner. Rien ne se partage
+  tout seul.
 - Installation : plus aucun fichier de réglages à remplir. Le panneau démarre sans `.env` : il génère
   sa clé de session au premier démarrage et la conserve (`data/secret.key`), et crée le compte
   superadmin avec un mot de passe généré, déposé dans `data/premier-acces.txt` et affiché par
   l'installateur. Un bandeau le rappelle tant qu'il n'a pas été changé, et le fichier disparaît dès
-  qu'il l'est. Les installateurs n'écrivent plus aucun secret dans un fichier, et acceptent
-  `--port`, `--url`, `--superadmin-password` et `--admin-password` pour imposer ces valeurs.
-- Docker : l'image ne contient plus le dossier `data/` du poste qui la construit. Il ne portait que
-  des réglages de mise au point ; depuis la clé de session générée, il porterait aussi cette clé,
-  la même pour tout le monde.
+  qu'il l'est. Les installateurs acceptent `--port`, `--url`, `--superadmin-password` et
+  `--admin-password` pour imposer ces valeurs.
 - Comptes : mot de passe administrateur perdu, sans accès au panneau — `python3 mot-de-passe.py
   superadmin` sur la machine du panneau (ou `docker compose exec panel …`) en remet un et l'affiche.
   La seule issue était de réécrire le fichier de réglages et de repartir d'une base vide.
-- Comptes : sans mot de passe fourni, le panneau ne crée plus de compte « admin » en plus du
-  superadmin. Un compte de moins à surveiller ; les comptes existants ne changent pas.
+
+**Corrections**
+
+- Serveurs : le mot de passe saisi pour un serveur partait dans la configuration de TOUS les
+  serveurs, de même que son fichier d'engagés et son dossier de résultats. Chaque serveur ne reçoit
+  plus que les siens.
+- Contrôle d'accès : il se réglait à deux endroits (page Accès et écran du serveur), et la page Accès
+  écrivait la valeur en global. Il se règle dans « Qui peut entrer », pour le serveur choisi ; la page
+  Accès garde ce qui vaut pour tout le monde (bannissements, lest, restricteur par joueur) et dit où
+  se règle le reste.
+- Options de lancement : posées après la configuration de course, six d'entre elles écrasaient en
+  silence la case correspondante (arrêt obligatoire, météo dynamique, séances sans fin). Elles ne
+  sont plus proposées ni envoyées : la configuration de course fait foi, et le panneau dit où se
+  règle le vrai réglage. Une configuration qui en portait une est nettoyée à son prochain
+  enregistrement.
+- Jeu de rôle : la monnaie se réglait à deux endroits (page Paramètres et onglet Barèmes, qui
+  l'emportait). Elle ne se règle plus que dans les barèmes.
 - Serveurs : un serveur relancé par le panneau repart avec les réglages courants — après une
   coupure de la machine comme après un plantage. Les arguments de lancement étaient rejoués tels
-  quels, figés au dernier démarrage lancé par un administrateur : contrôle d'accès, mots de passe
-  globaux, ports et options de lancement pouvaient rester périmés des semaines sans rien signaler.
-  La configuration relancée est désormais relue dans la bibliothèque, donc dans sa version du jour.
-- Réglages du serveur : les mots de passe, les places d'une nouvelle configuration, la liste d'engagés et le dossier des
-  résultats étaient présentés sous « Ce serveur seulement » alors qu'ils valent pour tous les serveurs. Ils ont leur propre
-  bloc « Réglages communs — Tous les serveurs », avec son propre bouton d'enregistrement.
-- Événements : importer une configuration reprend aussi ce que le formulaire ne montre pas (adhérence, météo variable,
-  aides, dégâts, type de serveur, départ, règles de course, options de lancement). Ces réglages revenaient en silence aux
-  valeurs d'origine au lancement. Les événements déjà créés ne changent pas : refaire l'import pour en profiter.
-- Réglages généraux : le champ « SECRET_KEY » est retiré. Il annonçait un enregistrement qui n'avait jamais lieu ; la clé
-  reste dans le fichier .env et n'est plus envoyée à la page.
-- Réglages : les anciens textes de mails laissés vides par une ancienne version sont retirés du fichier au démarrage.
+  quels, figés au dernier démarrage lancé par un administrateur : contrôle d'accès, mots de passe,
+  ports et options de lancement pouvaient rester périmés des semaines sans rien signaler.
+- Événements : importer une configuration reprend aussi ce que le formulaire ne montre pas (adhérence,
+  météo variable, aides, dégâts, type de serveur, départ, règles de course, options de lancement). Ces
+  réglages revenaient en silence aux valeurs d'origine au lancement. Les événements déjà créés ne
+  changent pas : refaire l'import pour en profiter.
+- Événements : un formulaire envoyé sans date ne tombe plus en erreur ; il est refusé proprement.
 - Paramètres : le titre, la bannière et le logo du panneau s'appliquent dès l'enregistrement. Ils
   restaient figés sur la valeur du démarrage : la page réaffichait bien la nouvelle valeur, mais
   toutes les pages gardaient l'ancienne jusqu'au redémarrage du panneau.
 - Paramètres : renseigner l'identifiant Steam du bot sur un panneau démarré sans bot n'empêche plus
   l'enregistrement des tours, du tchat et des résultats. Le bot parlait, mais abandonnait en silence
   tout accès à la base jusqu'au redémarrage du panneau.
-- Tests : la sauvegarde automatique du panneau (BACKUP_AUTO, BACKUP_KEEP) est maintenant éprouvée :
-  création, pas de doublon dans les 23 h, rétention respectée, rien du tout quand elle est coupée.
-  La maintenance périodique n'avait aucune épreuve.
-- Tests : chacun des 72 réglages des pages Paramètres, Sauvegarde et Accès a désormais son épreuve
-  d'effet réel (enregistré, relu, conséquence constatée), avec un garde-fou qui refuse un nouveau
-  réglage sans épreuve.
+- Bot : avec une config sans aucune voiture choisie (toutes autorisées, comme la config d'origine du
+  panel), il arrivait en spectateur. Il prend maintenant une voiture du jeu.
+- Réglages généraux : le champ « SECRET_KEY » est retiré. Il annonçait un enregistrement qui n'avait
+  jamais lieu. Le port TCP du serveur de jeu quitte lui aussi les écrans : il était sans effet.
+- Réglages : les anciens textes de mails laissés vides par une ancienne version sont retirés du
+  fichier au démarrage.
+- Comptes : sans mot de passe fourni, le panneau ne crée plus de compte « admin » en plus du
+  superadmin. Un compte de moins à surveiller ; les comptes existants ne changent pas.
 
-**Corrections**
+**Sécurité**
 
-- Bot : avec une config sans aucune voiture choisie (toutes autorisées, comme la config d'origine du panel), il arrivait en spectateur. Il prend maintenant une voiture du jeu.
+- Réglages : un mot de passe conservé en laissant le champ vide n'est plus renvoyé dans la page. Le
+  mot de passe du serveur de mail partait en clair dans la source, lisible par tout administrateur
+  ouvrant les réglages.
+- Docker : l'image ne contient plus le dossier `data/` du poste qui la construit. Il ne portait que
+  des réglages de mise au point ; depuis la clé de session générée, il porterait aussi cette clé,
+  la même pour toutes les installations.
+- Installation : les installateurs n'écrivent plus aucun secret dans un fichier de réglages.
+
+**À savoir**
+
+- Au premier démarrage de cette version, chaque serveur part avec les réglages globaux d'aujourd'hui :
+  rien ne change de visible. Les valeurs globales deviennent un repli, utilisé tant qu'un serveur n'a
+  pas sa propre valeur ; un champ laissé volontairement vide pour un serveur est un choix, et
+  l'emporte sur le repli.
+- Un réglage de serveur modifié (ou propagé) est pris par le serveur de jeu à son prochain démarrage
+  depuis le panneau. Un redémarrage lancé hors du panneau repart avec les anciennes valeurs.
+- Tests : la suite passe de 688 à 825 épreuves. Chacun des 72 réglages des pages Paramètres,
+  Sauvegarde et Accès a son épreuve d'effet réel (enregistré, relu, conséquence constatée), avec un
+  garde-fou qui refuse un nouveau réglage sans épreuve ; la sauvegarde automatique est éprouvée
+  (création, pas de doublon dans les 23 h, rétention, rien du tout quand elle est coupée) ; la carte
+  des réglages est contrôlée (aucun écran vide, aucun réglage à deux endroits).
 
 ### v2.11.2 — 13/12/2026
 
