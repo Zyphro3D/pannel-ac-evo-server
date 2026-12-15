@@ -34,11 +34,11 @@
        class="flex items-center gap-2 mr-3 shrink-0 no-underline">
       {% if panel_logo_img %}
         <img src="{{ url_for('serve_media', filename='banner/' ~ panel_logo_img) }}"
-             class="h-8 w-auto object-contain" alt="{{ panel_title }}">
+             class="h-8 w-auto max-w-[45vw] sm:max-w-none object-contain" alt="{{ panel_title }}">
       {% else %}
         <span class="zy-brand">
           <span class="zy-mark zy"><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" fill="#11151c"/><polygon points="0,175 256,97 256,131 0,210" fill="#d6283a"/><path d="M58 70H198V99H197L106 157H198V186H58V157H60L150.6 99H58Z" fill="#eceff3"/></svg></span>
-          <b>EVO Panel</b>
+          <b class="hidden sm:inline">EVO Panel</b>
         </span>
       {% endif %}
     </a>

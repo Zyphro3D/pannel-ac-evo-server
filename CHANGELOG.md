@@ -65,6 +65,11 @@
   fichier au démarrage.
 - Comptes : sans mot de passe fourni, le panneau ne crée plus de compte « admin » en plus du
   superadmin. Un compte de moins à surveiller ; les comptes existants ne changent pas.
+- Téléphone : sur un écran de 360 px, le bouton de menu de l'en-tête était coupé de 7 px. Sous
+  640 px, la marque ne garde que sa pastille — comme le nom du serveur à côté — et un logo
+  personnalisé ne dépasse plus la moitié de l'écran.
+- Jeu de rôle, page du staff : la commande à recopier pour la carte revient à la ligne au lieu
+  d'être coupée hors de l'écran.
 
 **Sécurité**
 
