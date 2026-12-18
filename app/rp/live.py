@@ -421,14 +421,16 @@ def live_players() -> list[dict]:
                 out.append(dict(steam_id=sid, x=s.track.last["x"], z=s.track.last["z"], speed=round(s.track.last["speed"]),
                                 car=s.track.car, trail=[[round(x, 1), round(z, 1)] for _, x, z in s.trail],
                                 mission=(primary(s).kind if primary(s) else None), source="zcoach"))
-    # joueurs sans ZCoach : position relayée par le serveur au bot (UDP) ; ZCoach reste prioritaire (voiture, mission)
+    # joueurs sans ZCoach : position connue du bot (direct UDP, ou carte du monde du freeroam depuis le serveur
+    # 0.10.2, qui donne toute la carte mais sans la vitesse — d'où speed à None) ; ZCoach reste prioritaire.
     from app.services import ace_tcp_client
     have = {o["steam_id"] for o in out}
     for b in ace_tcp_client.car_positions():
         if b["steam_id"] and b["steam_id"] in have:
             continue
         have.add(b["steam_id"])
-        out.append(dict(steam_id=b["steam_id"], x=b["x"], z=b["z"], speed=round(b["speed"]), car=None,
+        out.append(dict(steam_id=b["steam_id"], x=b["x"], z=b["z"],
+                        speed=round(b["speed"]) if b["speed"] is not None else None, car=None,
                         trail=b["trail"], mission=None, source="bot", name=b["name"]))
     ids = [o["steam_id"] for o in out if o["steam_id"]]
     names = {p.steam_id: p.name for p in RpPlayer.query.filter(RpPlayer.steam_id.in_(ids)).all()} if ids else {}

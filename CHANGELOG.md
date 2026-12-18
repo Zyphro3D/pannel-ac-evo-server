@@ -2,6 +2,11 @@
 
 ### Non publié
 
+**Nouveautés**
+
+- **Carte live du freeroam** (Serveur → Carte live du freeroam) : où roulent les joueurs, en direct, sur le fond de carte Eifel, avec zoom, déplacement et la liste des voitures. Réservée à l'administration : elle montre la position de chacun.
+- Le bot s'abonne à la carte du monde du freeroam, que le serveur dédié sait envoyer depuis la mise à jour du 18/12/2026 : toutes les voitures d'un coup, et plus seulement celles dont le serveur lui relaie l'état. La carte du jeu de rôle en profite aussi. Une voiture connue par cette seule source n'a pas de vitesse affichée : le serveur ne l'envoie pas.
+
 **Licence et soutien**
 
 - Le panel passe sous **PolyForm Noncommercial 1.0.0** : usage personnel, club ou communauté, étude et modification libres, tout usage commercial interdit. L'ancienne licence Elastic 2.0 autorisait un usage commercial interne (un club qui encaisse des inscriptions, par exemple) : ce n'est plus le cas. Les versions déjà publiées gardent la licence sous laquelle vous les avez reçues.

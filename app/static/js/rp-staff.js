@@ -148,7 +148,7 @@
       const right = X(p.x) > 560;  // étiquette du côté libre : jamais coupée par le bord de la carte
       cars.append(el('svg:text', { x: X(p.x) + (right ? -10 : 10), y: Math.max(14, Y(p.z) - 10), 'font-size': 12, 'font-weight': 600,
         'text-anchor': right ? 'end' : 'start', class: 't-car', 'paint-order': 'stroke', stroke: 'var(--bg-input)', 'stroke-width': 4 },
-        p.name + ' · ' + p.speed + (p.mission ? ' · ' + p.mission : '')));
+        p.name + (p.speed === null || p.speed === undefined ? '' : ' · ' + p.speed) + (p.mission ? ' · ' + p.mission : '')));
     });
   }
   async function loadLive() {
@@ -159,7 +159,7 @@
     $('rp-presence').textContent = d.presence_checked ? T.presence_on : T.presence_off;
     $('rp-presence').className = 'rp-pill ' + (d.presence_checked ? 'ok' : 'bad');
     const list = $('rp-live-list'); list.replaceChildren();
-    d.players.forEach((p) => list.append(el('div', { class: 'rp-row' }, el('span', {}, p.name + ' · ' + (p.car || '?')), el('span', { class: 'rp-num' }, p.speed + ' km/h'))));
+    d.players.forEach((p) => list.append(el('div', { class: 'rp-row' }, el('span', {}, p.name + ' · ' + (p.car || '?')), el('span', { class: 'rp-num' }, p.speed === null || p.speed === undefined ? '—' : p.speed + ' km/h'))));
     const sel = $('rz-from'), keep = sel.value, who = d.players.map((p) => p.steam_id + p.name).join('|');
     if (sel.dataset.who !== who) {   // reconstruite seulement si la liste change : sinon elle se refermerait sous la souris
       sel.dataset.who = who;

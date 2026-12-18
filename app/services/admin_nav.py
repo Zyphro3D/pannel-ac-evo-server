@@ -17,6 +17,8 @@ _GROUPS = (
          "admin.server", {"view": "configuration"}, (), False),
         ("🔄", _l("Roulement"), _l("enchaîner les configs de ce serveur"),
          "admin.server", {"view": "rotation"}, (), False),
+        ("🗺️", _l("Carte live du freeroam"), _l("où roulent les joueurs, en direct"),
+         "live.freeroam_map_page", {}, (), False),
         ("⚙️", _l("Réglages du serveur"), _l("nom, ports, mots de passe, Discord"),
          "admin.settings", {"tab": "server"}, (), True),
     )),

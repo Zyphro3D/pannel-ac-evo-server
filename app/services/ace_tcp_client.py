@@ -95,6 +95,8 @@ def _get_client(server_id: int) -> dict:
                 "conn_gen":              0,       # change à chaque connexion : arrête l'ancien fil UDP
                 "udp_cars":              {},      # numéro de voiture -> dernière position relayée par UDP (+ trace)
                 "udp_lock":              threading.Lock(),
+                "map_cars":              {},      # numéro -> position de la carte du monde freeroam (serveur 0.10.2)
+                "map_seen":              0.0,     # dernier FreeRoamWorldMapCars reçu (time.monotonic)
                 "welcome_discord":       "",
                 "welcome_site":          "",
                 "deploy_mode":           "native",
@@ -179,6 +181,25 @@ def _parse_proto(buf: bytes) -> dict:
         else:
             break  # type inconnu → abandon
     return fields
+
+
+def _packed_u32(vals: list) -> list[int]:
+    """champ `repeated uint32` : compacté (octets, le défaut en proto3) ou une valeur par entrée."""
+    out: list[int] = []
+    for v in vals:
+        if isinstance(v, int):
+            out.append(v)
+        elif isinstance(v, (bytes, bytearray)):
+            pos = 0
+            while pos < len(v):
+                n, pos = _read_varint(bytes(v), pos)
+                out.append(n)
+    return out
+
+
+def _packed_s32(vals: list) -> list[int]:
+    """idem pour `repeated sint32` : varint en zigzag."""
+    return [(n >> 1) ^ -(n & 1) for n in _packed_u32(vals)]
 
 
 # ── Extraction Steam ID depuis les 20 octets du driver ID ────────────────────
@@ -562,6 +583,8 @@ def _handle_message(name: str, payload: bytes, server_id: int):
         _parse_split(payload, server_id)
     elif name == 'ChangePlayerCarResponseEvent':
         _on_car_response(payload, server_id)
+    elif name == 'FreeRoamWorldMapCars':
+        _on_world_map_cars(payload, server_id)
     else:
         # Diagnostic : utile pour repérer un futur type de message non géré.
         log.debug("ace_tcp_client: message TCP non géré reçu : %r (server=%d, %d octets)",
@@ -622,6 +645,7 @@ def _on_udp_associated(server_id: int):
         return
     c["assoc_gen"] = c["conn_gen"]
     log.info("ace_tcp_client: canal UDP associé, direct actif (server=%d)", server_id)
+    _subscribe_world_map(server_id)
     if c["bot_name"] and not c["spectator"]:
         with c["lock"]:
             sock = c["sock"]
@@ -687,6 +711,86 @@ def _udp_loop(server_id: int, conn_id: int, gen: int):
         u.close()
 
 
+# ── Carte du monde du freeroam (TCP, serveur 0.10.2) ──────────────────────────
+# Le serveur dédié 0.10.2 (27449200) sait envoyer d'un coup toutes les voitures du freeroam, sur abonnement :
+#   C2S  FreeRoamWorldMapSubscription { bool enabled = 1 }
+#   S2C  FreeRoamWorldMapCars { repeated uint32 car_numbers = 1; repeated sint32 x = 2; repeated sint32 z = 3;
+#                               bytes headings = 4; repeated uint32 removed_car_numbers = 5 }
+# Unités lues dans le décodeur du jeu (fonction 1414b1510 de l'exe 27449094, 18/12/2026) :
+#   x, z    : mètres entiers (le jeu les convertit en float sans division) ;
+#   headings: un octet par voiture, dans l'ordre de car_numbers, cap = octet * (2*pi/256) - pi, en radians
+#             (constantes 2*pi, 1/256 et pi lues dans .rdata aux adresses 0x1434e0820, 0x143571298, 0x1434e21e0).
+# Les quatre tableaux doivent avoir la même longueur : le jeu rejette le message sinon
+# (« FreeRoamWorldMapCars with mismatched arrays, {} cars »), on fait pareil.
+# À la différence du direct UDP, qui ne porte que les voitures dont le serveur relaie l'état au bot, cette source
+# donne la liste complète — mais sans vitesse, ni régime, ni rapport : les deux se complètent dans car_positions().
+MAP_CARS_FRESH_S = 15.0    # un message du serveur toutes les quelques secondes suffit à garder la voiture
+MAP_CARS_MAX = 256         # bien au-delà de ce qu'un serveur accueille : au-delà, le message est tenu pour abîmé
+MAP_COORD_MAX = 1e6        # mêmes bornes que le direct UDP (parse_car_update) : au-delà, la coordonnée est aberrante
+
+_HEADING_STEP = 2 * math.pi / 256
+
+
+def _build_world_map_subscription(enabled: bool = True) -> bytes:
+    return _wrap('FreeRoamWorldMapSubscription', _field_varint(1, 1 if enabled else 0))
+
+
+def _on_world_map_cars(payload: bytes, server_id: int) -> None:
+    """FreeRoamWorldMapCars -> positions de toutes les voitures du freeroam."""
+    f = _parse_proto(payload)
+    nums = _packed_u32(f.get(1, []))
+    xs   = _packed_s32(f.get(2, []))
+    zs   = _packed_s32(f.get(3, []))
+    head = b"".join(v for v in f.get(4, []) if isinstance(v, (bytes, bytearray)))
+    if not (len(nums) == len(xs) == len(zs) == len(head)):
+        log.warning("ace_tcp_client: FreeRoamWorldMapCars incohérent (server=%d : %d numéros, %d x, %d z, %d caps)",
+                    server_id, len(nums), len(xs), len(zs), len(head))
+        return
+    if len(nums) > MAP_CARS_MAX:
+        log.warning("ace_tcp_client: FreeRoamWorldMapCars avec %d voitures (server=%d) : message ignoré",
+                    len(nums), server_id)
+        return
+    now = time.monotonic()
+    c = _get_client(server_id)
+    with c["udp_lock"]:
+        for num, x, z, h in zip(nums, xs, zs, head):
+            if max(abs(x), abs(z)) > MAP_COORD_MAX:   # coordonnée aberrante : la voiture est laissée de côté
+                continue
+            c["map_cars"][num] = {"x": float(x), "z": float(z),
+                                  "heading": h * _HEADING_STEP - math.pi, "t": now}
+        for num in _packed_u32(f.get(5, [])):
+            c["map_cars"].pop(num, None)
+        for num in [n for n, e in c["map_cars"].items() if now - e["t"] > CAR_POS_FORGET_S]:
+            del c["map_cars"][num]
+        c["map_seen"] = now
+
+
+def world_map_cars(server_id: int, within: float = MAP_CARS_FRESH_S) -> list[dict]:
+    """voitures vues par la carte du monde du freeroam depuis moins de `within` secondes."""
+    now = time.monotonic()
+    c = _get_client(server_id)
+    with c["udp_lock"]:
+        return [dict(num=num, x=e["x"], z=e["z"], heading=e["heading"], age=now - e["t"])
+                for num, e in c["map_cars"].items() if now - e["t"] <= within]
+
+
+def _subscribe_world_map(server_id: int) -> None:
+    """S'abonne à la carte du monde dès que le canal UDP est associé (une fois par connexion).
+    L'abonnement part quel que soit le mode : hors freeroam le serveur n'envoie simplement rien, et le bot ne sait pas
+    encore quel mode tourne à cet instant (le cache de piste n'est rempli qu'au premier tour de rafraîchissement).
+    Un serveur antérieur à 0.10.2 ignore le message et journalise un type inconnu, sans rien casser."""
+    c = _get_client(server_id)
+    with c["lock"]:
+        sock = c["sock"]
+    if sock is None:
+        return
+    try:
+        sock.sendall(_build_world_map_subscription(True))
+        log.info("ace_tcp_client: abonnement à la carte du monde freeroam envoyé (server=%d)", server_id)
+    except OSError as e:
+        log.warning("ace_tcp_client: abonnement à la carte du monde impossible : %s", e)
+
+
 # ── Positions des voitures (UDP) ──────────────────────────────────────────────
 # Relevé par capture le 11/12/2026 (serveur 0.10.1, ~/tools/work/ace-evo/maj/live/ETAT.md) : le serveur relaie au bot,
 # octet pour octet, l'état que chaque jeu lui envoie (type 0x01, 63 octets, ~17 Hz) :
@@ -731,8 +835,15 @@ def _on_car_update(c: dict, pkt: bytes) -> None:
 
 
 def car_positions(server_id: int | None = None, within: float = CAR_POS_FRESH_S) -> list[dict]:
-    """voitures dont le bot a reçu la position depuis moins de `within` secondes (tous les serveurs par défaut),
-    avec le pilote retrouvé par le numéro de voiture du journal (steam_id vide s'il n'est pas encore connu)."""
+    """voitures dont le bot connaît la position (tous les serveurs par défaut), avec le pilote retrouvé par le numéro
+    de voiture du journal (steam_id vide s'il n'est pas encore connu).
+
+    Deux sources, fusionnées par numéro de voiture :
+      `source='udp'` — état relayé par le serveur depuis moins de `within` secondes : position précise, cap, vitesse,
+                       régime, rapport et trace, mais seulement les voitures que le serveur relaie au bot ;
+      `source='map'` — carte du monde du freeroam (serveur 0.10.2) : toutes les voitures, au mètre près et sans
+                       vitesse ni régime ni rapport (`None`), vue depuis moins de MAP_CARS_FRESH_S secondes.
+    Une voiture connue des deux sources est renvoyée une fois, avec les données UDP, plus complètes."""
     now, out = time.monotonic(), []
     with _clients_lock:
         ids = [server_id] if server_id is not None else list(_clients)
@@ -742,14 +853,25 @@ def car_positions(server_id: int | None = None, within: float = CAR_POS_FRESH_S)
             for num in [n for n, e in c["udp_cars"].items() if now - e["t"] > CAR_POS_FORGET_S]:
                 del c["udp_cars"][num]
             fresh = [(n, dict(e, trail=list(e["trail"]))) for n, e in c["udp_cars"].items() if now - e["t"] <= within]
+            seen = {n for n, _ in fresh}
+            from_map = [(n, dict(e)) for n, e in c["map_cars"].items()
+                        if n not in seen and now - e["t"] <= MAP_CARS_FRESH_S]
         with c["lb_lock"]:
-            for num, e in fresh:
+            def _named(num: int) -> tuple[str, str]:
                 steam_id = c["num_to_sid"].get(str(num), "")
                 name = c["leaderboard"].get(steam_id, {}).get("name") if steam_id else None
-                out.append(dict(server_id=sid_srv, num=num, steam_id=steam_id, name=name or f"#{num}",
+                return steam_id, name or f"#{num}"
+            for num, e in fresh:
+                steam_id, name = _named(num)
+                out.append(dict(server_id=sid_srv, num=num, steam_id=steam_id, name=name, source="udp",
                                 x=e["x"], y=e["y"], z=e["z"], heading=e["heading"], speed=e["speed"],
                                 rpm=e["rpm"], gear=e["gear"], age=now - e["t"],
                                 trail=[[round(x, 1), round(z, 1)] for _, x, z in e["trail"]]))
+            for num, e in from_map:
+                steam_id, name = _named(num)
+                out.append(dict(server_id=sid_srv, num=num, steam_id=steam_id, name=name, source="map",
+                                x=e["x"], y=None, z=e["z"], heading=e["heading"], speed=None,
+                                rpm=None, gear=None, age=now - e["t"], trail=[]))
     return out
 
 

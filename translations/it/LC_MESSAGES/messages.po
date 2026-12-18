@@ -8597,3 +8597,43 @@ msgstr "Trovi tutti i dettagli sul pannello"
 #, python-format
 msgid "Rappel — %(titre)s commence bientôt"
 msgstr "Promemoria — %(titre)s inizia presto"
+
+#: app/templates/live_map.html
+msgid "Carte live du freeroam"
+msgstr "Mappa in diretta del freeroam"
+
+#: app/templates/live_map.html
+msgid "où roulent les joueurs, en direct"
+msgstr "dove guidano i giocatori, in diretta"
+
+#: app/templates/live_map.html
+msgid "Où roulent les joueurs, en direct. Réservé à l'administration : cette page montre la position de chacun."
+msgstr "Dove guidano i giocatori, in diretta. Riservato all'amministrazione: questa pagina mostra la posizione di ognuno."
+
+#: app/templates/live_map.html
+msgid "Recadrer"
+msgstr "Ricentra"
+
+#: app/templates/live_map.html
+msgid "Carte des voitures en freeroam"
+msgstr "Mappa delle auto in freeroam"
+
+#: app/templates/live_map.html
+msgid "Aucune voiture pour le moment. Le bot doit être connecté à un serveur en freeroam."
+msgstr "Nessuna auto per ora. Il bot deve essere connesso a un server in freeroam."
+
+#: app/templates/live_map.html
+msgid "Le bot n'est pas connecté à ce serveur."
+msgstr "Il bot non è connesso a questo server."
+
+#: app/templates/live_map.html
+msgid "Pas de fond de carte : déposez le pack de carte Eifel dans l'espace RP. Les voitures restent placées par leurs coordonnées."
+msgstr "Nessuno sfondo di mappa: carica il pacchetto mappa Eifel nello spazio gioco di ruolo. Le auto restano posizionate con le loro coordinate."
+
+#: app/templates/live_map.html
+msgid "voiture(s)"
+msgstr "auto"
+
+#: app/templates/live_map.html
+msgid "vitesse inconnue (carte du monde)"
+msgstr "velocità sconosciuta (mappa del mondo)"

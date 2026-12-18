@@ -9,7 +9,7 @@ from flask import Blueprint, render_template, jsonify, request, session, redirec
 from flask_login import current_user, login_required
 from flask_babel import _
 from app import limiter
-from app.utils import admin_required
+from app.utils import admin_required, admin_required_json
 
 log = logging.getLogger(__name__)
 
@@ -180,6 +180,45 @@ def eifel_map_image():
     resp = send_file(p, mimetype="image/jpeg", conditional=True)
     resp.headers["Cache-Control"] = "public, max-age=86400"   # l'URL porte la date du pack
     return resp
+
+
+@live_bp.route("/live/carte")
+@admin_required
+def freeroam_map_page():
+    """Carte live du freeroam (espace d'administration : elle montre la position de chaque joueur)."""
+    sid = _get_server_id()
+    return render_template("live_map.html", server_id=sid)
+
+
+@live_bp.route("/api/live/carte")
+@admin_required_json
+@limiter.limit("240 per minute")
+def freeroam_map_state():
+    """Positions des voitures du freeroam, et calage du fond de carte.
+
+    `cars[].source` vaut 'udp' (état relayé au bot : vitesse, régime, rapport et trace) ou 'map' (carte du monde du
+    serveur 0.10.2 : toute la carte, au mètre près, sans vitesse — les champs correspondants valent null).
+    Réservé à l'administration : la position et le pseudo de chaque joueur ne sont pas des données publiques."""
+    from flask import url_for
+    from app.services import ace_tcp_client
+    from app.rp import mappack
+
+    sid  = _get_server_id()
+    pack = mappack.get()
+    image = None
+    if pack and mappack.image_path() is not None:
+        image = dict(pack["image"], url=url_for("live.eifel_map_image") + "?v=%s" % pack.get("stamp", 0))
+    cars = [c for c in ace_tcp_client.car_positions(sid, within=ace_tcp_client.CAR_POS_FRESH_S)]
+    return jsonify({
+        "ok": True,
+        "server": sid,
+        "connected": ace_tcp_client.is_connected(sid),
+        "cars": cars,
+        "image": image,
+        "labels": pack["labels"] if pack else [],
+        "poi": pack["poi"] if pack else [],
+        "loop": pack["loop"] if pack else [],
+    })
 
 
 @live_bp.route("/api/timing")

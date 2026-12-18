@@ -98,7 +98,9 @@ def test_each_server_uses_its_own_config(pkg, monkeypatch):
     c["assoc_gen"] = None
     monkeypatch.setattr(t, "_read_active_config", lambda server_id=1: _cfg(("y" if server_id == 7 else "x", True)))
     t._on_udp_associated(7)
-    assert len(sent) == 1 and b"cars\\y" in sent[0] and b"cars\\x" not in sent[0]
+    # l'association envoie aussi l'abonnement à la carte du monde : on ne regarde que la demande de voiture
+    demandes = [b for b in sent if b"RequestPlayerCar" in b]
+    assert len(demandes) == 1 and b"cars\\y" in demandes[0] and b"cars\\x" not in demandes[0]
 
 
 def test_car_id_is_the_bots_own():

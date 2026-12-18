@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Carte live du freeroam') }} — {{ panel_title }}{% endblock %}
+
+{% block content %}
+<div class="page-shell max-w-[1600px]">
+  <div class="flex items-end justify-between gap-3 flex-wrap mb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-txt">{{ _('Carte live du freeroam') }}</h1>
+      <p class="text-sm text-dim mt-1">{{ _('Où roulent les joueurs, en direct. Réservé à l\'administration : cette page montre la position de chacun.') }}</p>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <span id="fm-state" class="text-dim">{{ _('Connexion…') }}</span>
+      <span id="fm-count" class="font-semibold text-txt"></span>
+      <button type="button" id="fm-reset" class="btn btn-ghost btn-sm">{{ _('Recadrer') }}</button>
+    </div>
+  </div>
+
+  <div class="card p-0 overflow-hidden">
+    <div id="fm-wrap" class="relative w-full bg-black/40" style="aspect-ratio:16/9;min-height:420px">
+      <svg id="fm-svg" class="absolute inset-0 w-full h-full" role="img"
+           aria-label="{{ _('Carte des voitures en freeroam') }}">
+        <g id="fm-view">
+          <image id="fm-bg" href="" x="0" y="0" width="0" height="0" preserveAspectRatio="none"></image>
+          <g id="fm-loop" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round"></g>
+          <g id="fm-poi"></g>
+          <g id="fm-cars"></g>
+        </g>
+      </svg>
+      <p id="fm-empty" class="absolute inset-0 flex items-center justify-center text-dim text-sm px-6 text-center"></p>
+    </div>
+  </div>
+
+  <div class="card p-4 mt-4">
+    <h2 class="text-base font-semibold text-txt mb-2">{{ _('Voitures') }}</h2>
+    <div id="fm-list" class="grid gap-1 text-sm"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FM_SERVER_ID = {{ server_id|int }};
+  window.FM_URL = {{ url_for('live.freeroam_map_state')|tojson }};
+  window.FM_T = {
+    waiting: {{ _('Aucune voiture pour le moment. Le bot doit être connecté à un serveur en freeroam.')|tojson }},
+    offline: {{ _('Le bot n\'est pas connecté à ce serveur.')|tojson }},
+    nomap:   {{ _('Pas de fond de carte : déposez le pack de carte Eifel dans l\'espace RP. Les voitures restent placées par leurs coordonnées.')|tojson }},
+    cars:    {{ _('voiture(s)')|tojson }},
+    nospeed: {{ _('vitesse inconnue (carte du monde)')|tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/live-map.js') }}" defer></script>
+{% endblock %}

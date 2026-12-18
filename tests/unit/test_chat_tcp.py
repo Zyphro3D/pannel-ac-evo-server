@@ -134,12 +134,15 @@ def test_bot_name_sent_once_per_connection(client):
             sent.append(data)
 
     c["sock"], c["bot_name"], c["conn_gen"] = FakeSock(), "Zyphro", 5
+    noms = lambda: [b for b in sent if b"RequestPlayerCar" in b]
+    abos = lambda: [b for b in sent if b"FreeRoamWorldMapSubscription" in b]
     for _ in range(3):
         tcp._handle_message("AssociateUDPSocketResponse", tcp._field_varint(1, 1), sid)
-    assert len(sent) == 1
+    assert len(noms()) == 1
+    assert len(abos()) == 1          # l'abonnement à la carte du monde part au même moment, une fois aussi
     c["conn_gen"] = 7     # nouvelle connexion : le nom repart une fois
     tcp._handle_message("AssociateUDPSocketResponse", tcp._field_varint(1, 1), sid)
-    assert len(sent) == 2
+    assert len(noms()) == 2 and len(abos()) == 2
 
 
 def test_saved_settings_reach_running_bot(client):
