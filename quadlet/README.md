@@ -37,24 +37,43 @@ ci-dessous).
 | montage de `docker-compose.override.yml` | **supprimé** | ce fichier ne sert qu'à Compose |
 | volumes `panel_data`, `wine_prefix`, `steamcmd` | `.volume` avec `VolumeName=` | sinon Podman préfixe `systemd-` |
 
-## Le point ouvert, et il est réel
+## Le partage avec systemd : tranché (19/12/2026, todo #7639)
 
 Le panneau démarre, arrête et **crée** des conteneurs par l'API Docker : le serveur principal
 (watchdog interne) et un conteneur par serveur additionnel (`app/services/server_docker.py`).
-L'API fonctionne telle quelle sur le socket Podman — c'est justement l'intérêt de
-`podman-docker`. Mais un conteneur créé ou arrêté par l'API vit **hors de systemd** : il n'a pas
-d'unité, donc ni démarrage au boot, ni relance, ni journal au même endroit.
+L'API fonctionne telle quelle sur le socket Podman — c'est l'intérêt de `podman-docker`, et c'est
+mesuré sur le banc (`/version` → « Podman Engine 5.4.2 »).
 
-Deux suites possibles, à trancher avant de porter pour de bon :
+**Décision : le panneau garde l'API ; il ne pilote pas systemd.** Trois raisons, toutes tirées du
+code du panneau, pas d'une préférence :
 
-1. **Le panneau pilote les unités** (`systemctl --user start|stop ace-aceserver`, et une unité
-   engendrée par serveur additionnel) : on gagne la surveillance systemd partout, le panneau perd
-   son chemin Docker commun avec l'installation Windows.
-2. **Le panneau garde l'API** : rien à changer dans le code, mais les serveurs de jeu restent des
-   conteneurs ordinaires et seul le panneau, lui, profite de systemd.
+1. **Le panneau est déjà le superviseur, et il le revendique.** `init_watchdog` lance un watchdog
+   par serveur actif au démarrage du panneau ; `_resume_after_host_reboot` relance après un
+   redémarrage de la machine les serveurs — et seulement ceux — que leur fichier d'état disait
+   devoir tourner ; `_check_docker_restart_policy` **avertit** si le conteneur porte une politique
+   de relance, parce qu'un second superviseur provoque un double lancement du serveur de jeu. Ce
+   que systemd apporterait ici est donc déjà là, et mieux renseigné : systemd ne sait pas si un
+   serveur est arrêté exprès, le panneau si.
+2. **Piloter systemd depuis le conteneur du panneau coûterait l'isolement.** Il faudrait monter en
+   écriture `~/.config/containers/systemd` et joindre le bus de session, c'est-à-dire le droit de
+   lancer n'importe quelle unité du compte. Le garde-socket, lui, borne déjà l'API : `CONTAINERS=1`,
+   `POST=1`, et `/images/json` refusé en 403 (vérifié sur le banc). On remplacerait une frontière
+   étroite et éprouvée par une large.
+3. **Le panneau est distribué** (licence PolyForm, installé par `docker compose` chez des tiers, et
+   un mode Windows natif). Un chemin « systemd » serait un troisième `DEPLOY_MODE` à maintenir et à
+   tester, pour un gain que le point 1 rend nul.
 
-Tant que ce choix n'est pas fait, ces unités couvrent la pile de base (garde-socket, panneau,
-serveur principal) et pas les serveurs additionnels.
+**Ce que cela coûte, et ce qu'on fait à la place :** les serveurs de jeu restent des conteneurs
+ordinaires, sans unité. Le démarrage au boot et la relance sont déjà couverts (point 1). Reste le
+journal, qui n'est pas au même endroit que celui de la pile : à la création du conteneur, demander
+`HostConfig.LogConfig.Type = journald` (Podman le gère, le socket l'applique, rien à percer) met
+les serveurs additionnels dans le même `journalctl --user` que les unités. **À éprouver avec le
+reste de #7645**, pas avant : le panneau est en refonte.
+
+Donc : Quadlet couvre **la pile de base** (garde-socket, panneau, serveur principal, réseau,
+volumes) ; les serveurs additionnels restent créés par l'API. Et le serveur principal n'a ni
+`[Install]` ni `Restart=` : voir l'en-tête de `ace-aceserver.container`, qui porte aussi l'angle
+mort à corriger dans le code (`_check_docker_restart_policy` ne voit pas le côté systemd).
 
 ## Ce qui a été éprouvé sur le banc (19/12/2026)
 
