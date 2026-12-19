@@ -1,0 +1,6 @@
+# SteamCMD, installé par le panneau au premier besoin (volume « steamcmd »).
+[Unit]
+Description=SteamCMD du panneau EVO
+
+[Volume]
+VolumeName=ace-steamcmd

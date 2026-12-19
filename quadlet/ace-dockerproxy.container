@@ -1,0 +1,45 @@
+# Garde-socket — service « dockerproxy » du docker-compose.yml.
+# Le panneau ne touche jamais le socket directement : il passe par ce proxy, qui n'autorise que
+# lister, démarrer, arrêter et relancer des conteneurs. Même posture ici, à une différence près :
+# c'est le socket **de Podman**, celui du compte non privilégié, et non celui d'un démon root.
+[Unit]
+Description=Garde-socket du panneau EVO
+
+[Container]
+ContainerName=ace-docker-proxy
+Image=ghcr.io/tecnativa/docker-socket-proxy@sha256:1f3a6f303320723d199d2316a3e82b2e2685d86c275d5e3deeaf182573b47476
+Network=ace-dockerproxy.network
+# %t = le dossier d'exécution du compte : le socket Podman compatible Docker.
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+
+# Seules les opérations nécessaires au panneau
+Environment=CONTAINERS=1
+Environment=POST=1
+Environment=ALLOW_START=1
+Environment=ALLOW_STOP=1
+Environment=ALLOW_RESTARTS=1
+# Tout le reste est refusé
+Environment=IMAGES=0
+Environment=NETWORKS=0
+Environment=VOLUMES=0
+Environment=BUILD=0
+Environment=EXEC=0
+Environment=SWARM=0
+Environment=AUTH=0
+Environment=SECRETS=0
+
+# Le contrôle de santé du compose existait parce que Docker, relancé sans arrêter les conteneurs,
+# recrée son socket et laisse ce conteneur accroché à l'ancien. Il est gardé tel quel : il ne coûte
+# rien et couvre le même cas si le socket Podman est recréé.
+HealthCmd=for i in 1 2 3; do wget -q -T 5 -O /dev/null http://127.0.0.1:2375/_ping && exit 0; sleep 3; done; kill 1; exit 1
+HealthInterval=30s
+HealthTimeout=40s
+HealthRetries=3
+HealthStartPeriod=10s
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

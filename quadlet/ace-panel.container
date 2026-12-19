@@ -1,0 +1,47 @@
+# Panneau EVO — service « panel » du docker-compose.yml.
+#
+# Écarts à connaître :
+#   - le montage de docker-compose.override.yml n'existe plus : ce fichier ne sert qu'à Compose.
+#     Le panneau le régénère uniquement si DEPLOY_MODE=docker_split et si le fichier est présent,
+#     donc son absence ne casse rien ici (app/services/server_docker.py).
+#   - « depends_on » devient Requires + After, qui portent plus loin : le panneau ne démarre pas si
+#     le garde-socket n'a pas démarré, et il s'arrête avec lui.
+#   - Quadlet n'interpole pas ${PANEL_PORT} : le port est fixé ici (valeur par défaut du .env.example).
+[Unit]
+Description=Panneau ACE EVO
+After=network-online.target ace-dockerproxy.service
+Requires=ace-dockerproxy.service
+
+[Container]
+ContainerName=ace-panel
+Image=ace-panel.build
+Network=ace-dockerproxy.network
+Network=podman
+PublishPort=4300:4300
+EnvironmentFile=%h/pannel-ac-evo-server/.env
+Environment=DOCKER_HOST=tcp://ace-docker-proxy:2375
+
+# Fichiers ACE EVO (configs, résultats) — partagés avec le serveur de jeu
+Volume=%h/pannel-ac-evo-server/aceserver:/aceserver
+Volume=ace-panel-data.volume:/panel/data
+# Images véhicules et circuits déposées à la main
+Volume=%h/pannel-ac-evo-server/media:/panel/media
+# Lu ET écrit par la page Paramètres
+Volume=%h/pannel-ac-evo-server/.env:/panel/.env
+# Mise à jour demandée depuis le panneau, appliquée par l'agent de la machine
+Volume=%h/pannel-ac-evo-server/update:/panel/update
+Volume=ace-steamcmd.volume:/opt/steamcmd
+
+# Guillemets simples à l'extérieur : voir le même point dans les unités du panneau BeamMP.
+HealthCmd=python3 -c 'import urllib.request; urllib.request.urlopen("http://localhost:4300/")'
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

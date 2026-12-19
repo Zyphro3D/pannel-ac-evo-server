@@ -1,0 +1,8 @@
+# Base et données persistantes du panneau (volume « panel_data » du compose).
+# Pour reprendre une installation Compose existante, mettre ici le nom réel de son volume
+# (« pannel-ac-evo-server_panel_data », à vérifier avec « docker volume ls »).
+[Unit]
+Description=Données du panneau EVO
+
+[Volume]
+VolumeName=ace-panel-data

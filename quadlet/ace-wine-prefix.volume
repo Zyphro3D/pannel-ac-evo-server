@@ -1,0 +1,6 @@
+# Prefix Wine du serveur de jeu, persistant entre les redémarrages (volume « wine_prefix »).
+[Unit]
+Description=Prefix Wine du serveur ACE EVO
+
+[Volume]
+VolumeName=ace-wine-prefix

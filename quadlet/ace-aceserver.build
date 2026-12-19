@@ -1,0 +1,12 @@
+[Unit]
+Description=Image du serveur de jeu ACE EVO
+
+[Build]
+ImageTag=localhost/ace-aceserver:latest
+File=%h/pannel-ac-evo-server/Dockerfile.aceserver
+SetWorkingDirectory=file
+
+[Service]
+# Construire une image prend plus que les 90 s par défaut de systemd (pip, Node, Wine) :
+# sans cela, le service de construction est tué en pleine route.
+TimeoutStartSec=0

@@ -1,0 +1,35 @@
+# Serveur de jeu ACE EVO — service « aceserver » du docker-compose.yml.
+#
+# **Point ouvert, le seul vrai de cette conversion** : le compose porte `restart: "no"` parce que
+# le panneau démarre et arrête ce conteneur lui-même, par l'API Docker (watchdog interne). Sous
+# Quadlet, un conteneur arrêté par l'API reste arrêté aux yeux de systemd, qui ne le relancera pas.
+# Pour que les deux ne se contredisent pas, le panneau devra piloter **l'unité** (systemctl) et non
+# plus le conteneur, ou garder l'API et renoncer à la surveillance systemd sur ce service-là.
+# L'unité est donc posée sans redémarrage automatique, exactement comme le compose.
+[Unit]
+Description=Serveur de jeu ACE EVO
+After=network-online.target
+
+[Container]
+ContainerName=ace-server
+Image=ace-aceserver.build
+PublishPort=8081:8081
+PublishPort=9700:9700/tcp
+PublishPort=9700:9700/udp
+# Pas d'EnvironmentFile : le serveur de jeu ne lit que SERVER_ID. Le .env du panneau
+# (SECRET_KEY, mots de passe, webhooks, SMTP) n'a rien à faire dans un processus exposé aux joueurs.
+Environment=SERVER_ID=1
+
+Volume=%h/pannel-ac-evo-server/aceserver:/aceserver
+Volume=ace-wine-prefix.volume:/root/.wine
+
+# Wine a besoin de personality() (PER_LINUX32) pour WoW64. Quadlet n'a pas de clé dédiée au seccomp.
+PodmanArgs=--security-opt seccomp=unconfined
+# Wine en PID 1 ignore SIGTERM : sans init, chaque arrêt attend 10 s puis SIGKILL.
+RunInit=true
+
+[Service]
+Restart=no
+
+[Install]
+WantedBy=default.target

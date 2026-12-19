@@ -1,0 +1,8 @@
+# Réseau interne du garde-socket : pas de sortie vers l'extérieur, comme « internal: true »
+# du compose. Seul le panneau y parle au proxy.
+[Unit]
+Description=Réseau interne du garde-socket (panneau EVO)
+
+[Network]
+NetworkName=ace-dockerproxy
+Internal=true
