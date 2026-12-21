@@ -4,6 +4,13 @@
 
 **Nouveautés**
 
+- Podman : le panneau sait qu'il tourne sous une unité systemd (Podman piloté par Quadlet) et le
+  dit. Il ne peut pas y lire la politique de relance ; il affiche donc un avertissement qui nomme
+  l'unité et rappelle de vérifier qu'elle ne relance pas le serveur de jeu — le panneau s'en charge
+  déjà, et deux superviseurs provoqueraient un double lancement. Sous Docker, rien ne change.
+- Podman : un serveur de jeu additionnel journalise au même endroit que le premier, au lieu de
+  laisser ses journaux hors de `journalctl`. Sous Docker, le pilote du démon reste celui en place.
+
 - **Carte live du freeroam** (Serveur → Carte live du freeroam) : où roulent les joueurs, en direct, sur le fond de carte Eifel, avec zoom, déplacement et la liste des voitures. Réservée à l'administration : elle montre la position de chacun.
 - Le bot s'abonne à la carte du monde du freeroam, que le serveur dédié sait envoyer depuis la mise à jour du 18/12/2026 : toutes les voitures d'un coup, et plus seulement celles dont le serveur lui relaie l'état. La carte du jeu de rôle en profite aussi. Une voiture connue par cette seule source n'a pas de vitesse affichée : le serveur ne l'envoie pas.
 - Réglages : les pages de réglages sont réorganisées en trois espaces — Le panneau, Les serveurs,

@@ -49,7 +49,18 @@ def _inspect_reference_container() -> dict:
     env_vars: dict[str, str] = {}
 
     security_opt = attrs.get("HostConfig", {}).get("SecurityOpt") or []
-    compose_project = (attrs["Config"].get("Labels") or {}).get("com.docker.compose.project", "")
+    labels_ref      = attrs["Config"].get("Labels") or {}
+    compose_project = labels_ref.get("com.docker.compose.project", "")
+    # Podman piloté par Quadlet : l'unité journalise dans `journalctl --user`, mais un conteneur
+    # créé par l'API garde le pilote par défaut, donc ses journaux atterrissent ailleurs que ceux
+    # du serveur de référence. On reprend le pilote de la référence pour que tous les serveurs d'une
+    # même machine se lisent au même endroit (#7645). Sous Docker, rien ne change : on recopie ce
+    # qui est déjà en place.
+    log_type = (attrs.get("HostConfig", {}).get("LogConfig") or {}).get("Type") or ""
+    if "PODMAN_SYSTEMD_UNIT" in labels_ref and log_type:
+        log_config = {"Type": log_type}
+    else:
+        log_config = None
 
     return {
         "compose_project":     compose_project,
@@ -59,6 +70,7 @@ def _inspect_reference_container() -> dict:
         "image":               image,
         "env_vars":            env_vars,
         "security_opt":        security_opt,
+        "log_config":          log_config,
     }
 
 
@@ -119,6 +131,7 @@ def create_server_container(server) -> dict:
             restart_policy = {"Name": "no"},
             labels       = _compose_labels(info["compose_project"], server.id),
             detach       = True,
+            **({"log_config": info["log_config"]} if info.get("log_config") else {}),
         )
         log.info("Container '%s' créé (id=%s)", server.container_name, container.short_id)
         return {"ok": True, "container_id": container.short_id}

@@ -1075,10 +1075,29 @@ def stop_all_watchdogs():
 
 
 def _check_docker_restart_policy(server_id: int) -> None:
-    """Vérifie que le container a restart:no — sinon double lancement possible."""
+    """Vérifie que le container a restart:no — sinon double lancement possible.
+
+    Sous Podman piloté par Quadlet, `HostConfig.RestartPolicy` reste « no » : la relance est
+    portée par le `Restart=` de l'unité systemd, que le panneau ne peut pas lire (il n'a ni le
+    bus de session ni le dossier des unités, et c'est voulu — décision #7639). Le contrôle
+    passerait donc en silence alors qu'un `Restart=always` dans l'unité provoque exactement le
+    double lancement qu'il existe pour empêcher. Le conteneur créé par Quadlet porte l'étiquette
+    `PODMAN_SYSTEMD_UNIT` : on s'en sert pour dire ce qu'on ne peut pas vérifier (#7645)."""
     try:
         container = _get_aceserver_container(server_id)
         if not container:
+            return
+        unit = (container.attrs.get("Config", {}).get("Labels") or {}).get("PODMAN_SYSTEMD_UNIT")
+        if unit:
+            msg = (
+                f"Le serveur de jeu tourne dans l'unité systemd '{unit}' (Podman/Quadlet). "
+                f"Le panneau ne peut pas y lire la politique de relance : vérifiez vous-même que "
+                f"l'unité ne porte ni section [Install], ni 'Restart=' autre que 'no'. "
+                f"Le watchdog du panneau gère déjà les redémarrages — une relance par systemd "
+                f"provoquerait un double lancement du serveur."
+            )
+            _add_system_warning(server_id, msg)
+            log.warning("CONFIG: %s", msg)
             return
         policy = container.attrs.get("HostConfig", {}).get("RestartPolicy", {}).get("Name", "no")
         if policy != "no":
@@ -1090,11 +1109,17 @@ def _check_docker_restart_policy(server_id: int) -> None:
                 f"une politique Docker active peut provoquer un double lancement du serveur. "
                 f"Corrigez restart: \"no\" dans votre docker-compose.yml puis relancez docker compose up -d."
             )
-            if msg not in _get_server(server_id)["system_warnings"]:     # serveur réactivé : déjà signalé
-                _get_server(server_id)["system_warnings"].append(msg)
+            _add_system_warning(server_id, msg)
             log.warning("CONFIG: %s", msg)
     except Exception as e:
         log.debug("Impossible de vérifier la politique restart : %s", e)
+
+
+def _add_system_warning(server_id: int, msg: str) -> None:
+    """Ajoute un avertissement de configuration, une seule fois (serveur réactivé : déjà signalé)."""
+    warnings = _get_server(server_id)["system_warnings"]
+    if msg not in warnings:
+        warnings.append(msg)
 
 
 # Un container tué par un redémarrage de la machine est marqué « sorti » par Docker au moment où

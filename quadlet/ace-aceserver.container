@@ -11,11 +11,13 @@
 #    le serveur à chaque démarrage de la machine, y compris un serveur volontairement arrêté : la
 #    décision appartient au panneau, qui la prend sur son fichier d'état. On le démarre donc à la
 #    main (`systemctl --user start ace-aceserver`) ou, en service, par le panneau.
-# 2. **Angle mort à connaître** : `_check_docker_restart_policy` lit `HostConfig.RestartPolicy` du
-#    conteneur, que Quadlet laisse à « no » puisque la relance serait portée par systemd. Un
-#    `Restart=always` posé ici provoquerait donc le double lancement que ce garde-fou existe pour
-#    empêcher, **sans aucun avertissement dans le panneau**. À reprendre dans le code avant tout
-#    portage (#7645) : le garde-fou doit aussi savoir lire le côté systemd.
+# 2. **Angle mort levé le 21/12/2026 (#7645)** : `_check_docker_restart_policy` lit
+#    `HostConfig.RestartPolicy`, que Quadlet laisse à « no » puisque la relance serait portée par
+#    systemd ; le contrôle passait donc en silence. Le panneau ne peut pas lire l'unité (il n'a ni
+#    le bus de session ni le dossier des unités, et c'est voulu), mais le conteneur créé par Quadlet
+#    porte l'étiquette `PODMAN_SYSTEMD_UNIT` : le panneau la voit et **affiche un avertissement**
+#    nommant l'unité, qui rappelle de vérifier soi-même l'absence de `[Install]` et de `Restart=`
+#    autre que `no`. La règle ci-dessus reste donc à tenir à la main — elle est désormais rappelée.
 [Unit]
 Description=Serveur de jeu ACE EVO
 After=network-online.target
