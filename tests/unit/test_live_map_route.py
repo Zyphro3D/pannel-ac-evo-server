@@ -36,3 +36,22 @@ def test_page_carte_s_affiche(admin_client):
     assert r.status_code == 200
     body = r.get_data(as_text=True)
     assert 'id="fm-svg"' in body and "live-map.js" in body
+
+
+def test_repere_de_cap_dans_le_sens_de_la_vitesse():
+    """Le trait d'une voiture (dessiné vers le haut, puis tourné de deg en sens horaire) suit sa vitesse. Vérifié sur
+    deux vrais paquets, en ligne droite : la carte dessine x vers la droite et z vers le bas."""
+    import math
+    import re
+    import struct
+    from pathlib import Path
+
+    from test_bot_positions import EARLY, FAST
+
+    js = (Path(__file__).resolve().parents[2] / "app/static/js/live-map.js").read_text(encoding="utf-8")
+    signe, origine = map(int, re.search(r"HEADING_SIGN = (-?\d+), HEADING_OFFSET_DEG = (-?\d+)", js).groups())
+    for paquet in (FAST, EARLY):
+        yaw, _, _, vx, _, vz = struct.unpack_from("<6f", paquet, 21)
+        deg = signe * math.degrees(yaw) + origine
+        sens_vitesse = math.degrees(math.atan2(vx, -vz))      # 0 = haut de l'écran, sens horaire
+        assert abs((deg - sens_vitesse + 180) % 360 - 180) < 2, (deg, sens_vitesse)

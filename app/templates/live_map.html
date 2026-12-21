@@ -38,7 +38,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
   window.FM_SERVER_ID = {{ server_id|int }};
   window.FM_URL = {{ url_for('live.freeroam_map_state')|tojson }};
   window.FM_T = {

@@ -14,9 +14,9 @@
   const T = window.FM_T || {};
   const VB_W = 1600, VB_H = 900;
   const REFRESH_MS = 1000;
-  // Sens du cap : le jeu donne un angle en radians (octet * 2*pi/256 - pi pour la carte du monde). Le signe et l'origine
-  // restent à caler sur une voiture réelle (todo #7534) ; ces deux constantes suffisent à le corriger.
-  const HEADING_SIGN = -1, HEADING_OFFSET_DEG = 0;
+  // Sens du cap, mesuré sur de vrais paquets du jeu : à cap 0 la voiture va vers z croissant, donc vers le bas de la
+  // carte (d'où les 180°), et un cap croissant tourne en sens horaire à l'écran.
+  const HEADING_SIGN = 1, HEADING_OFFSET_DEG = 180;
 
   const $ = (id) => document.getElementById(id);
   const svgEl = (tag, attrs, ...kids) => {

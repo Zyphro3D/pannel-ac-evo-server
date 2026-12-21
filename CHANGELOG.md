@@ -9,6 +9,9 @@
   la copie échoue.
 - Événements : un événement en mode Freeroam annonce la carte Eifel (page publique, mails, Discord), et plus le
   circuit resté affiché dans la liste ; la liste des circuits disparaît du formulaire dans ce mode.
+- Carte live du freeroam : la page restait sur « Connexion… » sans jamais afficher de voiture ni de fond (son script
+  était bloqué par la politique de sécurité du panneau).
+- Carte live du freeroam : le trait de chaque voiture indique son vrai sens de marche.
 
 ### v2.12.0 — 21/12/2026
 

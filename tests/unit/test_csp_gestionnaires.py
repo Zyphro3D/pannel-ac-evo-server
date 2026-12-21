@@ -44,3 +44,13 @@ def test_expressions_alpine_compatibles_avec_la_version_csp():
             if INTERDIT_CSP.search(valeur) or m.group(1) == "x-html":
                 fautes.append(f"{f.relative_to(RACINE)}:{texte[:m.start()].count(chr(10)) + 1} {m.group(1)}")
     assert not fautes, "expressions Alpine refusées par la version CSP : " + ", ".join(fautes)
+
+
+def test_aucun_script_en_ligne_sans_nonce():
+    """Sans nonce, la CSP bloque le script : la carte live de la 2.12.0 appelait « /live/undefined » et restait sur
+    « Connexion… », alors que la page et son API répondaient 200."""
+    racine = Path(__file__).resolve().parents[2] / "app"
+    fautifs = [f"{f.relative_to(racine)} : {balise}" for f in racine.rglob("*.html")
+               for balise in re.findall(r"<script\b[^>]*>", f.read_text(encoding="utf-8"))
+               if not any(a in balise for a in ("src=", "nonce=", 'type="application/json"'))]
+    assert not fautifs, fautifs
