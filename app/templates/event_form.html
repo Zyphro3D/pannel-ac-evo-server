@@ -116,6 +116,10 @@
           <select name="mode" id="mode-select" class="form-control" data-on="change:onModeChange:value">
             <option value="GameModeType_PRACTICE"     {% if not event or event.mode == 'GameModeType_PRACTICE'     %}selected{% endif %}>{{ _('Libre') }}</option>
             <option value="GameModeType_RACE_WEEKEND" {% if event and event.mode == 'GameModeType_RACE_WEEKEND' %}selected{% endif %}>{{ _('Race Weekend') }}</option>
+            {# Freeroam : déjà connu du modèle, des notifications et de la fabrique de configuration ; importer une
+               configuration freeroam perdait son mode faute de cette option (#6934). Ses réglages propres (trafic,
+               heure, points d'apparition) viennent de la configuration importée, et le circuit est l'Eifel. #}
+            <option value="GameModeType_FREEROAM" {% if event and event.mode == 'GameModeType_FREEROAM' %}selected{% endif %}>{{ _('Freeroam') }}</option>
           </select>
         </div>
         <div>
@@ -288,6 +292,8 @@
           {% endif %}
         </div>
 
+        {# le bloc est affiché : ce qu'il envoie fait foi, même vide (#6933) #}
+        <input type="hidden" name="cars_listed" value="1">
         <input type="hidden" name="cars_config_json" id="ef-cars-config-json">
         <div class="cars-table-wrapper !max-h-[320px]">
           <table class="cars-table" id="ef-cars-table">
@@ -364,6 +370,15 @@ function updateCircuitDisplay(sel) {
 }
 
 function onModeChange(val) {
+  // Freeroam : aucune séance à minuter, le serveur tourne en continu (#6934)
+  const isFR = val === 'GameModeType_FREEROAM';
+  document.getElementById('dur-practice-block').parentElement.style.display = isFR ? 'none' : '';
+  if (isFR) {
+    document.getElementById('dur-practice-block').querySelectorAll('input').forEach(i => { i.disabled = true; });
+    document.getElementById('dur-race-block').querySelectorAll('input').forEach(i => { i.disabled = true; });
+    return;
+  }
+  document.getElementById('dur-practice-block').parentElement.style.display = '';
   const isRW = val === 'GameModeType_RACE_WEEKEND';
   document.getElementById('dur-practice-block').style.display = isRW ? 'none' : '';
   document.getElementById('dur-race-block').style.display     = isRW ? ''     : 'none';

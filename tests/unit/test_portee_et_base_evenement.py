@@ -134,3 +134,50 @@ def test_evenement_base_invalide_ignoree(admin_client, nom):
         assert not brut and cfg["Event"]["SelectedInitialGripValue"] == "InitialGrip_GREEN"
     finally:
         f.unlink()
+
+
+def test_evenement_garde_lests_et_restricteurs_sans_voiture_chargee(admin_client):
+    """#6933 : modifier un événement alors que les voitures du jeu ne sont pas chargées effaçait ses voitures
+    autorisées et leurs lests. Le bloc des véhicules n'est alors pas affiché : il ne doit rien écrire."""
+    import json as _json
+
+    from app.models import Event
+    from app.services.database import db
+
+    reglages = {"ks_ferrari_296_gt3": {"ballast": 40, "restrictor": 10}}
+    _poster(admin_client, "/events/create", cars_listed="1", allowed_cars=["ks_ferrari_296_gt3"],
+            cars_config_json=_json.dumps(reglages))
+    with admin_client.app.app_context():
+        e = Event.query.order_by(Event.id.desc()).first()
+        i = e.id
+        assert _json.loads(e.cars_config) == reglages and _json.loads(e.allowed_cars) == ["ks_ferrari_296_gt3"]
+
+    # même écran, mais sans le bloc des véhicules (aucune voiture chargée) : les réglages restent
+    _poster(admin_client, f"/events/{i}/edit")
+    with admin_client.app.app_context():
+        e = db.session.get(Event, i)
+        assert _json.loads(e.cars_config) == reglages, "les lests ont été effacés"
+        assert _json.loads(e.allowed_cars) == ["ks_ferrari_296_gt3"], "les voitures autorisées ont été effacées"
+
+    # le bloc affiché et vidé volontairement, lui, écrit bien
+    _poster(admin_client, f"/events/{i}/edit", cars_listed="1", cars_config_json="{}")
+    with admin_client.app.app_context():
+        e = db.session.get(Event, i)
+        assert _json.loads(e.cars_config) == {} and _json.loads(e.allowed_cars) == []
+
+
+def test_evenement_en_freeroam_garde_son_mode(admin_client):
+    """#6934 : le formulaire ne proposait que Libre et Race Weekend, alors que le modèle, les notifications et la
+    fabrique de configuration connaissent déjà le freeroam. Importer une configuration freeroam perdait son mode."""
+    from app.services.config_builder import FREEROAM_TYPE
+
+    page = admin_client.get("/events/create").get_data(as_text=True)
+    assert FREEROAM_TYPE in page, "le mode freeroam n'est pas proposé"
+
+    _poster(admin_client, "/events/create", mode=FREEROAM_TYPE)
+    i, cfg, _brut = _dernier(admin_client)
+    assert cfg["Event"]["SelectedSessionTypeValue"] == FREEROAM_TYPE
+    # et l'écran de modification le réaffiche comme choisi
+    html = admin_client.get(f"/events/{i}/edit").get_data(as_text=True)
+    bloc = html.split('id="mode-select"')[1].split("</select>")[0]
+    assert re.search(rf'value="{FREEROAM_TYPE}"[^>]*selected', bloc), "le mode freeroam n'est pas resélectionné"

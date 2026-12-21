@@ -64,15 +64,17 @@ def _event_from_form(event, form):
     event.qualifying_minutes = _total_min("qualifying_h", "qualifying_m", 30, weekend)
     event.warmup_minutes     = _total_min("warmup_h",     "warmup_m",     10, weekend)
     event.race_minutes       = _total_min("race_h",       "race_m",       60)
-    # Voitures autorisées + réglages ballast/restrictor par voiture
-    allowed_names = form.getlist("allowed_cars")
-    event.allowed_cars = json.dumps(allowed_names)
-    try:
-        event.cars_config = form.get("cars_config_json", "{}")
-        json.loads(event.cars_config)  # valide le JSON
-    except (ValueError, TypeError) as e:
-        log.warning("cars_config_json invalide pour event id=%s: %s", getattr(event, 'id', '?'), e)
-        event.cars_config = "{}"
+    # Voitures autorisées + réglages ballast/restrictor par voiture. Le bloc n'est affiché que si les voitures du jeu
+    # sont chargées (`{% if cars %}`) : sans lui, le formulaire n'en dit rien et les réglages déjà posés restent
+    # (#6933 — un simple changement d'horaire effaçait les voitures autorisées et leurs lests).
+    if form.get("cars_listed") == "1":
+        event.allowed_cars = json.dumps(form.getlist("allowed_cars"))
+        try:
+            event.cars_config = form.get("cars_config_json", "{}")
+            json.loads(event.cars_config)  # valide le JSON
+        except (ValueError, TypeError) as e:
+            log.warning("cars_config_json invalide pour event id=%s: %s", getattr(event, 'id', '?'), e)
+            event.cars_config = "{}"
     # Réglages repris de la configuration importée ; sans nouvel import, ceux déjà repris restent
     if form.get("base_config_clear") == "1":
         event.base_config = ""

@@ -30,6 +30,12 @@
 
 **Corrections**
 
+- Événements : modifier un événement alors que les voitures du jeu ne sont pas chargées effaçait en silence ses
+  voitures autorisées et leurs lests et restricteurs. Le bloc des véhicules n'est pas affiché dans ce cas : il
+  n'écrit plus rien, et ce qui était réglé reste. Le vider volontairement, bloc affiché, fonctionne comme avant.
+- Événements : le mode Freeroam s'ajoute aux modes proposés. Il manquait à cette seule liste — le reste du panneau
+  le connaissait déjà —, si bien qu'importer une configuration freeroam perdait son mode. En freeroam, les durées
+  de session disparaissent du formulaire : il n'y a pas de séance à minuter.
 - Serveurs : le mot de passe saisi pour un serveur partait dans la configuration de TOUS les
   serveurs, de même que son fichier d'engagés et son dossier de résultats. Chaque serveur ne reçoit
   plus que les siens.
