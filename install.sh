@@ -287,6 +287,18 @@ if [ "$ENGINE" = docker ]; then
     $CTR info >/dev/null 2>&1 || { systemctl enable --now docker >/dev/null 2>&1 || true; }
 fi
 $CTR info >/dev/null 2>&1 || die "Le moteur $CTR ne répond pas ($CTR info)."
+
+# Podman n'a pas de démon, donc « podman info » répond même sans socket d'API — mais
+# « podman compose » délègue à docker-compose, qui parle à l'API par /run/podman/podman.sock.
+# Sans ce socket la construction échoue sur « check if the path is correct and if the daemon is
+# running » (mesuré sur le banc le 21/12/2026). Le panneau lui-même parle à cette API : on l'active.
+if [ "$ENGINE" = podman ]; then
+    [ -S /run/podman/podman.sock ] || systemctl enable --now podman.socket >/dev/null 2>&1 || true
+    if [ ! -S /run/podman/podman.sock ]; then
+        die "L'API de Podman n'écoute pas sur /run/podman/podman.sock (systemctl enable --now podman.socket) : la construction et le panneau en ont besoin."
+    fi
+    ok "API Podman présente (/run/podman/podman.sock)"
+fi
 ok "$CTR $($CTR version --format '{{.Server.Version}}' 2>/dev/null || $CTR --version) — compose : $COMPOSE"
 
 # ── 2. Récupération et vérification du panel ─────────────────────────────────

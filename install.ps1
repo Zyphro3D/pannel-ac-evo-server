@@ -22,6 +22,8 @@
 #   $AcePanelUrl     URL publique du panel, pour les liens des emails
 #   $AcePanelSuperadminPassword  mot de passe du superadmin (défaut : généré par le panel)
 #   $AcePanelAdminPassword       crée aussi un compte admin avec ce mot de passe
+#   $AcePanelEngine  moteur de conteneurs : "docker" ou "podman". Sans cette variable, le script
+#                    reprend le moteur de l'installation déjà en place, et sinon il demande.
 # L'agent lance le script avec les variables d'environnement ACE_PANEL_DIR et ACE_PANEL_FROM_PANEL=1.
 
 $ErrorActionPreference = 'Stop'
@@ -93,34 +95,120 @@ if ($FromPanel) {
     Write-Host "──── $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') mise à jour vers $AcePanelVersion demandée depuis le panel"
 }
 
-# ── 1. Docker Desktop ────────────────────────────────────────────────────────
+# ── 1. Moteur de conteneurs ──────────────────────────────────────────────────
+# Deux moteurs, comme sous Linux : Docker Desktop ou Podman. L'ordre de décision est le même —
+# la variable d'abord, puis le moteur de l'installation DÉJÀ EN PLACE (une mise à jour ne change
+# jamais de moteur ni ne pose de question), puis la question, puis ce qui est installé.
 $dockerBin = 'C:\Program Files\Docker\Docker\resources\bin'
 $dockerApp = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
-if (-not (Test-Path $dockerApp)) {
-    Say 'Docker Desktop absent : installation (winget)'
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Die 'winget introuvable : installez Docker Desktop (https://www.docker.com/products/docker-desktop/) puis relancez.' }
-    winget install --id Docker.DockerDesktop -e --accept-package-agreements --accept-source-agreements
-    if (-not (Test-Path $dockerApp)) { Die "L'installation de Docker Desktop a échoué." }
-    Warn 'Docker Desktop est installé. Redémarrez Windows, ouvrez Docker Desktop une fois (accepter les conditions), puis relancez cette commande.'
-    return
-}
+# Podman ne se pose pas au même endroit selon la version ni selon l'installeur : le .msi de
+# Podman 6 écrit dans %LOCALAPPDATA%\Programs\Podman (par utilisateur, mesuré le 21/12/2026),
+# les versions précédentes et winget dans Program Files\RedHat\Podman. On ajoute les deux au
+# PATH : un seul chemin en dur ferait croire Podman absent alors qu'il est bien installé.
+$podmanBins = @(
+    (Join-Path $env:LOCALAPPDATA 'Programs\Podman'),
+    (Join-Path $env:ProgramFiles 'RedHat\Podman')
+)
 if ($env:Path -notlike "*$dockerBin*") { $env:Path = "$env:Path;$dockerBin" }
-
-# « docker info » lance toutes les extensions de Docker Desktop et peut rester bloqué : « docker version » suffit
-function Test-Engine { $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; docker version --format '{{.Server.Version}}' *> $null; $r = $?; $ErrorActionPreference = $prev; $r }
-if (-not (Test-Engine)) {
-    Say 'Démarrage de Docker Desktop'
-    Start-Process $dockerApp
-    $t = 0
-    while (-not (Test-Engine) -and $t -lt 240) { Start-Sleep 5; $t += 5 }
-    if (-not (Test-Engine)) { Die "Docker Desktop ne répond pas. Ouvrez-le, attendez « Engine running », puis relancez." }
+foreach ($b in $podmanBins) {
+    if ((Test-Path $b) -and $env:Path -notlike "*$b*") { $env:Path = "$env:Path;$b" }
 }
-Ok ("Docker " + (Invoke-Native { docker version --format '{{.Server.Version}}' }))
+
+function Test-EngineCmd($exe) { [bool](Get-Command $exe -ErrorAction SilentlyContinue) }
+
+# « docker info » lance toutes les extensions de Docker Desktop et peut rester bloqué : « version » suffit
+function Test-EngineUp($exe) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $exe version --format '{{.Server.Version}}' *> $null; $r = $?
+    $ErrorActionPreference = $prev; $r
+}
+
+# Ce moteur porte-t-il déjà cette installation ? (conteneur du panel connu de lui)
+function Test-EngineHasPanel($exe) {
+    if (-not (Test-EngineCmd $exe)) { return $false }
+    if (-not (Test-EngineUp $exe)) { return $false }
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $exe inspect ace-panel *> $null; $r = $?
+    $ErrorActionPreference = $prev; $r
+}
+
+if (-not $AcePanelEngine -and $env:ACE_PANEL_ENGINE) { $AcePanelEngine = $env:ACE_PANEL_ENGINE }
+$engine = ''
+if ($AcePanelEngine) {
+    $engine = $AcePanelEngine.ToLower()
+    if ($engine -notin @('docker', 'podman')) { Die "Moteur inconnu : $AcePanelEngine (attendu docker ou podman)." }
+} elseif (Test-EngineHasPanel 'docker') {
+    $engine = 'docker'; Say 'Installation existante sous Docker : on continue avec Docker.'
+} elseif (Test-EngineHasPanel 'podman') {
+    $engine = 'podman'; Say 'Installation existante sous Podman : on continue avec Podman.'
+} elseif (-not $FromPanel -and [Environment]::UserInteractive) {
+    Write-Host ''
+    Write-Host 'Avec quoi faire tourner le panel ?'
+    Write-Host '  1) Docker Desktop  (le plus répandu)'
+    Write-Host '  2) Podman          (sans démon)'
+    $choix = Read-Host 'Votre choix [1]'
+    if (-not $choix) { $choix = '1' }
+    switch ($choix) {
+        { $_ -in @('1', 'docker') } { $engine = 'docker' }
+        { $_ -in @('2', 'podman') } { $engine = 'podman' }
+        default { Die "Choix non reconnu : $choix (attendu 1 ou 2, ou `$AcePanelEngine = 'docker'/'podman')." }
+    }
+} elseif (Test-EngineCmd 'docker') { $engine = 'docker' }
+elseif (Test-EngineCmd 'podman') { $engine = 'podman' }
+else { $engine = 'docker' }
+
+if ($engine -eq 'docker') {
+    if (-not (Test-Path $dockerApp)) {
+        Say 'Docker Desktop absent : installation (winget)'
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Die 'winget introuvable : installez Docker Desktop (https://www.docker.com/products/docker-desktop/) puis relancez.' }
+        winget install --id Docker.DockerDesktop -e --accept-package-agreements --accept-source-agreements
+        if (-not (Test-Path $dockerApp)) { Die "L'installation de Docker Desktop a échoué." }
+        Warn 'Docker Desktop est installé. Redémarrez Windows, ouvrez Docker Desktop une fois (accepter les conditions), puis relancez cette commande.'
+        return
+    }
+    if (-not (Test-EngineUp 'docker')) {
+        Say 'Démarrage de Docker Desktop'
+        Start-Process $dockerApp
+        $t = 0
+        while (-not (Test-EngineUp 'docker') -and $t -lt 240) { Start-Sleep 5; $t += 5 }
+        if (-not (Test-EngineUp 'docker')) { Die "Docker Desktop ne répond pas. Ouvrez-le, attendez « Engine running », puis relancez." }
+    }
+} else {
+    if (-not (Test-EngineCmd 'podman')) {
+        Say 'Podman absent : installation (winget)'
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Die 'winget introuvable : installez Podman (https://podman.io/docs/installation#windows) puis relancez.' }
+        winget install --id RedHat.Podman -e --accept-package-agreements --accept-source-agreements
+        foreach ($b in $podmanBins) {
+            if ((Test-Path $b) -and $env:Path -notlike "*$b*") { $env:Path = "$env:Path;$b" }
+        }
+        if (-not (Test-EngineCmd 'podman')) { Die "L'installation de Podman a échoué." }
+    }
+    # Sous Windows, Podman travaille dans une machine WSL qu'il faut avoir créée et démarrée.
+    if (-not (Test-EngineUp 'podman')) {
+        $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        $liste = (& podman machine list --format '{{.Name}}' 2>$null) -join ''
+        if (-not $liste) { Say 'Création de la machine Podman'; & podman machine init *>&1 | Out-Null }
+        Say 'Démarrage de la machine Podman'
+        & podman machine start *>&1 | Out-Null
+        $ErrorActionPreference = $prev
+        $t = 0
+        while (-not (Test-EngineUp 'podman') -and $t -lt 240) { Start-Sleep 5; $t += 5 }
+        if (-not (Test-EngineUp 'podman')) { Die "Podman ne répond pas (podman machine start). WSL2 est nécessaire : « wsl --install » puis relancez." }
+    }
+}
+
+$ctr = $engine
+$compose = @($ctr, 'compose')
+$prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+& $ctr compose version *> $null; $composeOk = $?
+$ErrorActionPreference = $prev
+if (-not $composeOk) { Die "« $ctr compose » est nécessaire et reste introuvable." }
+Ok ($ctr + ' ' + (Invoke-Native { & $ctr version --format '{{.Server.Version}}' }))
 
 # ── 2. Récupération et vérification du panel ─────────────────────────────────
 Set-Status 'download' "Téléchargement de $targetVersion"
 # Image du panel en place : elle contient le vérificateur de signature de la version installée
-$panelImg = (Invoke-Native { docker inspect --format '{{.Image}}' ace-panel }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
+$panelImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-panel }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("ace-panel-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
@@ -157,7 +245,7 @@ try {
             $haveManifest = $true
         } catch { $haveManifest = $false }
         if ($haveManifest -and $panelImg) {
-            $out = Invoke-Native { docker run --rm --entrypoint python -v "${tmp}:/verify:ro" $panelImg /panel/release/verify_release.py /verify/latest-stable.json /verify/latest-stable.json.sig /verify/panel.zip $tag }
+            $out = Invoke-Native { & $ctr run --rm --entrypoint python -v "${tmp}:/verify:ro" $panelImg /panel/release/verify_release.py /verify/latest-stable.json /verify/latest-stable.json.sig /verify/panel.zip $tag }
             if ($LASTEXITCODE -eq 0) { $signed = $true; Ok 'Signature et empreinte vérifiées' }
             elseif (-not ($out -match 'No such file')) { Die ("Release refusée : " + (($out -join ' ') -replace '^refusé : ', '')) }
         }
@@ -167,7 +255,7 @@ try {
             # Le panel installé sait vérifier une signature (v2.3.0 et suivantes) : elle devient obligatoire,
             # même pour une mise à jour lancée à la main (SHA256SUMS est publié au même endroit que l'archive).
             if ($panelImg) {
-                $null = Invoke-Native { docker run --rm --entrypoint test $panelImg -f /panel/release/verify_release.py }
+                $null = Invoke-Native { & $ctr run --rm --entrypoint test $panelImg -f /panel/release/verify_release.py }
                 if ($LASTEXITCODE -eq 0) { Die "Release $tag sans signature vérifiable alors que le panel installé sait la vérifier : mise à jour refusée" }
             }
             try {
@@ -199,15 +287,15 @@ try {
         Remove-Item -Recurse -Force (Join-Path $Dir '.rollback') -ErrorAction SilentlyContinue
         robocopy $Dir $rb /E /NFL /NDL /NJH /NJS /NP /XD aceserver media update .rollback logs data .git /XF .env update.log docker-compose.override.yml | Out-Null
         if ($LASTEXITCODE -ge 8) { Die 'Sauvegarde du code impossible' }
-        $panelName = (Invoke-Native { docker inspect --format '{{.Config.Image}}' ace-panel }) | Select-Object -First 1
-        $serverImg = (Invoke-Native { docker inspect --format '{{.Image}}' ace-server }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
-        $serverName = if ($serverImg) { (Invoke-Native { docker inspect --format '{{.Config.Image}}' ace-server }) | Select-Object -First 1 } else { '' }
+        $panelName = (Invoke-Native { & $ctr inspect --format '{{.Config.Image}}' ace-panel }) | Select-Object -First 1
+        $serverImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-server }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
+        $serverName = if ($serverImg) { (Invoke-Native { & $ctr inspect --format '{{.Config.Image}}' ace-server }) | Select-Object -First 1 } else { '' }
         # Un tag garde les images en place : sans lui, une image qui perd son nom à la construction
         # est effacée dès qu'aucun container ne l'utilise (stockage containerd de Docker)
         # (par le nom : avant la construction il désigne l'image en service ; l'identifiant renvoyé
-        # par « docker inspect » d'un container n'est pas accepté par « docker tag » avec containerd)
-        Invoke-Native { docker tag $panelName ace-evo-panel-rollback:panel } | Out-Null
-        if ($serverImg) { Invoke-Native { docker tag $serverName ace-evo-panel-rollback:server } | Out-Null }
+        # par « & $ctr inspect » d'un container n'est pas accepté par « & $ctr tag » avec containerd)
+        Invoke-Native { & $ctr tag $panelName ace-evo-panel-rollback:panel } | Out-Null
+        if ($serverImg) { Invoke-Native { & $ctr tag $serverName ace-evo-panel-rollback:server } | Out-Null }
         $rollback = $true
     }
 
@@ -233,7 +321,7 @@ if (-not (Test-Path 'docker-compose.override.yml')) { Write-Utf8NoBom (Join-Path
 $overridePath = Join-Path $Dir 'docker-compose.override.yml'
 $override = [IO.File]::ReadAllText($overridePath)
 if ($override -match '(?m)^    external: true\r?$' -and $override -notmatch '(?m)^    name: ') {
-    $refVol = (Invoke-Native { docker inspect ace-server --format '{{range .Mounts}}{{if eq .Destination "/root/.wine"}}{{.Name}}{{end}}{{end}}' }) | Select-Object -First 1
+    $refVol = (Invoke-Native { & $ctr inspect ace-server --format '{{range .Mounts}}{{if eq .Destination "/root/.wine"}}{{.Name}}{{end}}{{end}}' }) | Select-Object -First 1
     if ($refVol -and $refVol -notmatch 'Error') {
         $fixed = [regex]::Replace($override, '(?m)^  wine_prefix_(\d+):\r?\n    external: true\r?$', { param($m) $m.Value + "`n    name: $refVol" + '_' + $m.Groups[1].Value })
         Write-Utf8NoBom $overridePath $fixed
@@ -268,7 +356,7 @@ if ($firstInstall) {
     Ok 'Réglages existants conservés (.env)'
 }
 
-# Mots de passe imposés en variable : transmis au conteneur par l'environnement de docker compose
+# Mots de passe imposés en variable : transmis au conteneur par l'environnement de & $ctr compose
 # (docker-compose.yml, service panel), donc sans jamais être écrits dans un fichier. Ils ne servent
 # qu'au 1er démarrage : ensuite les comptes sont en base et ces variables sont ignorées.
 if ($AcePanelSuperadminPassword) { $env:SUPERADMIN_PASSWORD = "$AcePanelSuperadminPassword" }
@@ -299,7 +387,7 @@ if (-not $FromPanel) {
 # ── 6. Construction et démarrage ─────────────────────────────────────────────
 # Serveurs de jeu en marche avant la mise à jour : seuls eux sont relancés ensuite (un serveur
 # arrêté ne doit pas se retrouver démarré, et inscrit dans la liste publique, par une mise à jour)
-$runningBefore = @(Invoke-Native { docker compose ps --services --status running })
+$runningBefore = @(Invoke-Native { & $ctr compose ps --services --status running })
 $start = @('panel', 'dockerproxy') + @($runningBefore | Where-Object { $_ -and $_ -notin 'panel', 'dockerproxy' -and $_ -notlike 'server_*' })
 
 # Serveurs additionnels créés par le panel (API Docker) plutôt que par compose : compose ne les
@@ -309,13 +397,13 @@ $start = @('panel', 'dockerproxy') + @($runningBefore | Where-Object { $_ -and $
 $overrideText = [IO.File]::ReadAllText((Join-Path $Dir 'docker-compose.override.yml'))
 foreach ($m in [regex]::Matches($overrideText, '(?m)^  (server_\d+):\r?\n    image: .*\r?\n    container_name: (\S+)')) {
     $svc = $m.Groups[1].Value; $name = $m.Groups[2].Value
-    if (-not ((Invoke-Native { docker inspect --format '{{.Name}}' $name }) -match '^/')) { continue }   # container absent
-    $hash = (Invoke-Native { docker inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' $name }) | Select-Object -First 1
-    $label = (Invoke-Native { docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' $name }) | Select-Object -First 1
-    if ((Invoke-Native { docker inspect --format '{{.State.Running}}' $name }) -contains 'true') { $start += $svc }
+    if (-not ((Invoke-Native { & $ctr inspect --format '{{.Name}}' $name }) -match '^/')) { continue }   # container absent
+    $hash = (Invoke-Native { & $ctr inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' $name }) | Select-Object -First 1
+    $label = (Invoke-Native { & $ctr inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' $name }) | Select-Object -First 1
+    if ((Invoke-Native { & $ctr inspect --format '{{.State.Running}}' $name }) -contains 'true') { $start += $svc }
     if (-not $hash -or $label -ne $svc) {
-        Invoke-Native { docker rm -f $name } | Out-Null
-        Ok "Serveur additionnel $name repris par docker compose"
+        Invoke-Native { & $ctr rm -f $name } | Out-Null
+        Ok "Serveur additionnel $name repris par & $ctr compose"
     }
 }
 
@@ -332,10 +420,10 @@ function Undo-Update($reason) {
     Set-Status 'rollback' $reason
     # Copy-Item écrase toujours (robocopy saute un fichier de même taille et même date, même avec /IS)
     Copy-Item -Recurse -Force (Join-Path $Dir '.rollback\code\*') $Dir
-    Invoke-Native { docker tag ace-evo-panel-rollback:panel $panelName } | Out-Null
-    if ($serverImg) { Invoke-Native { docker tag ace-evo-panel-rollback:server $serverName } | Out-Null }
+    Invoke-Native { & $ctr tag ace-evo-panel-rollback:panel $panelName } | Out-Null
+    if ($serverImg) { Invoke-Native { & $ctr tag ace-evo-panel-rollback:server $serverName } | Out-Null }
     # --force-recreate : seul le contenu de l'image a changé, compose garderait le container cassé
-    Invoke-Native { docker compose up -d --no-build --force-recreate @start } | Out-Null
+    Invoke-Native { & $ctr compose up -d --no-build --force-recreate @start } | Out-Null
     Wait-Panel | Out-Null
     Set-Status 'rolled_back' $reason
     Write-Host " x  Mise à jour annulée ($reason) : version précédente rétablie" -ForegroundColor Red
@@ -345,21 +433,21 @@ function Undo-Update($reason) {
 Set-Status 'build' "Construction de $tag"
 Say 'Construction et démarrage (premier lancement : environ 10 minutes)'
 $env:GIT_HASH = $tag
-$out = Invoke-Native { docker compose up --build --no-start --remove-orphans }
+$out = Invoke-Native { & $ctr compose up --build --no-start --remove-orphans }
 if ($LASTEXITCODE -ne 0) {
     $out | Select-Object -Last 10 | ForEach-Object { "    $_" }
     if ($rollback) { Undo-Update 'construction impossible' }
     Die 'La construction a échoué (voir ci-dessus).'
 }
 Set-Status 'restart' 'Redémarrage du panel'
-$out = Invoke-Native { docker compose up -d @start }
+$out = Invoke-Native { & $ctr compose up -d @start }
 $out | Select-Object -Last 5 | ForEach-Object { "    $_" }
-if ($LASTEXITCODE -ne 0) { if ($rollback) { Undo-Update 'démarrage impossible' }; Die 'docker compose up a échoué (voir ci-dessus).' }
+if ($LASTEXITCODE -ne 0) { if ($rollback) { Undo-Update 'démarrage impossible' }; Die '& $ctr compose up a échoué (voir ci-dessus).' }
 
 Say 'Attente du panel'
 if (-not (Wait-Panel)) {
     if ($rollback) { Undo-Update 'le panel ne répond pas après la mise à jour' }
-    Die "Le panel ne répond pas : docker compose -f `"$Dir\docker-compose.yml`" logs panel"
+    Die "Le panel ne répond pas : & $ctr compose -f `"$Dir\docker-compose.yml`" logs panel"
 }
 
 # ── 7. Agent de mise à jour : le bouton du panel relance ce script ───────────
@@ -406,14 +494,14 @@ if (-not $FromPanel) {
 }
 
 Remove-Item -Recurse -Force (Join-Path $Dir '.rollback') -ErrorAction SilentlyContinue
-Invoke-Native { docker rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server } | Out-Null
+Invoke-Native { & $ctr rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server } | Out-Null
 Set-Status 'done' "Panel $tag en ligne"
 Write-Host ''
 Ok "Panel AC EVO $tag en ligne / online : http://${ip}:$port"
 $pending = Join-Path $Dir '.credentials-pending'
 if (-not $FromPanel -and (Test-Path $pending)) {
     # data\ est un volume Docker : le mot de passe généré se lit dans le conteneur, pas sur la machine.
-    $acces = (Invoke-Native { docker compose exec -T panel cat /panel/data/premier-acces.txt }) -join "`n"
+    $acces = (Invoke-Native { & $ctr compose exec -T panel cat /panel/data/premier-acces.txt }) -join "`n"
     $superPw = if ($acces -match '(?m)^\s*mot de passe[^:]*:\s*(.+)$') { $Matches[1].Trim() } else { '<celui que vous avez fourni / the one you provided>' }
     $superUser = if ($acces -match '(?m)^\s*utilisateur[^:]*:\s*(.+)$') { $Matches[1].Trim() } else { 'superadmin' }
     Write-Host @"
