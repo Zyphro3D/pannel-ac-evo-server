@@ -98,5 +98,5 @@ def test_routes_demande_seulement_une_version_verifiee_avec_agent(admin_client, 
 
 def test_page_parametres_affiche_la_section(admin_client, monkeypatch):
     monkeypatch.setattr(panel_update, "check_in_background", lambda current: None)
-    page = admin_client.get("/settings?tab=panel")
+    page = admin_client.get("/settings?tab=maint")
     assert page.status_code == 200 and b'id="panel-update"' in page.data

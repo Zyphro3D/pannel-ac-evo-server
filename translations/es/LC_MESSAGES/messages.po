@@ -190,8 +190,8 @@ msgstr ""
 "todas las configuraciones)"
 
 #: app/routes/admin.py:593
-msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
-msgstr "Plazas de una nueva configuración (1–128, por defecto 8); después, cada configuración tiene su propio ajuste"
+msgid "Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Plazas de una nueva configuración (1–500, por defecto 8); después, cada configuración tiene su propio ajuste"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -8677,3 +8677,20 @@ msgstr "coche(s)"
 #: app/templates/live_map.html
 msgid "vitesse inconnue (carte du monde)"
 msgstr "velocidad desconocida (mapa del mundo)"
+msgid "Réglages communs"
+msgstr "Ajustes comunes"
+
+msgid "Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page."
+msgstr "Estos ajustes se aplican a todos los servidores, sea cual sea el servidor seleccionado arriba en la página."
+
+msgid "Aussi repris de la configuration :"
+msgstr "También tomado de la configuración:"
+
+msgid "Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement."
+msgstr "Adherencia, meteorología variable, ayudas, daños, tipo de servidor, salida, reglas de carrera y opciones de lanzamiento."
+
+msgid "Course au nombre de tours : la durée de course saisie ici ne compte pas."
+msgstr "Carrera por número de vueltas: la duración de carrera indicada aquí no cuenta."
+
+msgid "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"
+msgstr "Dejar de usar estos ajustes (volver a los valores predeterminados)"

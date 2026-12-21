@@ -60,6 +60,19 @@ def get(key: str, default=None):
         return default
 
 
+def drop_empty(prefix: str) -> int:
+    """Retire les clés vides commençant par ``prefix`` (restes d'anciennes versions) ; retourne leur nombre.
+    Une valeur renseignée reste : ce peut être un texte écrit par quelqu'un."""
+    from app.services.process_manager import _atomic_write
+    with _lock:
+        data = read()
+        old = [k for k, v in data.items() if k.startswith(prefix) and not str(v).strip()]
+        if old:
+            _atomic_write(_path(), json.dumps({k: v for k, v in data.items() if k not in old},
+                                              indent=2, ensure_ascii=False))
+        return len(old)
+
+
 def update(values: dict) -> None:
     """Ajoute ou remplace des réglages, écriture atomique. SettingsUnreadable si le fichier est abîmé."""
     from app.services.process_manager import _atomic_write

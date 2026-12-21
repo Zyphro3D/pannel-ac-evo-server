@@ -72,6 +72,10 @@ def test_chaque_case_des_parametres_envoie_false_quand_elle_est_decochee(admin_c
     """Sans le champ caché « false », une case décochée ne serait jamais enregistrée."""
     import re
     from app.routes import admin
-    html = "".join(admin_client.get(f"/settings?tab={t}").get_data(as_text=True) for t in ("panel", "server", "notifications"))
+    from app.services import server_settings
+    ecrans = ("app", "sec", "maint", "env", "srv", "ent", "bot", "dis", "mail", "rp")
+    html = "".join(admin_client.get(f"/settings?tab={t}").get_data(as_text=True) for t in ecrans)
     for k in admin._CHECKBOXES:
-        assert re.search(rf'type="hidden" name="{k}" value="false"', html), k
+        # Un réglage propre au serveur est posté sous « ps_<clé> » (modèle par serveur).
+        nom = f"ps_{k}" if k in server_settings.PER_SERVER_KEYS else k
+        assert re.search(rf'type="hidden" name="{nom}" value="false"', html), k

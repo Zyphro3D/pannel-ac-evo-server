@@ -212,13 +212,13 @@ def build_launch_args(config: dict,
         if c.get("IsSelected") or c.get("is_selected")
     ]
 
-    # Contrôle d'accès (option) : fichier d'engagés généré par le panel, sauf si l'admin a fixé
-    # lui-même un chemin (SERVER_ENTRY_LIST_PATH), qui reste prioritaire.
+    # Contrôle d'accès (option) : fichier d'engagés généré par le panel POUR CE SERVEUR, sauf si
+    # l'admin a fixé lui-même un chemin (SERVER_ENTRY_LIST_PATH), qui reste prioritaire.
     entry_list_path = server.get("EntryListPath", "")
     try:
         from app.services import access_control
-        if access_control.enabled() and not entry_list_path:
-            entry_list_path = access_control.prepare_file() or entry_list_path
+        if access_control.enabled(server_id) and not entry_list_path:
+            entry_list_path = access_control.prepare_file(server_id) or entry_list_path
     except Exception as exc:          # ne jamais empêcher un démarrage de serveur
         log.warning("contrôle d'accès ignoré : %s", exc)
 

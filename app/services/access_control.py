@@ -31,12 +31,21 @@ MAX_RESTRICTOR = 0.2
 _NOBODY = "0"          # SteamID qui n'existe pas : liste blanche « personne »
 
 
-def enabled() -> bool:
-    return os.environ.get("ACCESS_CONTROL_ENABLED", "false").lower() == "true"
+def enabled(server_id: int | None = None) -> bool:
+    """Le contrôle d'accès est-il actif pour CE serveur ? (modèle par serveur, repli global)"""
+    from app.services import server_settings
+    return server_settings.get_bool(server_id, "ACCESS_CONTROL_ENABLED", False)
 
 
-def approved_only() -> bool:
-    return os.environ.get("ACCESS_APPROVED_ONLY", "false").lower() == "true"
+def approved_only(server_id: int | None = None) -> bool:
+    from app.services import server_settings
+    return server_settings.get_bool(server_id, "ACCESS_APPROVED_ONLY", False)
+
+
+def file_name(server_id: int | None = None) -> str:
+    """Nom du fichier d'engagés de ce serveur. Un fichier par serveur depuis le modèle par serveur :
+    un seul fichier partagé donnait à tous les serveurs le filtre du dernier démarré."""
+    return FILE_NAME if server_id is None else f"entry_list_access-{int(server_id)}.json"
 
 
 def valid_steam_id(value: str) -> bool:
@@ -99,26 +108,28 @@ def _aceserver_dir() -> Path | None:
     return Path(d) if d else None
 
 
-def current_document() -> dict:
-    """Document correspondant à l'état actuel de la base (contexte d'application requis)."""
+def current_document(server_id: int | None = None) -> dict:
+    """Document correspondant à l'état actuel de la base, pour CE serveur
+    (contexte d'application requis). Les règles d'accès, elles, restent communes."""
     from app.models import AccessRule, Driver, DriverStatus
+    from app.services import rating, server_settings
     rules = AccessRule.query.all()
     approved = [d.steam_id for d in Driver.query.filter_by(status=DriverStatus.APPROVED).all() if d.steam_id]
-    bot = os.environ.get("ACE_BOT_STEAM_ID", "").strip()
+    bot = server_settings.get(server_id, "ACE_BOT_STEAM_ID", "").strip()
     blocked = []
-    from app.services import rating
-    if rating.enforce():
+    if rating.enforce(server_id):
         from app.models import SessionResult
         blocked = rating.blocked_ids(rating.build_rating(
-            lambda: SessionResult.query.order_by(SessionResult.received_at.asc()).yield_per(100)))
+            lambda: SessionResult.query.order_by(SessionResult.received_at.asc()).yield_per(100)),
+            server_id=server_id)
         blocked = [i for i in blocked if i != bot]
-    return build_document(rules, approved, approved_only(), always_allow=[bot] if bot else [],
+    return build_document(rules, approved, approved_only(server_id), always_allow=[bot] if bot else [],
                           rating_blocked=blocked)
 
 
-def prepare_file() -> str | None:
-    """Écrit le fichier d'engagés et retourne son chemin (celui que voit le serveur de jeu),
-    ou None si l'écriture est impossible. Ne lève jamais : un échec ne doit pas empêcher un
+def prepare_file(server_id: int | None = None) -> str | None:
+    """Écrit le fichier d'engagés de ce serveur et retourne son chemin (celui que voit le serveur de
+    jeu), ou None si l'écriture est impossible. Ne lève jamais : un échec ne doit pas empêcher un
     démarrage de serveur."""
     try:
         from app.services.process_manager import _db_context
@@ -126,11 +137,12 @@ def prepare_file() -> str | None:
             base = _aceserver_dir()
             if base is None:
                 return None
-            doc = current_document()
-        path = base / FILE_NAME
+            doc = current_document(server_id)
+        name = file_name(server_id)
+        path = base / name
         _atomic_write(path, json.dumps(doc, indent=2, ensure_ascii=False))
         log.info("Contrôle d'accès : %s écrit (%d engagé(s), liste blanche=%s, liste noire=%d)",
-                 FILE_NAME, len(doc["entrylist"]),
+                 name, len(doc["entrylist"]),
                  len(doc["steamid_whitelist"]) if "steamid_whitelist" in doc else "off",
                  len(doc.get("steamid_blacklist", [])))
         return str(path)

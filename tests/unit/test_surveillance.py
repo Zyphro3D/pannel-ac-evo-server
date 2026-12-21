@@ -275,7 +275,7 @@ def test_mise_a_jour_arrete_aussi_les_serveurs_desactives_ou_en_train_de_demarre
 def test_roulement_natif_impossible_relance_la_config_en_cours(monkeypatch, tmp_path):
     lances = []
     monkeypatch.setattr(pm, "_rotation_next", lambda cfg, sid: "b.json")
-    monkeypatch.setattr(pm, "_rotation_load_and_build", lambda *a: None)
+    monkeypatch.setattr(pm, "_load_and_build_config", lambda *a: None)
     monkeypatch.setattr(pm, "_launch", lambda exe, sc, sd, sid, cfg: lances.append(cfg))
     etat = {"pid": 0, "config": "a.json", "auto_restart": True, "run_id": "r", "started_at": time.time() - 900}
     pm._watchdog_handle_native({"exe_path": str(tmp_path / "x.exe")}, etat, 77)

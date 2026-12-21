@@ -5,8 +5,11 @@
 #
 # Relancer la même commande met le panel à jour : réglages (.env), base de données, fichiers du jeu
 # et configurations sont conservés. Fait tout ce qui était manuel : Docker Desktop (installé par winget
-# s'il manque), téléchargement de la dernière release (sans git, signature et empreinte vérifiées), .env
-# avec clés et mots de passe générés, fichier override, pare-feu Windows, construction et démarrage.
+# s'il manque), téléchargement de la dernière release (sans git, signature et empreinte vérifiées),
+# fichier override, pare-feu Windows, construction et démarrage. Aucun secret n'est écrit dans un
+# fichier de réglages : le panel génère sa clé de session et le mot de passe du premier accès à son
+# premier démarrage (data\secret.key, data\premier-acces.txt), sauf si $AcePanelSuperadminPassword
+# ou $AcePanelAdminPassword en imposent un.
 # Le serveur de jeu se télécharge ensuite depuis le panel (SteamCMD est installé automatiquement).
 # Installe aussi l'agent de mise à jour (tâche planifiée à l'ouverture de session) : le bouton
 # « Mettre à jour » du panel relance ce script. Une mise à jour qui échoue revient à la version précédente.
@@ -15,6 +18,10 @@
 #   $AcePanelDir     dossier d'installation (défaut : <profil>\ace-evo-panel)
 #   $AcePanelVersion version à installer, ex. "v2.2.0" (défaut : la dernière release)
 #   $AcePanelSource  archive .zip locale au lieu du téléchargement (tests)
+#   $AcePanelPort    port d'écoute du panel (défaut : 4300)
+#   $AcePanelUrl     URL publique du panel, pour les liens des emails
+#   $AcePanelSuperadminPassword  mot de passe du superadmin (défaut : généré par le panel)
+#   $AcePanelAdminPassword       crée aussi un compte admin avec ce mot de passe
 # L'agent lance le script avec les variables d'environnement ACE_PANEL_DIR et ACE_PANEL_FROM_PANEL=1.
 
 $ErrorActionPreference = 'Stop'
@@ -235,19 +242,17 @@ if ($override -match '(?m)^    external: true\r?$' -and $override -notmatch '(?m
 }
 
 $envText = if (Test-Path '.env') { [IO.File]::ReadAllText((Join-Path $Dir '.env')) } else { '' }
-$port = if ($envText -match '(?m)^PANEL_PORT=(\d+)') { $Matches[1] } else { '4300' }
+$port = if ($AcePanelPort) { "$AcePanelPort" } elseif ($envText -match '(?m)^PANEL_PORT=(\d+)') { $Matches[1] } else { '4300' }
 $ip = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress
 if (-not $ip) { $ip = 'localhost' }
 
 if ($firstInstall) {
-    $adminPw = Get-RandomHex 16
-    $superPw = Get-RandomHex 20
+    # Aucun secret ici : la clé de session et le mot de passe du premier accès sont générés par le
+    # panel à son premier démarrage (config.py et app/__init__.py), hors de tout fichier de réglages.
     $values = @{
-        SECRET_KEY            = Get-RandomHex 64
-        ADMIN_PASSWORD        = $adminPw
-        SUPERADMIN_PASSWORD   = $superPw
         RESULTS_INGEST_SECRET = Get-RandomHex 32
-        PANEL_URL             = "http://${ip}:$port"
+        PANEL_PORT            = $port
+        PANEL_URL             = if ($AcePanelUrl) { "$AcePanelUrl" } else { "http://${ip}:$port" }
         SESSION_COOKIE_SECURE = 'false'
     }
     $lines = [IO.File]::ReadAllLines((Join-Path $Dir '.env.example')) | ForEach-Object {
@@ -258,10 +263,16 @@ if ($firstInstall) {
     # Témoin retiré une fois les identifiants affichés : si cette installation s'arrête avant la fin
     # (construction, Docker Desktop), la suivante trouve le .env mais affiche quand même les identifiants
     Write-Utf8NoBom (Join-Path $Dir '.credentials-pending') ''
-    Ok 'Réglages créés (.env) : clés et mots de passe générés'
+    Ok 'Réglages de départ créés (.env) — aucun secret dedans'
 } else {
     Ok 'Réglages existants conservés (.env)'
 }
+
+# Mots de passe imposés en variable : transmis au conteneur par l'environnement de docker compose
+# (docker-compose.yml, service panel), donc sans jamais être écrits dans un fichier. Ils ne servent
+# qu'au 1er démarrage : ensuite les comptes sont en base et ces variables sont ignorées.
+if ($AcePanelSuperadminPassword) { $env:SUPERADMIN_PASSWORD = "$AcePanelSuperadminPassword" }
+if ($AcePanelAdminPassword)      { $env:ADMIN_PASSWORD = "$AcePanelAdminPassword" }
 
 # ── 5. Pare-feu Windows : panel et serveur de jeu joignables depuis le réseau ─
 # (installation à la main seulement : l'agent n'a pas les droits, et les règles existent déjà)
@@ -401,17 +412,15 @@ Write-Host ''
 Ok "Panel AC EVO $tag en ligne / online : http://${ip}:$port"
 $pending = Join-Path $Dir '.credentials-pending'
 if (-not $FromPanel -and (Test-Path $pending)) {
-    $envNow = [IO.File]::ReadAllText((Join-Path $Dir '.env'))
-    $superPw = if ($envNow -match '(?m)^SUPERADMIN_PASSWORD=(.*)$') { $Matches[1].Trim() } else { '' }
-    $adminPw = if ($envNow -match '(?m)^ADMIN_PASSWORD=(.*)$') { $Matches[1].Trim() } else { '' }
-    $superUser = if ($envNow -match '(?m)^SUPERADMIN_USERNAME=(.*)$') { $Matches[1].Trim() } else { 'superadmin' }
-    $adminUser = if ($envNow -match '(?m)^ADMIN_USERNAME=(.*)$') { $Matches[1].Trim() } else { 'admin' }
+    # data\ est un volume Docker : le mot de passe généré se lit dans le conteneur, pas sur la machine.
+    $acces = (Invoke-Native { docker compose exec -T panel cat /panel/data/premier-acces.txt }) -join "`n"
+    $superPw = if ($acces -match '(?m)^\s*mot de passe[^:]*:\s*(.+)$') { $Matches[1].Trim() } else { '<celui que vous avez fourni / the one you provided>' }
+    $superUser = if ($acces -match '(?m)^\s*utilisateur[^:]*:\s*(.+)$') { $Matches[1].Trim() } else { 'superadmin' }
     Write-Host @"
 
-   Identifiants (à changer dans le panel, également dans $Dir\.env) :
-   Credentials (change them in the panel, also stored in $Dir\.env):
+   Identifiants (à changer dans le panel) :
+   Credentials (change them in the panel):
      superadmin : $superUser / $superPw
-     admin      : $adminUser / $adminPw
 
    Étape suivante : connectez-vous en superadmin, le panel propose de télécharger le serveur
    ACE EVO (il suffit de votre compte Steam). Ports à rediriger sur la box vers cette machine

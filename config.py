@@ -1,14 +1,41 @@
 import os
+import secrets
 from datetime import timedelta
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
-def _required_env(name: str) -> str:
+# Dossier des données du panel (secrets générés, réglages). PANEL_DATA_DIR permet de le
+# déplacer, par exemple pour ne pas écrire dans le dépôt pendant les tests.
+DATA_DIR = Path(os.environ.get("PANEL_DATA_DIR") or (Path(__file__).parent / "data"))
+
+
+def _generated_secret(name: str, file_name: str, length: int = 32) -> str:
+    """Secret technique : variable d'environnement si elle est posée, sinon un fichier de data/
+    généré au 1er démarrage. Aucun .env n'est donc nécessaire pour démarrer le panel, et la clé
+    survit aux redémarrages (sinon toutes les sessions tomberaient à chaque relance)."""
     value = os.environ.get(name, "").strip()
-    if not value:
-        raise RuntimeError(f"{name} doit être défini dans l'environnement ou dans .env")
+    if value:
+        return value
+    path = DATA_DIR / file_name
+    try:
+        value = path.read_text(encoding="utf-8").strip()
+        if value:
+            return value
+    except OSError:
+        pass
+    value = secrets.token_hex(length)
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(value + "\n", encoding="utf-8")
+        path.chmod(0o600)
+    except OSError:
+        # Dossier en lecture seule : le panel démarre quand même, mais les sessions ne survivront
+        # pas au redémarrage. Signalé au démarrage par app/__init__.py (journal sécurité).
+        pass
     return value
 
 
@@ -22,11 +49,13 @@ DEFAULT_BOT_WELCOME_DELAY = 20   # secondes entre la connexion du joueur et l'ac
 
 
 class Config:
-    SECRET_KEY          = _required_env("SECRET_KEY")
+    SECRET_KEY          = _generated_secret("SECRET_KEY", "secret.key")
     ADMIN_USERNAME      = os.environ.get("ADMIN_USERNAME", "admin")
-    ADMIN_PASSWORD      = _required_env("ADMIN_PASSWORD")
+    # Vide = aucun mot de passe imposé : le 1er démarrage en génère un (app/__init__.py,
+    # _seed_admin_accounts) et l'écrit dans data/premier-acces.txt.
+    ADMIN_PASSWORD      = os.environ.get("ADMIN_PASSWORD", "")
     SUPERADMIN_USERNAME = os.environ.get("SUPERADMIN_USERNAME", "superadmin")
-    SUPERADMIN_PASSWORD = _required_env("SUPERADMIN_PASSWORD")
+    SUPERADMIN_PASSWORD = os.environ.get("SUPERADMIN_PASSWORD", "")
     # Plafond par défaut d'un corps de requête (Waitress accepte jusqu'à 3,2 Go pour les mods) :
     # les routes d'envoi de mods et de sauvegardes le relèvent elles-mêmes (request.max_content_length).
     MAX_CONTENT_LENGTH  = 64 * 1024 * 1024

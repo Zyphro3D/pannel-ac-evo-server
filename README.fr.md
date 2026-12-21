@@ -312,15 +312,25 @@ aceserver/
 
 ## Configuration
 
-Référence complète des variables `.env` (voir aussi `.env.example`) :
+Le fichier `.env` est **facultatif** : le panel démarre sans, génère sa clé de session
+(`data/secret.key`) et le mot de passe du premier accès (`data/premier-acces.txt`, retiré dès qu'il
+est changé dans le panel), et tous les réglages se font ensuite dans **Paramètres**. Les variables
+ci-dessous ne servent qu'à imposer des valeurs de départ, par fichier `.env` ou par l'environnement
+du conteneur (`install.sh --superadmin-password`, `--port`, `--url`).
+
+Mot de passe administrateur perdu : sur la machine du panel,
+`docker compose exec panel python3 mot-de-passe.py superadmin` en remet un (affiché).
+
+Référence complète (voir aussi `.env.example`) :
 
 ### Général
 
 | Variable | Description | Défaut |
 |---|---|---|
-| `SECRET_KEY` | Clé secrète Flask — **obligatoire en production** | — |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Compte admin | `admin` / — |
-| `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` | Compte superadmin | `superadmin` / — |
+| `SECRET_KEY` | Clé secrète Flask. Vide : générée au 1er démarrage dans `data/secret.key` et conservée | générée |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Compte admin, créé au 1er démarrage seulement. Sans mot de passe, aucun compte admin n'est créé | `admin` / — |
+| `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` | Compte superadmin, créé au 1er démarrage seulement. Sans mot de passe, il en est généré un, déposé dans `data/premier-acces.txt` | `superadmin` / généré |
+| `PANEL_DATA_DIR` | Dossier des données du panel (secrets générés, réglages) | `data/` |
 | `PANEL_URL` | URL publique (liens dans les emails, retour de connexion Steam : doit être le domaine utilisé par les visiteurs) | `http://localhost:4300` |
 | `PANEL_TIMEZONE` | Fuseau horaire | `Europe/Paris` |
 | `DEFAULT_LOCALE` | Langue par défaut (`fr` / `en` / `es` / `de` / `it`) | `fr` |

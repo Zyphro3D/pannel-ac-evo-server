@@ -11,13 +11,13 @@ def _write_cfg(name, server):
 
 
 def test_rotation_launch_gets_global_passwords(admin_client, monkeypatch):
-    from app.services.process_manager import _rotation_load_and_build
+    from app.services.process_manager import _load_and_build_config
     from app.services.server_config import _configs_dir
     monkeypatch.setenv("SERVER_ADMIN_PASSWORD", "glob-admin-pw")
     monkeypatch.setenv("SERVER_DRIVER_PASSWORD", "glob-driver-pw")
     _write_cfg("rot_secret_test.json", {"ServerName": "Rot", "AdminPassword": "", "DriverPassword": ""})
     with admin_client.app.app_context():
-        cfg_data, *_ = _rotation_load_and_build("rot_secret_test.json", _configs_dir(), 1)
+        cfg_data, *_ = _load_and_build_config("rot_secret_test.json", _configs_dir(), 1)
     assert cfg_data["Server"]["AdminPassword"] == "glob-admin-pw"
     assert cfg_data["Server"]["DriverPassword"] == "glob-driver-pw"
 

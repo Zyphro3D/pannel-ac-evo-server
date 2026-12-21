@@ -14,6 +14,7 @@ from flask_login import current_user, login_required, login_user
 
 from app.models import AdminAccount, Driver, DriverStatus, Event, Server, CarMeta, TrackMeta
 from app.routes.auth import _validate_password
+from app.services import premier_acces
 from app.services.database import db
 from app.services.server_config import (
     load_config, load_cars, load_events,
@@ -71,7 +72,7 @@ def _migrate_db(db):
     allowed_tables = {"event", "driver", "session_result"}
     allowed_columns = {
         "practice_minutes", "qualifying_minutes", "warmup_minutes", "race_minutes",
-        "allowed_cars", "reset_token", "reset_token_expires", "is_public",
+        "allowed_cars", "reset_token", "reset_token_expires", "is_public", "base_config",
         "auto_launch", "launched", "discord_notified", "cars_config",
         "config_name", "run_id", "server_id", "raw_json_hash",
     }
@@ -88,6 +89,7 @@ def _migrate_db(db):
         ("event",  "launched",            "INTEGER DEFAULT 0"),
         ("event",  "discord_notified",    "INTEGER DEFAULT 0"),
         ("event",  "cars_config",         "TEXT    DEFAULT '{}'"),
+        ("event",  "base_config",         "TEXT    DEFAULT ''"),
         ("session_result", "config_name",    "TEXT"),
         ("session_result", "run_id",         "TEXT"),
         ("session_result", "server_id",      "INTEGER"),
@@ -441,7 +443,7 @@ def server():
         # Installation neuve : on propose tout de suite le téléchargement du serveur de jeu,
         # l'utilisateur n'a qu'à saisir ses identifiants Steam (bandeau ensuite s'il ferme la fenêtre).
         session["install_prompted"] = True
-        return redirect(url_for("admin.settings", tab="server", install=1))
+        return redirect(url_for("admin.settings", tab="env", install=1))
     sid           = session.get("current_server_id", 1)
     configs       = list_configs()
     active_config = get_active_config_name()
@@ -589,7 +591,7 @@ _ENV_SECTIONS = [
     ("panel", "Panel", [
         "PANEL_TITLE", "PANEL_BANNER_IMG", "PANEL_LOGO_IMG", "PANEL_URL",
         "PANEL_TIMEZONE", "DEFAULT_LOCALE",
-        "SECRET_KEY", "SESSION_COOKIE_SECURE", "RESULTS_INGEST_SECRET",
+        "SESSION_COOKIE_SECURE", "RESULTS_INGEST_SECRET",
         "REQUIRE_EMAIL_CONFIRMATION", "LAP_HISTORY_RETENTION_MONTHS",
     ]),
     ("accounts", _l("Comptes"), []),  # Géré via AdminAccount en base de données
@@ -613,7 +615,7 @@ _ENV_SECTIONS = [
         "DISCORD_MSG_BEST_LAP", "DISCORD_MSG_ADMIN_ACTION", "DISCORD_MSG_SESSION_SUMMARY",
         "MAIL_SERVER", "MAIL_PORT", "MAIL_USE_TLS", "MAIL_USERNAME",
         "MAIL_PASSWORD", "MAIL_FROM", "MAIL_ADMIN",
-        "RP_ENABLED", "RP_CURRENCY", "RP_REQUIRE_CONNECTED",
+        "RP_ENABLED", "RP_REQUIRE_CONNECTED",
         "RP_DISCORD_APP_ID", "RP_DISCORD_PUBLIC_KEY", "RP_DISCORD_BOT_TOKEN",
     ]),
 ]
@@ -623,7 +625,6 @@ _ENV_DESCS = {
     "PANEL_LOGO_IMG":   _l("Logo sur la bannière (ex: logo.png)"),
     "PANEL_URL":        _l("URL publique du panel (liens dans les emails)"),
     "PANEL_TIMEZONE":   _l("Fuseau horaire (ex: Europe/Paris)"),
-    "SECRET_KEY":       _l("Clé de session Flask — générer avec python -c \"import secrets; print(secrets.token_hex(32))\""),
     "SESSION_COOKIE_SECURE": _l("true si HTTPS, false si HTTP local"),
     "RESULTS_INGEST_SECRET": _l("Secret HMAC du webhook résultats (/api/results/ingest)"),
     "REQUIRE_EMAIL_CONFIRMATION": _l("Exige que les pilotes confirment leur email (lien envoyé à l'inscription) avant de pouvoir s'inscrire à un événement. Les comptes existants ne sont pas affectés rétroactivement."),
@@ -634,7 +635,7 @@ _ENV_DESCS = {
     "ACESERVER_DIR":    _l("Dossier d'installation ACE EVO"),
     "CONFIGS_DIR":      _l("Dossier des fichiers de configuration JSON"),
     "SERVER_NAME":            _l("Nom du serveur affiché dans la liste des serveurs ACE EVO (commun à toutes les configs)"),
-    "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
+    "SERVER_MAX_PLAYERS":     _l("Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"),
     "SERVER_TCP_PORT":        _l("Port TCP du serveur de jeu (défaut 9700) — doit correspondre aux règles firewall"),
     "SERVER_UDP_PORT":        _l("Port UDP du serveur de jeu (défaut 9700) — généralement identique au port TCP"),
     "SERVER_DRIVER_PASSWORD": _l("Mot de passe d'accès au serveur pour les pilotes. Laisser vide = accès libre depuis la liste des serveurs du jeu ; la connexion directe par IP et port demande un mot de passe."),
@@ -678,13 +679,15 @@ _ENV_DESCS = {
     "MAIL_ADMIN":       _l("Adresse(s) admin pour les notifications (séparées par virgule)"),
     "DEFAULT_LOCALE":   _l("Langue par défaut : fr, en, es, de, it"),
     "RP_ENABLED":       _l("Jeu de rôle (freeroam) : pages joueur et staff, missions, argent, permis ; les serveurs concernés se choisissent dans Admin → Jeu de rôle → Accès (désactivé par défaut)."),
-    "RP_CURRENCY":      _l("Nom de la monnaie du jeu de rôle (« cr » par défaut)."),
+    # RP_CURRENCY n'est plus un champ de cette page : la monnaie se règle dans Jeu de rôle → Barèmes,
+    # qui l'emportait déjà (doublon du relevé de la phase 2). La variable reste lue en repli pour les
+    # installations qui l'avaient renseignée (app/rp/economy.py:currency).
     "RP_REQUIRE_CONNECTED": _l("Refuse la télémétrie d'un joueur qui n'est pas vu sur le serveur (exige le bot en jeu : ACE_BOT_STEAM_ID) ; activé par défaut."),
     "RP_DISCORD_APP_ID":     _l("Identifiant de l'application Discord du jeu de rôle (commandes /rp) ; vide = pas de bot RP."),
     "RP_DISCORD_PUBLIC_KEY": _l("Clé publique de l'application Discord (vérification des commandes reçues)."),
     "RP_DISCORD_BOT_TOKEN":  _l("Jeton du bot Discord du jeu de rôle (secret, jamais réaffiché ; laisser vide pour le garder)."),
 }
-_SENSITIVE = {"SECRET_KEY", "MAIL_PASSWORD", "MAIL_USERNAME",
+_SENSITIVE = {"MAIL_PASSWORD", "MAIL_USERNAME",
               "DISCORD_WEBHOOK_URL", "DISCORD_PILOTS_WEBHOOK_URL", "DISCORD_RACE_WEBHOOK_URL",
               "DISCORD_MENTION_MAIN", "DISCORD_MENTION_PILOTS", "DISCORD_MENTION_RACE",
               "RESULTS_INGEST_SECRET",
@@ -863,6 +866,43 @@ def dismiss_env_drift():
     return "", 200
 
 
+# Comment présenter chaque réglage : case à cocher, nombre, liste de choix, valeur par défaut.
+# Tout le reste est un champ texte (ou un mot de passe si la clé est sensible).
+_CHAMP_OPTIONS = {
+    **{k: {"type": "bool"} for k in _CHECKBOXES},
+    **{k: {"type": "bool"} for k in ("ACCESS_CONTROL_ENABLED", "ACCESS_APPROVED_ONLY",
+                                      "RATING_ENFORCE", "BACKUP_AUTO")},
+    "SESSION_COOKIE_SECURE":  {"type": "bool", "defaut": "true"},
+    "MAIL_USE_TLS":           {"type": "bool", "defaut": "true"},
+    "RP_REQUIRE_CONNECTED":   {"type": "bool", "defaut": "true"},
+    "LAP_HISTORY_RETENTION_MONTHS": {"type": "number", "min": 1, "defaut": "6"},
+    "MAIL_PORT":              {"type": "number", "min": 1},
+    "ACE_BOT_WELCOME_DELAY":  {"type": "number", "min": 0},
+    "RATING_MIN_TO_JOIN":     {"type": "number", "min": 0},
+    "RATING_MIN_RACES":       {"type": "number", "min": 0},
+    "BACKUP_KEEP":            {"type": "number", "min": 1},
+    "AUDIT_RETENTION_DAYS":   {"type": "number", "min": 1},
+    "SERVER_MAX_PLAYERS":     {"type": "number", "min": 1},
+    "registration_grace_s":   {"type": "number", "min": 0},
+    "DEFAULT_LOCALE": {"choix": [("fr", "Français"), ("en", "English"), ("es", "Español"),
+                                 ("de", "Deutsch"), ("it", "Italiano")]},
+}
+# Réglages présentés par une case à cocher : le formulaire envoie « false » (champ caché) et
+# « true » (la case). _CHECKBOXES ne couvre que la page Paramètres d'origine ; celui-ci couvre
+# aussi les réglages des pages Accès et Sauvegarde, devenus des champs comme les autres.
+_BOOLEENS = frozenset(k for k, o in _CHAMP_OPTIONS.items() if o.get("type") == "bool")
+
+
+# Les écrans de la maquette validée (settings_map) remplacent les anciens onglets. Les anciens noms
+# restent acceptés : des liens, des favoris et des pages du panneau les utilisent encore.
+_ECRAN_PAR_ONGLET = {
+    "panel": "app", "locale": "app", "media": "app", "security": "sec",
+    "accounts": "sec", "users": "sec", "events": "sec", "live": "sec",
+    "server": "srv", "gameconfig": "srv", "conteneur": "srv",
+    "notifications": "dis", "discord": "dis", "mail": "mail", "bot": "bot",
+}
+
+
 @admin_bp.route("/settings", methods=["GET", "POST"])
 @_admin_required
 @_superadmin_required
@@ -870,13 +910,14 @@ def settings():
     env_values, env_path = _read_env_file()
     saved = False
     tab = request.args.get("tab", "panel")
+    ecran = _ECRAN_PAR_ONGLET.get(tab, tab)
     sid = session.get("current_server_id", 1)
     current_srv = db.session.get(Server, sid) or Server.query.order_by(Server.id).first()
 
     if request.method == "POST":
         tab = request.form.get("_tab", "panel")
 
-        # ── Sauvegarde des champs par-serveur (DB) + env vars du même formulaire ─
+        # ── Sauvegarde des champs par-serveur (DB) ───────────────────────────
         if request.form.get("_server_form") == "db" and current_srv:
             from app.services.server_config import save_server_form
             _errors = save_server_form(current_srv, request.form)
@@ -889,29 +930,6 @@ def settings():
                              port=_err["port"], name=_err["name"])
                 flash(_msg, "error")
                 _port_errors.append(_msg)
-            # Sauvegarde aussi les champs env vars du même formulaire
-            _env_keys_in_server_form = [
-                "SERVER_MAX_PLAYERS", "SERVER_DRIVER_PASSWORD", "SERVER_ADMIN_PASSWORD",
-                "SERVER_ENTRY_LIST_PATH", "SERVER_RESULTS_PATH",
-            ]
-            new_vals = {}
-            for k in _env_keys_in_server_form:
-                val = request.form.get(k)
-                if val is not None:
-                    stripped = val.strip()
-                    if stripped == "" and k in _SKIP_IF_EMPTY:
-                        pass
-                    else:
-                        new_vals[k] = stripped
-            if new_vals:
-                _changed = [_k for _k, _v in new_vals.items() if os.environ.get(_k, "") != _v]
-                with _env_write_lock:
-                    _write_env_file(new_vals)
-                    for _k, _v in new_vals.items():
-                        os.environ[_k] = _v
-                        if _k not in _APPCONFIG_RESERVED_KEYS:
-                            current_app.config[_k] = _v
-                _audit.record("settings.save", target="server", detail={"changed": _changed})
             if is_htmx():
                 if _port_errors:
                     return _toast("error", " — ".join(_port_errors))
@@ -991,11 +1009,23 @@ def settings():
         bot_admin_password_set = False
 
     mail_cfg = {k: v for k, v in mailer._cfg.items() if k != "password"}
+    from app.services import server_settings, settings_map
     return render_template("settings.html",
+                           ecran=ecran,
+                           espaces=settings_map.espaces(),
+                           champ_options=_CHAMP_OPTIONS,
+                           reglages_env=[r for r in settings_map.reglages("env") if r["lecture_seule"]],
+                           noms_clairs={r["cle"]: r["nom"] for r in settings_map.reglages()},
+                           avances={r["cle"] for r in settings_map.reglages() if r["avance"]},
+                           ps_keys=server_settings.PER_SERVER_KEYS,
+                           ps_values=server_settings.resolved(sid),
+                           ps_stored=server_settings.stored(sid),
+                           tous_les_serveurs=Server.query.order_by(Server.sort_order, Server.id).all(),
                            env_values=env_values,
                            env_sections=_ENV_SECTIONS,
                            env_descs=_ENV_DESCS,
                            sensitive=_SENSITIVE,
+                           skip_if_empty=_SKIP_IF_EMPTY,
                            env_path=env_path,
                            tab=tab,
                            saved=saved,
@@ -1009,6 +1039,49 @@ def settings():
                            server_status=get_status(sid),
                            mail_cfg=mail_cfg,
                            mail_preview_types=mailer.PREVIEW_TYPES)
+
+
+@admin_bp.route("/settings/propager", methods=["POST"])
+@_admin_required
+@_superadmin_required
+def propagate_server_settings():
+    """« Propager » : recopie un ou plusieurs réglages d'un serveur vers d'autres serveurs.
+
+    Le modèle est « par serveur par défaut, propagation explicite » (14/12/2026) : rien ne se
+    partage tout seul, c'est ce bouton qui aligne les serveurs quand on le veut.
+    ``keys`` vide = tous les réglages par serveur de la source."""
+    from app.services import server_settings
+    try:
+        source_id = int(request.form.get("source_id", "0"))
+    except ValueError:
+        source_id = 0
+    keys = [k for k in request.form.getlist("keys") if k in server_settings.PER_SERVER_KEYS] or None
+    if request.form.getlist("keys") and keys is None:
+        return _toast("error", _("Réglage inconnu.")), 400
+
+    ids_connus = {s.id for s in Server.query.all()}
+    try:
+        targets = {int(t) for t in request.form.getlist("targets")}
+    except ValueError:
+        return _toast("error", _("Serveur cible invalide.")), 400
+    if source_id not in ids_connus:
+        return _toast("error", _("Serveur source introuvable.")), 400
+    inconnus = targets - ids_connus
+    if inconnus or not targets:
+        return _toast("error", _("Choisissez au moins un serveur existant.")), 400
+
+    touches = server_settings.propagate(source_id, targets, keys)
+    db.session.commit()
+    _audit.record("settings.propagate", target=str(source_id),
+                  detail={"targets": sorted(targets), "keys": keys or "tous"})
+    # Le serveur de jeu ne relit ces réglages qu'au démarrage DEPUIS LE PANEL : un « docker restart »
+    # à la main repart avec les anciens (todo #6913).
+    msg = _("%(n)d serveur(s) alignés. Chacun les prendra à son prochain démarrage depuis le panel.",
+            n=touches)
+    if is_htmx():
+        return _toast("success", msg)
+    flash(msg, "success")
+    return redirect(url_for("admin.settings", tab=request.form.get("_tab", "server")))
 
 
 def _validate_image_upload(allowed_exts=None, field="file"):
@@ -1124,6 +1197,7 @@ def account_edit(account_id):
     acc.role = role
     if password:
         acc.set_password(password)   # change le jeton de session : ses sessions ouvertes tombent
+        premier_acces.oublier(acc.username)
     db.session.commit()
     if password and acc is current_user._get_current_object():
         login_user(acc)              # son propre mot de passe : on garde la session en cours

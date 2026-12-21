@@ -187,8 +187,8 @@ msgid ""
 msgstr "Servername in der ACE-EVO-Serverliste (für alle Konfigurationen gleich)"
 
 #: app/routes/admin.py:593
-msgid "Places d'une nouvelle configuration (1–128, défaut 8) ; ensuite, chaque configuration a son propre réglage"
-msgstr "Spielerplätze einer neuen Konfiguration (1–128, Standard 8); danach hat jede Konfiguration ihre eigene Einstellung"
+msgid "Places d'une nouvelle configuration (1–500, défaut 8) ; ensuite, chaque configuration a son propre réglage"
+msgstr "Spielerplätze einer neuen Konfiguration (1–500, Standard 8); danach hat jede Konfiguration ihre eigene Einstellung"
 
 #: app/routes/admin.py:594
 msgid ""
@@ -8648,3 +8648,20 @@ msgstr "Auto(s)"
 #: app/templates/live_map.html
 msgid "vitesse inconnue (carte du monde)"
 msgstr "Geschwindigkeit unbekannt (Weltkarte)"
+msgid "Réglages communs"
+msgstr "Gemeinsame Einstellungen"
+
+msgid "Ces réglages s'appliquent à tous les serveurs, quel que soit le serveur sélectionné en haut de la page."
+msgstr "Diese Einstellungen gelten für alle Server, unabhängig vom oben auf der Seite gewählten Server."
+
+msgid "Aussi repris de la configuration :"
+msgstr "Ebenfalls aus der Konfiguration übernommen:"
+
+msgid "Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement."
+msgstr "Grip, wechselndes Wetter, Fahrhilfen, Schaden, Servertyp, Start, Rennregeln und Startoptionen."
+
+msgid "Course au nombre de tours : la durée de course saisie ici ne compte pas."
+msgstr "Rennen nach Rundenzahl: Die hier eingegebene Renndauer zählt nicht."
+
+msgid "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"
+msgstr "Diese Einstellungen nicht mehr übernehmen (zurück zu den Standardwerten)"

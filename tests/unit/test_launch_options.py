@@ -22,10 +22,10 @@ def test_catalogue_tire_du_serveur():
 
 
 def test_options_valides_gardees_le_reste_ecarte():
-    texte = ("-virtual_ai_cars=8 -never_ending_sessions -traffic_rage=false -track_limit_safezone=0.5 "
+    texte = ("-virtual_ai_cars=8 -ai_stay_in_pits -traffic_rage=false -track_limit_safezone=0.5 "
              "-inconnue=1 -serverconfig=AAAA -no_lobby --log_debug=all -virtual_ai_cars=99 "
              "-log_info=server,network -log_warning=a;rm -traffic_max_total_cars=abc")
-    assert lo.parse(texte) == {"virtual_ai_cars": "8", "never_ending_sessions": "true", "traffic_rage": "false",
+    assert lo.parse(texte) == {"virtual_ai_cars": "8", "ai_stay_in_pits": "true", "traffic_rage": "false",
                                "track_limit_safezone": "0.5", "log_info": "server,network"}
 
 
@@ -35,9 +35,10 @@ def test_valeur_hors_plage_du_curseur_refusee_et_doublon_le_dernier_gagne():
 
 
 def test_options_oui_non_ecrites_seulement_hors_defaut():
-    # traffic_rage vaut oui par défaut, never_ending_sessions non
-    assert lo.normalize("-traffic_rage -never_ending_sessions=false") == ""
-    assert lo.normalize("-traffic_rage=false -never_ending_sessions=1") == "-traffic_rage=false -never_ending_sessions"
+    # traffic_rage vaut oui par défaut, ai_stay_in_pits non (ancien exemple : never_ending_sessions,
+    # devenue un doublon de la durée des séances, donc refusée)
+    assert lo.normalize("-traffic_rage -ai_stay_in_pits=false") == ""
+    assert lo.normalize("-traffic_rage=false -ai_stay_in_pits=1") == "-traffic_rage=false -ai_stay_in_pits"
 
 
 def test_flags_depuis_la_config():

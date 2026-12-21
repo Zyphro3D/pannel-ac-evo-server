@@ -242,6 +242,9 @@ class Event(db.Model):
     allowed_cars       = db.Column(db.Text, default="[]")
     # Réglages par voiture : JSON {car_name: {ballast, restrictor}}
     cars_config        = db.Column(db.Text, default="{}")
+    # Réglages repris d'une configuration et absents du formulaire (adhérence, aides, règles de course…) :
+    # copie JSON {name, Server, Event, Sessions}, vide = réglages d'origine (server_config.event_base_from_config)
+    base_config        = db.Column(db.Text, default="")
 
     registrations = db.relationship("EventRegistration", back_populates="event",
                                     lazy="select", cascade="all, delete-orphan")
@@ -283,6 +286,17 @@ class Event(db.Model):
             "GameModeType_RACE_WEEKEND": "Race Weekend",
             "GameModeType_FREEROAM":     "Freeroam",
         }.get(self.mode, self.mode)
+
+    @property
+    def base_info(self) -> dict:
+        """Configuration dont viennent les réglages repris : {name, laps} ; {} sans configuration."""
+        import json
+        try:
+            base = json.loads(self.base_config or "{}")
+            race = base.get("Sessions", {}).get("RaceSession", {})
+            return {"name": base["name"], "laps": race.get("Laps") if race.get("RaceByLaps") else None}
+        except (ValueError, KeyError, AttributeError):
+            return {}
 
     @property
     def weather_display(self) -> str:
@@ -418,6 +432,24 @@ class Server(db.Model):
         tours, bannissements et événements encore en base seraient alors attribués au nouveau."""
         columns = [Server.id] + [t.c.server_id for t in db.metadata.tables.values() if "server_id" in t.c]
         return 1 + max(db.session.query(db.func.max(c)).scalar() or 0 for c in columns)
+
+
+
+class ServerSetting(db.Model):
+    """Un réglage propre à UN serveur (modèle validé le 14/12/2026 : par serveur par défaut,
+    propagation explicite vers les autres).
+
+    La clé est celle du réglage global correspondant (SERVER_ADMIN_PASSWORD, ACCESS_CONTROL_ENABLED,
+    ACE_BOT_NAME…) : aucune ligne ici = le serveur suit encore la valeur globale, ce qui garde
+    l'ancien comportement tant que la migration n'a pas semé les valeurs.
+    Toujours lue par app/services/server_settings.py, jamais directement : c'est lui qui applique
+    le repli global et connaît les clés autorisées."""
+    __tablename__ = "server_setting"
+
+    server_id  = db.Column(db.Integer, primary_key=True)
+    key        = db.Column(db.String(64), primary_key=True)
+    value      = db.Column(db.Text, default="")
+    updated_at = db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow)
 
 
 # ── CarMeta (métadonnées enrichies des véhicules) ─────────────────────────────

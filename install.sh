@@ -5,8 +5,11 @@
 #
 # Relancer la même commande met le panel à jour : réglages (.env), base de données, fichiers du jeu
 # et configurations sont conservés. Fait tout ce qui était manuel : Docker (proposé s'il manque),
-# téléchargement de la dernière release (sans git, signature et empreinte vérifiées), .env avec clés
-# et mots de passe générés, fichier override, construction et démarrage, attente que le panel réponde.
+# téléchargement de la dernière release (sans git, signature et empreinte vérifiées), fichier
+# override, construction et démarrage, attente que le panel réponde. Aucun secret n'est écrit dans
+# un fichier de réglages : le panel génère sa clé de session et le mot de passe du premier accès
+# à son premier démarrage (data/secret.key, data/premier-acces.txt), sauf si --superadmin-password
+# ou --admin-password en imposent un.
 # Le serveur de jeu se télécharge ensuite depuis le panel (SteamCMD est installé automatiquement).
 # Installe aussi l'agent de mise à jour (service systemd) : le bouton « Mettre à jour » du panel
 # relance ce script avec --from-panel. Une mise à jour qui échoue revient à la version précédente.
@@ -15,6 +18,10 @@
 #           --version vX.Y.Z version à installer (défaut : la dernière release)
 #           --source FICHIER archive locale au lieu du téléchargement (tests)
 #           --yes            installe Docker sans poser la question s'il manque
+#           --port PORT      port d'écoute du panel (défaut : 4300)
+#           --url URL        URL publique du panel, pour les liens des emails
+#           --superadmin-password MDP  mot de passe du superadmin (défaut : généré par le panel)
+#           --admin-password MDP       crée aussi un compte admin avec ce mot de passe
 #           --from-panel     mise à jour demandée depuis le panel (lancé par l'agent, pas à la main)
 set -euo pipefail
 
@@ -33,6 +40,10 @@ SOURCE=""
 YES=0
 FROM_PANEL=0
 UNIT="ace-evo-panel-update"
+OPT_PORT=""
+OPT_URL=""
+OPT_SUPERADMIN_PW=""
+OPT_ADMIN_PW=""
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 ok()   { printf '\033[1;32m ✓\033[0m %s\n' "$*"; }
@@ -46,6 +57,10 @@ while [ $# -gt 0 ]; do
         --source)     SOURCE="${2:?--source attend une archive .zip}"; shift 2 ;;
         --yes|-y)     YES=1; shift ;;
         --from-panel) FROM_PANEL=1; YES=1; shift ;;
+        --port)       OPT_PORT="${2:?--port attend un numéro de port}"; shift 2 ;;
+        --url)        OPT_URL="${2:?--url attend une URL}"; shift 2 ;;
+        --superadmin-password) OPT_SUPERADMIN_PW="${2:?--superadmin-password attend un mot de passe}"; shift 2 ;;
+        --admin-password)      OPT_ADMIN_PW="${2:?--admin-password attend un mot de passe}"; shift 2 ;;
         -h|--help)    sed -n '2,19p' "${ACE_PANEL_SELF:-$0}" 2>/dev/null || true; exit 0 ;;
         *) printf 'Option inconnue : %s\n' "$1" >&2; exit 1 ;;
     esac
@@ -308,32 +323,39 @@ if grep -q '^    external: true$' docker-compose.override.yml && ! grep -q '^   
     fi
 fi
 
-ADMIN_PW=""
-SUPERADMIN_PW=""
-PANEL_PORT="$(grep -m1 '^PANEL_PORT=' .env 2>/dev/null | cut -d= -f2 || true)"   # pas de .env à la 1re installation
+PANEL_PORT="${OPT_PORT:-$(grep -m1 '^PANEL_PORT=' .env 2>/dev/null | cut -d= -f2 || true)}"   # pas de .env à la 1re installation
 PANEL_PORT="${PANEL_PORT:-4300}"
 IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
 IP="${IP:-localhost}"
 
 if [ "$FIRST_INSTALL" -eq 1 ]; then
     rand() { head -c 64 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
-    ADMIN_PW="$(rand 16)"
-    SUPERADMIN_PW="$(rand 20)"
-    sed -e "s|^SECRET_KEY=.*|SECRET_KEY=$(rand 64)|" \
-        -e "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PW|" \
-        -e "s|^SUPERADMIN_PASSWORD=.*|SUPERADMIN_PASSWORD=$SUPERADMIN_PW|" \
+    # Aucun secret ici : la clé de session et le mot de passe du premier accès sont générés par le
+    # panel à son premier démarrage (config.py et app/__init__.py), hors de tout fichier de réglages.
+    # Ce fichier ne porte que les valeurs de départ des réglages, modifiables ensuite dans Paramètres,
+    # et le port, seule valeur que Docker Compose lit lui-même (publication du port).
+    sed -e "s|^SECRET_KEY=.*|# SECRET_KEY : généré par le panel dans data/secret.key|" \
+        -e "s|^ADMIN_PASSWORD=.*|# ADMIN_PASSWORD : aucun compte admin par défaut|" \
+        -e "s|^SUPERADMIN_PASSWORD=.*|# SUPERADMIN_PASSWORD : généré, cf. data/premier-acces.txt|" \
         -e "s|^RESULTS_INGEST_SECRET=.*|RESULTS_INGEST_SECRET=$(rand 32)|" \
-        -e "s|^PANEL_URL=.*|PANEL_URL=http://$IP:$PANEL_PORT|" \
+        -e "s|^PANEL_PORT=.*|PANEL_PORT=$PANEL_PORT|" \
+        -e "s|^PANEL_URL=.*|PANEL_URL=${OPT_URL:-http://$IP:$PANEL_PORT}|" \
         -e "s|^SESSION_COOKIE_SECURE=.*|SESSION_COOKIE_SECURE=false|" \
         .env.example > .env
     chmod 600 .env
     # Témoin retiré une fois les identifiants affichés : si cette installation s'arrête avant la fin,
     # la suivante trouve le .env mais affiche quand même les identifiants
     : > .credentials-pending
-    ok "Réglages créés (.env) : clés et mots de passe générés"
+    ok "Réglages de départ créés (.env) — aucun secret dedans"
 else
     ok "Réglages existants conservés (.env)"
 fi
+
+# Mots de passe imposés en paramètre : transmis au conteneur par l'environnement de docker compose
+# (docker-compose.yml, service panel), donc sans jamais être écrits dans un fichier. Ils ne servent
+# qu'au 1er démarrage : ensuite les comptes sont en base et ces variables sont ignorées.
+[ -z "$OPT_SUPERADMIN_PW" ] || export SUPERADMIN_PASSWORD="$OPT_SUPERADMIN_PW"
+[ -z "$OPT_ADMIN_PW" ]      || export ADMIN_PASSWORD="$OPT_ADMIN_PW"
 
 # ── 5. Construction et démarrage ─────────────────────────────────────────────
 # Serveurs de jeu en marche avant la mise à jour : seuls eux sont relancés ensuite (un serveur
@@ -438,14 +460,18 @@ status "done" "Panel $TAG en ligne"
 echo
 ok "Panel AC EVO $TAG en ligne / online : http://$IP:$PANEL_PORT"
 if [ "$FROM_PANEL" -eq 0 ] && [ -f "$DIR/.credentials-pending" ]; then
-    SUPERADMIN_PW="$(grep -m1 '^SUPERADMIN_PASSWORD=' .env | cut -d= -f2-)"
-    ADMIN_PW="$(grep -m1 '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
+    # Mot de passe généré par le panel à son 1er démarrage : il l'a déposé dans data/premier-acces.txt
+    # (supprimé dès qu'il est changé). Avec --superadmin-password, rien à afficher : il est connu.
+    # data/ est un volume Docker : le fichier se lit dans le conteneur, pas sur la machine.
+    FICHIER_ACCES="$(docker compose exec -T panel cat /panel/data/premier-acces.txt 2>/dev/null || true)"
+    PREMIER_ACCES="$(printf '%s\n' "$FICHIER_ACCES" | sed -n 's/^ *mot de passe[^:]*: *//p' | head -1)"
+    PREMIER_USER="$(printf '%s\n' "$FICHIER_ACCES" | sed -n 's/^ *utilisateur[^:]*: *//p' | head -1)"
+    [ -n "$PREMIER_USER" ] || PREMIER_USER="$(grep -m1 '^SUPERADMIN_USERNAME=' .env | cut -d= -f2)"
     cat <<EOF
 
-   Identifiants (à changer dans le panel, également dans $DIR/.env) :
-   Credentials (change them in the panel, also stored in $DIR/.env):
-     superadmin : $(grep -m1 '^SUPERADMIN_USERNAME=' .env | cut -d= -f2) / $SUPERADMIN_PW
-     admin      : $(grep -m1 '^ADMIN_USERNAME=' .env | cut -d= -f2) / $ADMIN_PW
+   Identifiants (à changer dans le panel) :
+   Credentials (change them in the panel):
+     superadmin : ${PREMIER_USER:-superadmin} / ${PREMIER_ACCES:-<celui que vous avez fourni / the one you provided>}
 
    Étape suivante : connectez-vous en superadmin, le panel propose de télécharger le serveur
    ACE EVO (il suffit de votre compte Steam). Ports à ouvrir vers cette machine pour les

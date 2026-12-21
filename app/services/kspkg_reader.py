@@ -98,7 +98,7 @@ def _index_presets(mm: mmap.mmap) -> dict[str, tuple[dict, dict]]:
 
 def find_preset(names: list[str], server_id: int = 1) -> Optional[tuple[str, bytes, bytes]]:
     """(preset, contenu du .visualcarpreset, contenu du .carfinalstate) du premier preset de `names` présent dans le
-    paquet du jeu, sinon dans un mod de ce serveur ; None si aucun."""
+    paquet du jeu, sinon dans un mod de ce serveur ; None si aucun. `names` vide : le premier preset trouvé."""
     main = os.environ.get('KSPKG_PATH', '/aceserver/content.kspkg')
     root = os.path.dirname(main)
     mods = os.path.join(root, 'mods-server', str(int(server_id)))   # rempli par mod_assign ; absent = dossier commun
@@ -113,7 +113,7 @@ def find_preset(names: list[str], server_id: int = 1) -> Optional[tuple[str, byt
                     cached = _preset_index.get(path)
                     if cached is None or cached[0] != sig:
                         cached = _preset_index[path] = (sig, _index_presets(mm))
-                for name in names:
+                for name in names or sorted(cached[1]):
                     if name.lower() in cached[1]:
                         visual, state = cached[1][name.lower()]
                         return name, _read_entry(mm, visual), _read_entry(mm, state)

@@ -40,6 +40,19 @@
         </div>
       </div>
       {% endif %}
+      {% set base = event.base_info if event else {} %}
+      <input type="hidden" name="base_config_name" id="ef-base-name" value="">
+      <div id="ef-base-info" class="text-sm text-dim {% if not base %}hidden{% endif %}" role="status">
+        {{ _('Aussi repris de la configuration :') }} <strong id="ef-base-label">{{ base.name }}</strong>.
+        {{ _("Adhérence, météo variable, aides, dégâts, type de serveur, départ, règles de course et options de lancement.") }}
+        <span id="ef-base-laps" class="{% if not base.laps %}hidden{% endif %}">{{ _('Course au nombre de tours : la durée de course saisie ici ne compte pas.') }}</span>
+        {% if base %}
+        <label class="flex items-center gap-2 mt-2">
+          <input type="checkbox" class="zy-check" name="base_config_clear" id="ef-base-clear" value="1">
+          {{ _("Ne plus reprendre ces réglages (retour aux valeurs d'origine)") }}
+        </label>
+        {% endif %}
+      </div>
 
       {# ── Infos générales ── #}
       <div class="grid grid-cols-1 gap-4">
@@ -493,6 +506,14 @@ async function importFromConfig() {
     if (rs) rs.value = c.Restrictor ?? c.restrictor ?? 0;
   });
   efUpdateCount();
+
+  // Réglages sans champ ici (adhérence, aides, règles de course…) : le serveur les copie à l'enregistrement
+  document.getElementById('ef-base-name').value = sel.value;
+  document.getElementById('ef-base-label').textContent = sel.value;
+  document.getElementById('ef-base-laps').classList.toggle('hidden', !cfg.Sessions?.RaceSession?.RaceByLaps);
+  document.getElementById('ef-base-info').classList.remove('hidden');
+  const clear = document.getElementById('ef-base-clear');
+  if (clear) clear.checked = false;
 }
 
 document.addEventListener('DOMContentLoaded', () => {

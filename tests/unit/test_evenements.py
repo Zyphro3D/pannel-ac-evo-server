@@ -164,3 +164,33 @@ def test_seances_a_zero_minute(admin_client, evenement):
     # hors week-end, 0 n'a pas de sens pour la seule séance ; les blocs masqués gardent leur défaut
     _modifier(admin_client, i, _utc(days=3), mode="GameModeType_PRACTICE", practice_h="0", practice_m="0")
     assert evenement.lire(i, "practice_minutes", "qualifying_minutes", "warmup_minutes") == (60, 30, 10)
+
+
+def test_creation_sans_date_refusee_proprement(admin_client):
+    """Un formulaire d'événement sans date (ou avec une date illisible) doit être refusé avec un
+    message, pas tomber en erreur 500 : la date était avalée en silence puis violait la contrainte
+    NOT NULL de la table au moment de l'enregistrement."""
+    from app.models import Event
+    with admin_client.app.app_context():
+        avant = Event.query.count()
+    r = admin_client.post("/events/create", data={"title": "Sans date", "date": ""})
+    assert r.status_code < 500, f"création sans date : le panel répond {r.status_code}"
+    r2 = admin_client.post("/events/create", data={"title": "Date illisible", "date": "pas-une-date"})
+    assert r2.status_code < 500, f"création avec une date illisible : le panel répond {r2.status_code}"
+    with admin_client.app.app_context():
+        assert Event.query.count() == avant, "un événement sans date a été enregistré"
+
+
+def test_creation_avec_date_valide_passe(admin_client):
+    """Contre-épreuve : avec un titre et une date, l'événement est bien créé."""
+    from app.models import Event
+    with admin_client.app.app_context():
+        avant = Event.query.count()
+    r = admin_client.post("/events/create",
+                          data={"title": "Essai daté", "date": "2027-01-15T20:30"},
+                          follow_redirects=True)
+    assert r.status_code == 200
+    with admin_client.app.app_context():
+        assert Event.query.count() == avant + 1
+        cree = Event.query.order_by(Event.id.desc()).first()
+        assert cree.title == "Essai daté" and cree.date is not None

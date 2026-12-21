@@ -9,6 +9,9 @@ media/
 .server_output.log
 .server_pid
 .env
+# Données du panel : base, réglages, et depuis la génération automatique la clé de
+# session (data/secret.key). Rien de tout ça ne doit se retrouver dans l'image.
+data/
 docker-compose.override.yml
 logs/
 dist/

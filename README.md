@@ -312,15 +312,25 @@ aceserver/
 
 ## Configuration
 
-Complete reference of the `.env` variables (see also `.env.example`):
+The `.env` file is **optional**: the panel starts without one, generates its session key
+(`data/secret.key`) and the first-access password (`data/premier-acces.txt`, removed as soon as it
+is changed in the panel), and every setting is then edited in **Settings**. The variables below only
+impose starting values, through a `.env` file or the container environment
+(`install.sh --superadmin-password`, `--port`, `--url`).
+
+Lost admin password: on the panel machine,
+`docker compose exec panel python3 mot-de-passe.py superadmin` sets a new one (printed).
+
+Complete reference (see also `.env.example`):
 
 ### General
 
 | Variable | Description | Default |
 |---|---|---|
-| `SECRET_KEY` | Flask secret key — **required in production** | — |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin account | `admin` / — |
-| `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` | Superadmin account | `superadmin` / — |
+| `SECRET_KEY` | Flask secret key. Empty: generated on first start in `data/secret.key` and kept | generated |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin account, created on first start only. With no password, no admin account is created | `admin` / — |
+| `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` | Superadmin account, created on first start only. With no password, one is generated and written to `data/premier-acces.txt` | `superadmin` / generated |
+| `PANEL_DATA_DIR` | Panel data folder (generated secrets, settings) | `data/` |
 | `PANEL_URL` | Public URL (links in emails and Steam sign-in return: must be the domain visitors use) | `http://localhost:4300` |
 | `PANEL_TIMEZONE` | Time zone | `Europe/Paris` |
 | `DEFAULT_LOCALE` | Default language (`fr` / `en` / `es` / `de` / `it`) | `fr` |

@@ -13,7 +13,7 @@ from app.services.server_config import (
     list_configs, get_active_config_name, set_active_config,
     create_config, delete_config, check_config, repair_config,
     get_running_server_info, load_config_by_name, rename_config,
-    inject_global_server_settings, deploy_config, _current_server_id,
+    inject_server_settings, deploy_config, _current_server_id,
 )
 from app.services.process_manager import (
     start_server, stop_server, get_status, get_server_logs,
@@ -143,7 +143,7 @@ def _launch(name: str, config: dict, server_id: int, auto_restart: bool | None, 
         except Exception as e:
             log.warning("_ensure_race_weekend_file failed: %s", e)
 
-    inject_global_server_settings(config)
+    inject_server_settings(config, server_id=server_id)
 
     # Ports et nom propres au serveur (multi-serveur : chaque serveur a son port externe)
     from app.models import Server as _Server

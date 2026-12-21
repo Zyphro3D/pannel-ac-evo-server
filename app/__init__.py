@@ -1,5 +1,6 @@
 import os
 import logging as _log
+import secrets as _secrets
 from pathlib import Path
 from flask import Flask, request, session
 from flask_babel import Babel
@@ -72,6 +73,10 @@ def _load_settings(app):
         return
     from app.services import settings_store
     try:
+        try:
+            settings_store.drop_empty("MAIL_TPL_")   # textes de mails d'une ancienne version, plus lus nulle part
+        except OSError as e:
+            _log.getLogger(__name__).warning("Anciens textes de mails non retirés : %s", e)
         data = settings_store.read()
         count = 0
         for k, v in data.items():
@@ -118,7 +123,8 @@ def get_locale():
 
 
 def _seed_admin_accounts(db, cfg):
-    """Au 1er démarrage, crée les comptes admin depuis les variables d'environnement."""
+    """Au 1er démarrage, crée les comptes admin. Sans mot de passe fourni (aucun .env n'est
+    obligatoire), le panel en génère un et l'écrit dans data/premier-acces.txt."""
     from app.models import AdminAccount
     if AdminAccount.query.count() > 0:
         return
@@ -127,6 +133,16 @@ def _seed_admin_accounts(db, cfg):
     su_pass = cfg.get("SUPERADMIN_PASSWORD", "")
     ad_user = cfg.get("ADMIN_USERNAME", "admin")
     ad_pass = cfg.get("ADMIN_PASSWORD", "")
+    if not su_pass:
+        su_pass = _secrets.token_urlsafe(12)
+        from app.services import premier_acces as _premier_acces
+        ecrit = _premier_acces.ecrire(su_user, su_pass)
+        _log.getLogger("panel.security").warning(
+            "Premier demarrage : compte '%s' cree avec un mot de passe genere. %s",
+            su_user,
+            f"Il est dans {_premier_acces.CHEMIN}." if ecrit
+            else f"Mot de passe : {su_pass} (ecriture de {_premier_acces.CHEMIN} impossible).",
+        )
     if su_pass:
         sa = AdminAccount(username=su_user, display_name="Super Admin", role="superadmin")
         sa.set_password(su_pass)
@@ -412,9 +428,6 @@ def _register_jinja(app):
         "app_version":       _APP_VERSION,
         "git_hash":          _GIT_HASH,
         "static_version":    _STATIC_VERSION,
-        "panel_title":       Config.PANEL_TITLE,
-        "panel_banner_img":  Config.PANEL_BANNER_IMG,
-        "panel_logo_img":    Config.PANEL_LOGO_IMG,
         "github_url":        Config.PANEL_GITHUB_URL,
     })
     app.jinja_env.filters["from_json"] = lambda s: _json.loads(s) if s else []
@@ -580,6 +593,16 @@ def _register_request_hooks(app):
         return response
 
     @app.context_processor
+    def _inject_identite_panel():
+        """Titre, bannière et logo relus à CHAQUE rendu. En globals jinja, ils étaient figés à la
+        valeur du démarrage : les enregistrer dans Paramètres ne changeait rien aux pages tant que
+        le panel n'avait pas redémarré (la page les réaffichait pourtant bien)."""
+        cfg = app.config
+        return {"panel_title":      cfg.get("PANEL_TITLE", "AC EVO Panel"),
+                "panel_banner_img": cfg.get("PANEL_BANNER_IMG", ""),
+                "panel_logo_img":   cfg.get("PANEL_LOGO_IMG", "")}
+
+    @app.context_processor
     def _inject_rp():
         from app.rp import enabled as _rp_enabled
         return {"rp_enabled": _rp_enabled()}  # lien « Jeu de rôle » du menu
@@ -649,6 +672,19 @@ def _register_request_hooks(app):
             pass
         return {"env_settings_drift": []}
 
+    @app.context_processor
+    def _inject_premier_acces():
+        # Mot de passe généré au 1er démarrage, encore en clair sur le disque : tant qu'il n'a pas
+        # été changé, le fichier reste lisible par qui accède à la machine.
+        from flask_login import current_user
+        try:
+            if current_user.is_authenticated and current_user.is_admin:
+                from app.services import premier_acces
+                return {"premier_acces_en_clair": premier_acces.CHEMIN.exists()}
+        except Exception:
+            pass
+        return {"premier_acces_en_clair": False}
+
 
 def _start_services(app):
     import json as _json
@@ -657,9 +693,13 @@ def _start_services(app):
     if Config.SECRET_KEY == "dev-secret-key":
         _sec.critical("SECRET_KEY utilise la valeur par défaut — les sessions sont forgeable !")
     if Config.ADMIN_PASSWORD == "admin":
-        _sec.warning("ADMIN_PASSWORD utilise la valeur par défaut 'admin' — changez-la dans .env")
+        _sec.warning("ADMIN_PASSWORD vaut 'admin' — changez-le dans Paramètres > Comptes")
     if Config.SUPERADMIN_PASSWORD == "superadmin":
-        _sec.warning("SUPERADMIN_PASSWORD utilise la valeur par défaut 'superadmin' — changez-la dans .env")
+        _sec.warning("SUPERADMIN_PASSWORD vaut 'superadmin' — changez-le dans Paramètres > Comptes")
+    from app.services import premier_acces as _premier_acces
+    if _premier_acces.CHEMIN.exists():
+        _sec.warning("Mot de passe du premier acces encore en clair dans %s — changez-le dans "
+                     "Parametres > Comptes, le fichier disparaitra.", _premier_acces.CHEMIN)
     if not Config.RESULTS_INGEST_SECRET:
         _sec.info("RESULTS_INGEST_SECRET non défini : l'ingestion des résultats n'accepte que le serveur de jeu "
                   "(jeton de l'URL).")
@@ -716,9 +756,12 @@ def _start_services(app):
     from app.services import maintenance
     maintenance.init(app)
 
+    # init_app ne fait que donner la référence à l'application : toujours l'appeler, même sans bot
+    # configuré. Sinon, activer le bot depuis Paramètres le faisait parler sans rien enregistrer
+    # (tours, tchat, résultats) jusqu'au redémarrage du panel.
+    from app.services import ace_tcp_client
+    ace_tcp_client.init_app(app)
     if app.config.get("ACE_BOT_STEAM_ID", ""):
-        from app.services import ace_tcp_client
-        ace_tcp_client.init_app(app)
         with app.app_context():
             from app.models import Server as _BotServer
             for _srv in _BotServer.query.filter_by(is_enabled=True).order_by(_BotServer.id).all():
@@ -764,6 +807,10 @@ def create_app():
         _migrate_lap_record_sectors(db)
         _seed_admin_accounts(db, app.config)
         _seed_servers(db)
+        # Modèle par serveur : chaque serveur part avec les valeurs globales d'aujourd'hui,
+        # donc rien ne change de visible au passage à cette version.
+        from app.services import server_settings as _server_settings
+        _server_settings.seed_from_globals(db)
         _sync_car_meta(db)
         _sync_track_meta(db)
         _migrate_dotenv_to_settings()   # one-time : exporte .env → settings.json
