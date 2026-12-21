@@ -94,7 +94,8 @@
       </div>
 
       {# ── Circuit + mode ── #}
-      <div>
+      <p id="freeroam-map-hint" class="text-sm text-dim" style="display:none">{{ _('Carte : Eifel (Nürburgring), imposée en freeroam.') }}</p>
+      <div id="circuit-block">
         <label class="form-label">{{ _('Circuit') }}</label>
         <select name="circuit" id="circuit-select" class="form-control" data-on="change:updateCircuitDisplay:el">
           {% for tr in tracks %}
@@ -372,6 +373,8 @@ function updateCircuitDisplay(sel) {
 function onModeChange(val) {
   // Freeroam : aucune séance à minuter, le serveur tourne en continu (#6934)
   const isFR = val === 'GameModeType_FREEROAM';
+  document.getElementById('circuit-block').style.display = isFR ? 'none' : '';
+  document.getElementById('freeroam-map-hint').style.display = isFR ? '' : 'none';
   document.getElementById('dur-practice-block').parentElement.style.display = isFR ? 'none' : '';
   if (isFR) {
     document.getElementById('dur-practice-block').querySelectorAll('input').forEach(i => { i.disabled = true; });
@@ -467,6 +470,8 @@ function efUpdateCount() {
 document.querySelectorAll('.ef-car-check').forEach(cb => cb.addEventListener('change', efUpdateCount));
 
 document.getElementById('event-form').addEventListener('submit', function() {
+  const out = document.getElementById('ef-cars-config-json');
+  if (!out) return;   // aucune voiture connue : le bloc n'est pas affiché, rien à envoyer
   const cfg = {};
   document.querySelectorAll('#ef-cars-table .car-row').forEach(row => {
     const name      = row.dataset.car;
@@ -474,7 +479,7 @@ document.getElementById('event-form').addEventListener('submit', function() {
     const restrictor = parseFloat(row.querySelector('.ef-car-restrictor')?.value || 0);
     if (ballast || restrictor) cfg[name] = { ballast, restrictor };
   });
-  document.getElementById('ef-cars-config-json').value = JSON.stringify(cfg);
+  out.value = JSON.stringify(cfg);
 });
 
 document.getElementById('ef-import-config-btn')?.addEventListener('click', importFromConfig);

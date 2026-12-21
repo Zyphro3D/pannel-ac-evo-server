@@ -7,6 +7,8 @@
 - Paramètres, bouton « Copier » des bannières : il marche aussi quand le panneau est ouvert en http sur le réseau
   local (le navigateur y refuse le presse-papiers, le bouton ne faisait rien), confirme par une coche, et le dit si
   la copie échoue.
+- Événements : un événement en mode Freeroam annonce la carte Eifel (page publique, mails, Discord), et plus le
+  circuit resté affiché dans la liste ; la liste des circuits disparaît du formulaire dans ce mode.
 
 ### v2.12.0 — 21/12/2026
 

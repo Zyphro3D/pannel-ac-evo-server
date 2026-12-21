@@ -181,3 +181,16 @@ def test_evenement_en_freeroam_garde_son_mode(admin_client):
     html = admin_client.get(f"/events/{i}/edit").get_data(as_text=True)
     bloc = html.split('id="mode-select"')[1].split("</select>")[0]
     assert re.search(rf'value="{FREEROAM_TYPE}"[^>]*selected', bloc), "le mode freeroam n'est pas resélectionné"
+
+
+@pytest.mark.parametrize("circuit, affiche", [("", ""), ("Brands Hatch|GP|GP Time Attack|3916", "Brands Hatch — GP")])
+def test_evenement_en_freeroam_annonce_la_carte_eifel(admin_client, circuit, affiche):
+    """Le freeroam se joue toujours sur l'Eifel, absent de la liste des circuits : l'événement gardait le circuit
+    affiché dans la liste, ou rien après un import, et l'annonçait aux joueurs (page publique, mails, Discord)."""
+    from app.models import Event
+    from app.services.config_builder import FREEROAM_TRACK_VALUE, FREEROAM_TYPE
+
+    _poster(admin_client, "/events/create", mode=FREEROAM_TYPE, circuit=circuit, circuit_display=affiche)
+    with admin_client.app.app_context():
+        e = Event.query.order_by(Event.id.desc()).first()
+        assert (e.circuit, e.circuit_display) == (FREEROAM_TRACK_VALUE, "Eifel — Freeroam")

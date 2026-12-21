@@ -8,6 +8,7 @@ from flask_babel import _
 from sqlalchemy.orm import selectinload
 
 from app.models import AccessRule, Event, EventRegistration, Driver, EventStatus, DriverStatus, RegStatus, Server
+from app.services.config_builder import FREEROAM_TRACK_VALUE, FREEROAM_TYPE
 from app.services.database import db
 from app.services.server_config import load_events as load_tracks, load_cars, list_configs
 from app.services import mailer, entry_list
@@ -26,6 +27,9 @@ def _event_from_form(event, form):
     event.circuit       = form.get("circuit", "")
     event.circuit_display = form.get("circuit_display", "").strip()
     event.mode          = form.get("mode", "GameModeType_PRACTICE")
+    if event.mode == FREEROAM_TYPE:     # carte imposée, absente de la liste : sinon un autre circuit est annoncé
+        event.circuit = FREEROAM_TRACK_VALUE
+        event.circuit_display = " — ".join(FREEROAM_TRACK_VALUE.split("|")[:2])
     event.weather       = form.get("weather", "GameModeSelectionWeatherType_CLEAR")
     event.max_drivers   = max(1, int(form.get("max_drivers", 20) or 20))
     # Serveur de l'événement (lancement automatique, serveur réservé aux inscrits) : seulement un
