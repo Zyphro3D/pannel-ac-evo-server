@@ -3,7 +3,8 @@ services:
     image: ghcr.io/tecnativa/docker-socket-proxy@sha256:1f3a6f303320723d199d2316a3e82b2e2685d86c275d5e3deeaf182573b47476
     container_name: ace-docker-proxy
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # CONTAINER_SOCK : posé dans .env par install.sh sous Podman, vide sous Docker
+      - ${CONTAINER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro
     environment:
       # Seules les opérations nécessaires au panel sont autorisées
       CONTAINERS: 1
@@ -31,7 +32,7 @@ services:
       timeout: 40s
       retries: 3
       start_period: 10s
-    restart: unless-stopped
+    restart: ${CONTAINER_RESTART:-unless-stopped}
 
   panel:
     build:
@@ -91,7 +92,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    restart: unless-stopped
+    restart: ${CONTAINER_RESTART:-unless-stopped}
 
   aceserver:
     build:

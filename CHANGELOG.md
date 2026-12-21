@@ -7,8 +7,13 @@
 - Installation : le moteur de conteneurs se choisit au lancement — `--docker`, `--podman` ou
   `--portainer`. Sans l'un de ces mots, `install.sh` reprend le moteur de l'installation déjà en
   place (une mise à jour ne change jamais de moteur) et, s'il n'y en a pas, il pose la question.
-  Podman s'installe comme Docker s'il manque, et sa commande `compose` est cherchée sous
-  `podman compose` puis `podman-compose`.
+  Podman s'installe comme Docker s'il manque, avec Docker Compose v2 (l'outil seul, sans Docker).
+  `podman-compose` n'est pas utilisé : il garde l'ancien panneau quand seule son image a changé.
+- Podman : le panneau s'installe sur une machine sans Docker, y compris dans un conteneur LXC non
+  privilégié. Il utilise le socket de Podman et revient seul après un redémarrage de la machine.
+- Podman sous Windows : le panneau et le serveur de jeu sont joignables depuis le réseau (Windows 11
+  22H2 ou plus). L'installeur règle WSL en réseau « mirrored », après accord ; seuls les ports du
+  panneau et du jeu sont ouverts dans le pare-feu.
 - Installation : `--portainer` n'installe et ne démarre rien. Les fichiers sont préparés, puis le
   script s'arrête en indiquant la pile à déployer depuis Portainer — deux outils qui pilotent les
   mêmes conteneurs se gêneraient. Le mot est refusé avec `--from-panel` : le bouton « Mettre à

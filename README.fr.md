@@ -203,7 +203,19 @@ Une seule commande installe le panel et son serveur de jeu (Docker, Wine compris
 curl -fsSL https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/install.sh | sudo bash
 ```
 
-Docker est proposé à l'installation s'il manque. Le panel s'installe dans `/opt/pannel-ac-evo-server` (option `--dir`).
+#### Moteur de conteneurs
+
+Un mot au lancement le désigne : `… | sudo bash -s -- --podman`.
+
+| Mot | Ce que fait le script |
+|---|---|
+| `--docker` | Installe Docker s'il manque, puis construit et démarre la pile |
+| `--podman` | Installe Podman s'il manque, puis construit et démarre la pile. Podman 4.7 ou plus ; Docker Compose v2 (l'outil seul, sans Docker) est installé avec. `podman-compose` n'est pas pris en charge |
+| `--portainer` | **N'installe et ne démarre rien** : prépare les fichiers, puis indique la pile à déployer depuis Portainer |
+
+Sans l'un de ces mots, le script **garde le moteur de l'installation déjà en place**, et pose la question s'il n'y en a pas.
+
+Le panel s'installe dans `/opt/pannel-ac-evo-server` (option `--dir`).
 
 ### 🪟 Windows 10 / 11
 
@@ -216,6 +228,8 @@ irm https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/insta
 Docker Desktop est installé (winget) s'il manque : redémarrez alors Windows, ouvrez Docker Desktop une fois, et relancez la commande. Le script ouvre aussi les ports du panel et du jeu dans le pare-feu Windows (réseau privé). Le panel s'installe dans `%USERPROFILE%\ace-evo-panel`.
 
 > **Docker Desktop doit rester lancé** pour que le panel et le serveur tournent : activez *Settings → General → Start Docker Desktop when you sign in to your computer*.
+>
+> **Podman sous Windows** (`$AcePanelEngine = 'podman'`) : Windows 11 22H2 ou plus. Après vous l'avoir demandé, le script passe WSL en réseau *mirrored* (`.wslconfig`, valable pour toutes vos distributions WSL) pour que les joueurs atteignent le serveur ; le pare-feu Windows continue de filtrer, seuls les ports du panel et du jeu sont ouverts. Sur une version plus ancienne de Windows, utilisez Docker Desktop.
 >
 > Docker Desktop cache l'adresse des visiteurs : le panel les voit tous avec la même, donc après plusieurs mots de passe faux la connexion est bloquée un moment pour tout le monde. Pour un panel ouvert sur Internet, passez par un reverse proxy et renseignez `TRUSTED_PROXIES`.
 

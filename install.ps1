@@ -132,6 +132,46 @@ function Test-EngineHasPanel($exe) {
     $ErrorActionPreference = $prev; $r
 }
 
+# Pose « clé=valeur » dans une section d'un texte .wslconfig, sans toucher au reste
+function Set-IniValue($text, $section, $key, $value) {
+    $lines = [Collections.Generic.List[string]]@($text -split '\r?\n')
+    $start = -1; $end = $lines.Count
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\s*\[(.+?)\]') {
+            if ($start -ge 0) { $end = $i; break }
+            if ($Matches[1].Trim() -eq $section) { $start = $i }
+        }
+    }
+    if ($start -lt 0) { return (($text.TrimEnd() + "`n[$section]`n$key=$value").TrimStart() + "`n") }
+    for ($i = $start + 1; $i -lt $end; $i++) {
+        if ($lines[$i] -match "^\s*$key\s*=") { $lines[$i] = "$key=$value"; return ($lines -join "`n") }
+    }
+    $lines.Insert($start + 1, "$key=$value")
+    $lines -join "`n"
+}
+
+# Podman sous Windows : par défaut WSL ne relaie que le TCP de 127.0.0.1, donc ni le réseau ni les
+# joueurs (UDP) n'atteignent le panel et le serveur. En réseau « mirrored » la machine Podman porte
+# l'adresse du PC, et le pare-feu Windows continue de filtrer : seuls les ports ouverts plus bas
+# passent (mesuré le 21/12/2026 : TCP et UDP reçus, port non déclaré fermé).
+function Enable-WslMirrored {
+    $path = Join-Path $env:USERPROFILE '.wslconfig'
+    $old = if (Test-Path $path) { [IO.File]::ReadAllText($path) } else { '' }
+    if ($old -match '(?mi)^\s*networkingMode\s*=\s*mirrored\s*$') { return }
+    if ([Environment]::OSVersion.Version.Build -lt 22621) { Die 'Podman demande Windows 11 22H2 ou plus pour que le panel et le serveur soient joignables depuis le réseau. Sur cette version de Windows, utilisez Docker Desktop.' }
+    Warn 'Pour que les joueurs atteignent le serveur, WSL doit passer en réseau « mirrored » (fichier .wslconfig). Ce réglage vaut pour toutes vos distributions WSL, et WSL va redémarrer : ce qui y tourne sera arrêté.'
+    $answer = Read-Host 'Continuer ? [O/n]'
+    if ($answer -ne '' -and $answer -notmatch '^(o|oui|y|yes)$') { Die 'Installation arrêtée : rien n''a été modifié. Docker Desktop n''a pas besoin de ce réglage.' }
+    if ($old) { Copy-Item $path "$path.avant-ace-evo-panel" -Force }
+    $new = Set-IniValue $old 'wsl2' 'networkingMode' 'mirrored'
+    # Sans ce réglage, le PC ne peut pas ouvrir le panel par sa propre adresse réseau
+    $new = Set-IniValue $new 'experimental' 'hostAddressLoopback' 'true'
+    Write-Utf8NoBom $path $new
+    Invoke-Native { & podman machine stop } | Out-Null
+    Invoke-Native { & wsl --shutdown } | Out-Null
+    Ok 'WSL en réseau « mirrored » (.wslconfig)'
+}
+
 if (-not $AcePanelEngine -and $env:ACE_PANEL_ENGINE) { $AcePanelEngine = $env:ACE_PANEL_ENGINE }
 $engine = ''
 if ($AcePanelEngine) {
@@ -145,7 +185,7 @@ if ($AcePanelEngine) {
     Write-Host ''
     Write-Host 'Avec quoi faire tourner le panel ?'
     Write-Host '  1) Docker Desktop  (le plus répandu)'
-    Write-Host '  2) Podman          (sans démon)'
+    Write-Host '  2) Podman          (sans démon, Windows 11 22H2 ou plus)'
     $choix = Read-Host 'Votre choix [1]'
     if (-not $choix) { $choix = '1' }
     switch ($choix) {
@@ -183,6 +223,7 @@ if ($engine -eq 'docker') {
         }
         if (-not (Test-EngineCmd 'podman')) { Die "L'installation de Podman a échoué." }
     }
+    if (-not $FromPanel) { Enable-WslMirrored }
     # Sous Windows, Podman travaille dans une machine WSL qu'il faut avoir créée et démarrée.
     if (-not (Test-EngineUp 'podman')) {
         $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -198,17 +239,34 @@ if ($engine -eq 'docker') {
 }
 
 $ctr = $engine
+$engineName = if ($ctr -eq 'podman') { 'Podman' } else { 'Docker Desktop' }
 $compose = @($ctr, 'compose')
-$prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-& $ctr compose version *> $null; $composeOk = $?
-$ErrorActionPreference = $prev
+# « podman compose » délègue à un programme externe, absent d'un Windows sans Docker Desktop. Seul
+# Docker Compose v2 convient : podman-compose ne recrée pas le panel quand son image change (install.sh).
+function Test-Compose {
+    $v = (Invoke-Native { & $ctr compose version }) -join "`n"
+    if ($ctr -eq 'podman') { return $v -match '(?i)docker compose version v?([2-9]|[1-9]\d)\.' }
+    $LASTEXITCODE -eq 0
+}
+$env:PODMAN_COMPOSE_WARNING_LOGS = 'false'
+$composeOk = Test-Compose
+if (-not $composeOk -and $ctr -eq 'podman' -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Say 'Docker Compose absent : installation (winget, l''outil seul, sans Docker)'
+    winget install --id Docker.DockerCompose -e --accept-package-agreements --accept-source-agreements
+    # Le PATH de cette fenêtre date d'avant l'installation : relu depuis le registre
+    $env:Path = $env:Path + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links')
+    $composeOk = Test-Compose
+}
+if (-not $composeOk -and $ctr -eq 'podman') { Die "Docker Compose v2 est nécessaire à Podman : https://docs.docker.com/compose/install/standalone/ puis relancez." }
 if (-not $composeOk) { Die "« $ctr compose » est nécessaire et reste introuvable." }
 Ok ($ctr + ' ' + (Invoke-Native { & $ctr version --format '{{.Server.Version}}' }))
 
 # ── 2. Récupération et vérification du panel ─────────────────────────────────
 Set-Status 'download' "Téléchargement de $targetVersion"
 # Image du panel en place : elle contient le vérificateur de signature de la version installée
-$panelImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-panel }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
+# Docker préfixe l'identifiant par « sha256: », Podman non : les deux formes comptent, sinon la vérification
+# de signature et le retour arrière seraient sautés sans un mot
+$panelImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-panel }) | Where-Object { $_ -match '^(sha256:)?[0-9a-f]{64}$' } | Select-Object -First 1
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("ace-panel-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
@@ -288,7 +346,7 @@ try {
         robocopy $Dir $rb /E /NFL /NDL /NJH /NJS /NP /XD aceserver media update .rollback logs data .git /XF .env update.log docker-compose.override.yml | Out-Null
         if ($LASTEXITCODE -ge 8) { Die 'Sauvegarde du code impossible' }
         $panelName = (Invoke-Native { & $ctr inspect --format '{{.Config.Image}}' ace-panel }) | Select-Object -First 1
-        $serverImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-server }) | Where-Object { $_ -match '^sha256:' } | Select-Object -First 1
+        $serverImg = (Invoke-Native { & $ctr inspect --format '{{.Image}}' ace-server }) | Where-Object { $_ -match '^(sha256:)?[0-9a-f]{64}$' } | Select-Object -First 1
         $serverName = if ($serverImg) { (Invoke-Native { & $ctr inspect --format '{{.Config.Image}}' ace-server }) | Select-Object -First 1 } else { '' }
         # Un tag garde les images en place : sans lui, une image qui perd son nom à la construction
         # est effacée dès qu'aucun container ne l'utilise (stockage containerd de Docker)
@@ -356,6 +414,16 @@ if ($firstInstall) {
     Ok 'Réglages existants conservés (.env)'
 }
 
+# Podman : socket de son API DANS la machine Podman (sans privilège par défaut, donc pas celui de root),
+# et politique de relance que podman-restart sait reprendre. Lus par docker-compose.yml.
+if ($ctr -eq 'podman') {
+    $sock = ((Invoke-Native { & podman info --format '{{.Host.RemoteSocket.Path}}' }) | Select-Object -Last 1) -replace '^unix://', ''
+    if ($sock -notmatch '^/\S+\.sock$') { Die "Socket de l'API Podman introuvable (podman info) : $sock" }
+    $envPath = Join-Path $Dir '.env'
+    $envNow = [IO.File]::ReadAllText($envPath) -replace '(?m)^CONTAINER_(SOCK|RESTART)=.*\n?', ''
+    Write-Utf8NoBom $envPath ($envNow.TrimEnd() + "`nCONTAINER_SOCK=$sock`nCONTAINER_RESTART=always`n")
+}
+
 # Mots de passe imposés en variable : transmis au conteneur par l'environnement de & $ctr compose
 # (docker-compose.yml, service panel), donc sans jamais être écrits dans un fichier. Ils ne servent
 # qu'au 1er démarrage : ensuite les comptes sont en base et ces variables sont ignorées.
@@ -410,7 +478,8 @@ foreach ($m in [regex]::Matches($overrideText, '(?m)^  (server_\d+):\r?\n    ima
 function Wait-Panel {
     $deadline = (Get-Date).AddMinutes(5)
     while ((Get-Date) -lt $deadline) {
-        try { Invoke-WebRequest -UseBasicParsing "http://localhost:$port/login" -TimeoutSec 5 | Out-Null; return $true } catch { Start-Sleep 5 }
+        # 127.0.0.1 et pas localhost : en réseau WSL « mirrored », ::1 est essayé d'abord et expire
+        try { Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/login" -TimeoutSec 5 | Out-Null; return $true } catch { Start-Sleep 5 }
     }
     return $false
 }
@@ -459,12 +528,20 @@ $agent = Join-Path $Dir 'update-agent.ps1'
 # (accents des messages affichés par le panel). L'agent lui-même est écrit avec BOM pour la même raison.
 # Apostrophes du chemin (C:\Users\D'Artagnan) doublées : il est écrit entre apostrophes dans l'agent
 $q = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Dir)
+# Podman : rien ne démarre sa machine à l'ouverture de session (Docker Desktop, lui, le fait). L'agent
+# s'en charge, puis relance les conteneurs en « restart: always » (pas de podman-restart.service : l'activer
+# par « podman machine ssh » a bloqué l'installation sans fin, mesuré le 21/12/2026).
+$agentStart = ''
+if ($ctr -eq 'podman') {
+    $podmanExe = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent((Get-Command podman).Source)
+    $agentStart = "& '$podmanExe' machine start *> `$null`n& '$podmanExe' start --all --filter restart-policy=always *> `$null`n"
+}
 $agentText = @"
 # Agent de mise à jour du panel AC EVO (écrit par install.ps1) : ne pas modifier.
 `$env:ACE_PANEL_DIR = '$q'
 `$env:ACE_PANEL_FROM_PANEL = '1'
 `$run = "& ([scriptblock]::Create([IO.File]::ReadAllText('$q\install.ps1', [Text.Encoding]::UTF8)))"
-while (`$true) {
+${agentStart}while (`$true) {
     if (Test-Path '$q\update\request.json') {
         try {
             Start-Process powershell.exe -Wait -WindowStyle Hidden -RedirectStandardOutput '$q\update.log' ``
@@ -512,11 +589,11 @@ if (-not $FromPanel -and (Test-Path $pending)) {
 
    Étape suivante : connectez-vous en superadmin, le panel propose de télécharger le serveur
    ACE EVO (il suffit de votre compte Steam). Ports à rediriger sur la box vers cette machine
-   pour les joueurs : 9700 TCP+UDP et 8081 TCP. Docker Desktop doit rester lancé.
+   pour les joueurs : 9700 TCP+UDP et 8081 TCP. $engineName doit rester lancé.
 
    Next step: log in as superadmin, the panel offers to download the ACE EVO server
    (your Steam account is all you need). Ports to forward on your router to this machine
-   for players: 9700 TCP+UDP and 8081 TCP. Docker Desktop must keep running.
+   for players: 9700 TCP+UDP and 8081 TCP. $engineName must keep running.
 "@
     Remove-Item -Force $pending -ErrorAction SilentlyContinue
 }

@@ -210,7 +210,7 @@ Pick it on the command line: `--docker`, `--podman` or `--portainer`.
 | Flag | What the script does |
 |---|---|
 | `--docker` | Installs Docker if it is missing, then builds and starts the stack |
-| `--podman` | Installs Podman if it is missing, then builds and starts the stack, with no daemon and no privilege |
+| `--podman` | Installs Podman if it is missing, then builds and starts the stack. Needs Podman 4.7 or later; Docker Compose v2 (the tool alone, without Docker) is installed with it. `podman-compose` is not supported |
 | `--portainer` | **Installs and starts nothing**: it prepares the files, then tells you which stack to deploy from Portainer (or any other interface sitting on Docker or Podman) |
 
 With none of them, the script **keeps the engine of the installation already in place** — an update
@@ -232,6 +232,8 @@ irm https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/insta
 Docker Desktop is installed (winget) if it is missing: then restart Windows, open Docker Desktop once, and run the command again. The script also opens the panel and game ports in the Windows firewall (private network). The panel is installed in `%USERPROFILE%\ace-evo-panel`.
 
 > **Docker Desktop must stay running** for the panel and the server to run: enable *Settings → General → Start Docker Desktop when you sign in to your computer*.
+>
+> **Podman on Windows** (`$AcePanelEngine = 'podman'`): requires Windows 11 22H2 or later. After asking you, the script switches WSL to *mirrored* networking (`.wslconfig`, applies to all your WSL distributions) so that players can reach the server; the Windows firewall still filters, and only the panel and game ports are open. On older versions of Windows, use Docker Desktop.
 >
 > Docker Desktop hides the visitors' address: the panel sees them all with the same one, so after repeated wrong passwords everybody is blocked from signing in for a while. For a panel open to the internet, use a reverse proxy and fill in `TRUSTED_PROXIES`.
 

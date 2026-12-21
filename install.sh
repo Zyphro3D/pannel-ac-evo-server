@@ -27,7 +27,7 @@
 #           --admin-password MDP       crée aussi un compte admin avec ce mot de passe
 #           --from-panel     mise à jour demandée depuis le panel (lancé par l'agent, pas à la main)
 #           --docker         moteur Docker (installé depuis son dépôt officiel s'il manque)
-#           --podman         moteur Podman, sans privilège de démon (installé s'il manque)
+#           --podman         moteur Podman, sans démon (installé s'il manque)
 #           --portainer      n'installe aucun moteur : prépare les fichiers et s'arrête, pour que
 #                            la pile soit lancée depuis Portainer (qui pilote Docker ou Podman)
 set -euo pipefail
@@ -206,17 +206,38 @@ done
 # --from-panel, ne doit jamais changer de moteur ni poser de question), puis la question, et en
 # dernier ce qui est présent sur la machine.
 
-# Nom de la commande compose du moteur, ou rien s'il n'en a pas. Podman expose « podman compose »
-# (qui délègue à podman-compose ou à docker-compose) ; les versions plus anciennes n'ont que
-# « podman-compose ».
+# Nom de la commande compose du moteur, ou rien s'il n'en a pas. « podman compose » délègue à un
+# programme externe : seul Docker Compose v2 convient. podman-compose est refusé (mesuré sur la
+# 1.3.0 de Debian 13, 21/12/2026) : il n'accepte pas le fichier override vide, continue après une
+# construction ratée, et garde l'ancien conteneur quand seule l'image a changé — une mise à jour
+# passerait pour réussie en laissant l'ancien panel en place.
+export PODMAN_COMPOSE_WARNING_LOGS=false
 compose_cmd_for() {
     case "$1" in
         docker) docker compose version >/dev/null 2>&1 && printf 'docker compose' ;;
         podman)
-            if podman compose version >/dev/null 2>&1; then printf 'podman compose'
-            elif command -v podman-compose >/dev/null 2>&1; then printf 'podman-compose'
-            fi ;;
+            podman compose version 2>/dev/null | grep -qiE 'docker compose version v?([2-9]|[1-9][0-9])\.' \
+                && printf 'podman compose' ;;
     esac
+    return 0
+}
+
+# Docker Compose v2 seul, sans Docker : paquet « docker-compose » (Debian 13, Fedora) ou
+# « docker-compose-v2 » (Ubuntu). La v1 des distributions plus anciennes est écartée. Sans les
+# paquets recommandés, qui amèneraient la commande docker sur une machine voulue sans Docker.
+install_compose_v2() {
+    local p v
+    if command -v apt-get >/dev/null; then
+        apt-get update -qq
+        for p in docker-compose docker-compose-v2; do
+            v="$(LC_ALL=C apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/{print $2}')"
+            case "$v" in ""|"(none)"|1.*) continue ;; esac
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$p" >/dev/null && return 0
+        done
+    elif command -v dnf >/dev/null; then
+        dnf install -y -q --setopt=install_weak_deps=False docker-compose >/dev/null && return 0
+    fi
+    return 1
 }
 
 # Un moteur porte-t-il déjà cette installation ? (conteneur du panel connu de lui)
@@ -231,7 +252,7 @@ elif engine_has_panel podman; then
 elif [ "$YES" -eq 0 ] && [ -r /dev/tty ]; then
     printf '\nAvec quoi faire tourner le panel ?\n' > /dev/tty
     printf '  1) Docker      (le plus répandu, installé au besoin)\n' > /dev/tty
-    printf '  2) Podman      (sans démon, conteneurs sans privilège)\n' > /dev/tty
+    printf '  2) Podman      (sans démon, installé au besoin)\n' > /dev/tty
     printf '  3) Portainer   (vous lancez la pile vous-même : rien ne sera installé)\n' > /dev/tty
     printf 'Votre choix [1] : ' > /dev/tty
     read -r _choix < /dev/tty || _choix=""
@@ -276,10 +297,12 @@ fi
 COMPOSE="$(compose_cmd_for "$ENGINE")"
 if [ -z "$COMPOSE" ]; then
     warn "$CTR est là, mais sa commande « compose » manque."
-    if [ "$ENGINE" = podman ] && ask_yes "Installer podman-compose maintenant ?"; then
-        pkg_install podman-compose
+    if [ "$ENGINE" = podman ] && ask_yes "Installer Docker Compose v2 maintenant (l'outil seul, sans Docker) ?"; then
+        install_compose_v2 || true
         COMPOSE="$(compose_cmd_for podman)"
     fi
+    [ "$ENGINE" != podman ] || [ -n "$COMPOSE" ] || \
+        die "« podman compose » avec Docker Compose v2 est nécessaire (Podman 4.7 ou plus ; podman-compose ne convient pas) : https://docs.docker.com/compose/install/standalone/ puis relancez ce script."
     [ -n "$COMPOSE" ] || die "« $CTR compose » est nécessaire et reste introuvable."
 fi
 
@@ -298,6 +321,16 @@ if [ "$ENGINE" = podman ]; then
         die "L'API de Podman n'écoute pas sur /run/podman/podman.sock (systemctl enable --now podman.socket) : la construction et le panneau en ont besoin."
     fi
     ok "API Podman présente (/run/podman/podman.sock)"
+    # Sans démon, rien ne relance les conteneurs au démarrage de la machine : c'est ce service, et il
+    # ne reprend que ceux en « restart: always » (voir CONTAINER_RESTART plus bas).
+    [ "$PORTAINER_ONLY" -eq 1 ] || systemctl enable podman-restart.service >/dev/null 2>&1 || \
+        warn "podman-restart.service introuvable : le panel ne reviendra pas seul après un redémarrage de la machine."
+    # Conteneur LXC non privilégié (Proxmox) : Podman y range le réseau des conteneurs dans
+    # /run/user/0, effacé à la fermeture de la session root. La mise à jour suivante échouait alors,
+    # retour arrière compris (« open container netns », mesuré le 21/12/2026). On garde ce dossier.
+    if [ "$PORTAINER_ONLY" -eq 0 ] && ! grep -q 4294967295 /proc/self/uid_map; then
+        loginctl enable-linger root || warn "loginctl enable-linger root a échoué : les mises à jour du panel risquent d'échouer dans ce conteneur LXC."
+    fi
 fi
 ok "$CTR $($CTR version --format '{{.Server.Version}}' 2>/dev/null || $CTR --version) — compose : $COMPOSE"
 
@@ -457,6 +490,13 @@ if [ "$FIRST_INSTALL" -eq 1 ]; then
     ok "Réglages de départ créés (.env) — aucun secret dedans"
 else
     ok "Réglages existants conservés (.env)"
+fi
+
+# Podman : socket de son API à la place de celui de Docker (absent d'une machine sans Docker), et
+# politique de relance que podman-restart.service sait reprendre. Lus par docker-compose.yml.
+if [ "$ENGINE" = podman ]; then
+    grep -q '^CONTAINER_SOCK=' .env    || printf '\n# Podman (install.sh)\nCONTAINER_SOCK=/run/podman/podman.sock\n' >> .env
+    grep -q '^CONTAINER_RESTART=' .env || printf 'CONTAINER_RESTART=always\n' >> .env
 fi
 
 # Mots de passe imposés en paramètre : transmis au conteneur par l'environnement de $COMPOSE
