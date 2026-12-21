@@ -1,6 +1,6 @@
 # Changelog
 
-### Non publié
+### v2.12.0 — à paraître
 
 **Nouveautés**
 
