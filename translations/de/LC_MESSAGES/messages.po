@@ -3326,6 +3326,10 @@ msgstr "Kopieren"
 msgid "Copié"
 msgstr "Kopiert"
 
+#: app/templates/settings.html
+msgid "Copie impossible"
+msgstr "Kopieren nicht möglich"
+
 #: app/templates/settings.html:237
 msgid "Aucun fichier dans media/banner/ pour le moment."
 msgstr "Noch keine Datei in media/banner/."

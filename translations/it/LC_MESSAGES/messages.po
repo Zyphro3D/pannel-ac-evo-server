@@ -3328,6 +3328,10 @@ msgstr "Copia"
 msgid "Copié"
 msgstr "Copiato"
 
+#: app/templates/settings.html
+msgid "Copie impossible"
+msgstr "Copia non riuscita"
+
 #: app/templates/settings.html:237
 msgid "Aucun fichier dans media/banner/ pour le moment."
 msgstr "Nessun file in media/banner/ per il momento."

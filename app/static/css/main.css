@@ -1268,6 +1268,14 @@ button.htmx-request,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.settings-copy-fname-btn { flex: none; }
+.settings-copy-fname-btn.is-copied { animation: copy-done .32s ease-out; }
+.settings-copy-fname-btn.is-copy-failed { color: var(--red); }
+@keyframes copy-done {
+  from { opacity: 0; filter: blur(3px); transform: scale(.94); }
+  60%  { opacity: 1; filter: none; transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) { .settings-copy-fname-btn.is-copied { animation: none; } }
 
 /* ─── Misc ───────────────────────────────────────────────────── */
 .timing-page  { max-width: 1100px; margin: 0 auto; }

@@ -1,5 +1,13 @@
 # Changelog
 
+### À venir
+
+**Corrections**
+
+- Paramètres, bouton « Copier » des bannières : il marche aussi quand le panneau est ouvert en http sur le réseau
+  local (le navigateur y refuse le presse-papiers, le bouton ne faisait rien), confirme par une coche, et le dit si
+  la copie échoue.
+
 ### v2.12.0 — 21/12/2026
 
 **Nouveautés**

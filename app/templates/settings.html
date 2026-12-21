@@ -230,7 +230,8 @@
             <div>
               <strong title="{{ fname }}">{{ fname }}</strong>
               <button class="btn btn-ghost btn-sm settings-copy-fname-btn" type="button"
-                      data-fname="{{ fname }}" data-label-copy="{{ _('Copier') }}" data-label-copied="{{ _('Copié') }}">
+                      data-fname="{{ fname }}" data-label-copy="{{ _('Copier') }}" data-label-copied="{{ _('Copié') }}"
+                      data-label-failed="{{ _('Copie impossible') }}" aria-live="polite">
                 {{ _('Copier') }}
               </button>
             </div>
@@ -1512,12 +1513,33 @@ uploadZone.addEventListener('click', () => {
 uploadZone.addEventListener('dragover', (ev) => { ev.preventDefault(); uploadZone.classList.add('dragging'); });
 uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragging'));
 uploadZone.addEventListener('drop', handleDrop);
+// Presse-papiers absent hors https et localhost (panneau ouvert en http sur le réseau local) : copie par sélection.
+async function copyText(text) {
+  if (navigator.clipboard) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* refusé : on essaie l'autre voie */ }
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.appendChild(area);
+  area.select();
+  try { return document.execCommand('copy'); } catch (e) { return false; } finally { area.remove(); }
+}
 document.querySelectorAll('.settings-copy-fname-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    navigator.clipboard.writeText(btn.dataset.fname).then(() => {
-      btn.textContent = btn.dataset.labelCopied;
-      setTimeout(() => { btn.textContent = btn.dataset.labelCopy; }, 1400);
-    });
+  let timer;
+  const show = (label, state) => {
+    btn.classList.remove('is-copied', 'is-copy-failed');
+    void btn.offsetWidth;   // relance l'animation sur un second clic
+    if (state) btn.classList.add(state);
+    btn.textContent = label;
+  };
+  btn.addEventListener('click', async () => {
+    const ok = await copyText(btn.dataset.fname);
+    btn.focus();
+    clearTimeout(timer);
+    show(ok ? '✓ ' + btn.dataset.labelCopied : btn.dataset.labelFailed, ok ? 'is-copied' : 'is-copy-failed');
+    timer = setTimeout(() => show(btn.dataset.labelCopy, ''), ok ? 1400 : 4000);
   });
 });
 </script>
