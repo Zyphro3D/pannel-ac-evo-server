@@ -14,6 +14,9 @@
 # Installe aussi l'agent de mise à jour (service systemd) : le bouton « Mettre à jour » du panel
 # relance ce script avec --from-panel. Une mise à jour qui échoue revient à la version précédente.
 #
+# Moteur de conteneurs : --docker, --podman ou --portainer. Sans l'un de ces mots, le script
+# reprend le moteur de l'installation déjà en place, et sinon il pose la question.
+#
 # Options : --dir DOSSIER    dossier d'installation (défaut : /opt/pannel-ac-evo-server)
 #           --version vX.Y.Z version à installer (défaut : la dernière release)
 #           --source FICHIER archive locale au lieu du téléchargement (tests)
@@ -23,6 +26,10 @@
 #           --superadmin-password MDP  mot de passe du superadmin (défaut : généré par le panel)
 #           --admin-password MDP       crée aussi un compte admin avec ce mot de passe
 #           --from-panel     mise à jour demandée depuis le panel (lancé par l'agent, pas à la main)
+#           --docker         moteur Docker (installé depuis son dépôt officiel s'il manque)
+#           --podman         moteur Podman, sans privilège de démon (installé s'il manque)
+#           --portainer      n'installe aucun moteur : prépare les fichiers et s'arrête, pour que
+#                            la pile soit lancée depuis Portainer (qui pilote Docker ou Podman)
 set -euo pipefail
 
 # Le script remplace son propre fichier pendant une mise à jour : bash lit le script au fil de
@@ -39,6 +46,10 @@ VERSION=""
 SOURCE=""
 YES=0
 FROM_PANEL=0
+ENGINE_OPT=""        # --docker, --podman ou --portainer ; vide = on déduit puis on demande
+ENGINE=""            # moteur retenu : docker ou podman
+CTR=""               # commande du moteur
+COMPOSE=""           # commande compose du moteur
 UNIT="ace-evo-panel-update"
 OPT_PORT=""
 OPT_URL=""
@@ -57,6 +68,9 @@ while [ $# -gt 0 ]; do
         --source)     SOURCE="${2:?--source attend une archive .zip}"; shift 2 ;;
         --yes|-y)     YES=1; shift ;;
         --from-panel) FROM_PANEL=1; YES=1; shift ;;
+        --docker)     ENGINE_OPT=docker; shift ;;
+        --podman)     ENGINE_OPT=podman; shift ;;
+        --portainer)  ENGINE_OPT=portainer; shift ;;
         --port)       OPT_PORT="${2:?--port attend un numéro de port}"; shift 2 ;;
         --url)        OPT_URL="${2:?--url attend une URL}"; shift 2 ;;
         --superadmin-password) OPT_SUPERADMIN_PW="${2:?--superadmin-password attend un mot de passe}"; shift 2 ;;
@@ -181,17 +195,99 @@ for tool in curl unzip; do
     command -v "$tool" >/dev/null || { say "Installation de $tool"; pkg_install "$tool"; }
 done
 
-if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
-    warn "Docker (avec docker compose) n'est pas installé."
-    if ask_yes "Installer Docker maintenant (dépôt officiel de Docker) ?"; then
-        install_docker
-    else
-        die "Docker est nécessaire : https://docs.docker.com/engine/install/ puis relancez ce script."
-    fi
+# Le bouton « Mettre à jour » du panel relance ce script avec --from-panel : il attend une pile
+# déployée à la fin, et la page d'avancement lirait un « done » trompeur si on s'était arrêté avant
+# de démarrer quoi que ce soit.
+[ "$FROM_PANEL" -eq 1 ] && [ "$ENGINE_OPT" = portainer ] && \
+    die "--portainer ne va pas avec --from-panel : en mode Portainer c'est vous qui déployez la pile."
+
+# Moteur de conteneurs. Ordre volontaire : le mot donné au lancement d'abord, puis le moteur de
+# l'installation DÉJÀ EN PLACE (une mise à jour, y compris celle lancée par le panel avec
+# --from-panel, ne doit jamais changer de moteur ni poser de question), puis la question, et en
+# dernier ce qui est présent sur la machine.
+
+# Nom de la commande compose du moteur, ou rien s'il n'en a pas. Podman expose « podman compose »
+# (qui délègue à podman-compose ou à docker-compose) ; les versions plus anciennes n'ont que
+# « podman-compose ».
+compose_cmd_for() {
+    case "$1" in
+        docker) docker compose version >/dev/null 2>&1 && printf 'docker compose' ;;
+        podman)
+            if podman compose version >/dev/null 2>&1; then printf 'podman compose'
+            elif command -v podman-compose >/dev/null 2>&1; then printf 'podman-compose'
+            fi ;;
+    esac
+}
+
+# Un moteur porte-t-il déjà cette installation ? (conteneur du panel connu de lui)
+engine_has_panel() { command -v "$1" >/dev/null 2>&1 && "$1" inspect ace-panel >/dev/null 2>&1; }
+
+if [ -n "$ENGINE_OPT" ]; then
+    ENGINE="$ENGINE_OPT"
+elif engine_has_panel docker; then
+    ENGINE=docker; say "Installation existante sous Docker : on continue avec Docker."
+elif engine_has_panel podman; then
+    ENGINE=podman; say "Installation existante sous Podman : on continue avec Podman."
+elif [ "$YES" -eq 0 ] && [ -r /dev/tty ]; then
+    printf '\nAvec quoi faire tourner le panel ?\n' > /dev/tty
+    printf '  1) Docker      (le plus répandu, installé au besoin)\n' > /dev/tty
+    printf '  2) Podman      (sans démon, conteneurs sans privilège)\n' > /dev/tty
+    printf '  3) Portainer   (vous lancez la pile vous-même : rien ne sera installé)\n' > /dev/tty
+    printf 'Votre choix [1] : ' > /dev/tty
+    read -r _choix < /dev/tty || _choix=""
+    case "${_choix:-1}" in
+        1|docker)    ENGINE=docker ;;
+        2|podman)    ENGINE=podman ;;
+        3|portainer) ENGINE=portainer ;;
+        *) die "Choix non reconnu : $_choix (attendu 1, 2 ou 3, ou --docker / --podman / --portainer)." ;;
+    esac
+elif command -v docker >/dev/null 2>&1; then ENGINE=docker
+elif command -v podman >/dev/null 2>&1; then ENGINE=podman
+else ENGINE=docker
 fi
-docker info >/dev/null 2>&1 || { systemctl enable --now docker >/dev/null 2>&1 || true; }
-docker info >/dev/null 2>&1 || die "Le service Docker ne répond pas (systemctl status docker)."
-ok "Docker $(docker version --format '{{.Server.Version}}')"
+
+if [ "$ENGINE" = portainer ]; then
+    # Portainer n'est pas un moteur : c'est une interface qui pilote Docker ou Podman. On ne touche
+    # donc à aucun moteur, et surtout on ne démarre rien : les fichiers sont préparés, puis le
+    # script s'arrête et dit quoi importer. PORTAINER_ONLY est relu à la fin (section démarrage).
+    PORTAINER_ONLY=1
+    for e in docker podman; do command -v "$e" >/dev/null 2>&1 && { ENGINE="$e"; break; }; done
+    [ "$ENGINE" = portainer ] && die "Ni Docker ni Podman sur cette machine : Portainer a besoin de l'un des deux. Installez-en un, ou relancez avec --docker / --podman."
+    say "Mode Portainer : rien ne sera installé ni démarré ($ENGINE sert seulement à lire l'existant)."
+else
+    PORTAINER_ONLY=0
+fi
+
+CTR="$ENGINE"
+if ! command -v "$CTR" >/dev/null 2>&1; then
+    warn "$CTR n'est pas installé."
+    case "$ENGINE" in
+        docker)
+            if ask_yes "Installer Docker maintenant (dépôt officiel de Docker) ?"; then install_docker
+            else die "Docker est nécessaire : $DOCKER_DOC puis relancez ce script."; fi ;;
+        podman)
+            if ask_yes "Installer Podman maintenant (paquets de votre distribution) ?"; then
+                pkg_install podman
+                command -v podman >/dev/null 2>&1 || die "Podman reste introuvable après installation."
+            else die "Podman est nécessaire : https://podman.io/docs/installation puis relancez ce script."; fi ;;
+    esac
+fi
+
+COMPOSE="$(compose_cmd_for "$ENGINE")"
+if [ -z "$COMPOSE" ]; then
+    warn "$CTR est là, mais sa commande « compose » manque."
+    if [ "$ENGINE" = podman ] && ask_yes "Installer podman-compose maintenant ?"; then
+        pkg_install podman-compose
+        COMPOSE="$(compose_cmd_for podman)"
+    fi
+    [ -n "$COMPOSE" ] || die "« $CTR compose » est nécessaire et reste introuvable."
+fi
+
+if [ "$ENGINE" = docker ]; then
+    $CTR info >/dev/null 2>&1 || { systemctl enable --now docker >/dev/null 2>&1 || true; }
+fi
+$CTR info >/dev/null 2>&1 || die "Le moteur $CTR ne répond pas ($CTR info)."
+ok "$CTR $($CTR version --format '{{.Server.Version}}' 2>/dev/null || $CTR --version) — compose : $COMPOSE"
 
 # ── 2. Récupération et vérification du panel ─────────────────────────────────
 TMP="$(mktemp -d)"
@@ -199,10 +295,10 @@ trap 'rm -rf "$TMP"; [ -n "${ACE_PANEL_SELF:-}" ] && rm -f "$ACE_PANEL_SELF"' EX
 status download "Téléchargement de $VERSION"
 
 # Image du panel en place : elle contient le vérificateur de signature de la version installée
-PANEL_IMG="$(docker inspect --format '{{.Image}}' ace-panel 2>/dev/null || true)"
+PANEL_IMG="$($CTR inspect --format '{{.Image}}' ace-panel 2>/dev/null || true)"
 verify_signed() {
     [ -n "$PANEL_IMG" ] || return 2
-    docker run --rm --entrypoint python -v "$TMP:/verify:ro" "$PANEL_IMG" \
+    $CTR run --rm --entrypoint python -v "$TMP:/verify:ro" "$PANEL_IMG" \
         /panel/release/verify_release.py /verify/latest-stable.json /verify/latest-stable.json.sig \
         /verify/panel.zip "$TAG" >/dev/null 2>"$TMP/verify.err"
 }
@@ -210,7 +306,7 @@ verify_signed() {
 # même pour une mise à jour lancée à la main (sinon une release sans .sig passerait sur la seule
 # empreinte SHA256SUMS, publiée au même endroit que l'archive).
 has_verifier() {
-    [ -n "$PANEL_IMG" ] && docker run --rm --entrypoint test "$PANEL_IMG" -f /panel/release/verify_release.py >/dev/null 2>&1
+    [ -n "$PANEL_IMG" ] && $CTR run --rm --entrypoint test "$PANEL_IMG" -f /panel/release/verify_release.py >/dev/null 2>&1
 }
 
 if [ -n "$SOURCE" ]; then
@@ -282,15 +378,15 @@ if [ "$FIRST_INSTALL" -eq 0 ] && [ -n "$PANEL_IMG" ]; then
         --exclude=./.env --exclude=./logs --exclude=./data --exclude=./.git --exclude=./update.log \
         --exclude=./docker-compose.override.yml \
         -czf "$DIR/.rollback/code.tgz" .
-    PANEL_NAME="$(docker inspect --format '{{.Config.Image}}' ace-panel)"
-    SERVER_IMG="$(docker inspect --format '{{.Image}}' ace-server 2>/dev/null || true)"
-    SERVER_NAME="$(docker inspect --format '{{.Config.Image}}' ace-server 2>/dev/null || true)"
+    PANEL_NAME="$($CTR inspect --format '{{.Config.Image}}' ace-panel)"
+    SERVER_IMG="$($CTR inspect --format '{{.Image}}' ace-server 2>/dev/null || true)"
+    SERVER_NAME="$($CTR inspect --format '{{.Config.Image}}' ace-server 2>/dev/null || true)"
     # Un tag garde les images en place : sans lui, une image qui perd son nom à la construction
     # est effacée dès qu'aucun container ne l'utilise (stockage containerd de Docker)
     # (par le nom : avant la construction il désigne l'image en service ; l'identifiant renvoyé
-    # par « docker inspect » d'un container n'est pas accepté par « docker tag » avec containerd)
-    docker tag "$PANEL_NAME" ace-evo-panel-rollback:panel
-    [ -z "$SERVER_IMG" ] || docker tag "$SERVER_NAME" ace-evo-panel-rollback:server
+    # par « $CTR inspect » d'un container n'est pas accepté par « $CTR tag » avec containerd)
+    $CTR tag "$PANEL_NAME" ace-evo-panel-rollback:panel
+    [ -z "$SERVER_IMG" ] || $CTR tag "$SERVER_NAME" ace-evo-panel-rollback:server
     ROLLBACK=1
 fi
 
@@ -311,7 +407,7 @@ mkdir -p aceserver/configs media update
 # correctement, mais seulement une fois démarré : on le répare ici, une fois, à partir du volume Wine
 # du serveur principal (ex. pannel-ac-evo-server_wine_prefix → …_wine_prefix_2).
 if grep -q '^    external: true$' docker-compose.override.yml && ! grep -q '^    name: ' docker-compose.override.yml; then
-    REF_VOL="$(docker inspect ace-server --format '{{range .Mounts}}{{if eq .Destination "/root/.wine"}}{{.Name}}{{end}}{{end}}' 2>/dev/null || true)"
+    REF_VOL="$($CTR inspect ace-server --format '{{range .Mounts}}{{if eq .Destination "/root/.wine"}}{{.Name}}{{end}}{{end}}' 2>/dev/null || true)"
     if [ -n "$REF_VOL" ]; then
         awk -v ref="$REF_VOL" '
             /^  wine_prefix_[0-9]+:$/ { n = $1; sub(/^wine_prefix_/, "", n); sub(/:$/, "", n); print; next }
@@ -351,7 +447,7 @@ else
     ok "Réglages existants conservés (.env)"
 fi
 
-# Mots de passe imposés en paramètre : transmis au conteneur par l'environnement de docker compose
+# Mots de passe imposés en paramètre : transmis au conteneur par l'environnement de $COMPOSE
 # (docker-compose.yml, service panel), donc sans jamais être écrits dans un fichier. Ils ne servent
 # qu'au 1er démarrage : ensuite les comptes sont en base et ces variables sont ignorées.
 [ -z "$OPT_SUPERADMIN_PW" ] || export SUPERADMIN_PASSWORD="$OPT_SUPERADMIN_PW"
@@ -360,7 +456,7 @@ fi
 # ── 5. Construction et démarrage ─────────────────────────────────────────────
 # Serveurs de jeu en marche avant la mise à jour : seuls eux sont relancés ensuite (un serveur
 # arrêté ne doit pas se retrouver démarré, et inscrit dans la liste publique, par une mise à jour)
-RUNNING_BEFORE="$(docker compose ps --services --status running 2>/dev/null || true)"
+RUNNING_BEFORE="$($COMPOSE ps --services --status running 2>/dev/null || true)"
 START="panel dockerproxy"
 for service in $RUNNING_BEFORE; do
     case "$service" in panel|dockerproxy|server_*) ;; *) START="$START $service" ;; esac
@@ -372,13 +468,13 @@ done
 # même dossier de jeu (rien n'est perdu) ; ceux qui tournaient sont relancés.
 while read -r svc name; do
     [ -n "$name" ] || continue
-    docker inspect "$name" >/dev/null 2>&1 || continue
-    hash="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$name" 2>/dev/null || true)"
-    label="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$name" 2>/dev/null || true)"
-    [ "$(docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null || true)" = true ] && START="$START $svc"
+    $CTR inspect "$name" >/dev/null 2>&1 || continue
+    hash="$($CTR inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$name" 2>/dev/null || true)"
+    label="$($CTR inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$name" 2>/dev/null || true)"
+    [ "$($CTR inspect --format '{{.State.Running}}' "$name" 2>/dev/null || true)" = true ] && START="$START $svc"
     if [ -z "$hash" ] || [ "$label" != "$svc" ]; then
-        docker rm -f "$name" >/dev/null
-        ok "Serveur additionnel $name repris par docker compose"
+        $CTR rm -f "$name" >/dev/null
+        ok "Serveur additionnel $name repris par $COMPOSE"
     fi
 done < <(awk '/^  server_[0-9]+:$/ { s = $1; sub(/:$/, "", s) }
               /^    container_name: / && s != "" { print s, $2; s = "" }' docker-compose.override.yml)
@@ -397,31 +493,48 @@ rollback() {
     warn "$1 : retour à la version précédente"
     status rollback "$1"
     tar -C "$DIR" -xzf "$DIR/.rollback/code.tgz"
-    docker tag ace-evo-panel-rollback:panel "$PANEL_NAME"
-    [ -z "$SERVER_IMG" ] || docker tag ace-evo-panel-rollback:server "$SERVER_NAME"
+    $CTR tag ace-evo-panel-rollback:panel "$PANEL_NAME"
+    [ -z "$SERVER_IMG" ] || $CTR tag ace-evo-panel-rollback:server "$SERVER_NAME"
     # --force-recreate : seul le contenu de l'image a changé, compose garderait le container cassé
     # shellcheck disable=SC2086
-    docker compose up -d --no-build --force-recreate $START
+    $COMPOSE up -d --no-build --force-recreate $START
     panel_up
     status rolled_back "$1"
     printf '\033[1;31m ✗\033[0m %s\n' "Mise à jour annulée ($1) : version précédente rétablie" >&2
     exit 1
 }
 
+# Mode Portainer : tout est en place (code, override, réglages), rien n'est construit ni démarré.
+# C'est Portainer qui lance la pile, sinon deux outils se disputeraient les mêmes conteneurs.
+if [ "$PORTAINER_ONLY" -eq 1 ]; then
+    ok "Fichiers prêts dans $DIR (version $TAG)"
+    printf '\nÀ faire dans Portainer :\n'
+    printf '  1. Stacks → Add stack → Repository ou Upload\n'
+    printf '  2. Fichier : %s/docker-compose.yml (avec %s/docker-compose.override.yml s'\''il existe)\n' "$DIR" "$DIR"
+    printf '  3. Variable d'\''environnement GIT_HASH = %s\n' "$TAG"
+    printf '  4. Déployer, puis ouvrir le panel sur le port %s\n\n' "${OPT_PORT:-4300}"
+    printf 'Le mot de passe du premier accès est écrit par le panel à son premier démarrage,\n'
+    printf 'dans %s/data/premier-acces.txt.\n' "$DIR"
+    printf 'Aucun agent de mise à jour n'\''a été posé : relancez ce script avec --portainer pour\n'
+    printf 'préparer une nouvelle version, puis redéployez la pile depuis Portainer.\n'
+    status done "Fichiers prêts pour Portainer ($TAG)"
+    exit 0
+fi
+
 status build "Construction de $TAG"
 say "Construction et démarrage (premier lancement : environ 10 minutes)"
-if ! GIT_HASH="$TAG" docker compose up --build --no-start --remove-orphans; then
+if ! GIT_HASH="$TAG" $COMPOSE up --build --no-start --remove-orphans; then
     [ "$ROLLBACK" -eq 1 ] && rollback "construction impossible"
     die "La construction a échoué (voir ci-dessus)"
 fi
 status restart "Redémarrage du panel"
 # shellcheck disable=SC2086
-docker compose up -d $START
+$COMPOSE up -d $START
 
 say "Attente du panel"
 if ! panel_up; then
     [ "$ROLLBACK" -eq 1 ] && rollback "le panel ne répond pas après la mise à jour"
-    die "Le panel ne répond pas : docker compose -f $DIR/docker-compose.yml logs panel"
+    die "Le panel ne répond pas : $COMPOSE -f $DIR/docker-compose.yml logs panel"
 fi
 
 # ── 6. Agent de mise à jour : le bouton du panel relance ce script ───────────
@@ -455,7 +568,7 @@ else
 fi
 
 rm -rf "$DIR/.rollback"
-docker rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server >/dev/null 2>&1 || true
+$CTR rmi ace-evo-panel-rollback:panel ace-evo-panel-rollback:server >/dev/null 2>&1 || true
 status "done" "Panel $TAG en ligne"
 echo
 ok "Panel AC EVO $TAG en ligne / online : http://$IP:$PANEL_PORT"
@@ -463,7 +576,7 @@ if [ "$FROM_PANEL" -eq 0 ] && [ -f "$DIR/.credentials-pending" ]; then
     # Mot de passe généré par le panel à son 1er démarrage : il l'a déposé dans data/premier-acces.txt
     # (supprimé dès qu'il est changé). Avec --superadmin-password, rien à afficher : il est connu.
     # data/ est un volume Docker : le fichier se lit dans le conteneur, pas sur la machine.
-    FICHIER_ACCES="$(docker compose exec -T panel cat /panel/data/premier-acces.txt 2>/dev/null || true)"
+    FICHIER_ACCES="$($COMPOSE exec -T panel cat /panel/data/premier-acces.txt 2>/dev/null || true)"
     PREMIER_ACCES="$(printf '%s\n' "$FICHIER_ACCES" | sed -n 's/^ *mot de passe[^:]*: *//p' | head -1)"
     PREMIER_USER="$(printf '%s\n' "$FICHIER_ACCES" | sed -n 's/^ *utilisateur[^:]*: *//p' | head -1)"
     [ -n "$PREMIER_USER" ] || PREMIER_USER="$(grep -m1 '^SUPERADMIN_USERNAME=' .env | cut -d= -f2)"

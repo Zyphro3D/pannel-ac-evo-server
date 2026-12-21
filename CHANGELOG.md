@@ -4,6 +4,15 @@
 
 **Nouveautés**
 
+- Installation : le moteur de conteneurs se choisit au lancement — `--docker`, `--podman` ou
+  `--portainer`. Sans l'un de ces mots, `install.sh` reprend le moteur de l'installation déjà en
+  place (une mise à jour ne change jamais de moteur) et, s'il n'y en a pas, il pose la question.
+  Podman s'installe comme Docker s'il manque, et sa commande `compose` est cherchée sous
+  `podman compose` puis `podman-compose`.
+- Installation : `--portainer` n'installe et ne démarre rien. Les fichiers sont préparés, puis le
+  script s'arrête en indiquant la pile à déployer depuis Portainer — deux outils qui pilotent les
+  mêmes conteneurs se gêneraient. Le mot est refusé avec `--from-panel` : le bouton « Mettre à
+  jour » du panneau attend une pile réellement déployée.
 - Podman : le panneau sait qu'il tourne sous une unité systemd (Podman piloté par Quadlet) et le
   dit. Il ne peut pas y lire la politique de relance ; il affiche donc un avertissement qui nomme
   l'unité et rappelle de vérifier qu'elle ne relance pas le serveur de jeu — le panneau s'en charge

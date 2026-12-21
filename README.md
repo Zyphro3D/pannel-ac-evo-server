@@ -203,7 +203,23 @@ A single command installs the panel and its game server (Docker, Wine included);
 curl -fsSL https://raw.githubusercontent.com/Zyphro3D/pannel-ac-evo-server/master/install.sh | sudo bash
 ```
 
-Docker is offered during installation if it is missing. The panel is installed in `/opt/pannel-ac-evo-server` (option `--dir`).
+#### Container engine
+
+Pick it on the command line: `--docker`, `--podman` or `--portainer`.
+
+| Flag | What the script does |
+|---|---|
+| `--docker` | Installs Docker if it is missing, then builds and starts the stack |
+| `--podman` | Installs Podman if it is missing, then builds and starts the stack, with no daemon and no privilege |
+| `--portainer` | **Installs and starts nothing**: it prepares the files, then tells you which stack to deploy from Portainer (or any other interface sitting on Docker or Podman) |
+
+With none of them, the script **keeps the engine of the installation already in place** — an update
+never switches engine — and asks the question when there is none. With `--yes` (or an update
+started by the panel) it asks nothing and takes whatever is installed.
+
+The panel is installed in `/opt/pannel-ac-evo-server` (option `--dir`). The systemd units in
+`quadlet/` are the other way to run the stack under Podman, without compose: see
+[quadlet/README.md](quadlet/README.md).
 
 ### 🪟 Windows 10 / 11
 
