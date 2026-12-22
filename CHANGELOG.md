@@ -1,6 +1,6 @@
 # Changelog
 
-### v2.12.1 — à paraître
+### v2.12.1 — 22/12/2026
 
 **Corrections**
 
