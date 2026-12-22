@@ -1,6 +1,6 @@
 # Changelog
 
-### À venir
+### v2.12.1 — à paraître
 
 **Corrections**
 
