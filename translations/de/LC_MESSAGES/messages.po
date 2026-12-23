@@ -8669,3 +8669,713 @@ msgstr "Rennen nach Rundenzahl: Die hier eingegebene Renndauer zählt nicht."
 
 msgid "Ne plus reprendre ces réglages (retour aux valeurs d'origine)"
 msgstr "Diese Einstellungen nicht mehr übernehmen (zurück zu den Standardwerten)"
+
+#: app/routes/admin.py
+msgid "Réglage inconnu."
+msgstr "Unbekannte Einstellung."
+
+#: app/routes/admin.py
+msgid "Serveur cible invalide."
+msgstr "Ungültiger Zielserver."
+
+#: app/routes/admin.py
+msgid "Serveur source introuvable."
+msgstr "Quellserver nicht gefunden."
+
+#: app/routes/admin.py
+msgid "Choisissez au moins un serveur existant."
+msgstr "Wählen Sie mindestens einen vorhandenen Server aus."
+
+#: app/routes/admin.py
+#, python-format
+msgid "%(n)d serveur(s) alignés. Chacun les prendra à son prochain démarrage depuis le panel."
+msgstr "%(n)d Server angeglichen. Jeder übernimmt die Änderung beim nächsten Start über das Panel."
+
+#: app/routes/events_admin.py
+msgid "Titre et date sont obligatoires : l'événement n'a pas été créé."
+msgstr "Titel und Datum sind Pflichtfelder: Die Veranstaltung wurde nicht erstellt."
+
+#: app/routes/events_admin.py
+msgid "Le contrôle d'accès se règle maintenant serveur par serveur, dans « Qui peut entrer »."
+msgstr "Die Zugriffskontrolle wird jetzt für jeden Server einzeln unter „Wer beitreten darf“ eingestellt."
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Ce serveur"
+msgstr "Dieser Server"
+
+#: app/services/admin_nav.py
+msgid "nom, ports, mots de passe du jeu, Discord"
+msgstr "Name, Ports, Spielpasswörter, Discord"
+
+#: app/services/admin_nav.py
+msgid "Qui peut entrer"
+msgstr "Wer beitreten darf"
+
+#: app/services/admin_nav.py
+msgid "contrôle d'accès, niveau exigé, inscription"
+msgstr "Zugriffskontrolle, erforderliches Niveau, Registrierung"
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Bot en jeu"
+msgstr "Bot im Spiel"
+
+#: app/services/admin_nav.py
+msgid "le bot de ce serveur et ses messages"
+msgstr "der Bot dieses Servers und seine Nachrichten"
+
+#: app/services/admin_nav.py
+msgid "Apparence et langue"
+msgstr "Aussehen und Sprache"
+
+#: app/services/admin_nav.py
+msgid "nom, logo, bannière, langue, fuseau"
+msgstr "Name, Logo, Banner, Sprache, Zeitzone"
+
+#: app/services/admin_nav.py
+msgid "salons, mentions, messages"
+msgstr "Kanäle, Erwähnungen, Nachrichten"
+
+#: app/services/admin_nav.py
+msgid "E-mails"
+msgstr "E-Mails"
+
+#: app/services/admin_nav.py
+msgid "envoi, essai et aperçu"
+msgstr "Versand, Test und Vorschau"
+
+#: app/services/admin_nav.py
+msgid "Comptes et sécurité"
+msgstr "Konten und Sicherheit"
+
+#: app/services/admin_nav.py
+msgid "organisateurs, droits, cookies"
+msgstr "Organisatoren, Rechte, Cookies"
+
+#: app/services/admin_nav.py
+msgid "Sauvegarde et entretien"
+msgstr "Sicherung und Wartung"
+
+#: app/services/admin_nav.py
+msgid "conservation, résultats, mise à jour"
+msgstr "Aufbewahrung, Ergebnisse, Updates"
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Fichier d'installation"
+msgstr "Installationsdatei"
+
+#: app/services/admin_nav.py
+msgid "dossiers du jeu, serveur de jeu"
+msgstr "Spielordner, Spielserver"
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Qui peut entrer sur ce serveur"
+msgstr "Wer diesem Server beitreten darf"
+
+#: app/services/admin_nav.py
+msgid "Qui peut entrer › Accès"
+msgstr "Wer beitreten darf › Zugang"
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Niveau exigé (classement ELO)"
+msgstr "Erforderliches Niveau (ELO-Rangliste)"
+
+#: app/services/admin_nav.py
+msgid "Qui peut entrer › Niveau exigé"
+msgstr "Wer beitreten darf › Erforderliches Niveau"
+
+#: app/services/admin_nav.py
+msgid "Confirmer l'adresse mail à l'inscription"
+msgstr "E-Mail-Adresse bei der Registrierung bestätigen"
+
+#: app/services/admin_nav.py
+msgid "Qui peut entrer › Inscription"
+msgstr "Wer beitreten darf › Registrierung"
+
+#: app/services/admin_nav.py app/templates/settings.html
+msgid "Conservation des données"
+msgstr "Datenaufbewahrung"
+
+#: app/services/admin_nav.py
+msgid "Sauvegarde et entretien › Conservation"
+msgstr "Sicherung und Wartung › Aufbewahrung"
+
+#: app/templates/access.html
+msgid "Chaque serveur a son propre contrôle d'accès et son propre niveau exigé : ils se règlent sur l'écran « Qui peut entrer » du serveur, avec un bouton pour propager le réglage aux autres."
+msgstr "Jeder Server hat seine eigene Zugriffskontrolle und sein eigenes erforderliches Niveau: Beides wird auf der Seite „Wer beitreten darf“ des Servers eingestellt, mit einer Schaltfläche zum Übertragen auf die anderen."
+
+#: app/templates/access.html
+msgid "Sur le serveur affiché en haut de page"
+msgstr "Auf dem oben auf der Seite angezeigten Server"
+
+#: app/templates/access.html
+msgid "contrôle d'accès"
+msgstr "Zugriffskontrolle"
+
+#: app/templates/access.html
+msgid "pilotes approuvés seulement"
+msgstr "nur genehmigte Fahrer"
+
+#: app/templates/access.html
+msgid "niveau exigé"
+msgstr "erforderliches Niveau"
+
+#: app/templates/access.html
+msgid "aucun"
+msgstr "keines"
+
+#: app/templates/access.html
+msgid "pilotes approuvés avec compte Steam"
+msgstr "genehmigte Fahrer mit Steam-Konto"
+
+#: app/templates/access.html
+msgid "Ouvrir « Qui peut entrer »"
+msgstr "„Wer beitreten darf“ öffnen"
+
+#: app/templates/base.html
+msgid "Mot de passe du premier accès encore en clair"
+msgstr "Passwort der ersten Anmeldung noch im Klartext"
+
+#: app/templates/base.html
+msgid "il a été généré au premier démarrage et reste lisible dans data/premier-acces.txt. Changez-le : le fichier disparaîtra."
+msgstr "Es wurde beim ersten Start erzeugt und ist weiterhin in data/premier-acces.txt lesbar. Ändern Sie es, dann verschwindet die Datei."
+
+#: app/templates/base.html
+msgid "Changer le mot de passe"
+msgstr "Passwort ändern"
+
+#: app/templates/live_map.html
+msgid "Connexion…"
+msgstr "Verbindung wird hergestellt …"
+
+#: app/templates/settings.html
+msgid "Enregistré — laisser vide pour le garder"
+msgstr "Gespeichert – leer lassen, um es beizubehalten"
+
+#: app/templates/settings.html
+msgid "Copier ce réglage vers d'autres serveurs"
+msgstr "Diese Einstellung auf andere Server kopieren"
+
+#: app/templates/settings.html
+msgid "Avancé"
+msgstr "Erweitert"
+
+#: app/templates/settings.html
+#, python-format
+msgid "Se règle sur sa propre page : %(page)s"
+msgstr "Wird auf einer eigenen Seite eingestellt: %(page)s"
+
+#: app/templates/settings.html
+msgid "Apparence du panneau"
+msgstr "Aussehen des Panels"
+
+#: app/templates/settings.html
+msgid "Réception des résultats"
+msgstr "Empfang der Ergebnisse"
+
+#: app/templates/settings.html
+msgid "Serveur réglé :"
+msgstr "Eingestellter Server:"
+
+#: app/templates/settings.html
+msgid "Changez de serveur avec le sélecteur en haut de page ; chaque serveur a ses propres réglages."
+msgstr "Wechseln Sie den Server mit der Auswahl oben auf der Seite; jeder Server hat seine eigenen Einstellungen."
+
+#: app/templates/settings.html
+msgid "tous les réglages de cet écran"
+msgstr "alle Einstellungen dieser Seite"
+
+#: app/templates/settings.html
+msgid "Propager cet écran"
+msgstr "Diese Seite auf andere Server übertragen"
+
+#: app/templates/settings.html
+msgid "Mots de passe du jeu"
+msgstr "Spielpasswörter"
+
+#: app/templates/settings.html
+msgid "Dossiers du serveur de jeu"
+msgstr "Ordner des Spielservers"
+
+#: app/templates/settings.html
+msgid "Inscription des pilotes"
+msgstr "Registrierung der Fahrer"
+
+#: app/templates/settings.html
+msgid "Les bannissements, lests et restricteurs par joueur se gèrent dans la page Accès ; ils valent pour tous les serveurs."
+msgstr "Sperren, Ballast und Restriktoren pro Spieler werden auf der Seite Zugang verwaltet; sie gelten für alle Server."
+
+#: app/templates/settings.html
+msgid "Un serveur relancé à la main (hors du panneau) repart avec ses anciens réglages : relancez-le depuis le panneau."
+msgstr "Ein von Hand (außerhalb des Panels) neu gestarteter Server läuft mit seinen alten Einstellungen: Starten Sie ihn über das Panel neu."
+
+#: app/templates/settings.html
+msgid "Ces valeurs sont posées à l'installation, dans le fichier .env du panneau, et ne se changent pas depuis cette page : il faut modifier le fichier puis redémarrer le panneau."
+msgstr "Diese Werte werden bei der Installation in der .env-Datei des Panels festgelegt und lassen sich auf dieser Seite nicht ändern: Bearbeiten Sie die Datei und starten Sie das Panel neu."
+
+#: app/templates/settings.html
+msgid "Défini"
+msgstr "Festgelegt"
+
+#: app/templates/settings.html
+msgid "Dossiers et adresse du serveur de jeu"
+msgstr "Ordner und Adresse des Spielservers"
+
+#: app/templates/settings.html
+msgid "Changez de serveur avec le sélecteur en haut de page ; chaque serveur a son propre bot."
+msgstr "Wechseln Sie den Server mit der Auswahl oben auf der Seite; jeder Server hat seinen eigenen Bot."
+
+#: app/templates/settings.html
+msgid "Le bot se connecte en silence au serveur de jeu et lui sert d'oreille : tours, tchat, arrivées et départs remontent au panneau. Chaque serveur a son propre bot, avec ses messages."
+msgstr "Der Bot verbindet sich unauffällig mit dem Spielserver und hört dort mit: Runden, Chat, Ankünfte und Abgänge gelangen ins Panel. Jeder Server hat seinen eigenen Bot mit eigenen Nachrichten."
+
+#: app/templates/settings.html
+msgid "Aucun mot de passe administrateur n'est défini pour ce serveur : le bot se connectera sans droits admin."
+msgstr "Für diesen Server ist kein Admin-Passwort festgelegt: Der Bot verbindet sich ohne Admin-Rechte."
+
+#: app/templates/settings.html
+msgid "Le définir"
+msgstr "Festlegen"
+
+#: app/templates/settings.html
+msgid "Le bot de ce serveur"
+msgstr "Der Bot dieses Servers"
+
+#: app/templates/settings.html
+msgid "Ses messages d'accueil"
+msgstr "Seine Begrüßungsnachrichten"
+
+#: app/templates/settings.html
+msgid "Bot Discord du jeu de rôle"
+msgstr "Discord-Bot für das Rollenspiel"
+
+#: app/templates/settings.html
+msgid "Barèmes, véhicules et zones"
+msgstr "Tarife, Fahrzeuge und Zonen"
+
+#: app/templates/settings.html
+msgid "L'économie du jeu de rôle (barèmes, monnaie, catalogue de véhicules, saisons) vaut pour tous les serveurs : c'est un seul monde partagé. Les zones, elles, appartiennent au serveur qui tourne cette carte."
+msgstr "Die Wirtschaft des Rollenspiels (Tarife, Währung, Fahrzeugkatalog, Saisons) gilt für alle Server: Es ist eine einzige gemeinsame Welt. Die Zonen dagegen gehören zu dem Server, auf dem die jeweilige Karte läuft."
+
+#: app/templates/settings.html
+msgid "Ouvrir le jeu de rôle"
+msgstr "Rollenspiel öffnen"
+
+#: app/templates/settings.html
+msgid "Sécurité du panneau"
+msgstr "Sicherheit des Panels"
+
+#: app/templates/settings.html
+msgid "Propager vers d'autres serveurs"
+msgstr "Auf andere Server übertragen"
+
+#: app/templates/settings.html
+msgid "À copier :"
+msgstr "Zu kopieren:"
+
+#: app/templates/settings.html
+msgid "Chaque serveur choisi prendra cette valeur à son prochain démarrage depuis le panneau."
+msgstr "Jeder ausgewählte Server übernimmt diesen Wert beim nächsten Start über das Panel."
+
+#: app/templates/settings.html
+msgid "Propager"
+msgstr "Übertragen"
+
+#: app/services/settings_map.json
+msgid "Accepter un certificat maison"
+msgstr "Selbstsigniertes Zertifikat akzeptieren"
+
+#: app/services/settings_map.json
+msgid "Activer le jeu de rôle"
+msgstr "Rollenspiel aktivieren"
+
+#: app/services/settings_map.json
+msgid "Adresse d'expédition"
+msgstr "Absenderadresse"
+
+#: app/services/settings_map.json
+msgid "Adresse du serveur de jeu"
+msgstr "Adresse des Spielservers"
+
+#: app/services/settings_map.json
+msgid "Adresse publique"
+msgstr "Öffentliche Adresse"
+
+#: app/services/settings_map.json
+msgid "Adresse réelle des visiteurs derrière un proxy"
+msgstr "Echte Besucheradresse hinter einem Proxy"
+
+#: app/services/settings_map.json
+msgid "Adresses prévenues des inscriptions"
+msgstr "Bei Anmeldungen benachrichtigte Adressen"
+
+#: app/services/settings_map.json
+msgid "Afficher les contacts en direct"
+msgstr "Kontakte live anzeigen"
+
+#: app/services/settings_map.json
+msgid "Annoncer les contacts"
+msgstr "Kontakte melden"
+
+#: app/services/settings_map.json
+msgid "Appliquer bannis, lest et bride"
+msgstr "Sperren, Ballast und Restriktor anwenden"
+
+#: app/services/settings_map.json
+msgid "Aucun depuis l'écran : la page l'affiche mais ne l'enregistre jamais"
+msgstr "Nicht über die Oberfläche: Die Seite zeigt es an, speichert es aber nie"
+
+#: app/services/settings_map.json
+msgid "Bannière"
+msgstr "Banner"
+
+#: app/services/settings_map.json
+msgid "Bot administrateur"
+msgstr "Administrator-Bot"
+
+#: app/services/settings_map.json
+msgid "Catalogue des circuits"
+msgstr "Streckenkatalog"
+
+#: app/services/settings_map.json
+msgid "Catalogue des voitures"
+msgstr "Fahrzeugkatalog"
+
+#: app/services/settings_map.json
+msgid "Catalogue freeroam"
+msgstr "Freeroam-Katalog"
+
+#: app/services/settings_map.json
+msgid "Ce qui se prépare course par course."
+msgstr "Was Rennen für Rennen vorbereitet wird."
+
+#: app/services/settings_map.json
+msgid "Ce qui vaut pour tout le panneau : son apparence, les comptes, les envois."
+msgstr "Was für das ganze Panel gilt: Aussehen, Konten, Versand."
+
+#: app/services/settings_map.json
+msgid "Championnat"
+msgstr "Meisterschaft"
+
+#: app/services/settings_map.json
+msgid "Chaque serveur a ses propres réglages ; « Propager » aligne les autres."
+msgstr "Jeder Server hat eigene Einstellungen; „Übertragen“ gleicht die anderen an."
+
+#: app/services/settings_map.json
+msgid "Clé de session"
+msgstr "Sitzungsschlüssel"
+
+#: app/services/settings_map.json
+msgid "Compte Steam du bot"
+msgstr "Steam-Konto des Bots"
+
+#: app/services/settings_map.json
+msgid "Configuration de course"
+msgstr "Rennkonfiguration"
+
+#: app/services/settings_map.json
+msgid "Connexion chiffrée"
+msgstr "Verschlüsselte Verbindung"
+
+#: app/services/settings_map.json
+msgid "Connexion en HTTPS seulement"
+msgstr "Anmeldung nur über HTTPS"
+
+#: app/services/settings_map.json
+msgid "Console du jeu dans les journaux"
+msgstr "Spielkonsole in den Protokollen"
+
+#: app/services/settings_map.json
+msgid "Conteneur du serveur 1"
+msgstr "Container von Server 1"
+
+#: app/services/settings_map.json
+msgid "Courses avant d'appliquer le niveau"
+msgstr "Rennen, bevor das Niveau gilt"
+
+#: app/services/settings_map.json
+msgid "Courses et événements"
+msgstr "Rennen und Veranstaltungen"
+
+#: app/services/settings_map.json
+msgid "Discord RP : clé publique"
+msgstr "Discord RP: öffentlicher Schlüssel"
+
+#: app/services/settings_map.json
+msgid "Discord RP : identifiant de l'application"
+msgstr "Discord RP: Anwendungs-ID"
+
+#: app/services/settings_map.json
+msgid "Discord RP : jeton du bot"
+msgstr "Discord RP: Bot-Token"
+
+#: app/services/settings_map.json
+msgid "Docker ou Windows"
+msgstr "Docker oder Windows"
+
+#: app/services/settings_map.json
+msgid "Dossier des configurations"
+msgstr "Konfigurationsordner"
+
+#: app/services/settings_map.json
+msgid "Dossier des mods"
+msgstr "Mod-Ordner"
+
+#: app/services/settings_map.json
+msgid "Dossier des résultats du serveur"
+msgstr "Ergebnisordner des Servers"
+
+#: app/services/settings_map.json
+msgid "Dossier du jeu"
+msgstr "Spielordner"
+
+#: app/services/settings_map.json
+msgid "Délai avant l'accueil (s)"
+msgstr "Verzögerung vor der Begrüßung (s)"
+
+#: app/services/settings_map.json
+msgid "Détail des journaux"
+msgstr "Detailgrad der Protokolle"
+
+#: app/services/settings_map.json
+msgid "Essais seulement"
+msgstr "Nur für Tests"
+
+#: app/services/settings_map.json
+msgid "Exiger la présence en jeu"
+msgstr "Anwesenheit im Spiel verlangen"
+
+#: app/services/settings_map.json
+msgid "Fichier d'engagés imposé"
+msgstr "Vorgegebene Starterliste (Datei)"
+
+#: app/services/settings_map.json
+msgid "Fichier d'installation (.env)"
+msgstr "Installationsdatei (.env)"
+
+#: app/services/settings_map.json
+msgid "Fuseau horaire"
+msgstr "Zeitzone"
+
+#: app/services/settings_map.json
+msgid "Garder le détail des tours pendant (mois)"
+msgstr "Rundendetails aufbewahren (Monate)"
+
+#: app/services/settings_map.json
+msgid "Garder le journal d'audit (jours)"
+msgstr "Audit-Protokoll aufbewahren (Tage)"
+
+#: app/services/settings_map.json
+msgid "HTTPS intégré : certificat"
+msgstr "Integriertes HTTPS: Zertifikat"
+
+#: app/services/settings_map.json
+msgid "HTTPS intégré : clé"
+msgstr "Integriertes HTTPS: Schlüssel"
+
+#: app/services/settings_map.json
+msgid "Journaux de mise au point du jeu"
+msgstr "Debug-Protokolle des Spiels"
+
+#: app/services/settings_map.json
+msgid "Langue par défaut"
+msgstr "Standardsprache"
+
+#: app/services/settings_map.json
+msgid "Le panneau"
+msgstr "Das Panel"
+
+#: app/services/settings_map.json
+msgid "Les serveurs"
+msgstr "Die Server"
+
+#: app/services/settings_map.json
+msgid "Lien du pied de page"
+msgstr "Link in der Fußzeile"
+
+#: app/services/settings_map.json
+msgid "Logo"
+msgstr "Logo"
+
+#: app/services/settings_map.json
+msgid "Mention, salon course"
+msgstr "Erwähnung, Rennkanal"
+
+#: app/services/settings_map.json
+msgid "Mention, salon pilotes"
+msgstr "Erwähnung, Fahrerkanal"
+
+#: app/services/settings_map.json
+msgid "Mention, salon principal"
+msgstr "Erwähnung, Hauptkanal"
+
+#: app/services/settings_map.json
+msgid "Message Discord"
+msgstr "Discord-Nachricht"
+
+#: app/services/settings_map.json
+msgid "Message de bienvenue"
+msgstr "Willkommensnachricht"
+
+#: app/services/settings_map.json
+msgid "Message du site"
+msgstr "Website-Nachricht"
+
+#: app/services/settings_map.json
+msgid "Monnaie (Paramètres)"
+msgstr "Währung (Einstellungen)"
+
+#: app/services/settings_map.json
+msgid "Mot de passe administrateur du jeu"
+msgstr "Admin-Passwort des Spiels"
+
+#: app/services/settings_map.json
+msgid "Mot de passe des joueurs"
+msgstr "Passwort der Spieler"
+
+#: app/services/settings_map.json
+msgid "Niveau minimal (ELO)"
+msgstr "Mindestniveau (ELO)"
+
+#: app/services/settings_map.json
+msgid "Niveau minimal exigé"
+msgstr "Mindestniveau verlangen"
+
+#: app/services/settings_map.json
+msgid "Nom du bot"
+msgstr "Name des Bots"
+
+#: app/services/settings_map.json
+msgid "Nom du panneau"
+msgstr "Name des Panels"
+
+#: app/services/settings_map.json
+msgid "Nom du premier serveur"
+msgstr "Name des ersten Servers"
+
+#: app/services/settings_map.json
+msgid "Nom réseau du serveur 1"
+msgstr "Netzwerkname von Server 1"
+
+#: app/services/settings_map.json
+msgid "Nombre de sauvegardes gardées"
+msgstr "Anzahl aufbewahrter Sicherungen"
+
+#: app/services/settings_map.json
+msgid "Outil de mise à jour du jeu"
+msgstr "Update-Werkzeug des Spiels"
+
+#: app/services/settings_map.json
+msgid "Paquet du jeu"
+msgstr "Spielpaket"
+
+#: app/services/settings_map.json
+msgid "Port HTTP de secours"
+msgstr "Ersatz-HTTP-Port"
+
+#: app/services/settings_map.json
+msgid "Port TCP d'origine"
+msgstr "Ursprünglicher TCP-Port"
+
+#: app/services/settings_map.json
+msgid "Port UDP d'origine"
+msgstr "Ursprünglicher UDP-Port"
+
+#: app/services/settings_map.json
+msgid "Port du panneau"
+msgstr "Port des Panels"
+
+#: app/services/settings_map.json
+msgid "Premier compte organisateur"
+msgstr "Erstes Organisatorkonto"
+
+#: app/services/settings_map.json
+msgid "Premier compte super-admin"
+msgstr "Erstes Superadmin-Konto"
+
+#: app/services/settings_map.json
+msgid "Programme du jeu"
+msgstr "Programmdatei des Spiels"
+
+#: app/services/settings_map.json
+msgid "Roulement des configurations"
+msgstr "Konfigurationsrotation"
+
+#: app/services/settings_map.json
+msgid "Récapitulatif de fin de séance"
+msgstr "Zusammenfassung am Sitzungsende"
+
+#: app/services/settings_map.json
+msgid "Réservé aux pilotes approuvés"
+msgstr "Nur für genehmigte Fahrer"
+
+#: app/services/settings_map.json
+msgid "Salon course"
+msgstr "Rennkanal"
+
+#: app/services/settings_map.json
+msgid "Salon pilotes"
+msgstr "Fahrerkanal"
+
+#: app/services/settings_map.json
+msgid "Salon principal"
+msgstr "Hauptkanal"
+
+#: app/services/settings_map.json
+msgid "Sauvegarde quotidienne"
+msgstr "Tägliche Sicherung"
+
+#: app/services/settings_map.json
+msgid "Secret des résultats"
+msgstr "Ergebnis-Geheimschlüssel"
+
+#: app/services/settings_map.json
+msgid "Serveur d'envoi (SMTP)"
+msgstr "Postausgangsserver (SMTP)"
+
+#: app/services/settings_map.json
+msgid "Source des mises à jour"
+msgstr "Update-Quelle"
+
+#: app/services/settings_map.json
+msgid "Texte : Action d'un admin"
+msgstr "Text: Admin-Aktion"
+
+#: app/services/settings_map.json
+msgid "Texte : Arrivée d'un joueur"
+msgstr "Text: Spieler beigetreten"
+
+#: app/services/settings_map.json
+msgid "Texte : Changement de voiture"
+msgstr "Text: Fahrzeugwechsel"
+
+#: app/services/settings_map.json
+msgid "Texte : Départ d'un joueur"
+msgstr "Text: Spieler hat verlassen"
+
+#: app/services/settings_map.json
+msgid "Texte : Fin de séance"
+msgstr "Text: Sitzungsende"
+
+#: app/services/settings_map.json
+msgid "Texte : Meilleur tour"
+msgstr "Text: Beste Runde"
+
+#: app/services/settings_map.json
+msgid "Texte : Plantage"
+msgstr "Text: Absturz"
+
+#: app/services/settings_map.json
+msgid "Texte : Serveur arrêté"
+msgstr "Text: Server gestoppt"
+
+#: app/services/settings_map.json
+msgid "Texte : Serveur démarré"
+msgstr "Text: Server gestartet"
+
+#: app/services/settings_map.json
+msgid "Voiture du bot"
+msgstr "Fahrzeug des Bots"
+
+#: app/services/settings_map.json
+msgid "Échange avec l'agent de mise à jour"
+msgstr "Austausch mit dem Update-Agenten"

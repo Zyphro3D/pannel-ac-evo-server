@@ -1,5 +1,13 @@
 # Changelog
 
+### Prochaine version
+
+**Corrections**
+
+- Traductions : 177 textes restaient en français en anglais, allemand, espagnol et italien, surtout dans les
+  Paramètres (menu, noms des réglages, fichier d'installation). Ils sont traduits.
+- Formulaire d'événement : le compteur de véhicules sélectionnés est traduit lui aussi.
+
 ### v2.12.1 — 22/12/2026
 
 **Corrections**

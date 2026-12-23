@@ -465,7 +465,7 @@ document.getElementById('ef-deselect-all-btn')?.addEventListener('click', () => 
 function efUpdateCount() {
   const n  = document.querySelectorAll('.ef-car-check:checked').length;
   const el = document.getElementById('cars-sel-count');
-  if (el) el.textContent = n > 0 ? `(${n} sélectionné${n > 1 ? 's' : ''})` : '';
+  if (el) el.textContent = n > 0 ? `(${n} {{ _('véhicule(s) sélectionné(s)') }})` : '';
 }
 document.querySelectorAll('.ef-car-check').forEach(cb => cb.addEventListener('change', efUpdateCount));
 

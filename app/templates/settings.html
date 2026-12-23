@@ -11,7 +11,7 @@
   {% set valeur = (ps_values.get(k, '') if par_serveur else env_values.get(k, defaut)) %}
   <label class="settings-field {% if k in avances %}is-advanced{% endif %}">
     <span>
-      <strong>{{ noms_clairs.get(k, k) }}</strong>
+      <strong>{{ _(noms_clairs.get(k, k)) }}</strong>
       {% if k in env_descs %}<em>{{ env_descs[k] }}</em>{% endif %}
     </span>
     <div class="settings-field-control">
@@ -43,7 +43,7 @@
       {% endif %}
       {% if par_serveur and tous_les_serveurs|length > 1 %}
         <button type="button" class="btn-ghost btn-xs js-propager" data-cle="{{ k }}"
-                data-nom="{{ noms_clairs.get(k, k) }}"
+                data-nom="{{ _(noms_clairs.get(k, k)) }}"
                 title="{{ _('Copier ce réglage vers d\'autres serveurs') }}">⇄</button>
       {% endif %}
     </div>
@@ -152,20 +152,20 @@
          contenu, roulement, barèmes du jeu de rôle) figurent ici avec un renvoi vers leur page. #}
       {% for espace in espaces %}
         <div class="settings-side-group">
-          <span class="settings-side-group-title">{{ espace.nom }}</span>
-          <em class="settings-side-group-desc">{{ espace.desc }}</em>
+          <span class="settings-side-group-title">{{ _(espace.nom) }}</span>
+          <em class="settings-side-group-desc">{{ _(espace.desc) }}</em>
         </div>
         {% for e in espace.ecrans %}
           {% if e.ici %}
             <a href="{{ url_for('admin.settings', tab=e.id) }}"
                class="settings-side-link {% if ecran == e.id %}active{% endif %}">
-              <span>{{ e.nom }}</span>
+              <span>{{ _(e.nom) }}</span>
               {% if e.id == 'sec' and pending_pilots_count > 0 %}<b>{{ pending_pilots_count }}</b>{% endif %}
             </a>
           {% else %}
             <a href="{{ url_for(e.route) if e.route else '#' }}" class="settings-side-link is-elsewhere"
-               title="{{ _('Se règle sur sa propre page : %(page)s', page=e.renvoi) }}">
-              <span>{{ e.nom }}</span>
+               title="{{ _('Se règle sur sa propre page : %(page)s', page=_(e.renvoi)) }}">
+              <span>{{ _(e.nom) }}</span>
               <span class="settings-side-away" aria-hidden="true">↗</span>
             </a>
           {% endif %}
@@ -479,8 +479,8 @@
             {% for r in reglages_env %}
             <div class="settings-env-row" data-reglage="{{ r.cle }}">
               <dt>
-                <strong>{{ r.nom }}</strong>
-                {% if r.aide %}<em>{{ r.aide }}</em>{% endif %}
+                <strong>{{ _(r.nom) }}</strong>
+                {% if r.aide %}<em>{{ _(r.aide) }}</em>{% endif %}
               </dt>
               <dd>
                 {% if r.cle in sensitive or r.cle in skip_if_empty or 'PASSWORD' in r.cle or r.cle == 'SECRET_KEY' %}

@@ -67,3 +67,17 @@ def ecran_de(cle: str) -> str | None:
 def fusion() -> dict:
     """Doublons fusionnés par le modèle par serveur : ancien champ → réglage conservé."""
     return _carte()["fusion"]
+
+
+def textes() -> set[str]:
+    """Les textes de la carte que la page Paramètres affiche, donc à traduire."""
+    ici = {e["id"] for e in ecrans() if e["ici"]}
+    vus = {e[c] for e in ecrans() for c in ("nom", "espace", "espace_desc", "renvoi")}
+    vus |= {r["nom"] for r in _carte()["reglages"] if r["type"] == "champ" and r["ecran"] in ici}
+    vus |= {r[c] for r in reglages("env") if r["lecture_seule"] for c in ("nom", "aide")}
+    return {t for t in vus if t}
+
+
+def extraire(fileobj, keywords, comment_tags, options):
+    """Extracteur Babel (babel.cfg) : ces textes viennent du JSON, « _( ) » ne les montre pas à Babel."""
+    return [(1, "_", t, []) for t in sorted(textes())]

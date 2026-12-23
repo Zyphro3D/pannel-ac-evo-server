@@ -40,6 +40,7 @@ venv/
 env/
 
 # Babel compilé — inclus dans le repo pour éviter l'étape de compilation manuelle
+# Extraire (les alias _l et _gt ne sont pas vus sans -k) : python -m babel.messages.frontend extract -F babel.cfg -k _l -k _gt -o messages.pot .
 # Régénérer avec : pybabel compile -d translations
 
 # aceserver — binaires et fichiers runtime du jeu (installés via SteamCMD, pas versionnés)
