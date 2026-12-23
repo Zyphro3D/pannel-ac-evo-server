@@ -1,6 +1,6 @@
 # Changelog
 
-### Prochaine version
+### v2.12.2 — 23/12/2026
 
 **Corrections**
 
