@@ -1,5 +1,13 @@
 # Changelog
 
+### À venir
+
+**Améliorations**
+
+- Installation sous Linux : `install.sh` parle anglais ou français. Il prend la langue de la machine (anglais si elle
+  n'est pas en français), et `--lang fr` ou `--lang en` l'impose. Questions, messages, erreurs et écran final sont
+  traduits ; l'écran final n'affiche plus les deux langues à la fois.
+
 ### v2.12.2 — 23/12/2026
 
 **Corrections**
