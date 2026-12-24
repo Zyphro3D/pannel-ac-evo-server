@@ -4,9 +4,10 @@
 
 **Améliorations**
 
-- Installation sous Linux : `install.sh` parle anglais ou français. Il prend la langue de la machine (anglais si elle
-  n'est pas en français), et `--lang fr` ou `--lang en` l'impose. Questions, messages, erreurs et écran final sont
-  traduits ; l'écran final n'affiche plus les deux langues à la fois.
+- Installation : `install.sh` (Linux) et `install.ps1` (Windows) parlent anglais ou français. Ils prennent la langue de
+  la machine (anglais si elle n'est pas en français). `--lang fr` ou `--lang en` l'impose sous Linux,
+  `$AcePanelLang = 'fr'` ou `'en'` sous Windows. Questions, messages, erreurs et écran final sont traduits ; l'écran
+  final n'affiche plus les deux langues à la fois.
 
 ### v2.12.2 — 23/12/2026
 
